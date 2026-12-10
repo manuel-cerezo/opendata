@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, ScrollRestoration, useNavigate, useParams } from "react-router-dom";
 import type { Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
 import { fillPercent, formatVolume } from "@/lib/embalses";
-import { useReservoirs } from "@/lib/queries";
+import { useRainForecast, useReservoirs } from "@/lib/queries";
+import { RAIN_LEVELS, RAIN_MAP, rainLevel, rainMap, rainyPlaces } from "@/lib/rain";
 import {
   BASINS,
   EMPTIEST,
   FRONT,
   FULLEST,
-  SUBTITLES,
+  RAIN,
   blockGraph,
   mosaic,
   teletextPage,
@@ -182,6 +183,15 @@ function Screen({ number, snapshot }: { number: number; snapshot: ReservoirSnaps
         ))}
       </div>
 
+      {number === RAIN && (
+        <p className="mt-3 text-[0.7em] text-[#a8a8a8]">
+          Previsión de{" "}
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+            Open-Meteo
+          </a>{" "}
+          para la capital de cada provincia.
+        </p>
+      )}
       {number === FRONT && (
         <p className="mt-3 text-[0.7em] text-[#a8a8a8]">
           Datos del boletín hidrológico del MITECO del {snapshot.date.split("-").reverse().join("/")}.
@@ -219,20 +229,14 @@ function Body({ page, snapshot, onTune }: BodyProps) {
       );
     case "reservoirs":
       return page.rows.map((r, i) => <ReservoirRow key={r.id} reservoir={r} className={stripe(i)} />);
-    case "subtitles":
-      return (
-        <div className="pt-[2.5em] text-center">
-          <p className="text-tt-yellow">(Suena agua cayendo)</p>
-          <p className="mt-[1em] text-tt-cyan">—¿Lloverá esta semana?</p>
-          <p>—En Galicia, seguro.</p>
-        </div>
-      );
+    case "rain":
+      return <Rain />;
     case "missing":
       return (
         <div className="pt-[3.5em] text-center">
           <p>Esta página no se emite.</p>
           <p className="mt-[1em] text-tt-yellow">
-            Prueba con la {FRONT} o la {SUBTITLES}.
+            Prueba con la {FRONT} o la {RAIN}.
           </p>
         </div>
       );
@@ -259,7 +263,7 @@ function Front({ basins, snapshot, onTune }: { basins: TeletextBasin[]; snapshot
     ["Todas las cuencas", BASINS],
     ["Los más llenos", FULLEST],
     ["Los más vacíos", EMPTIEST],
-    ["Subtítulos", SUBTITLES],
+    ["¿Dónde lloverá?", RAIN],
   ];
   return (
     <>
@@ -369,13 +373,116 @@ function Mosaic({ text }: { text: string }) {
   );
 }
 
-/** "JUE 10 DIC" */
-function today(): string {
-  const parts = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short" })
-    .formatToParts(new Date())
-    .filter((p) => p.type !== "literal");
+const RAINY_ROWS = 8;
+
+/** Where it will rain this week: the weather map, and the wettest places. */
+function Rain() {
+  const { data, isError, refetch } = useRainForecast();
+
+  if (isError && !data) {
+    return (
+      <div className="pt-[3.5em] text-center">
+        <p>No llega la previsión del tiempo.</p>
+        <button onClick={() => refetch()} className="mt-[1em] bg-tt-yellow px-3 text-black">
+          Reintentar
+        </button>
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <p className="pt-[3.5em] text-center text-tt-green" role="status">
+        Mirando al cielo…
+      </p>
+    );
+  }
+
+  const places = rainyPlaces(data);
+  const dry = Object.keys(data.provinces).length - places.length;
+  return (
+    <div className="grid gap-x-7 gap-y-3 sm:grid-cols-[1.06fr_1fr]">
+      <div>
+        <svg viewBox={`0 0 ${RAIN_MAP.columns * 6} ${RAIN_MAP.rows * 6}`} className="block w-full" aria-hidden="true">
+          {rainMap(data).map((cells, level) => (
+            <path
+              key={level}
+              fill={RAIN_LEVELS[level].color}
+              d={cells.map(([x, y]) => `M${x * 6} ${y * 6}h5.4v5.4h-5.4z`).join("")}
+            />
+          ))}
+          <rect
+            x={RAIN_MAP.canary.x * 6}
+            y={RAIN_MAP.canary.y * 6}
+            width={RAIN_MAP.canary.width * 6 - 1}
+            height={RAIN_MAP.canary.height * 6}
+            fill="none"
+            stroke="#fff"
+            strokeWidth={1.2}
+          />
+          <g className="fill-white text-[15px]">
+            <text x={(RAIN_MAP.canary.x + 1) * 6} y={(RAIN_MAP.canary.y + 2.5) * 6}>
+              Canarias
+            </text>
+            {RAIN_MAP.cities.map((c) => (
+              <text key={c.code} x={(c.x + c.width + 0.7) * 6} y={(c.y + 1.2) * 6}>
+                {c.name}
+              </text>
+            ))}
+          </g>
+        </svg>
+        <p className="mt-[0.2em] flex justify-between whitespace-nowrap text-[0.8em]">
+          {RAIN_LEVELS.map(({ label, color }) => (
+            <span key={label} className="flex items-center gap-[0.35em]">
+              <span className="size-[0.6em]" style={{ background: color }} aria-hidden="true" />
+              {label}
+            </span>
+          ))}
+        </p>
+      </div>
+      <div>
+        <p className="text-tt-yellow">DE AQUÍ AL {shortDate(data.days.at(-1)!)}</p>
+        {places.length === 0 ? (
+          <p className="mt-[0.5em]">No se espera lluvia en ninguna capital.</p>
+        ) : (
+          <>
+            <table className="mt-[0.3em] w-full whitespace-nowrap">
+              <thead className="text-left text-[#a8a8a8]">
+                <tr>
+                  <th className="font-normal">Llueve en</th>
+                  <th className="font-normal">desde</th>
+                  <th className="text-right font-normal">l/m²</th>
+                </tr>
+              </thead>
+              <tbody>
+                {places.slice(0, RAINY_ROWS).map((p) => (
+                  <tr key={p.code}>
+                    <td>{p.name}</td>
+                    <td>{shortDate(p.from)}</td>
+                    <td className="text-right" style={{ color: RAIN_LEVELS[Math.min(2, rainLevel(p.total))].color }}>
+                      {Math.round(p.total)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {dry > 0 && <p className="mt-[0.3em] text-tt-yellow">En {dry} capitales, casi nada.</p>}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function teletextDate(date: Date, options: Intl.DateTimeFormatOptions): string {
+  const parts = new Intl.DateTimeFormat("es-ES", options).formatToParts(date).filter((p) => p.type !== "literal");
   return parts.map((p) => p.value.replace(".", "").toUpperCase()).join(" ");
 }
+
+/** "JUE 10 DIC" */
+const today = () => teletextDate(new Date(), { weekday: "short", day: "numeric", month: "short" });
+
+/** "JUE 10", from an ISO date. */
+const shortDate = (iso: string) => teletextDate(new Date(`${iso}T12:00`), { weekday: "short", day: "numeric" });
 
 function Clock() {
   const [now, setNow] = useState(() => new Date());

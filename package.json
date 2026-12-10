@@ -12,6 +12,7 @@
     "embalses": "node scripts/actualizar-embalses.mjs",
     "indicadores": "node scripts/actualizar-indicadores.mjs",
     "mapa": "node scripts/generar-mapa.mjs",
+    "mapa-teletexto": "node scripts/generar-mapa-teletexto.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

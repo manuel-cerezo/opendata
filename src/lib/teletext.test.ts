@@ -46,6 +46,10 @@ describe("teletextPage", () => {
     expect(rows(page(221))).not.toContain(100);
   });
 
+  it("gives the weather forecast on 888", () => {
+    expect(page(888).kind).toBe("rain");
+  });
+
   it("says when a page does not exist", () => {
     expect(page(345)).toMatchObject({ kind: "missing", title: "P345" });
   });

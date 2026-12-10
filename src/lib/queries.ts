@@ -6,6 +6,7 @@ import { getIneSeries } from "./api/ine";
 import { getEurostatSeries } from "./api/eurostat";
 import { getUnemploymentMap } from "./api/paro";
 import { getReservoirHistory, getReservoirs } from "./api/embalses";
+import { getRainForecast } from "./api/lluvia";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -21,6 +22,7 @@ export const queryKeys = {
   unemploymentMap: () => ["unemployment-map"] as const,
   euroIndicator: (id: string) => ["euro", id] as const,
   reservoirs: () => ["reservoirs"] as const,
+  rainForecast: () => ["rain-forecast"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
 };
 
@@ -111,6 +113,15 @@ export function useReservoirs() {
     queryKey: queryKeys.reservoirs(),
     queryFn: ({ signal }) => getReservoirs(signal),
     staleTime: THIRTY_MINUTES,
+  });
+}
+
+/** Rain expected this week, straight from Open-Meteo. */
+export function useRainForecast() {
+  return useQuery({
+    queryKey: queryKeys.rainForecast(),
+    queryFn: ({ signal }) => getRainForecast(signal),
+    staleTime: ONE_HOUR,
   });
 }
 

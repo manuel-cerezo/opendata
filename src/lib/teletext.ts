@@ -7,7 +7,7 @@ export const FIRST_BASIN = 201;
 export const BASINS = 220;
 export const FULLEST = 221;
 export const EMPTIEST = 222;
-export const SUBTITLES = 888;
+export const RAIN = 888;
 
 export const ROWS_PER_PAGE = 11;
 
@@ -42,7 +42,7 @@ export type TeletextPage =
       subpage: number;
       subpages: number;
     }
-  | { kind: "subtitles"; title: string }
+  | { kind: "rain"; title: string }
   | { kind: "missing"; title: string };
 
 const shortName = (basin: Basin) => SHORT_NAMES[basin.name] ?? basin.name;
@@ -84,8 +84,8 @@ export function teletextPage(number: number, snapshot: ReservoirSnapshot, subpag
         .slice(0, ROWS_PER_PAGE);
       return reservoirList(number === FULLEST ? "Los más llenos" : "Los más vacíos", ranking, 0);
     }
-    case SUBTITLES:
-      return { kind: "subtitles", title: "Subtítulos" };
+    case RAIN:
+      return { kind: "rain", title: "¿Dónde lloverá?" };
     default:
       return { kind: "missing", title: `P${number}` };
   }
