@@ -6,7 +6,7 @@ import { PROVINCES } from "@/constants/provinces";
 import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
-import { compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
+import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
 import { useReservoirs, useUnemploymentMap } from "@/lib/queries";
 import { BASIN_SHAPES, MAP_HEIGHT, MAP_WIDTH, dotAt, project, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -247,7 +247,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
           <>
             <LegendTitle>{basin.name}</LegendTitle>
             <p>{levelText(basin)}</p>
-            <LegendLink to={`/embalses?cuenca=${encodeURIComponent(basin.name)}`}>
+            <LegendLink to={basinPath(basin.name)}>
               Ver sus {basin.reservoirs.length} embalses
             </LegendLink>
             <BackToSpain onClick={() => onSelect(null)} />

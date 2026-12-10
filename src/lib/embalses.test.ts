@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Reservoir } from "./api/embalses";
-import { compareText, formatChange, groupByBasin, profileLayout, selectReservoirs } from "./embalses";
+import { basinChanges, basinPath, compareText, comparisonText, formatChange, groupByBasin, selectReservoirs } from "./embalses";
 
 function reservoir(name: string, basin: string, water: number, capacity: number): Reservoir {
   return { id: 1, slug: name, name, basin, lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
@@ -21,17 +21,18 @@ describe("groupByBasin", () => {
   });
 });
 
-describe("profileLayout", () => {
-  const basins = profileLayout(list, 260, 10);
-
-  it("fills the width, with slices proportional to capacity", () => {
-    expect(basins.map((b) => [b.x, b.width])).toEqual([
-      [0, 200],
-      [210, 50],
-    ]);
+describe("basins", () => {
+  it("have an address without accents", () => {
+    expect(basinPath("Cantábrico Occidental")).toBe("/embalses/cuenca/cantabrico-occidental");
+    expect(basinPath("Tinto, Odiel y Piedras")).toBe("/embalses/cuenca/tinto-odiel-y-piedras");
   });
-  it("goes from fullest to emptiest within a basin", () => {
-    expect(basins[0].slices.map((s) => s.reservoir.name)).toEqual(["Cedillo", "Alcántara"]);
+
+  it("add up the changes of their reservoirs, if almost all are known", () => {
+    const reservoirs = [
+      { ...list[0], weekChange: -3, yearAgo: 0 },
+      { ...list[1], weekChange: 1, yearAgo: 100, tenYearMean: 50 },
+    ];
+    expect(basinChanges(groupByBasin(reservoirs)[0])).toEqual({ week: -2, year: 35, tenYears: null });
   });
 });
 
@@ -42,8 +43,8 @@ describe("selectReservoirs", () => {
   it("searches without accents or case", () => {
     expect(names({ text: "ALCANTARA" })).toEqual(["Alcántara"]);
   });
-  it("filters by basin and sorts by level", () => {
-    expect(names({ basin: "Tajo", sort: "empty" })).toEqual(["Alcántara", "Cedillo"]);
+  it("sorts by level", () => {
+    expect(names({ sort: "empty" })).toEqual(["Alcántara", "Almendra", "Cedillo"]);
   });
 });
 
@@ -53,5 +54,9 @@ describe("text", () => {
     expect(formatChange(1412)).toBe("+1.412 hm³");
     expect(formatChange(0.2)).toBe("igual");
     expect(compareText(-806)).toBe("806 hm³ menos que");
+    expect(comparisonText({ week: -4, year: 1420, tenYears: null })).toBe(
+      " Son 4 hm³ menos que la semana anterior y 1.420 hm³ más que hace un año.",
+    );
+    expect(comparisonText({ week: null, year: null, tenYears: null })).toBe("");
   });
 });

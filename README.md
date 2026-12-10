@@ -38,6 +38,13 @@ fuente y la fecha (lo hace `src/components/embalses/Source.tsx`).
   ArcGIS del Ministerio. Es el que usa su panel público, sin documentación ni
   garantía de continuidad.
 
+### Lluvia
+
+La página 888 del teletexto dice dónde lloverá en los próximos siete días. El
+navegador lo pide en directo a [Open-Meteo](https://open-meteo.com/) (sin clave,
+para uso no comercial, citando la fuente) para la capital de cada provincia.
+El mapa a bloques es `src/data/teletextMap.json`, que genera `npm run mapa-teletexto`.
+
 ### Mapa
 
 Las provincias, las cuencas y los países vecinos están en `src/data/spainMap.json`, que genera
@@ -58,7 +65,8 @@ ese archivo y volver a ejecutar el script.
 | Ruta | Descripción |
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro |
-| `/embalses` | Agua embalsada por cuenca y embalse |
+| `/embalses` | Agua embalsada en España y por cuencas, con buscador |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca |
 | `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/indicadores` | Series del INE |

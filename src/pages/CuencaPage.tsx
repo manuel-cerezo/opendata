@@ -1,0 +1,88 @@
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ReservoirTable } from "@/components/embalses/ReservoirTable";
+import { Source } from "@/components/embalses/Source";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
+import {
+  SORTS,
+  basinChanges,
+  comparisonText,
+  fillPercent,
+  formatVolume,
+  groupByBasin,
+  isSort,
+  selectReservoirs,
+  type Basin,
+} from "@/lib/embalses";
+import { useReservoirs } from "@/lib/queries";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
+
+export default function CuencaPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const { data, isError, error, refetch } = useReservoirs();
+  const basin = data && groupByBasin(data.reservoirs).find((b) => b.slug === slug);
+
+  useDocumentMeta(basin ? `Embalses: ${basin.name}` : "Cuenca", basin && summary(basin));
+
+  if (data && basin) return <Sheet basin={basin} date={data.date} />;
+  if (data) {
+    return (
+      <EmptyState title="No conocemos esa cuenca">
+        Búscala en la{" "}
+        <Link to="/embalses" className="text-accent underline underline-offset-2">
+          lista de cuencas
+        </Link>
+        .
+      </EmptyState>
+    );
+  }
+  if (isError) return <ErrorState message={error.message} onRetry={() => refetch()} />;
+  return <Spinner label="Cargando embalses…" />;
+}
+
+function summary(basin: Basin): string {
+  const volumes = `Sus embalses guardan ${formatVolume(basin.water)} de los ${formatVolume(basin.capacity)} hm³ que caben.`;
+  return volumes + comparisonText(basinChanges(basin));
+}
+
+function Sheet({ basin, date }: { basin: Basin; date: string }) {
+  const [params, setParams] = useSearchParams();
+  const sortParam = params.get("orden");
+  const sort = isSort(sortParam) ? sortParam : "capacity";
+  const count = basin.reservoirs.length;
+
+  return (
+    <div>
+      <Link to="/embalses" className="font-semibold text-accent underline underline-offset-3">
+        Todas las cuencas
+      </Link>
+      <div className="mt-4">
+        <PageHeader
+          title={`${basin.name}, al ${Math.round(fillPercent(basin))} %`}
+          description={summary(basin)}
+        />
+      </div>
+
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 className="text-2xl text-fg">{count === 1 ? "Su embalse" : `Sus ${count} embalses`}</h2>
+        {count > 1 && (
+          <select
+            value={sort}
+            onChange={(e) => setParams({ orden: e.target.value }, { replace: true, preventScrollReset: true })}
+            aria-label="Orden"
+            className="h-11 border border-fg bg-surface px-3 text-fg"
+          >
+            {Object.entries(SORTS).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <ReservoirTable reservoirs={selectReservoirs(basin.reservoirs, { sort })} />
+
+      <Source date={date} />
+    </div>
+  );
+}

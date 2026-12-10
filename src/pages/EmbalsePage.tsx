@@ -5,7 +5,7 @@ import { Source } from "@/components/embalses/Source";
 import { WaterCircle } from "@/components/embalses/WaterCircle";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
-import { fillPercent, formatChange, formatVolume } from "@/lib/embalses";
+import { basinPath, fillPercent, formatChange, formatVolume } from "@/lib/embalses";
 import { useReservoirHistory, useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
@@ -66,7 +66,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
       <p className="mt-2 text-[17px] text-muted">
         Cuenca:{" "}
         <Link
-          to={`/embalses?cuenca=${encodeURIComponent(r.basin)}`}
+          to={basinPath(r.basin)}
           className="font-heading text-lg font-medium italic text-water-line underline decoration-1 underline-offset-3"
         >
           {r.basin}

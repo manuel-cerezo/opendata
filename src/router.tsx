@@ -10,6 +10,7 @@ import { lazyWithReload } from "@/lib/lazyWithReload";
 const HomePage = lazyWithReload(() => import("@/pages/HomePage"));
 const EmbalsesPage = lazyWithReload(() => import("@/pages/EmbalsesPage"));
 const EmbalsePage = lazyWithReload(() => import("@/pages/EmbalsePage"));
+const CuencaPage = lazyWithReload(() => import("@/pages/CuencaPage"));
 const TeletextoPage = lazyWithReload(() => import("@/pages/TeletextoPage"));
 const EleccionesPage = lazyWithReload(() => import("@/pages/EleccionesPage"));
 const CatalogoPage = lazyWithReload(() => import("@/pages/CatalogoPage"));
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: page(<HomePage />) },
       { path: "embalses", element: page(<EmbalsesPage />) },
+      { path: "embalses/cuenca/:slug", element: page(<CuencaPage />) },
       { path: "embalses/:slug", element: page(<EmbalsePage />) },
       { path: "elecciones", element: page(<EleccionesPage />) },
       { path: "catalogo", element: page(<CatalogoPage />) },
