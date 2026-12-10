@@ -3,10 +3,11 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Spinner, ErrorState } from "@/components/ui/States";
-import { useIneIndicator } from "@/lib/queries";
+import { useIneSeries } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import { formatNumber } from "@/lib/format";
-import { formatPeriod, type InePoint } from "@/lib/api/ine";
+import type { InePoint } from "@/lib/api/ine";
+import { formatEuroPeriod } from "@/lib/api/eurostat";
 import { INE_THEMES, indicatorsByTheme, type IneIndicator } from "@/constants/ineIndicators";
 
 const IneChart = lazy(() => import("@/components/charts/IneChart"));
@@ -24,17 +25,19 @@ function formatValue(value: number, indicator: IneIndicator): string {
   return formatNumber(Math.round(scaled));
 }
 
-function lastPoint(points: InePoint[]): InePoint | null {
+/** Most recent observation with a value (the first series is the headline one). */
+function latestPoint(points: InePoint[] = []) {
   for (let i = points.length - 1; i >= 0; i--) {
-    if (points[i].value != null) return points[i];
+    const [period, value] = points[i];
+    if (value != null) return { period, value };
   }
   return null;
 }
 
 function IndicatorCard({ indicator }: { indicator: IneIndicator }) {
-  const { data, isLoading, isError, error, refetch } = useIneIndicator(indicator);
+  const { data, isLoading, isError, error, refetch } = useIneSeries();
 
-  const latest = useMemo(() => (data?.[0] ? lastPoint(data[0].points) : null), [data]);
+  const latest = useMemo(() => latestPoint(data?.[indicator.series[0].cod]), [data, indicator]);
 
   return (
     <Card>
@@ -42,12 +45,15 @@ function IndicatorCard({ indicator }: { indicator: IneIndicator }) {
         title={indicator.title}
         subtitle={indicator.description}
         action={
-          latest?.value != null ? (
+          latest ? (
             <div className="shrink-0 text-right">
               <p className="font-heading text-2xl leading-none text-accent">
                 {formatValue(latest.value, indicator)}
               </p>
-              <p className="mt-1 text-xs text-muted">{formatPeriod(latest.date, indicator.period)}</p>
+              <p className="mt-1 text-xs text-muted">
+                {indicator.series.length > 1 && `${indicator.series[0].label}, `}
+                {formatEuroPeriod(latest.period)}
+              </p>
             </div>
           ) : undefined
         }
@@ -76,7 +82,7 @@ export default function IndicadoresPage() {
     <div>
       <PageHeader
         title="Indicadores"
-        description="Principales indicadores estadísticos de España (economía, empleo, demografía y vivienda) en series temporales, obtenidos en directo de la API del INE."
+        description="Principales indicadores estadísticos de España (economía, empleo, demografía y vivienda) en series temporales del INE."
       >
         <div className="flex flex-wrap items-center gap-3">
           <Badge tone="accent">Fuente: INE</Badge>
@@ -120,8 +126,8 @@ export default function IndicadoresPage() {
       </div>
 
       <p className="mt-10 text-xs text-muted">
-        Series obtenidas en directo desde la API Tempus3 del INE. Los valores se cachean localmente
-        para acelerar visitas posteriores.
+        Series de la API del INE, que se comprueban cada día laborable. El último dato puede ser un
+        avance y revisarse más adelante.
       </p>
     </div>
   );

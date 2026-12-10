@@ -1,0 +1,38 @@
+name: Actualizar indicadores
+
+# El INE publica a las 9:00 (hora peninsular) de los días laborables: se mira
+# después y al mediodía, y solo hay commit (y despliegue) si algún dato ha
+# cambiado. Horas en UTC.
+on:
+  schedule:
+    - cron: "23 7,8,11 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los embalses: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/actualizar-indicadores.mjs
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/indicadores.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: indicadores del INE del $(date +%F)"
+          git push origin HEAD:main

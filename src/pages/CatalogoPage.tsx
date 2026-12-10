@@ -56,7 +56,7 @@ export default function CatalogoPage() {
     <div>
       <PageHeader
         title="Catálogo"
-        description="El catálogo de datos.gob.es, los indicadores del INE y la comparativa con Europa, en directo desde sus API."
+        description="El catálogo de datos.gob.es, los indicadores del INE y la comparativa con Europa."
       />
 
       <section className="mb-12">

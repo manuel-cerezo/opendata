@@ -11,8 +11,9 @@ on:
 permissions:
   contents: write
 
+# Mismo grupo que los indicadores: así nunca suben a main a la vez.
 concurrency:
-  group: embalses
+  group: datos
   cancel-in-progress: false
 
 jobs:

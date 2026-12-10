@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import EChart from "./EChart";
 import { chartTheme, timeSeriesOption, type TimeSeries } from "./options";
 import { useTheme } from "@/lib/useTheme";
-import { formatPeriod, type IneSerie } from "@/lib/api/ine";
+import type { IneSeries } from "@/lib/api/ine";
+import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { IneIndicator } from "@/constants/ineIndicators";
 
 /**
@@ -14,38 +15,35 @@ export default function IneChart({
   data,
 }: {
   indicator: IneIndicator;
-  data: IneSerie[];
+  data: IneSeries;
 }) {
   const { theme } = useTheme();
 
   const option = useMemo(() => {
     const t = chartTheme(theme === "dark");
-    const longest = data.reduce(
-      (best, s) => (s.points.length > best.points.length ? s : best),
-      data[0] ?? { points: [] as IneSerie["points"] },
-    );
-    const categories = longest.points.map((p) => formatPeriod(p.date, indicator.period));
+    const bySeries = indicator.series.map(({ cod }) => data[cod] ?? []);
+    const longest = bySeries.reduce((best, s) => (s.length > best.length ? s : best), []);
+    const periods = longest.map(([period]) => period);
 
     const scale = indicator.scale ?? 1;
-    const series: TimeSeries[] = data.map((serie, i) => {
-      const byLabel = new Map(
-        serie.points.map((p) => [formatPeriod(p.date, indicator.period), p.value]),
-      );
+    const series: TimeSeries[] = indicator.series.map((ref, i) => {
+      const byPeriod = new Map(bySeries[i]);
       return {
-        name: indicator.series[i]?.label ?? serie.name,
-        color: indicator.series[i]?.color ?? t.accent,
-        values: categories.map((c) => {
-          const v = byLabel.get(c);
-          return v == null ? null : v * scale;
+        name: ref.label,
+        color: ref.color,
+        values: periods.map((period) => {
+          const value = byPeriod.get(period);
+          return value == null ? null : value * scale;
         }),
       };
     });
 
-    return timeSeriesOption(categories, series, t, {
+    return timeSeriesOption(periods.map(formatEuroPeriod), series, t, {
       // Only percentages get a unit suffix; counts stay clean.
       unit: indicator.unit === "%" ? "%" : "",
       decimals: indicator.decimals,
       area: indicator.kind === "area",
+      smooth: false,
     });
   }, [data, indicator, theme]);
 

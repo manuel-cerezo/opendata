@@ -38,7 +38,7 @@ createRoot(document.getElementById("root")!).render(
         maxAge: ONE_DAY,
         // Bump this string to invalidate all persisted caches after a deploy
         // that changes data shapes.
-        buster: "v1",
+        buster: "v2",
         dehydrateOptions: {
           // ~2,000 points per reservoir would fill localStorage after a few visits.
           shouldDehydrateQuery: (query) =>

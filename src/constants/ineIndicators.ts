@@ -1,5 +1,3 @@
-import type { PeriodKind } from "@/lib/api/ine";
-
 export type IneTheme = "economia" | "empleo" | "demografia" | "vivienda";
 
 export interface IneThemeMeta {
@@ -28,7 +26,6 @@ export interface IneIndicator {
   /** Suffix shown after the value (e.g. `%`). Empty for plain counts. */
   unit: string;
   decimals: number;
-  period: PeriodKind;
   /** Number of most recent observations to request. */
   nult: number;
   kind: "area" | "line";
@@ -45,8 +42,8 @@ const TEAL = "#2f7d8f";
 const RUST = "#c0524b";
 
 /**
- * Curated headline indicators. All series codes were validated against the
- * INE Tempus3 API (DATOS_SERIE).
+ * Curated headline indicators. scripts/actualizar-indicadores.mjs downloads
+ * their series, so run it after adding one.
  */
 export const INE_INDICATORS: IneIndicator[] = [
   {
@@ -56,7 +53,6 @@ export const INE_INDICATORS: IneIndicator[] = [
     description: "Variación anual del Índice de Precios de Consumo, índice general nacional.",
     unit: "%",
     decimals: 1,
-    period: "month",
     nult: 72,
     kind: "area",
     series: [{ cod: "IPC290750", label: "Variación anual", color: GREEN }],
@@ -70,7 +66,6 @@ export const INE_INDICATORS: IneIndicator[] = [
       "Producto interior bruto a precios de mercado, índice de volumen encadenado, variación interanual.",
     unit: "%",
     decimals: 1,
-    period: "quarter",
     nult: 48,
     kind: "area",
     series: [{ cod: "CNTR6723", label: "PIB", color: GREEN }],
@@ -83,7 +78,6 @@ export const INE_INDICATORS: IneIndicator[] = [
     description: "Porcentaje de población activa en situación de paro (EPA), por grupo de edad.",
     unit: "%",
     decimals: 2,
-    period: "quarter",
     nult: 48,
     kind: "line",
     series: [
@@ -101,7 +95,6 @@ export const INE_INDICATORS: IneIndicator[] = [
     description: "Población ocupada y activa según la EPA (personas).",
     unit: "personas",
     decimals: 0,
-    period: "quarter",
     nult: 48,
     kind: "line",
     scale: 1000, // the EPA reports these series in thousands
@@ -118,7 +111,6 @@ export const INE_INDICATORS: IneIndicator[] = [
     description: "Población residente en España (Estadística Continua de Población).",
     unit: "personas",
     decimals: 0,
-    period: "quarter",
     nult: 28,
     kind: "area",
     series: [{ cod: "ECP320", label: "Total", color: GREEN }],
@@ -131,7 +123,6 @@ export const INE_INDICATORS: IneIndicator[] = [
     description: "Evolución de la población residente desagregada por sexo.",
     unit: "personas",
     decimals: 0,
-    period: "quarter",
     nult: 28,
     kind: "line",
     series: [
@@ -147,10 +138,9 @@ export const INE_INDICATORS: IneIndicator[] = [
     description: "Índice de Precios de Vivienda, índice general nacional, variación anual.",
     unit: "%",
     decimals: 1,
-    period: "quarter",
     nult: 48,
     kind: "area",
-    series: [{ cod: "IPV948", label: "Variación anual", color: GREEN }],
+    series: [{ cod: "IPV1376", label: "Variación anual", color: GREEN }],
     source: "INE · Índice de Precios de Vivienda",
   },
   {
@@ -160,7 +150,6 @@ export const INE_INDICATORS: IneIndicator[] = [
     description: "Número de fincas urbanas (viviendas) transmitidas al año en España.",
     unit: "transmisiones",
     decimals: 0,
-    period: "year",
     nult: 16,
     kind: "area",
     series: [{ cod: "ETDP2201", label: "Viviendas", color: GREEN }],

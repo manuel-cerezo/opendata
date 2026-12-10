@@ -5,7 +5,6 @@ import { resolvePublisherNames } from "./api/organisms";
 import { getIneSeries } from "./api/ine";
 import { getEurostatSeries } from "./api/eurostat";
 import { getReservoirHistory, getReservoirs } from "./api/embalses";
-import type { IneIndicator } from "@/constants/ineIndicators";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -17,7 +16,7 @@ export const queryKeys = {
   datasets: (q: DatasetQuery) => ["datasets", q] as const,
   dataset: (id: string) => ["dataset", id] as const,
   publisherNames: (codes: string[]) => ["publisherNames", codes] as const,
-  ineIndicator: (id: string, nult: number) => ["ine", id, nult] as const,
+  ineSeries: () => ["ine"] as const,
   euroIndicator: (id: string) => ["euro", id] as const,
   reservoirs: () => ["reservoirs"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
@@ -67,17 +66,12 @@ export function usePublisherNames(codes: string[]) {
   });
 }
 
-/** Fetch all the series of an INE indicator (official statistics update slowly). */
-export function useIneIndicator(indicator: IneIndicator) {
+/** Every curated INE series (static file refreshed by CI). */
+export function useIneSeries() {
   return useQuery({
-    queryKey: queryKeys.ineIndicator(indicator.id, indicator.nult),
-    queryFn: ({ signal }) =>
-      getIneSeries(
-        indicator.series.map((s) => s.cod),
-        indicator.nult,
-        signal,
-      ),
-    staleTime: ONE_DAY,
+    queryKey: queryKeys.ineSeries(),
+    queryFn: ({ signal }) => getIneSeries(signal),
+    staleTime: THIRTY_MINUTES,
   });
 }
 

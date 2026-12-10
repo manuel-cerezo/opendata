@@ -17,7 +17,7 @@ interactivas en [Apache ECharts](https://echarts.apache.org/). El diseño
 
 ## Datos
 
-Todos los datos provienen en directo de la API pública
+El catálogo se consulta en directo en la API pública
 [`datos.gob.es/apidata`](https://datos.gob.es/es/accessible-apidata) (linked-data-api,
 DCAT). La API expone CORS (`Access-Control-Allow-Origin: *`), por lo que la SPA
 consulta directamente sin necesidad de un proxy.
@@ -38,6 +38,14 @@ fuente y la fecha (lo hace `src/components/embalses/Source.tsx`).
 - **Histórico de cada embalse:** el navegador lo pide en directo al servicio
   ArcGIS del Ministerio. Es el que usa su panel público, sin documentación ni
   garantía de continuidad.
+
+### Indicadores del INE
+
+La API del INE no envía cabeceras CORS, así que el navegador no puede leerla.
+`npm run indicadores` descarga las series de `src/constants/ineIndicators.ts` en
+`public/data/indicadores.json`, y `.github/workflows/indicadores.yml` lo ejecuta
+tres veces cada día laborable. Para añadir un indicador basta con declararlo en
+ese archivo y volver a ejecutar el script.
 
 ## Páginas
 
