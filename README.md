@@ -69,6 +69,13 @@ ese archivo y volver a ejecutar el script.
 | `/datos-gob-es` | Análisis del catálogo: sectores, formatos y organismos |
 | `/europa` | España frente a la UE, con datos de Eurostat |
 
+## Estadísticas
+
+Las visitas se miden con PostHog (`src/lib/analytics.ts`), sin cookies ni nada
+guardado en el navegador, y solo en el dominio de producción. El token de
+`.env.production` es público. Además de las páginas vistas hay dos eventos:
+`map_place_selected` y `map_layer_changed`.
+
 ## Rendimiento
 
 - Code-splitting por ruta (`React.lazy`) y chunks separados para `echarts` y `vendor`.

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CanaryInset, MapBase } from "@/components/map/MapBase";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
 import { PROVINCES } from "@/constants/provinces";
+import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
 import { compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
@@ -47,7 +48,13 @@ export default function HomePage() {
   // A reservoir, a basin or a province, depending on the layer.
   const [selected, setSelected] = useState<string | null>(null);
 
+  function select(id: string | null) {
+    setSelected(id);
+    if (id) track("map_place_selected", { layer, place: id });
+  }
+
   function show(next: Layer) {
+    track("map_layer_changed", { layer: next });
     setSelected(null);
     setParams(next === "agua" ? {} : { capa: next }, { replace: true, preventScrollReset: true });
   }
@@ -55,7 +62,7 @@ export default function HomePage() {
   const Current = layer === "agua" ? WaterLayer : UnemploymentLayer;
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-sea md:block">
-      <Current selected={selected} onSelect={setSelected} />
+      <Current selected={selected} onSelect={select} />
       <div className="grid grid-cols-2 gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:grid-cols-1 md:p-0" role="group" aria-label="Capa del mapa">
         {Object.entries(LAYERS).map(([key, label]) => (
           <button

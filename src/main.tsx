@@ -6,6 +6,7 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { router } from "./router";
 import { RESERVOIR_HISTORY } from "./lib/queries";
+import { startAnalytics } from "./lib/analytics";
 import "./index.css";
 
 const ONE_DAY = 1000 * 60 * 60 * 24;
@@ -28,6 +29,8 @@ const persister = createSyncStoragePersister({
   storage: window.localStorage,
   key: "opendata-query-cache",
 });
+
+startAnalytics();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
