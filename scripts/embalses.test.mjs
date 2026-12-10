@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { buildSnapshot, findProblem, readableName, sameWeekYearsAgo, slugify } from "./embalses.mjs";
+
+const YEARS = Array.from({ length: 10 }, (_, i) => `${2025 - i}-12-08`);
+const row = (id, nombre, agua, total = 100) => ({
+  EMBALSE_ID: id,
+  embalse_nombre: nombre,
+  ambito_nombre: "Miño - Sil",
+  agua_actual: agua,
+  agua_total: total,
+});
+const compare = { date: "2026-12-08", previous: "2026-12-01", years: YEARS };
+
+describe("nombres", () => {
+  it("devuelve el artículo a su sitio", () => {
+    expect(readableName("Atazar, El")).toBe("El Atazar");
+    expect(readableName("Alsa - Mediajo")).toBe("Alsa - Mediajo");
+  });
+  it("quita acentos y signos del slug", () => {
+    expect(slugify("Agrio (Aznalcóllar)")).toBe("agrio-aznalcollar");
+  });
+});
+
+describe("sameWeekYearsAgo", () => {
+  it("elige el boletín más próximo", () => {
+    expect(sameWeekYearsAgo(["2025-12-02", "2025-12-09"], "2026-12-08", 1)).toBe("2025-12-09");
+  });
+  it("devuelve null si falta esa semana", () => {
+    expect(sameWeekYearsAgo(["2025-10-07"], "2026-12-08", 1)).toBeNull();
+  });
+});
+
+describe("buildSnapshot", () => {
+  const history = [
+    { id: 1, date: "2026-12-01", water: 50 },
+    ...YEARS.map((date, i) => ({ id: 1, date, water: 10 + i })),
+    { id: 2, date: "2025-12-08", water: 5 },
+  ];
+  const snapshot = buildSnapshot([row(1, "Uno", 40), row(2, "Dos", 20)], history, compare);
+
+  it("compara con la semana, el año anterior y la media de diez años", () => {
+    expect(snapshot.reservoirs[0]).toMatchObject({
+      basin: "Miño-Sil", weekChange: -10, yearAgo: 10, tenYearMean: 14.5,
+    });
+  });
+  it("no inventa una media cuando faltan años", () => {
+    expect(snapshot.reservoirs[1]).toMatchObject({ weekChange: null, yearAgo: 5, tenYearMean: null });
+  });
+  it("suma los totales", () => {
+    expect(snapshot.totals).toMatchObject({ water: 60, capacity: 200, yearAgo: 15 });
+  });
+  it("distingue los nombres repetidos con el id", () => {
+    const { reservoirs } = buildSnapshot([row(1, "Baños", 1), row(2, "Baños", 1)], [], compare);
+    expect(reservoirs.map((r) => r.slug)).toEqual(["banos-1", "banos-2"]);
+  });
+  it("no confunde una semana sin datos con cero agua", () => {
+    const { totals } = buildSnapshot([row(1, "Uno", 40)], [], compare);
+    expect(totals).toMatchObject({ weekChange: null, yearAgo: null, tenYearMean: null });
+  });
+});
+
+describe("findProblem", () => {
+  const good = () =>
+    buildSnapshot(Array.from({ length: 375 }, (_, i) => row(i, `Embalse ${i}`, 50)), [], compare);
+
+  it("acepta un boletín normal", () => {
+    expect(findProblem(good(), null)).toBeNull();
+  });
+  it("rechaza un boletín incompleto, vacío de datos o antiguo", () => {
+    const few = good();
+    few.reservoirs = few.reservoirs.slice(0, 100);
+    expect(findProblem(few, null)).toMatch(/100 embalses/);
+
+    const broken = good();
+    broken.reservoirs[0].water = null;
+    expect(findProblem(broken, null)).toMatch(/no válidos/);
+
+    expect(findProblem(good(), { date: "2026-12-15" })).toMatch(/anterior/);
+  });
+});

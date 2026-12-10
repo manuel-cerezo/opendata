@@ -1,10 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, defaultShouldDehydrateQuery } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { router } from "./router";
+import { RESERVOIR_HISTORY } from "./lib/queries";
 import "./index.css";
 
 const ONE_DAY = 1000 * 60 * 60 * 24;
@@ -38,6 +39,11 @@ createRoot(document.getElementById("root")!).render(
         // Bump this string to invalidate all persisted caches after a deploy
         // that changes data shapes.
         buster: "v1",
+        dehydrateOptions: {
+          // ~2,000 points per reservoir would fill localStorage after a few visits.
+          shouldDehydrateQuery: (query) =>
+            defaultShouldDehydrateQuery(query) && query.queryKey[0] !== RESERVOIR_HISTORY,
+        },
       }}
     >
       <RouterProvider router={router} />

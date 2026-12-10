@@ -1,0 +1,82 @@
+// Descarga el último boletín hidrológico del MITECO y escribe public/data/embalses.json.
+// Uso: npm run embalses   (Node 22, sin dependencias)
+import { readFile, writeFile } from "node:fs/promises";
+import { buildSnapshot, findProblem, sameWeekYearsAgo, serialize } from "./embalses.mjs";
+
+const SERVICES = "https://services-eu1.arcgis.com/RvnYk1PBUJ9rrAuT/arcgis/rest/services";
+const OUTPUT = new URL("../public/data/embalses.json", import.meta.url);
+const PAGE = 2000;
+
+const isoDate = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+async function query(service, params) {
+  const rows = [];
+  for (;;) {
+    const url = new URL(`${SERVICES}/${service}/FeatureServer/0/query`);
+    url.search = new URLSearchParams({
+      where: "1=1",
+      returnGeometry: "false",
+      f: "json",
+      resultOffset: String(rows.length),
+      resultRecordCount: String(PAGE),
+      ...params,
+    });
+    const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) throw new Error(`${service}: HTTP ${res.status}`);
+    const body = await res.json();
+    // ArcGIS devuelve los errores con un 200.
+    if (body.error) throw new Error(`${service}: ${body.error.message}`);
+    rows.push(...body.features.map((f) => f.attributes));
+    if (!body.exceededTransferLimit || body.features.length === 0) return rows;
+  }
+}
+
+const current = await query("Embalses_Mapa", { outFields: "*", orderByFields: "OBJECTID_12" });
+const dates = [...new Set(current.map((r) => isoDate(r.fecha)))];
+if (dates.length !== 1) throw new Error(`Embalses_Mapa mezcla fechas: ${dates.join(", ")}`);
+const [date] = dates;
+
+const since = `${Number(date.slice(0, 4)) - 11}-01-01`;
+const available = (
+  await query("Embalses_Total", {
+    where: `fecha >= DATE '${since}'`,
+    groupByFieldsForStatistics: "fecha",
+    outStatistics: JSON.stringify([
+      { statisticType: "count", onStatisticField: "EMBALSE_ID", outStatisticFieldName: "n" },
+    ]),
+    orderByFields: "fecha",
+  })
+).map((r) => isoDate(r.fecha));
+
+// El Ministerio actualiza los dos servicios con unos minutos de diferencia.
+if (!available.includes(date)) {
+  console.log(`El histórico aún no incluye el ${date}. Se reintentará en la próxima ejecución.`);
+  process.exit(0);
+}
+
+const compare = {
+  date,
+  previous: available.filter((d) => d < date).at(-1) ?? null,
+  years: Array.from({ length: 10 }, (_, i) => sameWeekYearsAgo(available, date, i + 1)),
+};
+const wanted = [compare.previous, ...compare.years].filter(Boolean);
+const history = (
+  await query("Embalses_Total", {
+    where: wanted.map((d) => `fecha = DATE '${d}'`).join(" OR "),
+    outFields: "EMBALSE_ID,fecha,agua_actual",
+    orderByFields: "fecha,EMBALSE_ID",
+  })
+).map((r) => ({ id: r.EMBALSE_ID, date: isoDate(r.fecha), water: r.agua_actual }));
+
+const previousText = await readFile(OUTPUT, "utf8").catch(() => null);
+const snapshot = buildSnapshot(current, history, compare);
+const problem = findProblem(snapshot, previousText && JSON.parse(previousText));
+if (problem) throw new Error(`No se publica el boletín del ${date}: ${problem}.`);
+
+const text = serialize(snapshot);
+if (text === previousText) {
+  console.log(`Sin cambios: el último boletín sigue siendo el del ${date}.`);
+} else {
+  await writeFile(OUTPUT, text);
+  console.log(`Boletín del ${date}: ${snapshot.reservoirs.length} embalses, ${snapshot.totals.water} hm³.`);
+}

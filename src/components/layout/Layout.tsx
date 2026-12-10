@@ -12,11 +12,7 @@ export function Layout() {
         <footer className="border-t border-border px-5 py-6 md:px-10">
           <div className="mx-auto flex max-w-4xl flex-col items-start justify-between gap-2 text-xs text-muted sm:flex-row sm:items-center">
             <p>
-              Datos abiertos vía{" "}
-              <a href="https://datos.gob.es/es/" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-accent hover:underline">
-                datos.gob.es
-              </a>{" "}
-              · Visualizaciones con{" "}
+              Datos de datos.gob.es, INE, Eurostat y MITECO. Visualizaciones con{" "}
               <a href="https://echarts.apache.org/" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-accent hover:underline">
                 Apache ECharts
               </a>

@@ -1,0 +1,38 @@
+name: Actualizar embalses
+
+# El MITECO publica el boletín los martes a mediodía, pero los festivos lo
+# retrasan y la API puede ir un día por detrás: se mira varias veces de martes a
+# viernes y solo hay commit (y despliegue) si el dato ha cambiado. Horas en UTC.
+on:
+  schedule:
+    - cron: "17 8-18/2 * * 2-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: embalses
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/actualizar-embalses.mjs
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/embalses.json
+          git diff --cached --quiet && exit 0
+          fecha=$(node -p "require('./public/data/embalses.json').date")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: boletín de embalses del $fecha"
+          git push origin HEAD:main

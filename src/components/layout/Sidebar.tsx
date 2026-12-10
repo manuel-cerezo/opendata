@@ -4,6 +4,13 @@ import { RefreshButton } from "./RefreshButton";
 
 const NAV = [
   { to: "/", label: "Inicio", end: true },
+  { to: "/embalses", label: "Embalses" },
+  { to: "/elecciones", label: "Elecciones" },
+  { to: "/catalogo", label: "Catálogo" },
+];
+
+/** Pages inside the catalogue section. */
+const CATALOG_NAV = [
   { to: "/datos-gob-es", label: "datos.gob.es" },
   { to: "/indicadores", label: "Indicadores" },
   { to: "/europa", label: "Europa" },
@@ -12,7 +19,7 @@ const NAV = [
 
 function navClass({ isActive }: { isActive: boolean }) {
   return [
-    "block rounded-lg px-3 py-2 text-sm transition-colors",
+    "block whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors",
     isActive
       ? "bg-accent/10 font-medium text-accent"
       : "text-muted hover:bg-bg hover:text-fg",
@@ -42,11 +49,18 @@ export function Sidebar() {
             {item.label}
           </NavLink>
         ))}
+        <div className="ml-3 flex flex-col gap-1 border-l border-border pl-2">
+          {CATALOG_NAV.map((item) => (
+            <NavLink key={item.to} to={item.to} className={navClass}>
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
       </nav>
 
       {/* Mobile horizontal nav */}
       <nav className="flex gap-1 overflow-x-auto border-b border-border px-2 py-2 md:hidden" aria-label="Principal móvil">
-        {NAV.map((item) => (
+        {[...NAV, ...CATALOG_NAV.map((item) => ({ ...item, end: false }))].map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
             {item.label}
           </NavLink>
@@ -60,7 +74,7 @@ export function Sidebar() {
           rel="noreferrer"
           className="text-xs text-muted underline-offset-2 hover:text-accent hover:underline"
         >
-          datos.gob.es · INE
+          datos.gob.es
         </a>
         <div className="flex items-center gap-2">
           <RefreshButton />

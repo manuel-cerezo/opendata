@@ -4,8 +4,12 @@ import { computeStats } from "./api/aggregations";
 import { resolvePublisherNames } from "./api/organisms";
 import { getIneSeries } from "./api/ine";
 import { getEurostatSeries } from "./api/eurostat";
+import { getReservoirHistory, getReservoirs } from "./api/embalses";
 import type { IneIndicator } from "@/constants/ineIndicators";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
+
+/** Key prefix of the long series that are not worth persisting (see main.tsx). */
+export const RESERVOIR_HISTORY = "reservoir-history";
 
 /** Centralised query keys for cache consistency. */
 export const queryKeys = {
@@ -15,6 +19,8 @@ export const queryKeys = {
   publisherNames: (codes: string[]) => ["publisherNames", codes] as const,
   ineIndicator: (id: string, nult: number) => ["ine", id, nult] as const,
   euroIndicator: (id: string) => ["euro", id] as const,
+  reservoirs: () => ["reservoirs"] as const,
+  reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
 };
 
 const THIRTY_MINUTES = 1000 * 60 * 30;
@@ -90,6 +96,24 @@ export function useEuroIndicator(indicator: EuroIndicator) {
           ),
         ),
       ),
+    staleTime: ONE_DAY,
+  });
+}
+
+/** Latest weekly bulletin for every reservoir (static file refreshed by CI). */
+export function useReservoirs() {
+  return useQuery({
+    queryKey: queryKeys.reservoirs(),
+    queryFn: ({ signal }) => getReservoirs(signal),
+    staleTime: THIRTY_MINUTES,
+  });
+}
+
+/** Weekly series of one reservoir since 1988, straight from the MITECO service. */
+export function useReservoirHistory(id: number) {
+  return useQuery({
+    queryKey: queryKeys.reservoirHistory(id),
+    queryFn: ({ signal }) => getReservoirHistory(id, signal),
     staleTime: ONE_DAY,
   });
 }

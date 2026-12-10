@@ -11,7 +11,7 @@ export const RESOURCES: Resource[] = [
     name: "datos.gob.es",
     url: "https://datos.gob.es/es/",
     description:
-      "Portal de datos abiertos del Gobierno de España. Federa más de 90.000 conjuntos de datos de administraciones públicas. Es la fuente de esta aplicación.",
+      "Portal de datos abiertos del Gobierno de España. Federa más de 90.000 conjuntos de datos de administraciones públicas. Es la fuente del catálogo.",
     category: "España",
   },
   {

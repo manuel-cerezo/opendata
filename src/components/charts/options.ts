@@ -196,9 +196,21 @@ export function timeSeriesOption(
   categories: string[],
   series: TimeSeries[],
   t: ChartTheme,
-  opts: { unit?: string; decimals?: number; area?: boolean } = {},
+  opts: {
+    unit?: string;
+    decimals?: number;
+    area?: boolean;
+    /** Start the y axis at zero instead of fitting it to the data. */
+    fromZero?: boolean;
+    /** Where the zoom window starts, as a percentage of the series. */
+    zoomStart?: number;
+    /** Shortens a category for the axis (the tooltip keeps it whole). */
+    axisLabel?: (category: string) => string;
+    /** Smooth the line (off for measurements, so no values are invented). */
+    smooth?: boolean;
+  } = {},
 ): EChartsCoreOption {
-  const { unit = "", decimals = 1, area = false } = opts;
+  const { unit = "", decimals = 1, area = false, fromZero = false, zoomStart = 60, smooth = true, axisLabel } = opts;
   const nf = new Intl.NumberFormat("es-ES", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
@@ -219,10 +231,10 @@ export function timeSeriesOption(
     },
     dataZoom: showZoom
       ? [
-          { type: "inside", start: 60, end: 100 },
+          { type: "inside", start: zoomStart, end: 100 },
           {
             type: "slider",
-            start: 60,
+            start: zoomStart,
             end: 100,
             height: 18,
             bottom: 8,
@@ -237,12 +249,16 @@ export function timeSeriesOption(
       type: "category",
       boundaryGap: false,
       data: categories,
-      axisLabel: { color: t.text, fontFamily: FONT },
+      axisLabel: {
+        color: t.text,
+        fontFamily: FONT,
+        ...(axisLabel ? { formatter: axisLabel, hideOverlap: true } : {}),
+      },
       axisLine: { lineStyle: { color: t.axis } },
     },
     yAxis: {
       type: "value",
-      scale: true,
+      scale: !fromZero,
       axisLabel: {
         color: t.text,
         fontFamily: FONT,
@@ -253,7 +269,7 @@ export function timeSeriesOption(
     series: series.map((s) => ({
       name: s.name,
       type: "line",
-      smooth: true,
+      smooth,
       showSymbol: false,
       connectNulls: true,
       data: s.values,

@@ -1,7 +1,8 @@
-# OpenData · Explorador de datos.gob.es
+# OpenData · Datos abiertos de España
 
-Aplicación web que explora el catálogo de datos abiertos de
-[datos.gob.es](https://datos.gob.es/es/) y lo presenta con visualizaciones
+Aplicación web con tres secciones: el estado de los **embalses**, las fuentes de
+las **elecciones** y un explorador del **catálogo** de
+[datos.gob.es](https://datos.gob.es/es/), el INE y Eurostat, con visualizaciones
 interactivas en [Apache ECharts](https://echarts.apache.org/). El diseño
 (tipografías, paleta y estilo) replica el de [manuelcerezo.com](https://manuelcerezo.com).
 
@@ -25,11 +26,28 @@ El panel calcula sus métricas sobre una **muestra** reciente del catálogo
 (varias páginas obtenidas en paralelo) para mantener acotado el coste de red;
 reflejan tendencias, no el total exacto del catálogo (~90.000 conjuntos).
 
+### Embalses
+
+Los datos son del boletín hidrológico semanal del MITECO, que pide citar la
+fuente y la fecha (lo hace `src/components/embalses/Source.tsx`).
+
+- **Último boletín:** `public/data/embalses.json`, que genera `npm run embalses`.
+  El flujo `.github/workflows/embalses.yml` lo ejecuta varias veces de martes a
+  viernes y hace commit en `main` solo si el dato cambia. El script no publica
+  boletines incompletos o inverosímiles: en ese caso falla y se conserva el anterior.
+- **Histórico de cada embalse:** el navegador lo pide en directo al servicio
+  ArcGIS del Ministerio. Es el que usa su panel público, sin documentación ni
+  garantía de continuidad.
+
 ## Páginas
 
 | Ruta | Descripción |
 | --- | --- |
-| `/` | Inicio: introducción y lista de recursos útiles de datos abiertos |
+| `/` | Inicio: las tres secciones |
+| `/embalses` | Agua embalsada por cuenca y embalse |
+| `/embalses/:slug` | Ficha de un embalse, con su nivel y su histórico |
+| `/elecciones` | Enlaces a las fuentes de los datos electorales |
+| `/catalogo` | Explorador de datos abiertos y lista de recursos útiles |
 | `/panel` | Panel con métricas y gráficos del catálogo |
 | `/datasets` | Explorador con búsqueda por título y filtros por sector/formato |
 | `/datasets/:id` | Ficha de un conjunto con sus distribuciones |

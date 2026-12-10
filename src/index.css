@@ -23,6 +23,9 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  /* Reservoirs: water vs. exposed dry ground. */
+  --color-water: var(--water);
+  --color-dry: var(--dry);
 }
 
 :root {
@@ -33,6 +36,8 @@
   --border: #e4e4e4;
   --accent: #264d37;
   --accent-soft: #e3b04b;
+  --water: #086593;
+  --dry: #d9b98c;
   color-scheme: light;
 }
 
@@ -44,6 +49,8 @@
   --border: #2c2c2c;
   --accent: #6bbf8e;
   --accent-soft: #e3b04b;
+  --water: #1f7db1;
+  --dry: #75603f;
   color-scheme: dark;
 }
 
@@ -74,8 +81,11 @@ h4 {
   letter-spacing: -0.01em;
 }
 
-a {
-  color: inherit;
+/* In the base layer so that text-* utilities can override it. */
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 
 /* Custom scrollbar that matches the muted palette. */

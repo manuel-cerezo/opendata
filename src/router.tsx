@@ -8,6 +8,10 @@ import { lazyWithReload } from "@/lib/lazyWithReload";
 // Route-level code splitting keeps each page (and its data deps) in its own
 // chunk. lazyWithReload recovers from stale chunks after a new deploy.
 const HomePage = lazyWithReload(() => import("@/pages/HomePage"));
+const EmbalsesPage = lazyWithReload(() => import("@/pages/EmbalsesPage"));
+const EmbalsePage = lazyWithReload(() => import("@/pages/EmbalsePage"));
+const EleccionesPage = lazyWithReload(() => import("@/pages/EleccionesPage"));
+const CatalogoPage = lazyWithReload(() => import("@/pages/CatalogoPage"));
 const DataGobPage = lazyWithReload(() => import("@/pages/DataGobPage"));
 const IndicadoresPage = lazyWithReload(() => import("@/pages/IndicadoresPage"));
 const EuropaPage = lazyWithReload(() => import("@/pages/EuropaPage"));
@@ -25,6 +29,10 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, element: page(<HomePage />) },
+      { path: "embalses", element: page(<EmbalsesPage />) },
+      { path: "embalses/:slug", element: page(<EmbalsePage />) },
+      { path: "elecciones", element: page(<EleccionesPage />) },
+      { path: "catalogo", element: page(<CatalogoPage />) },
       { path: "datos-gob-es", element: page(<DataGobPage />) },
       { path: "indicadores", element: page(<IndicadoresPage />) },
       { path: "europa", element: page(<EuropaPage />) },
