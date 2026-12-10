@@ -15,6 +15,8 @@ async function load(token: string): Promise<PostHog> {
     person_profiles: "never",
     disable_session_recording: true,
     disable_surveys: true,
+    // No remote settings: fewer requests, and clicks don't depend on them loading.
+    advanced_disable_flags: true,
   });
   return posthog;
 }
