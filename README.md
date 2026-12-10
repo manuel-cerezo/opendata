@@ -40,7 +40,7 @@ fuente y la fecha (lo hace `src/components/embalses/Source.tsx`).
 
 ### Mapa
 
-Las provincias y los países vecinos están en `src/data/spainMap.json`, que genera
+Las provincias, las cuencas y los países vecinos están en `src/data/spainMap.json`, que genera
 `npm run mapa`. Solo hay que repetirlo para cambiar el tamaño o el detalle del
 mapa. `src/lib/spainMap.ts` sitúa encima cada embalse por sus coordenadas.
 

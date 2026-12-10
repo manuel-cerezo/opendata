@@ -1,10 +1,15 @@
 // Genera src/data/spainMap.json, el mapa de fondo de la web. Solo hay que
 // volver a ejecutarlo para cambiar el encuadre o el detalle: npm run mapa
-// Fuentes: provincias del IGN (es-atlas) y países de Natural Earth (world-atlas).
+// Fuentes: provincias del IGN (es-atlas), países de Natural Earth (world-atlas) y
+// cuencas del boletín hidrológico del MITECO.
 import { writeFile } from "node:fs/promises";
 
 const PROVINCES = "https://unpkg.com/es-atlas@0.6.0/es/provinces.json";
 const COUNTRIES = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json";
+/** maxAllowableOffset simplifica los contornos, en grados. */
+const BASINS =
+  "https://services-eu1.arcgis.com/RvnYk1PBUJ9rrAuT/arcgis/rest/services/DDHH/FeatureServer/0/query" +
+  "?where=1%3D1&outFields=NOM_DEMAR&outSR=4326&maxAllowableOffset=0.015&geometryPrecision=4&f=geojson";
 const OUTPUT = new URL("../src/data/spainMap.json", import.meta.url);
 
 // Grados -> unidades del mapa. La longitud se estrecha según el coseno de 40°.
@@ -99,5 +104,21 @@ const neighbours = world.objects.countries.geometries
   .map((ring) => path(ring.map(clamp).map(project(projection))))
   .join("");
 
-await writeFile(OUTPUT, JSON.stringify({ ...size, projection, neighbours, provinces }));
-console.log(`${provinces.length} provincias`);
+/** Superficie del anillo, en unidades del mapa al cuadrado. */
+const area = (ring) =>
+  Math.abs(ring.reduce((sum, [x, y], i) => sum + x * ring.at(i - 1)[1] - ring.at(i - 1)[0] * y, 0)) / 2;
+const basins = (await getJson(BASINS)).features
+  .map(({ properties, geometry }) => ({
+    // Igual que en scripts/embalses.mjs, para poder cruzarlos.
+    name: properties.NOM_DEMAR.trim().replace(/ - /g, "-"),
+    d: (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates)
+      .flat()
+      .map((ring) => ring.map(project(projection)))
+      .filter((ring) => area(ring) > 2)
+      .map(path)
+      .join(""),
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name, "es"));
+
+await writeFile(OUTPUT, JSON.stringify({ ...size, projection, neighbours, provinces, basins }));
+console.log(`${provinces.length} provincias y ${basins.length} cuencas`);

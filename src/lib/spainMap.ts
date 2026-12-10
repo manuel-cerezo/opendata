@@ -17,6 +17,9 @@ export interface ProvinceShape {
 
 export const PROVINCE_SHAPES: ProvinceShape[] = map.provinces;
 
+/** River basins, named as in the reservoirs. */
+export const BASIN_SHAPES: { name: string; d: string }[] = map.basins;
+
 export function project({ lon, lat }: { lon: number; lat: number }): { x: number; y: number } {
   const { lon0, lat0, kx, ky } = map.projection;
   return { x: (lon - lon0) * kx, y: (lat0 - lat) * ky };
