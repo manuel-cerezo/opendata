@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findProblem, periodCode, serialize, toPoints } from "./ine.mjs";
+import { findProblem, periodCode, serialize, toPoints, unemploymentMap } from "./ine.mjs";
 
 describe("periodCode", () => {
   it("distingue meses, trimestres y años", () => {
@@ -34,6 +34,27 @@ describe("toPoints", () => {
 
   it("admite una respuesta sin datos", () => {
     expect(toPoints({})).toEqual([]);
+  });
+});
+
+describe("unemploymentMap", () => {
+  const serie = (COD, FK_Periodo, Valor) => ({ COD, Data: [{ Anyo: 2026, FK_Periodo, Valor }] });
+  const provinces = [{ code: "41", name: "Sevilla", unemployment: "B" }];
+
+  it("toma el último dato de cada provincia", () => {
+    const table = [serie("A", 21, 10.2), serie("B", 21, 14.9), serie("otra", 21, 1)];
+    expect(unemploymentMap(table, provinces, "A")).toEqual({
+      period: "2026-Q3",
+      spain: 10.2,
+      rates: { 41: 14.9 },
+    });
+  });
+
+  it("falla si falta una provincia o los periodos no coinciden", () => {
+    expect(() => unemploymentMap([serie("A", 21, 10)], provinces, "A")).toThrow("serie B");
+    expect(() => unemploymentMap([serie("A", 21, 10), serie("B", 20, 9)], provinces, "A")).toThrow(
+      "mezcla periodos",
+    );
   });
 });
 

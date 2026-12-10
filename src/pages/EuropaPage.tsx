@@ -1,7 +1,6 @@
 import { lazy, Suspense } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Spinner, ErrorState } from "@/components/ui/States";
 import { useEuroIndicator } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -39,7 +38,7 @@ function IndicatorCard({ indicator }: { indicator: EuroIndicator }) {
             const v = lastValue(data[i]);
             return (
               <div key={geo.code} className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: geo.color }} />
+                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: `var(--series-${geo.color})` }} />
                 <span className="text-sm text-muted">{geo.label}</span>
                 <span className="font-heading text-lg leading-none text-fg">
                   {v != null ? format(v, indicator) : "—"}
@@ -65,27 +64,24 @@ function IndicatorCard({ indicator }: { indicator: EuroIndicator }) {
 
 export default function EuropaPage() {
   useDocumentMeta(
-    "Europa — España vs. UE",
-    "Comparativa de España frente a la UE-27 (paro, inflación, PIB) con datos de Eurostat y visualizaciones en Apache ECharts.",
+    "España y la Unión Europea",
+    "Comparativa de España frente a la UE-27 (paro, inflación, PIB) con datos de Eurostat.",
   );
 
   return (
     <div>
       <PageHeader
-        title="España vs. UE-27"
+        title="España y la Unión Europea"
         description="Comparativa de los principales indicadores de España frente a la media de la Unión Europea, con series obtenidas en directo de la API de Eurostat."
       >
-        <div className="flex flex-wrap items-center gap-3">
-          <Badge tone="accent">Fuente: Eurostat</Badge>
           <a
             href="https://ec.europa.eu/eurostat"
             target="_blank"
             rel="noreferrer"
             className="text-sm font-medium text-accent underline-offset-2 hover:underline"
           >
-            Eurostat →
+            Ver la fuente en Eurostat
           </a>
-        </div>
       </PageHeader>
 
       <div className="grid gap-5 lg:grid-cols-2">

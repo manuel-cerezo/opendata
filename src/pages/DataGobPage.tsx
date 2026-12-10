@@ -2,7 +2,6 @@ import { lazy, Suspense, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Spinner, ErrorState } from "@/components/ui/States";
 import { DatasetCard } from "@/components/DatasetCard";
 import { useCatalogStats, useDatasets, usePublisherNames } from "@/lib/queries";
@@ -78,14 +77,13 @@ export default function DataGobPage() {
         description="Panorámica del catálogo del portal de datos abiertos del Gobierno de España (iniciativa Aporta). Todos los datos de esta página se obtienen en directo de su API pública."
       >
         <div className="flex flex-wrap items-center gap-3">
-          <Badge tone="accent">Fuente: datos.gob.es</Badge>
           <a
             href="https://datos.gob.es/es/"
             target="_blank"
             rel="noreferrer"
             className="text-sm font-medium text-accent underline-offset-2 hover:underline"
           >
-            Ir al portal oficial →
+            Ir al portal oficial
           </a>
         </div>
       </PageHeader>
@@ -125,7 +123,8 @@ export default function DataGobPage() {
             <Section id="sectores">
               <h2 className="mb-4 text-2xl text-fg">Por sector temático</h2>
               <div className="space-y-5">
-                <Card>
+                {/* Phones have no room for its legend, and the list below says the same. */}
+                <Card className="hidden sm:block">
                   <CardHeader
                     title="Reparto por sector"
                     subtitle="Clasificación NTI de los conjuntos de la muestra"
@@ -187,7 +186,7 @@ export default function DataGobPage() {
                   to="/datasets"
                   className="shrink-0 text-sm font-medium text-accent underline-offset-2 hover:underline"
                 >
-                  Ver todos →
+                  Ver todos
                 </Link>
               </div>
               {recentQuery.isLoading ? (
@@ -195,7 +194,7 @@ export default function DataGobPage() {
               ) : recent.length === 0 ? (
                 <p className="text-sm text-muted">No se pudieron cargar los conjuntos recientes.</p>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {recent.map((dataset) => (
                     <DatasetCard
                       key={dataset.id}
@@ -265,7 +264,7 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
           Ningún sector coincide con «{query.trim()}».
         </p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {visible.map((sector) => (
           <Link
             key={sector.key}
@@ -325,7 +324,7 @@ function PublisherRanking({
           <Link
             key={pub.key}
             to={`/datasets?publisher=${pub.key}`}
-            className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]"
+            className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 hover:border-accent"
           >
             <span className="flex min-w-0 items-center gap-3">
               <span className="font-heading text-lg text-muted transition-colors group-hover:text-accent">
@@ -338,11 +337,8 @@ function PublisherRanking({
                 {name && <span className="block text-xs text-muted">{pub.key}</span>}
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-2 text-sm text-muted">
+            <span className="shrink-0 text-sm text-muted">
               {formatNumber(pub.value)} conjuntos
-              <span className="text-accent opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true">
-                →
-              </span>
             </span>
           </Link>
         );

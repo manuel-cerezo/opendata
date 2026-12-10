@@ -68,13 +68,13 @@ export function WaterProfile({ reservoirs }: { reservoirs: Reservoir[] }) {
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           preserveAspectRatio="none"
           shapeRendering="crispEdges"
-          className="block h-56 w-full md:h-72"
+          className="block h-56 w-full border border-fg bg-sea md:h-72"
           role="img"
           aria-label={`Nivel de ${reservoirs.length} embalses agrupados por cuenca`}
         >
           {basins.map((b) => (
             <g key={b.name}>
-              <rect x={b.x} width={b.width} height={HEIGHT} className="fill-dry" />
+              <rect x={b.x} width={b.width} height={HEIGHT} className="fill-land" />
               <path d={waterPath(b)} className="fill-water" />
             </g>
           ))}
@@ -100,7 +100,7 @@ export function WaterProfile({ reservoirs }: { reservoirs: Reservoir[] }) {
               className="absolute text-[11px] leading-tight sm:text-xs"
               style={{ left: `${b.x / 10}%`, width: `${b.width / 10}%` }}
             >
-              <p className="truncate font-semibold text-fg">{b.name}</p>
+              <p className="truncate font-heading text-[13px] font-medium italic text-water-line sm:text-[15px]">{b.name}</p>
               <p className="tabular-nums text-muted">{Math.round(fillPercent(b))} %</p>
             </div>
           ))}
@@ -111,7 +111,7 @@ export function WaterProfile({ reservoirs }: { reservoirs: Reservoir[] }) {
           <span className="h-3 w-3 bg-water" /> Agua
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 bg-dry" /> Vacío
+          <span className="h-3 w-3 border border-land-line bg-land" /> Vacío
         </span>
       </div>
     </div>
@@ -123,7 +123,7 @@ function Tooltip({ slice }: { slice: ProfileSlice }) {
   const center = (x + width / 2) / 10;
   return (
     <div
-      className="pointer-events-none absolute top-2 w-max max-w-56 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-muted shadow-sm"
+      className="pointer-events-none absolute top-2 w-max max-w-56 border border-fg bg-bg px-3 py-2 text-xs text-muted"
       style={center > 50 ? { right: `${100 - center + 1}%` } : { left: `${center + 1}%` }}
     >
       <p className="text-sm font-semibold text-fg">{reservoir.name}</p>

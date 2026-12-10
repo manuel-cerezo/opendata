@@ -1,100 +1,108 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Spinner } from "@/components/ui/States";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Badge } from "@/components/ui/Badge";
-import { useDocumentMeta } from "@/lib/useDocumentMeta";
+import { SECTORS } from "@/constants/sectors";
 import { RESOURCES, type Resource } from "@/data/resources";
+import { useDatasets, usePublisherNames } from "@/lib/queries";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 const CATEGORIES: Resource["category"][] = ["España", "Europa", "Internacional", "Herramientas"];
 
-const FEATURES = [
-  {
-    to: "/datos-gob-es",
-    title: "datos.gob.es",
-    text: "Toda la analítica del catálogo en una página: sectores, formatos, organismos y evolución, con gráficos interactivos en Apache ECharts.",
-  },
-  {
-    to: "/indicadores",
-    title: "Indicadores",
-    text: "Series temporales del INE: inflación, PIB, paro, población y precio de la vivienda.",
-  },
-  {
-    to: "/europa",
-    title: "Europa",
-    text: "Comparativa España vs. UE-27 (paro, inflación, PIB) con datos de Eurostat.",
-  },
-  {
-    to: "/datasets",
-    title: "Conjuntos",
-    text: "Busca por título y filtra por sector, formato u organismo. Miles de conjuntos de datos con paginación.",
-  },
-];
-
-function ResourceCard({ resource }: { resource: Resource }) {
-  return (
-    <a
-      href={resource.url}
-      target="_blank"
-      rel="noreferrer"
-      className="group flex flex-col rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-lg text-fg group-hover:text-accent">{resource.name}</h3>
-        <span className="text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true">→</span>
-      </div>
-      <p className="mt-1 text-sm leading-relaxed text-muted">{resource.description}</p>
-    </a>
-  );
-}
+const CURRENT_YEAR = new Date().getFullYear();
 
 export default function CatalogoPage() {
   useDocumentMeta(
     "Catálogo",
-    "Explora el catálogo de datos.gob.es, los indicadores del INE y las comparativas de Eurostat.",
+    "Busca entre los conjuntos de datos públicos de datos.gob.es y encuentra otros portales de datos abiertos.",
   );
+  const navigate = useNavigate();
+
+  function search(form: FormData) {
+    const query = String(form.get("q")).trim();
+    navigate(query ? `/datasets?q=${encodeURIComponent(query)}` : "/datasets");
+  }
 
   return (
     <div>
-      <PageHeader
-        title="Catálogo"
-        description="El catálogo de datos.gob.es, los indicadores del INE y la comparativa con Europa."
-      />
+      <PageHeader title="Catálogo" description="Unos 90.000 conjuntos de datos públicos, en directo desde datos.gob.es." />
 
-      <section className="mb-12">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {FEATURES.map((f) => (
-            <Link key={f.to} to={f.to} className="group rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent">
-              <h3 className="text-lg text-fg group-hover:text-accent">{f.title}</h3>
-              <p className="mt-1 text-sm text-muted">{f.text}</p>
+      <form action={search} className="flex border border-fg bg-surface" role="search">
+        <input
+          type="search"
+          name="q"
+          placeholder="Busca un conjunto de datos"
+          aria-label="Busca un conjunto de datos"
+          className="h-12 min-w-0 flex-1 px-4 text-fg placeholder:text-muted"
+        />
+        <button type="submit" className="bg-accent px-5 font-semibold text-light hover:opacity-90 dark:text-dark">
+          Buscar
+        </button>
+      </form>
+
+      <ul className="mt-4 flex flex-wrap gap-1.5">
+        {SECTORS.map((sector) => (
+          <li key={sector.key}>
+            <Link
+              to={`/datasets?sector=${sector.key}`}
+              className="block border border-land-line px-2.5 py-1 text-sm hover:border-accent hover:text-accent"
+            >
+              {sector.label}
             </Link>
+          </li>
+        ))}
+      </ul>
+
+      <section className="mt-12">
+        <h2 className="text-2xl text-fg">Lo último</h2>
+        <Latest />
+      </section>
+
+      <section className="mt-12">
+        <h2 className="text-2xl text-fg">Otros portales</h2>
+        <div className="mt-4 gap-x-12 sm:columns-2">
+          {CATEGORIES.map((category) => (
+            <div key={category} className="mb-8 break-inside-avoid">
+              <h3 className="border-b border-fg pb-1.5 text-xl text-fg">{category}</h3>
+              {RESOURCES.filter((r) => r.category === category).map((resource) => (
+                <a
+                  key={resource.url}
+                  href={resource.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group block border-b border-border py-2.5 leading-snug"
+                >
+                  <span className="font-medium underline-offset-4 group-hover:text-accent group-hover:underline">
+                    {resource.name}
+                  </span>
+                  <span className="mt-0.5 block text-sm text-muted">{resource.description}</span>
+                </a>
+              ))}
+            </div>
           ))}
         </div>
       </section>
-
-      <section>
-        <h2 className="text-2xl text-fg">Recursos útiles</h2>
-        <p className="mt-1 text-sm text-muted">
-          Portales de datos abiertos y herramientas para encontrar y trabajar con datos públicos.
-        </p>
-
-        <div className="mt-6 space-y-8">
-          {CATEGORIES.map((category) => {
-            const items = RESOURCES.filter((r) => r.category === category);
-            if (items.length === 0) return null;
-            return (
-              <div key={category}>
-                <div className="mb-3">
-                  <Badge tone="accent">{category}</Badge>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {items.map((resource) => (
-                    <ResourceCard key={resource.url} resource={resource} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
     </div>
+  );
+}
+
+function Latest() {
+  const { data, isError } = useDatasets({ pageSize: 10, sort: "-issued" });
+  // Some datasets are dated in the future by mistake.
+  const items = (data?.items ?? []).filter((d) => d.year === null || d.year <= CURRENT_YEAR).slice(0, 6);
+  const names = usePublisherNames(items.map((d) => d.publisherCode).filter((code) => code !== null));
+
+  if (isError) return <p className="mt-3 text-muted">Ahora mismo datos.gob.es no responde.</p>;
+  if (!data) return <Spinner label="Buscando lo último…" />;
+  return (
+    <ul className="mt-3 border-t border-fg">
+      {items.map((d) => (
+        <li key={d.id} className="border-b border-border">
+          <Link to={`/datasets/${d.id}`} className="grid gap-x-6 py-2.5 leading-snug hover:text-accent sm:grid-cols-[1fr_15rem]">
+            <span className="font-medium">{d.title}</span>
+            <span className="text-sm text-muted sm:text-right">{d.publisherCode && names.data?.[d.publisherCode]}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

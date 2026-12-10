@@ -16,14 +16,14 @@ const FIVE_YEARS = 5 * 52;
 
 export default function HistoryChart({ name, points }: { name: string; points: WaterPoint[] }) {
   const { theme } = useTheme();
-  const dark = theme === "dark";
 
   const option = useMemo(
-    () =>
-      timeSeriesOption(
+    () => {
+      const t = chartTheme();
+      return timeSeriesOption(
         points.map((p) => dayFmt.format(new Date(p.date))),
-        [{ name: "Agua", color: dark ? "#4da3d4" : "#086593", values: points.map((p) => p.water) }],
-        chartTheme(dark),
+        [{ name: "Agua", color: t.waterLine, fill: t.water, values: points.map((p) => p.water) }],
+        t,
         {
           unit: "hm³",
           decimals: 0,
@@ -34,8 +34,9 @@ export default function HistoryChart({ name, points }: { name: string; points: W
           axisLabel: (day) => day.slice(day.indexOf(" ") + 1),
           zoomStart: Math.max(0, 100 * (1 - FIVE_YEARS / points.length)),
         },
-      ),
-    [points, dark],
+      );
+    },
+    [points, theme],
   );
 
   return <EChart option={option} height={320} ariaLabel={`Agua embalsada en ${name}, semana a semana`} />;

@@ -1,10 +1,12 @@
-import { ApiError } from "./client";
+import { ApiError, getJson } from "./client";
 
 export interface Reservoir {
   id: number;
   slug: string;
   name: string;
   basin: string;
+  lon: number;
+  lat: number;
   /** Volumes in hm³. */
   capacity: number;
   water: number;
@@ -17,6 +19,8 @@ export interface ReservoirSnapshot {
   /** ISO date of the bulletin. */
   date: string;
   totals: Pick<Reservoir, "capacity" | "water" | "weekChange" | "yearAgo" | "tenYearMean">;
+  /** How full the whole country was each week of the last ten years, 0–100, oldest first. */
+  history: [date: string, percent: number][];
   reservoirs: Reservoir[];
 }
 
@@ -29,17 +33,6 @@ const HISTORY_URL =
   "https://services-eu1.arcgis.com/RvnYk1PBUJ9rrAuT/arcgis/rest/services/Embalses_Total/FeatureServer/0/query";
 /** Max rows the service returns per request. */
 const PAGE = 2000;
-
-async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
-  try {
-    const res = await fetch(url, { signal });
-    if (!res.ok) throw new ApiError(`No se pudieron cargar los datos (${res.status}).`, res.status);
-    return (await res.json()) as T;
-  } catch (err) {
-    if (err instanceof ApiError || (err instanceof DOMException && err.name === "AbortError")) throw err;
-    throw new ApiError("No se pudieron cargar los datos de embalses. Revisa tu conexión.");
-  }
-}
 
 export function getReservoirs(signal?: AbortSignal): Promise<ReservoirSnapshot> {
   return getJson("/data/embalses.json", signal);

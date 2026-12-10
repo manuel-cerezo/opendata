@@ -14,7 +14,7 @@ import type { Count } from "@/lib/api/aggregations";
 export function SectorDonut({ data }: { data: Count[] }) {
   const { theme } = useTheme();
   const option = useMemo(() => {
-    const t = chartTheme(theme === "dark");
+    const t = chartTheme();
     const colors = data.map((d) => sectorColor(d.key));
     return donutOption(data, colors, t);
   }, [data, theme]);
@@ -24,7 +24,7 @@ export function SectorDonut({ data }: { data: Count[] }) {
 export function FormatBars({ data }: { data: Count[] }) {
   const { theme } = useTheme();
   const option = useMemo(
-    () => verticalBarOption(data, chartTheme(theme === "dark")),
+    () => verticalBarOption(data, chartTheme()),
     [data, theme],
   );
   return <EChart option={option} ariaLabel="Conjuntos de datos por formato de distribución" />;
@@ -33,7 +33,7 @@ export function FormatBars({ data }: { data: Count[] }) {
 export function PublisherBars({ data }: { data: Count[] }) {
   const { theme } = useTheme();
   const option = useMemo(() => {
-    const t = chartTheme(theme === "dark");
+    const t = chartTheme();
     return horizontalBarOption(data, t, t.accent);
   }, [data, theme]);
   return (
@@ -48,7 +48,7 @@ export function PublisherBars({ data }: { data: Count[] }) {
 export function YearLine({ data }: { data: Count[] }) {
   const { theme } = useTheme();
   const option = useMemo(
-    () => areaLineOption(data, chartTheme(theme === "dark")),
+    () => areaLineOption(data, chartTheme()),
     [data, theme],
   );
   return <EChart option={option} ariaLabel="Conjuntos de datos publicados por año" />;

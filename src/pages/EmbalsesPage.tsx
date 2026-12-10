@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { FillBar } from "@/components/embalses/FillBar";
 import { Source } from "@/components/embalses/Source";
@@ -20,10 +20,11 @@ import { formatDate } from "@/lib/format";
 import { useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
+const NationalChart = lazy(() => import("@/components/embalses/NationalChart"));
+
 const PAGE_SIZE = 25;
 
-const FIELD =
-  "h-10 rounded-lg border border-border bg-surface px-3 text-sm text-fg outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30";
+const FIELD = "h-11 border border-fg bg-surface px-3 text-fg";
 
 export default function EmbalsesPage() {
   useDocumentMeta(
@@ -49,7 +50,7 @@ function summary({ date, totals }: ReservoirSnapshot): string {
 }
 
 function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
-  const { totals, reservoirs, date } = snapshot;
+  const { totals, reservoirs, date, history } = snapshot;
   const [params, setParams] = useSearchParams();
   const listRef = useRef<HTMLElement>(null);
   const basins = groupByBasin(reservoirs);
@@ -79,35 +80,33 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
 
   return (
     <div>
-      <PageHeader
-        title={`Los embalses están al ${Math.round(fillPercent(totals))} % de su capacidad`}
-        description={summary(snapshot)}
-      />
+      <div className="flex flex-col items-start gap-x-8 sm:flex-row sm:justify-between">
+        <PageHeader
+          title={`Los embalses están al ${Math.round(fillPercent(totals))} % de su capacidad`}
+          description={summary(snapshot)}
+        />
+        <TeletextLink />
+      </div>
 
-      <WaterProfile reservoirs={reservoirs} />
-      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-        Cada franja es un embalse: cuanto más ancha, más agua cabe; cuanto más azul, más lleno está.
-        Toca una para ver su ficha.
-      </p>
+      <h2 className="mb-3 text-2xl text-fg">Diez años de agua</h2>
+      <Suspense fallback={<div className="h-65" />}>
+        <NationalChart history={history} />
+      </Suspense>
 
       <section className="mt-12">
-        <h2 className="text-2xl text-fg">Cuencas</h2>
-        <div className="mt-4 grid gap-x-10 md:grid-cols-2">
+        <h2 className="text-2xl text-fg">Por cuencas</h2>
+        <div className="mt-3 border-t border-fg">
           {basins.map((b) => (
             <button
               key={b.name}
               onClick={() => showBasin(b.name)}
-              className="group grid cursor-pointer grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 border-t border-border py-3 text-left text-sm"
+              className="grid w-full grid-cols-[1fr_4.5rem_3rem] items-center gap-x-4 border-b border-border py-2 text-left hover:bg-land sm:grid-cols-[1fr_9rem_3rem_10.5rem]"
             >
-              <span className="font-medium text-fg group-hover:text-accent">{b.name}</span>
-              <span className="tabular-nums text-muted">
+              <span className="font-heading text-lg font-medium italic leading-tight text-water-line">{b.name}</span>
+              <FillBar percent={fillPercent(b)} />
+              <span className="text-right font-semibold tabular-nums">{Math.round(fillPercent(b))} %</span>
+              <span className="hidden text-right text-sm tabular-nums text-muted sm:block">
                 {formatVolume(b.water)} de {formatVolume(b.capacity)} hm³
-                <span className="ml-3 inline-block w-11 text-right font-semibold text-fg">
-                  {Math.round(fillPercent(b))} %
-                </span>
-              </span>
-              <span className="col-span-2">
-                <FillBar percent={fillPercent(b)} />
               </span>
             </button>
           ))}
@@ -115,8 +114,14 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
       </section>
 
       <section ref={listRef} className="mt-12 scroll-mt-6">
-        <h2 className="text-2xl text-fg">Embalses</h2>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <h2 className="text-2xl text-fg">Todos los embalses</h2>
+        <p className="mb-4 mt-1 max-w-2xl text-muted">
+          Cada franja es un embalse: cuanto más ancha, más agua le cabe; cuanto más azul, más lleno está. Toca una para
+          ver su ficha.
+        </p>
+        <WaterProfile reservoirs={reservoirs} />
+
+        <div className="mt-8 flex flex-wrap gap-2">
           <input
             type="search"
             value={text}
@@ -160,6 +165,24 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
   );
 }
 
+const STRIPES = ["bg-tt-red", "bg-tt-green", "bg-tt-yellow", "bg-tt-cyan"];
+
+function TeletextLink() {
+  return (
+    <Link
+      to="/embalses/teletexto"
+      className="mb-8 flex shrink-0 items-center gap-2.5 rounded-[5px] bg-black px-4 pb-2 pt-2.5 font-teletext text-[26px] leading-none text-tt-yellow transition-transform hover:scale-[1.04] active:scale-[0.97] sm:mt-1"
+    >
+      <span className="flex" aria-hidden="true">
+        {STRIPES.map((color) => (
+          <span key={color} className={`h-4 w-1.5 ${color}`} />
+        ))}
+      </span>
+      Modo teletexto
+    </Link>
+  );
+}
+
 function ReservoirList({ reservoirs }: { reservoirs: Reservoir[] }) {
   const [limit, setLimit] = useState(PAGE_SIZE);
 
@@ -175,9 +198,9 @@ function ReservoirList({ reservoirs }: { reservoirs: Reservoir[] }) {
 
   return (
     <>
-      <table className="mt-4 w-full text-sm">
-        <thead className="text-left text-xs text-muted">
-          <tr>
+      <table className="mt-4 w-full">
+        <thead className="text-left text-sm text-muted">
+          <tr className="border-b border-fg">
             <th className="py-2 pr-3 font-medium">Embalse</th>
             <th className="w-28 py-2 pr-3 font-medium sm:w-44">Lleno</th>
             <th className="py-2 text-right font-medium">Agua (hm³)</th>
@@ -186,15 +209,15 @@ function ReservoirList({ reservoirs }: { reservoirs: Reservoir[] }) {
         </thead>
         <tbody>
           {reservoirs.slice(0, limit).map((r) => (
-            <tr key={r.id} className="border-t border-border">
-              <td className="py-2.5 pr-3">
+            <tr key={r.id} className="border-b border-border">
+              <td className="py-2.5 pr-3 leading-snug">
                 <Link
                   to={`/embalses/${r.slug}`}
                   className="font-medium text-fg underline-offset-2 hover:text-accent hover:underline"
                 >
                   {r.name}
                 </Link>
-                <span className="block text-xs text-muted">{r.basin}</span>
+                <span className="block text-sm text-muted">{r.basin}</span>
               </td>
               <td className="py-2.5 pr-3">
                 <span className="flex items-center gap-2.5">
@@ -217,7 +240,7 @@ function ReservoirList({ reservoirs }: { reservoirs: Reservoir[] }) {
       {limit < reservoirs.length && (
         <button
           onClick={() => setLimit(reservoirs.length)}
-          className="mt-4 cursor-pointer rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors hover:border-accent hover:text-accent"
+          className="mt-4 border border-fg bg-surface px-4 py-2 font-medium text-fg transition-colors hover:border-accent hover:text-accent"
         >
           Mostrar los {reservoirs.length}
         </button>

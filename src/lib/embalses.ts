@@ -118,22 +118,3 @@ export function selectReservoirs(
     .filter((r) => (!basin || r.basin === basin) && normalize(r.name).includes(needle))
     .sort(compare[sort]);
 }
-
-export interface GaugeMark {
-  label: string;
-  percent: number;
-  current: boolean;
-}
-
-/** Levels to mark on the gauge, highest first. */
-export function gaugeMarks(r: Reservoir): GaugeMark[] {
-  const marks: GaugeMark[] = [{ label: "Ahora", percent: fillPercent(r), current: true }];
-  const add = (label: string, water: number | null) => {
-    if (water !== null) {
-      marks.push({ label, percent: fillPercent({ water, capacity: r.capacity }), current: false });
-    }
-  };
-  add("Hace un año", r.yearAgo);
-  add("Media de 10 años", r.tenYearMean);
-  return marks.sort((a, b) => b.percent - a.percent);
-}

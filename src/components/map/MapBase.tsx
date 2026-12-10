@@ -1,0 +1,38 @@
+import type { ReactNode } from "react";
+import { MAP_HEIGHT, MAP_WIDTH, NEIGHBOURS, PROVINCE_SHAPES, type ProvinceShape } from "@/lib/spainMap";
+
+/** Neighbouring countries and provinces, to be drawn inside an <svg>. */
+export function MapBase({
+  province = (shape) => <path key={shape.code} d={shape.d} className="fill-land stroke-land-line" />,
+  onTop = null,
+}: {
+  /** Code of the province to draw last, so that no neighbour covers its outline. */
+  onTop?: string | null;
+  /** How to draw each province. */
+  province?: (shape: ProvinceShape) => ReactNode;
+}) {
+  return (
+    <>
+      <path d={NEIGHBOURS} className="fill-neighbour stroke-land-line" strokeWidth={0.5} strokeOpacity={0.6} />
+      <g strokeWidth={0.7} strokeLinejoin="round">
+        {PROVINCE_SHAPES.filter((s) => !s.inset)
+          .sort((a, b) => Number(a.code === onTop) - Number(b.code === onTop))
+          .map(province)}
+      </g>
+    </>
+  );
+}
+
+const INSET = { x: MAP_WIDTH - 126, y: MAP_HEIGHT - 68, width: 112, height: 56 };
+
+/** The Canary Islands, brought next to the Peninsula. */
+export function CanaryInset({ province }: { province: (shape: ProvinceShape) => ReactNode }) {
+  return (
+    <g transform={`translate(${INSET.x} ${INSET.y})`}>
+      <rect width={INSET.width} height={INSET.height} className="fill-sea stroke-fg" strokeWidth={0.8} />
+      <g transform="translate(3 0)" strokeWidth={0.7}>
+        {PROVINCE_SHAPES.filter((s) => s.inset).map(province)}
+      </g>
+    </g>
+  );
+}

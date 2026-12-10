@@ -15,7 +15,7 @@ export const RESOURCES: Resource[] = [
     category: "España",
   },
   {
-    name: "INE — Instituto Nacional de Estadística",
+    name: "Instituto Nacional de Estadística",
     url: "https://www.ine.es/",
     description:
       "Estadística oficial de España: demografía, economía, sociedad. Ofrece la API INEbase con series temporales en JSON.",
@@ -57,7 +57,7 @@ export const RESOURCES: Resource[] = [
     category: "Internacional",
   },
   {
-    name: "OWID — Our World in Data",
+    name: "Our World in Data",
     url: "https://ourworldindata.org/",
     description:
       "Datos y visualizaciones sobre los grandes problemas del mundo. Todos los conjuntos descargables en CSV.",

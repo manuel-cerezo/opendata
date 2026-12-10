@@ -18,6 +18,24 @@ export function toPoints(raw) {
     .sort(([a], [b]) => (a < b ? -1 : 1));
 }
 
+/** Última tasa de paro de cada provincia, a partir de la tabla 65349 de la EPA. */
+export function unemploymentMap(table, provinces, spainSeries) {
+  const latest = new Map(table.map((serie) => [serie.COD, toPoints(serie).at(-1)]));
+  const at = (cod) => {
+    const point = latest.get(cod);
+    if (!point || point[1] == null) throw new Error(`la EPA no trae la serie ${cod}`);
+    return point;
+  };
+  const [period, spain] = at(spainSeries);
+  const rates = {};
+  for (const { code, unemployment } of provinces) {
+    const [itsPeriod, rate] = at(unemployment);
+    if (itsPeriod !== period) throw new Error(`la EPA mezcla periodos: ${period} y ${itsPeriod}`);
+    rates[code] = rate;
+  }
+  return { period, spain, rates };
+}
+
 /** Motivo para NO publicar los datos, o null si son razonables. */
 export function findProblem(series, published) {
   for (const [cod, points] of Object.entries(series)) {

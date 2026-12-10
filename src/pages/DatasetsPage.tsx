@@ -147,7 +147,7 @@ export default function DatasetsPage() {
               disabled={page === 0}
               className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-40"
             >
-              ← Anterior
+              Anterior
             </button>
             <span className="text-sm text-muted">Página {page + 1}</span>
             <button
@@ -155,7 +155,7 @@ export default function DatasetsPage() {
               disabled={!data.hasNext}
               className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-40"
             >
-              Siguiente →
+              Siguiente
             </button>
           </div>
         </>

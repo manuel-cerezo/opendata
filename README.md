@@ -1,10 +1,9 @@
-# OpenData · Datos abiertos de España
+# OpenData
 
-Aplicación web con tres secciones: el estado de los **embalses**, las fuentes de
-las **elecciones** y un explorador del **catálogo** de
-[datos.gob.es](https://datos.gob.es/es/), el INE y Eurostat, con visualizaciones
-interactivas en [Apache ECharts](https://echarts.apache.org/). El diseño
-(tipografías, paleta y estilo) replica el de [manuelcerezo.com](https://manuelcerezo.com).
+Un atlas de los datos abiertos de España: el mapa de los **embalses** y del paro,
+los **indicadores** del INE, las fuentes de las **elecciones** y un explorador
+del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
+además un **modo teletexto**.
 
 ## Stack
 
@@ -12,7 +11,7 @@ interactivas en [Apache ECharts](https://echarts.apache.org/). El diseño
 - **React Router 7** para el enrutado entre páginas
 - **TanStack Query** para fetching con caché, deduplicación y reintentos
 - **Apache ECharts** (importaciones tree-shaken, en su propio chunk)
-- **Tailwind CSS v4** con los tokens de diseño de manuelcerezo.com
+- **Tailwind CSS v4**; los colores están en `src/index.css`
 - **Vitest + Testing Library** para los tests
 
 ## Datos
@@ -39,28 +38,36 @@ fuente y la fecha (lo hace `src/components/embalses/Source.tsx`).
   ArcGIS del Ministerio. Es el que usa su panel público, sin documentación ni
   garantía de continuidad.
 
+### Mapa
+
+Las provincias y los países vecinos están en `src/data/spainMap.json`, que genera
+`npm run mapa`. Solo hay que repetirlo para cambiar el tamaño o el detalle del
+mapa. `src/lib/spainMap.ts` sitúa encima cada embalse por sus coordenadas.
+
 ### Indicadores del INE
 
 La API del INE no envía cabeceras CORS, así que el navegador no puede leerla.
 `npm run indicadores` descarga las series de `src/constants/ineIndicators.ts` en
 `public/data/indicadores.json`, y `.github/workflows/indicadores.yml` lo ejecuta
-tres veces cada día laborable. Para añadir un indicador basta con declararlo en
+tres veces cada día laborable. El mismo script guarda en
+`public/data/paro-provincias.json` la tasa de paro de cada provincia. Para añadir un indicador basta con declararlo en
 ese archivo y volver a ejecutar el script.
 
 ## Páginas
 
 | Ruta | Descripción |
 | --- | --- |
-| `/` | Inicio: las tres secciones |
+| `/` | Mapa de los embalses; con `?capa=paro`, el del paro |
 | `/embalses` | Agua embalsada por cuenca y embalse |
-| `/embalses/:slug` | Ficha de un embalse, con su nivel y su histórico |
+| `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |
+| `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
+| `/indicadores` | Series del INE |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
-| `/catalogo` | Explorador de datos abiertos y lista de recursos útiles |
-| `/panel` | Panel con métricas y gráficos del catálogo |
+| `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/datasets` | Explorador con búsqueda por título y filtros por sector/formato |
 | `/datasets/:id` | Ficha de un conjunto con sus distribuciones |
-| `/sectores` | Reparto por sector temático (NTI) |
-| `/organismos` | Ranking de organismos publicadores |
+| `/datos-gob-es` | Análisis del catálogo: sectores, formatos y organismos |
+| `/europa` | España frente a la UE, con datos de Eurostat |
 
 ## Rendimiento
 

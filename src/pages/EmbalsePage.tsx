@@ -1,12 +1,11 @@
 import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router-dom";
-import { DamGauge } from "@/components/embalses/DamGauge";
+import { LocationMap } from "@/components/embalses/LocationMap";
 import { Source } from "@/components/embalses/Source";
-import { Card, CardHeader } from "@/components/ui/Card";
+import { WaterCircle } from "@/components/embalses/WaterCircle";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
-import type { Reservoir } from "@/lib/api/embalses";
+import type { Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
 import { fillPercent, formatChange, formatVolume } from "@/lib/embalses";
-import { formatDate } from "@/lib/format";
 import { useReservoirHistory, useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
@@ -23,7 +22,7 @@ export default function EmbalsePage() {
       `${reservoir.name} está al ${Math.round(fillPercent(reservoir))} %: ${formatVolume(reservoir.water)} de ${formatVolume(reservoir.capacity)} hm³. Compáralo con hace un año y con su media.`,
   );
 
-  if (data && reservoir) return <Sheet reservoir={reservoir} date={data.date} />;
+  if (data && reservoir) return <Sheet reservoir={reservoir} snapshot={data} />;
   if (data) {
     return (
       <EmptyState title="No conocemos ese embalse">
@@ -39,77 +38,78 @@ export default function EmbalsePage() {
   return <Spinner label="Cargando embalse…" />;
 }
 
-function Sheet({ reservoir: r, date }: { reservoir: Reservoir; date: string }) {
-  const rows: [string, string][] = [
-    ["Agua", `${formatVolume(r.water)} de ${formatVolume(r.capacity)} hm³`],
+interface SheetProps {
+  reservoir: Reservoir;
+  snapshot: ReservoirSnapshot;
+}
+
+function Sheet({ reservoir: r, snapshot }: SheetProps) {
+  const figures: [value: string, label: string][] = [
+    [formatVolume(r.water), "hm³ ahora"],
+    [formatVolume(r.capacity), "hm³ si estuviera lleno"],
   ];
-  if (r.weekChange !== null) rows.push(["Esta semana", formatChange(r.weekChange)]);
-  if (r.yearAgo !== null) rows.push(["Frente a hace un año", formatChange(r.water - r.yearAgo)]);
+  if (r.weekChange !== null) figures.push([formatChange(r.weekChange), "en una semana"]);
+  if (r.yearAgo !== null) figures.push([formatChange(r.water - r.yearAgo), "en un año"]);
   if (r.tenYearMean !== null) {
-    rows.push(["Frente a la media de 10 años", formatChange(r.water - r.tenYearMean)]);
+    figures.push([formatChange(r.water - r.tenYearMean), "respecto a la media de diez años"]);
   }
 
   return (
     <div>
-      <Link to="/embalses" className="text-sm text-muted underline underline-offset-2 hover:text-accent">
+      <Link to="/embalses" className="font-semibold text-accent underline underline-offset-3">
         Todos los embalses
       </Link>
 
-      <div className="mt-4 grid gap-8 md:grid-cols-2 md:gap-12">
-        <div>
-          <h1 className="text-4xl text-fg md:text-5xl">
-            {r.name} está al {Math.round(fillPercent(r))}&nbsp;%
-          </h1>
-          <p className="mt-2 text-muted">Datos del {formatDate(date)}</p>
-          <dl className="mt-6 text-sm">
-            {rows.map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-4 border-t border-border py-3">
-                <dt className="text-muted">{label}</dt>
-                <dd className="text-right font-semibold tabular-nums text-fg">{value}</dd>
-              </div>
-            ))}
-            <div className="flex justify-between gap-4 border-t border-border py-3">
-              <dt className="text-muted">Cuenca</dt>
-              <dd className="text-right font-semibold text-fg">
-                <Link
-                  to={`/embalses?cuenca=${encodeURIComponent(r.basin)}`}
-                  className="underline underline-offset-2 hover:text-accent"
-                >
-                  {r.basin}
-                </Link>
-              </dd>
+      <h1 className="mt-4 text-4xl leading-[1.05] text-fg md:text-5xl">
+        {r.name} está al {Math.round(fillPercent(r))}&nbsp;%
+      </h1>
+      <p className="mt-2 text-[17px] text-muted">
+        Cuenca:{" "}
+        <Link
+          to={`/embalses?cuenca=${encodeURIComponent(r.basin)}`}
+          className="font-heading text-lg font-medium italic text-water-line underline decoration-1 underline-offset-3"
+        >
+          {r.basin}
+        </Link>
+      </p>
+
+      <div className="mt-8 grid items-center gap-x-12 gap-y-8 sm:grid-cols-[16rem_1fr]">
+        <WaterCircle reservoir={r} />
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
+          {figures.map(([value, label]) => (
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className="mb-1 whitespace-nowrap font-heading text-3xl font-medium leading-none text-fg">{value}</dd>
             </div>
-          </dl>
-        </div>
-        <DamGauge reservoir={r} />
+          ))}
+        </dl>
       </div>
 
-      <div className="mt-10">
+      <section className="mt-12">
+        <h2 className="text-2xl text-fg">Su historia</h2>
+        <p className="mb-4 mt-1 text-muted">
+          Agua embalsada cada semana, en hm³. Mueve la barra inferior para ver más años.
+        </p>
         <History reservoir={r} />
-      </div>
+      </section>
 
-      <Source date={date} />
+      <section className="mt-12">
+        <h2 className="mb-4 text-2xl text-fg">Dónde está</h2>
+        <LocationMap reservoir={r} reservoirs={snapshot.reservoirs} />
+      </section>
+
+      <Source date={snapshot.date} />
     </div>
   );
 }
 
 function History({ reservoir }: { reservoir: Reservoir }) {
   const { data, isError, error, refetch } = useReservoirHistory(reservoir.id);
+  if (isError) return <ErrorState message={error.message} onRetry={() => refetch()} />;
+  if (!data) return <Spinner label="Cargando el histórico…" />;
   return (
-    <Card>
-      <CardHeader
-        title="Evolución"
-        subtitle="Agua embalsada cada semana, en hm³. Mueve la barra inferior para ver más años."
-      />
-      {data ? (
-        <Suspense fallback={<Spinner />}>
-          <HistoryChart name={reservoir.name} points={data} />
-        </Suspense>
-      ) : isError ? (
-        <ErrorState message={error.message} onRetry={() => refetch()} />
-      ) : (
-        <Spinner label="Cargando el histórico…" />
-      )}
-    </Card>
+    <Suspense fallback={<Spinner />}>
+      <HistoryChart name={reservoir.name} points={data} />
+    </Suspense>
   );
 }

@@ -9,9 +9,9 @@ interface PageHeaderProps {
 export function PageHeader({ title, description, children }: PageHeaderProps) {
   return (
     <div className="mb-8">
-      <h1 className="text-3xl text-fg md:text-4xl">{title}</h1>
+      <h1 className="text-4xl leading-[1.05] text-fg md:text-5xl">{title}</h1>
       {description && (
-        <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted">{description}</p>
+        <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-muted">{description}</p>
       )}
       {children && <div className="mt-5">{children}</div>}
     </div>

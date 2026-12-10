@@ -1,7 +1,5 @@
 import { lazy, Suspense, useMemo } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Card, CardHeader } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Spinner, ErrorState } from "@/components/ui/States";
 import { useIneSeries } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -34,68 +32,69 @@ function latestPoint(points: InePoint[] = []) {
   return null;
 }
 
-function IndicatorCard({ indicator }: { indicator: IneIndicator }) {
+function Indicator({ indicator }: { indicator: IneIndicator }) {
   const { data, isLoading, isError, error, refetch } = useIneSeries();
 
   const latest = useMemo(() => latestPoint(data?.[indicator.series[0].cod]), [data, indicator]);
 
   return (
-    <Card>
-      <CardHeader
-        title={indicator.title}
-        subtitle={indicator.description}
-        action={
-          latest ? (
-            <div className="shrink-0 text-right">
-              <p className="font-heading text-2xl leading-none text-accent">
-                {formatValue(latest.value, indicator)}
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                {indicator.series.length > 1 && `${indicator.series[0].label}, `}
-                {formatEuroPeriod(latest.period)}
-              </p>
-            </div>
-          ) : undefined
-        }
-      />
+    <article>
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="text-xl leading-tight text-fg">{indicator.title}</h3>
+        {latest && (
+          <p className="whitespace-nowrap font-heading text-2xl font-medium leading-none text-fg">
+            {formatValue(latest.value, indicator)}
+          </p>
+        )}
+      </div>
+      <div className="mb-3 mt-1 flex justify-between gap-4 text-sm leading-snug text-muted">
+        <p>{indicator.description}</p>
+        {latest && (
+          <p className="max-w-32 shrink-0 text-right">
+            {indicator.series.length > 1 && `${indicator.series[0].label}, `}
+            {formatEuroPeriod(latest.period)}
+          </p>
+        )}
+      </div>
 
       {isLoading && <Spinner label="Cargando serie del INE…" />}
-      {isError && <ErrorState message={(error as Error)?.message} onRetry={() => refetch()} />}
+      {isError && <ErrorState message={error.message} onRetry={() => refetch()} />}
       {data && (
         <Suspense fallback={<Spinner />}>
           <IneChart indicator={indicator} data={data} />
         </Suspense>
       )}
 
-      <p className="mt-3 text-xs text-muted">{indicator.source}</p>
-    </Card>
+      <p className="mt-2 text-xs text-muted">{indicator.source}</p>
+    </article>
   );
 }
 
 export default function IndicadoresPage() {
   useDocumentMeta(
     "Indicadores",
-    "Indicadores estadísticos de España (inflación, PIB, paro, población, vivienda) en series temporales del INE, con gráficos en Apache ECharts.",
+    "Indicadores estadísticos de España (inflación, PIB, paro, población, vivienda) en series temporales del INE.",
   );
 
   return (
     <div>
       <PageHeader
         title="Indicadores"
-        description="Principales indicadores estadísticos de España (economía, empleo, demografía y vivienda) en series temporales del INE."
-      >
-        <div className="flex flex-wrap items-center gap-3">
-          <Badge tone="accent">Fuente: INE</Badge>
-          <a
-            href="https://www.ine.es/"
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm font-medium text-accent underline-offset-2 hover:underline"
-          >
-            Instituto Nacional de Estadística →
-          </a>
-        </div>
-      </PageHeader>
+        description={
+          <>
+            La economía, el empleo, la población y la vivienda de España, con datos del{" "}
+            <a
+              href="https://www.ine.es/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-accent"
+            >
+              Instituto Nacional de Estadística
+            </a>
+            .
+          </>
+        }
+      />
 
       <nav
         aria-label="Temas"
@@ -105,7 +104,7 @@ export default function IndicadoresPage() {
           <a
             key={t.key}
             href={`#${t.key}`}
-            className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-accent"
+            className="whitespace-nowrap px-3 py-1.5 text-[15px] text-fg hover:text-accent"
           >
             {t.label}
           </a>
@@ -115,10 +114,10 @@ export default function IndicadoresPage() {
       <div className="space-y-12">
         {INE_THEMES.map((theme) => (
           <section key={theme.key} id={theme.key} className="scroll-mt-24">
-            <h2 className="mb-4 text-2xl text-fg">{theme.label}</h2>
-            <div className="grid gap-5 lg:grid-cols-2">
+            <h2 className="mb-5 border-b border-fg pb-1.5 text-2xl text-fg">{theme.label}</h2>
+            <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
               {indicatorsByTheme(theme.key).map((indicator) => (
-                <IndicatorCard key={indicator.id} indicator={indicator} />
+                <Indicator key={indicator.id} indicator={indicator} />
               ))}
             </div>
           </section>

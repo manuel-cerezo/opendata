@@ -4,6 +4,7 @@ import { computeStats } from "./api/aggregations";
 import { resolvePublisherNames } from "./api/organisms";
 import { getIneSeries } from "./api/ine";
 import { getEurostatSeries } from "./api/eurostat";
+import { getUnemploymentMap } from "./api/paro";
 import { getReservoirHistory, getReservoirs } from "./api/embalses";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
@@ -17,6 +18,7 @@ export const queryKeys = {
   dataset: (id: string) => ["dataset", id] as const,
   publisherNames: (codes: string[]) => ["publisherNames", codes] as const,
   ineSeries: () => ["ine"] as const,
+  unemploymentMap: () => ["unemployment-map"] as const,
   euroIndicator: (id: string) => ["euro", id] as const,
   reservoirs: () => ["reservoirs"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
@@ -71,6 +73,15 @@ export function useIneSeries() {
   return useQuery({
     queryKey: queryKeys.ineSeries(),
     queryFn: ({ signal }) => getIneSeries(signal),
+    staleTime: THIRTY_MINUTES,
+  });
+}
+
+/** Latest unemployment rate of every province (static file refreshed by CI). */
+export function useUnemploymentMap() {
+  return useQuery({
+    queryKey: queryKeys.unemploymentMap(),
+    queryFn: ({ signal }) => getUnemploymentMap(signal),
     staleTime: THIRTY_MINUTES,
   });
 }

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 const SITE = "OpenData";
 const DEFAULT_DESCRIPTION =
-  "Explorador de datos abiertos de España (datos.gob.es e INE) con visualizaciones interactivas en Apache ECharts.";
+  "El atlas de los datos abiertos de España: embalses, paro, indicadores del INE y el catálogo de datos.gob.es.";
 
 function upsertMeta(attr: "name" | "property", key: string, content: string) {
   const selector = `meta[${attr}="${key}"]`;
@@ -22,7 +22,7 @@ function upsertMeta(attr: "name" | "property", key: string, content: string) {
  */
 export function useDocumentMeta(title: string, description?: string) {
   useEffect(() => {
-    const fullTitle = title ? `${title} · ${SITE}` : `${SITE} · Datos abiertos de España`;
+    const fullTitle = title ? `${title} | ${SITE}` : `${SITE} | Datos abiertos de España`;
     const desc = description ?? DEFAULT_DESCRIPTION;
 
     document.title = fullTitle;

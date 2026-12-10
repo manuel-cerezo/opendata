@@ -26,27 +26,34 @@ async function query(service, params) {
     const body = await res.json();
     // ArcGIS devuelve los errores con un 200.
     if (body.error) throw new Error(`${service}: ${body.error.message}`);
-    rows.push(...body.features.map((f) => f.attributes));
+    rows.push(...body.features.map((f) => ({ ...f.attributes, lon: f.geometry?.x, lat: f.geometry?.y })));
     if (!body.exceededTransferLimit || body.features.length === 0) return rows;
   }
 }
 
-const current = await query("Embalses_Mapa", { outFields: "*", orderByFields: "OBJECTID_12" });
+const current = await query("Embalses_Mapa", {
+  outFields: "*",
+  orderByFields: "OBJECTID_12",
+  returnGeometry: "true",
+  outSR: "4326",
+});
 const dates = [...new Set(current.map((r) => isoDate(r.fecha)))];
 if (dates.length !== 1) throw new Error(`Embalses_Mapa mezcla fechas: ${dates.join(", ")}`);
 const [date] = dates;
 
 const since = `${Number(date.slice(0, 4)) - 11}-01-01`;
-const available = (
+const weeks = (
   await query("Embalses_Total", {
     where: `fecha >= DATE '${since}'`,
     groupByFieldsForStatistics: "fecha",
     outStatistics: JSON.stringify([
-      { statisticType: "count", onStatisticField: "EMBALSE_ID", outStatisticFieldName: "n" },
+      { statisticType: "sum", onStatisticField: "agua_actual", outStatisticFieldName: "water" },
+      { statisticType: "sum", onStatisticField: "agua_total", outStatisticFieldName: "capacity" },
     ]),
     orderByFields: "fecha",
   })
-).map((r) => isoDate(r.fecha));
+).map((r) => ({ date: isoDate(r.fecha), water: r.water, capacity: r.capacity }));
+const available = weeks.map((w) => w.date);
 
 // El Ministerio actualiza los dos servicios con unos minutos de diferencia.
 if (!available.includes(date)) {
@@ -69,7 +76,12 @@ const history = (
 ).map((r) => ({ id: r.EMBALSE_ID, date: isoDate(r.fecha), water: r.agua_actual }));
 
 const previousText = await readFile(OUTPUT, "utf8").catch(() => null);
-const snapshot = buildSnapshot(current, history, compare);
+const snapshot = buildSnapshot(
+  current,
+  history,
+  compare,
+  weeks.filter((w) => w.date >= (compare.years.at(-1) ?? since) && w.date <= date),
+);
 const problem = findProblem(snapshot, previousText && JSON.parse(previousText));
 if (problem) throw new Error(`No se publica el boletín del ${date}: ${problem}.`);
 

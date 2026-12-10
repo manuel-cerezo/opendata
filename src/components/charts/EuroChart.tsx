@@ -16,7 +16,7 @@ export default function EuroChart({
   const { theme } = useTheme();
 
   const option = useMemo(() => {
-    const t = chartTheme(theme === "dark");
+    const t = chartTheme();
     const longest = data.reduce(
       (best, s) => (s.labels.length > best.labels.length ? s : best),
       data[0] ?? { labels: [], values: [] },
@@ -29,7 +29,7 @@ export default function EuroChart({
       );
       return {
         name: EURO_GEOS[i]?.label ?? `Serie ${i + 1}`,
-        color: EURO_GEOS[i]?.color ?? t.accent,
+        color: t.series[EURO_GEOS[i]?.color ?? "ink"],
         values: categories.map((c) => byLabel.get(c) ?? null),
       };
     });
@@ -38,8 +38,9 @@ export default function EuroChart({
       unit: indicator.unit,
       decimals: indicator.decimals,
       area: false,
+      zoom: false,
     });
   }, [data, indicator, theme]);
 
-  return <EChart option={option} height={320} ariaLabel={indicator.title} />;
+  return <EChart option={option} height={280} ariaLabel={indicator.title} />;
 }

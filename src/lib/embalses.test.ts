@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Reservoir } from "./api/embalses";
-import { compareText, formatChange, gaugeMarks, groupByBasin, profileLayout, selectReservoirs } from "./embalses";
+import { compareText, formatChange, groupByBasin, profileLayout, selectReservoirs } from "./embalses";
 
 function reservoir(name: string, basin: string, water: number, capacity: number): Reservoir {
-  return { id: 1, slug: name, name, basin, water, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
+  return { id: 1, slug: name, name, basin, lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
 }
 
 const list = [
@@ -53,15 +53,5 @@ describe("text", () => {
     expect(formatChange(1412)).toBe("+1.412 hm³");
     expect(formatChange(0.2)).toBe("igual");
     expect(compareText(-806)).toBe("806 hm³ menos que");
-  });
-});
-
-describe("gaugeMarks", () => {
-  it("sorts the levels and skips the ones without data", () => {
-    const marks = gaugeMarks({ ...list[0], yearAgo: 57 });
-    expect(marks.map((m) => [m.label, m.percent])).toEqual([
-      ["Hace un año", 57],
-      ["Ahora", 45],
-    ]);
   });
 });

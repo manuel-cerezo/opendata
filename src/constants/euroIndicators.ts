@@ -1,13 +1,15 @@
+import type { SeriesColor } from "@/components/charts/options";
+
 export interface EuroGeo {
   code: string;
   label: string;
-  color: string;
+  color: SeriesColor;
 }
 
 /** España vs. UE-27 across every Eurostat indicator. */
 export const EURO_GEOS: EuroGeo[] = [
-  { code: "ES", label: "España", color: "#264d37" },
-  { code: "EU27_2020", label: "UE-27", color: "#e3b04b" },
+  { code: "ES", label: "España", color: "ink" },
+  { code: "EU27_2020", label: "UE-27", color: "ochre" },
 ];
 
 export interface EuroIndicator {
@@ -34,7 +36,7 @@ export const EURO_INDICATORS: EuroIndicator[] = [
     dataset: "une_rt_m",
     params: { sex: "T", age: "TOTAL", unit: "PC_ACT", s_adj: "SA" },
     lastN: 60,
-    source: "Eurostat · une_rt_m",
+    source: "Eurostat, une_rt_m",
   },
   {
     id: "paro-juvenil",
@@ -45,7 +47,7 @@ export const EURO_INDICATORS: EuroIndicator[] = [
     dataset: "une_rt_m",
     params: { sex: "T", age: "Y_LT25", unit: "PC_ACT", s_adj: "SA" },
     lastN: 60,
-    source: "Eurostat · une_rt_m",
+    source: "Eurostat, une_rt_m",
   },
   {
     id: "inflacion",
@@ -56,7 +58,7 @@ export const EURO_INDICATORS: EuroIndicator[] = [
     dataset: "prc_hicp_manr",
     params: { coicop: "CP00", unit: "RCH_A" },
     lastN: 60,
-    source: "Eurostat · prc_hicp_manr",
+    source: "Eurostat, prc_hicp_manr",
   },
   {
     id: "pib",
@@ -67,6 +69,6 @@ export const EURO_INDICATORS: EuroIndicator[] = [
     dataset: "namq_10_gdp",
     params: { na_item: "B1GQ", unit: "CLV_PCH_SM", s_adj: "SCA" },
     lastN: 40,
-    source: "Eurostat · namq_10_gdp",
+    source: "Eurostat, namq_10_gdp",
   },
 ];

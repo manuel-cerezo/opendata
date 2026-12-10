@@ -1,47 +1,58 @@
 import type { EChartsCoreOption } from "echarts/core";
 import type { Count } from "@/lib/api/aggregations";
 
+/** Colours for the lines of a chart; each one is a `--series-*` variable. */
+export type SeriesColor = "ink" | "rust" | "blue" | "ochre";
+
 export interface ChartTheme {
   text: string;
+  frame: string;
   axis: string;
   split: string;
+  land: string;
   tooltipBg: string;
-  tooltipBorder: string;
   accent: string;
-  accentSoft: string;
+  relief: string;
+  reliefLine: string;
+  water: string;
+  waterLine: string;
+  series: Record<SeriesColor, string>;
 }
 
-export function chartTheme(dark: boolean): ChartTheme {
-  return dark
-    ? {
-        text: "#d7dae0",
-        axis: "#3a3a3a",
-        split: "#262626",
-        tooltipBg: "#1e1e1e",
-        tooltipBorder: "#2c2c2c",
-        accent: "#6bbf8e",
-        accentSoft: "#e3b04b",
-      }
-    : {
-        text: "#4a5565",
-        axis: "#d7d7d7",
-        split: "#eeeeee",
-        tooltipBg: "#ffffff",
-        tooltipBorder: "#e4e4e4",
-        accent: "#264d37",
-        accentSoft: "#e3b04b",
-      };
+/** The colours of the page (see index.css), for the canvas of ECharts. */
+export function chartTheme(): ChartTheme {
+  const css = getComputedStyle(document.documentElement);
+  const color = (name: string) => css.getPropertyValue(`--${name}`).trim();
+  return {
+    text: color("muted"),
+    frame: color("fg"),
+    axis: color("land-line"),
+    split: color("border"),
+    land: color("land"),
+    tooltipBg: color("surface"),
+    accent: color("accent"),
+    relief: color("relief"),
+    reliefLine: color("relief-line"),
+    water: color("water-area"),
+    waterLine: color("water-line"),
+    series: {
+      ink: color("series-ink"),
+      rust: color("series-rust"),
+      blue: color("series-blue"),
+      ochre: color("series-ochre"),
+    },
+  };
 }
 
-const FONT = '"Instrument Sans", system-ui, sans-serif';
+const FONT = '"Barlow", system-ui, sans-serif';
 
 function baseTooltip(t: ChartTheme) {
   return {
     backgroundColor: t.tooltipBg,
-    borderColor: t.tooltipBorder,
+    borderColor: t.frame,
     borderWidth: 1,
-    textStyle: { color: t.text, fontFamily: FONT },
-    extraCssText: "box-shadow: 0 4px 16px rgba(0,0,0,0.08); border-radius: 8px;",
+    textStyle: { color: t.frame, fontFamily: FONT },
+    extraCssText: "box-shadow: none; border-radius: 0;",
   };
 }
 
@@ -84,7 +95,7 @@ export function horizontalBarOption(
       {
         type: "bar",
         data: ordered.map((d) => d.value),
-        itemStyle: { color, borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color },
         barMaxWidth: 22,
       },
     ],
@@ -95,7 +106,7 @@ export function horizontalBarOption(
 export function verticalBarOption(
   data: Count[],
   t: ChartTheme,
-  color = t.accentSoft,
+  color = t.relief,
 ): EChartsCoreOption {
   return {
     grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
@@ -116,7 +127,7 @@ export function verticalBarOption(
       {
         type: "bar",
         data: data.map((d) => d.value),
-        itemStyle: { color, borderRadius: [4, 4, 0, 0] },
+        itemStyle: { color },
         barMaxWidth: 36,
       },
     ],
@@ -146,7 +157,7 @@ export function donutOption(
     }
   });
   if (otrosValue > 0) {
-    major.push({ name: "Otros", value: otrosValue, color: t.text === "#d7dae0" ? "#5b6470" : "#b8bcc4" });
+    major.push({ name: "Otros", value: otrosValue, color: t.axis });
   }
 
   const pct = (value: number) => ((value / total) * 100).toFixed(value / total < 0.01 ? 2 : 1);
@@ -161,7 +172,7 @@ export function donutOption(
       top: "center",
       textStyle: { color: t.text, fontFamily: FONT },
       pageTextStyle: { color: t.text },
-      formatter: (name: string) => `${name}  ·  ${pctByName.get(name) ?? "0"}%`,
+      formatter: (name: string) => `${name} (${pctByName.get(name) ?? "0"} %)`,
     },
     series: [
       {
@@ -184,6 +195,8 @@ export function donutOption(
 export interface TimeSeries {
   name: string;
   color: string;
+  /** Fill under the line, for a single series drawn as an area. */
+  fill?: string;
   /** Values aligned to the shared `categories` (null = gap). */
   values: (number | null)[];
 }
@@ -200,6 +213,12 @@ export function timeSeriesOption(
     unit?: string;
     decimals?: number;
     area?: boolean;
+    /** Let the reader zoom in on long series (on by default). */
+    zoom?: boolean;
+    /** Top of the y axis. */
+    max?: number;
+    /** Which categories get a label on the axis. */
+    labelWhen?: (index: number) => boolean;
     /** Start the y axis at zero instead of fitting it to the data. */
     fromZero?: boolean;
     /** Where the zoom window starts, as a percentage of the series. */
@@ -210,18 +229,49 @@ export function timeSeriesOption(
     smooth?: boolean;
   } = {},
 ): EChartsCoreOption {
-  const { unit = "", decimals = 1, area = false, fromZero = false, zoomStart = 60, smooth = true, axisLabel } = opts;
+  const {
+    unit = "",
+    decimals = 1,
+    area = false,
+    fromZero = false,
+    zoom = true,
+    zoomStart = 60,
+    smooth = true,
+    max,
+    labelWhen,
+    axisLabel,
+  } = opts;
   const nf = new Intl.NumberFormat("es-ES", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
-  const showZoom = categories.length > 16;
+  const axisFmt = new Intl.NumberFormat("es-ES", { maximumFractionDigits: decimals });
+  const showZoom = zoom && categories.length > 16;
 
   return {
-    grid: { left: 8, right: 16, top: series.length > 1 ? 40 : 16, bottom: showZoom ? 48 : 8, containLabel: true },
+    grid: {
+      left: 8,
+      right: 16,
+      top: series.length > 1 ? 40 : 16,
+      bottom: showZoom ? 48 : 8,
+      containLabel: true,
+      show: true,
+      backgroundColor: t.land,
+      borderColor: t.frame,
+    },
     legend:
       series.length > 1
-        ? { top: 0, textStyle: { color: t.text, fontFamily: FONT }, data: series.map((s) => s.name) }
+        ? {
+            type: "scroll",
+            top: 0,
+            left: 0,
+            icon: "rect",
+            itemWidth: 12,
+            itemHeight: 3,
+            itemGap: 12,
+            textStyle: { color: t.text, fontFamily: FONT },
+            data: series.map((s) => s.name),
+          }
         : undefined,
     tooltip: {
       trigger: "axis",
@@ -239,7 +289,7 @@ export function timeSeriesOption(
             height: 18,
             bottom: 8,
             borderColor: t.split,
-            fillerColor: "rgba(38,77,55,0.10)",
+            fillerColor: "rgba(42,134,189,0.15)",
             handleStyle: { color: t.accent },
             textStyle: { color: t.text, fontFamily: FONT },
           },
@@ -252,6 +302,7 @@ export function timeSeriesOption(
       axisLabel: {
         color: t.text,
         fontFamily: FONT,
+        ...(labelWhen ? { interval: labelWhen } : {}),
         ...(axisLabel ? { formatter: axisLabel, hideOverlap: true } : {}),
       },
       axisLine: { lineStyle: { color: t.axis } },
@@ -259,10 +310,13 @@ export function timeSeriesOption(
     yAxis: {
       type: "value",
       scale: !fromZero,
+      max,
+      // Over the filled area, which would hide the grid lines.
+      z: 3,
       axisLabel: {
         color: t.text,
         fontFamily: FONT,
-        formatter: (v: number) => nf.format(v),
+        formatter: (v: number) => axisFmt.format(v),
       },
       splitLine: { lineStyle: { color: t.split } },
     },
@@ -273,10 +327,10 @@ export function timeSeriesOption(
       showSymbol: false,
       connectNulls: true,
       data: s.values,
-      lineStyle: { color: s.color, width: 2.5 },
+      lineStyle: { color: s.color, width: 2 },
       itemStyle: { color: s.color },
       ...(area && series.length === 1
-        ? { areaStyle: { color: s.color, opacity: 0.12 } }
+        ? { areaStyle: { color: s.fill ?? s.color, opacity: s.fill ? 0.9 : 0.12 } }
         : {}),
     })),
   };

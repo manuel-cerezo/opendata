@@ -14,11 +14,10 @@ export function DatasetCard({
   return (
     <Link
       to={`/datasets/${dataset.id}`}
-      className="group block rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent"
+      className="group block wrap-anywhere rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent"
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg leading-snug text-fg group-hover:text-accent">{dataset.title}</h3>
-        <span className="mt-1 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true">→</span>
       </div>
 
       {dataset.description && (

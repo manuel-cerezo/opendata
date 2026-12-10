@@ -19,8 +19,8 @@ export default function DatasetDetailPage() {
 
   return (
     <div>
-      <Link to="/datasets" className="mb-6 inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-accent">
-        ← Volver a conjuntos
+      <Link to="/datasets" className="mb-6 inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-3">
+        Volver a conjuntos
       </Link>
 
       {isLoading && <Spinner label="Cargando conjunto…" />}
@@ -61,7 +61,7 @@ export default function DatasetDetailPage() {
                         <p className="truncate text-sm font-medium text-fg">{dist.title}</p>
                         <p className="mt-0.5 text-xs text-muted">
                           {dist.format ?? "Formato desconocido"}
-                          {dist.byteSize ? ` · ${formatBytes(dist.byteSize)}` : ""}
+                          {dist.byteSize ? `, ${formatBytes(dist.byteSize)}` : ""}
                         </p>
                       </div>
                       {dist.accessURL && (
@@ -105,7 +105,7 @@ export default function DatasetDetailPage() {
                     rel="noreferrer"
                     className="text-sm font-medium text-accent underline-offset-2 hover:underline"
                   >
-                    Ver en datos.gob.es →
+                    Ver en datos.gob.es
                   </a>
                 </div>
               </Card>

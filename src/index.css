@@ -4,16 +4,21 @@
    relying solely on the prefers-color-scheme media query. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens lifted from manuelcerezo.com (Astro Micro template). */
+/* Design tokens: a printed atlas, with the conventions of the IGN maps
+   (blue italics for water, hypsometric browns for relief). */
 @theme {
-  --font-heading: "Instrument Serif", Georgia, serif;
-  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Newsreader", Georgia, serif;
+  --font-body: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-teletext: "VT323", ui-monospace, monospace;
 
-  --color-light: #f7f7f7;
-  --color-dark: #151515;
-  --color-dark-green: #264d37;
-  --color-dark-gray: #4a5565;
-  --color-mustard: #e3b04b;
+  /* Nothing is rounded on a map sheet. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+
+  --color-light: #fbfaf3;
+  --color-dark: #101b20;
 
   /* Semantic tokens resolved per theme via the variables below. */
   --color-bg: var(--bg);
@@ -22,40 +27,89 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  /* Reservoirs: water vs. exposed dry ground. */
+  /* Map. */
+  --color-sea: var(--sea);
+  --color-land: var(--land);
+  --color-land-line: var(--land-line);
+  --color-neighbour: var(--neighbour);
+  --color-relief: var(--relief);
   --color-water: var(--water);
-  --color-dry: var(--dry);
+  --color-water-line: var(--water-line);
+
+  /* The eight colours of teletext (blue and red lightened to be legible). */
+  --color-tt-blue: #0000ff;
+  --color-tt-red: #ff3b3b;
+  --color-tt-green: #00ff00;
+  --color-tt-yellow: #ffff00;
+  --color-tt-cyan: #00ffff;
 }
 
 :root {
-  --bg: #f7f7f7;
+  --bg: #fbfaf3;
   --surface: #ffffff;
-  --fg: #151515;
-  --muted: #4a5565;
-  --border: #e4e4e4;
-  --accent: #264d37;
-  --accent-soft: #e3b04b;
-  --water: #086593;
-  --dry: #d9b98c;
+  --fg: #22302f;
+  --muted: #5a6764;
+  --border: #d9d2b4;
+  --accent: #0d5f92;
+
+  --sea: #cfe2ea;
+  --land: #f6f3e0;
+  --land-line: #c3b88f;
+  --neighbour: #e6e4d6;
+  --water: #2a86bd;
+  --water-line: #0d5f92;
+
+  /* Charts. */
+  --relief: #dfc384;
+  --relief-line: #7b4a1e;
+  --water-area: #7db6d6;
+  --series-ink: #22302f;
+  --series-rust: #c04a2b;
+  --series-blue: #1f78ae;
+  --series-ochre: #b8841a;
+
+  /* Tints of the choropleth, from low to high. */
+  --ramp-1: #f6edc9;
+  --ramp-2: #ecd596;
+  --ramp-3: #d9ab5f;
+  --ramp-4: #b9763a;
+  --ramp-5: #86451f;
+  --ramp-line: #7c6a43;
+
   color-scheme: light;
 }
 
 .dark {
-  --bg: #151515;
-  --surface: #1e1e1e;
-  --fg: #f7f7f7;
-  --muted: #a0a8b4;
-  --border: #2c2c2c;
-  --accent: #6bbf8e;
-  --accent-soft: #e3b04b;
-  --water: #1f7db1;
-  --dry: #75603f;
-  color-scheme: dark;
-}
+  --bg: #101b20;
+  --surface: #17262c;
+  --fg: #ece8d8;
+  --muted: #a3b2b1;
+  --border: #30424a;
+  --accent: #79bfe8;
 
-* {
-  border-color: var(--color-border);
+  --sea: #0a1317;
+  --land: #1f2f32;
+  --land-line: #48605f;
+  --neighbour: #152024;
+  --water: #3b9bd3;
+  --water-line: #79bfe8;
+
+  --relief: #6f572a;
+  --relief-line: #dcb368;
+  --water-area: #255f80;
+  --series-ink: #ece8d8;
+  --series-rust: #e8795a;
+  --series-blue: #5fb0e0;
+  --series-ochre: #dcb04f;
+
+  --ramp-1: #38342a;
+  --ramp-2: #5c4a2c;
+  --ramp-3: #8a642f;
+  --ramp-4: #bd8238;
+  --ramp-5: #f0b25a;
+  --ramp-line: #101b20;
+
+  color-scheme: dark;
 }
 
 html {
@@ -72,19 +126,68 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-heading);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-/* In the base layer so that text-* utilities can override it. */
+/* In the base layer so that utilities can override it. */
 @layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
   a {
     color: inherit;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Place names over the map: italic, with a halo so they read over any line. */
+.map-label {
+  font: italic 500 13px var(--font-heading);
+  fill: var(--color-water-line);
+  paint-order: stroke;
+  stroke: var(--color-land);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+/* A tube television switching on. */
+@keyframes crt-on {
+  0%,
+  45% {
+    transform: scaleY(0.006);
+    filter: brightness(6);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+.crt-on {
+  animation: crt-on 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .crt-on {
+    animation: none;
   }
 }
 
@@ -95,7 +198,6 @@ h4 {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--color-border);
-  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-muted);

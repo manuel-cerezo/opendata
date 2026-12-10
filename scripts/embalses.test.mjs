@@ -8,6 +8,8 @@ const row = (id, nombre, agua, total = 100) => ({
   ambito_nombre: "Miño - Sil",
   agua_actual: agua,
   agua_total: total,
+  lon: -5.12345678,
+  lat: 38.5,
 });
 const compare = { date: "2026-12-08", previous: "2026-12-01", years: YEARS };
 
@@ -48,6 +50,12 @@ describe("buildSnapshot", () => {
   });
   it("suma los totales", () => {
     expect(snapshot.totals).toMatchObject({ water: 60, capacity: 200, yearAgo: 15 });
+  });
+  it("guarda dónde está cada embalse y el porcentaje de cada semana", () => {
+    const weeks = [{ date: "2026-12-01", water: 1, capacity: 3 }];
+    const { reservoirs, history: series } = buildSnapshot([row(1, "Uno", 40)], [], compare, weeks);
+    expect(reservoirs[0]).toMatchObject({ lon: -5.1235, lat: 38.5 });
+    expect(series).toEqual([["2026-12-01", 33.3]]);
   });
   it("distingue los nombres repetidos con el id", () => {
     const { reservoirs } = buildSnapshot([row(1, "Baños", 1), row(2, "Baños", 1)], [], compare);
