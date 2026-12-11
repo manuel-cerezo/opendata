@@ -212,7 +212,8 @@ try {
     });
 
     await page.goto(`http://localhost:4188${path}`, { waitUntil: "networkidle" });
-    await page.waitForSelector(options.selector ?? "main h1");
+    // Hasta que la web no arranca se ve la copia estática, que luego desaparece.
+    await page.waitForSelector(`#root:not([data-prerendered]) ${options.selector ?? "main h1"}`);
     for (const step of steps) await page.evaluate(step, { address: ADDRESS, ...options });
     await page.evaluate(() => document.fonts.ready);
     // Los gráficos se animan al cambiar de tamaño.

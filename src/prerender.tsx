@@ -1,0 +1,115 @@
+// Runs after the build (npm run prerender): writes the HTML of every page with
+// its content, so that search engines and link previews don't have to run the
+// app, and the sitemap.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { prerender } from "react-dom/static";
+import { StaticRouterProvider, createStaticHandler, createStaticRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReservoirSnapshot } from "@/lib/api/embalses";
+import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
+import { ineQuery, reservoirsQuery } from "@/lib/queries";
+import { SITE_URL, sitemap, structuredData } from "@/lib/seo";
+import { DocumentMetaContext, type DocumentMeta } from "@/lib/useDocumentMeta";
+import { routes } from "@/routes";
+
+const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
+
+const template = readFileSync("dist/index.html", "utf8");
+const snapshot: ReservoirSnapshot = readJson("public/data/embalses.json");
+
+const queryClient = new QueryClient();
+queryClient.setQueryData(reservoirsQuery.queryKey, snapshot);
+queryClient.setQueryData(ineQuery.queryKey, readJson("public/data/indicadores.json"));
+
+const handler = createStaticHandler(routes);
+
+async function render(url: string): Promise<{ body: string; meta: DocumentMeta }> {
+  const context = await handler.query(new Request(url));
+  if (context instanceof Response) throw new Error(`${url} redirige`);
+  let meta: DocumentMeta | undefined;
+  const { prelude } = await prerender(
+    <DocumentMetaContext value={(value) => (meta = value)}>
+      <QueryClientProvider client={queryClient}>
+        <StaticRouterProvider router={createStaticRouter(handler.dataRoutes, context)} context={context} hydrate={false} />
+      </QueryClientProvider>
+    </DocumentMetaContext>,
+    {
+      // Everything in place, instead of at the end and moved by a script.
+      progressiveChunkSize: Infinity,
+      // The charts only work in a browser: their Suspense leaves the gap.
+      onError: () => {},
+    },
+  );
+  const body = await new Response(prelude).text();
+  if (!meta || !body.includes("<h1")) throw new Error(`${url} ha salido vacía`);
+  return { body, meta };
+}
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+function replace(html: string, pattern: RegExp, value: string): string {
+  if (!pattern.test(html)) throw new Error(`A index.html le falta ${pattern}`);
+  return html.replace(pattern, (_, start) => start + value);
+}
+
+const content = (attribute: string) => new RegExp(`(<meta\\s+${attribute}\\s+content=")[^"]*`);
+
+/** The teletext switches on with an animation, which would be seen twice. */
+const isBlank = (path: string) => path.startsWith("embalses/teletexto");
+
+/** File of public/data that the page shows, so that it arrives sooner. */
+function dataFile(path: string): string | null {
+  if (path === "" || path.startsWith("embalses")) return "embalses";
+  return path === "indicadores" ? "indicadores" : null;
+}
+
+async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview }): Promise<string> {
+  const url = `${SITE_URL}/${path}`;
+  let html = template;
+  let title = preview?.title;
+  let description = preview?.description;
+  if (!isBlank(path)) {
+    const { body, meta } = await render(url);
+    ({ title, description } = meta);
+    html = replace(html, /(<div id="root")><\/div>/, ` data-prerendered>${body}</div>`);
+  }
+  if (!title || !description) throw new Error(`${url} no tiene título`);
+  html = replace(html, /(<title>)[^<]*/, escapeHtml(title));
+  html = replace(html, content('name="description"'), escapeHtml(description));
+  if (preview) {
+    html = replace(html, content('property="og:title"'), escapeHtml(preview.title));
+    html = replace(html, content('property="og:description"'), escapeHtml(preview.description));
+    html = replace(html, content('property="og:image"'), `${SITE_URL}/og/${preview.image}`);
+  }
+
+  const head = [`<link rel="canonical" href="${url}" />`];
+  const data = dataFile(path);
+  if (data) head.push(`<link rel="preload" href="/data/${data}.json" as="fetch" crossorigin />`);
+  for (const item of structuredData(path, snapshot)) {
+    // The escape keeps the text from closing the script.
+    head.push(`<script type="application/ld+json">${JSON.stringify(item).replace(/</g, "\\u003c")}</script>`);
+  }
+  return html.replace("</head>", () => `  ${head.join("\n    ")}\n  </head>`);
+}
+
+function write(file: string, text: string) {
+  mkdirSync(dirname(`dist/${file}`), { recursive: true });
+  writeFileSync(`dist/${file}`, text);
+}
+
+// Not at the top level: the chunks of the pages import this file, so they would
+// wait for it while it waits for them.
+async function main() {
+  const previews = linkPreviews(snapshot);
+  write("index.html", await pageHtml({ path: "" }));
+  for (const preview of previews) write(`${preview.path}.html`, await pageHtml({ path: preview.path, preview }));
+  write("404.html", template);
+  write("shell.html", template);
+  write("sitemap.xml", sitemap(["", ...previews.map((p) => p.path)], snapshot.date));
+  console.log(`${previews.length + 1} páginas prerenderizadas`);
+  // Queries leave timers behind.
+  process.exit();
+}
+
+main();

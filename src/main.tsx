@@ -1,10 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { RouterProvider } from "react-router-dom";
-import { QueryCache, QueryClient, defaultShouldDehydrateQuery } from "@tanstack/react-query";
-import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { RouterProvider, createBrowserRouter } from "react-router-dom";
+import { QueryCache, QueryClient, QueryClientProvider, defaultShouldDehydrateQuery } from "@tanstack/react-query";
+import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
-import { router } from "./router";
+import { routes, type PageHandle } from "./routes";
 import { RESERVOIR_HISTORY } from "./lib/queries";
 import { startAnalytics, track } from "./lib/analytics";
 import "./index.css";
@@ -35,24 +35,38 @@ const persister = createSyncStoragePersister({
 
 startAnalytics();
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <PersistQueryClientProvider
-      client={queryClient}
-      persistOptions={{
-        persister,
-        maxAge: ONE_DAY,
-        // Bump this string to invalidate all persisted caches after a deploy
-        // that changes data shapes.
-        buster: "v3",
-        dehydrateOptions: {
-          // ~2,000 points per reservoir would fill localStorage after a few visits.
-          shouldDehydrateQuery: (query) =>
-            defaultShouldDehydrateQuery(query) && query.queryKey[0] !== RESERVOIR_HISTORY,
-        },
-      }}
-    >
-      <RouterProvider router={router} />
-    </PersistQueryClientProvider>
-  </StrictMode>,
-);
+const router = createBrowserRouter(routes);
+
+async function start() {
+  const [, restored] = persistQueryClient({
+    queryClient,
+    persister,
+    maxAge: ONE_DAY,
+    // Bump this string to invalidate all persisted caches after a deploy
+    // that changes data shapes.
+    buster: "v3",
+    dehydrateOptions: {
+      // ~2,000 points per reservoir would fill localStorage after a few visits.
+      shouldDehydrateQuery: (query) =>
+        defaultShouldDehydrateQuery(query) && query.queryKey[0] !== RESERVOIR_HISTORY,
+    },
+  });
+  await restored;
+
+  const root = document.getElementById("root")!;
+  // A prerendered page stays until the app can draw the same thing.
+  if ("prerendered" in root.dataset) {
+    const handle: PageHandle | undefined = router.state.matches.at(-1)?.route.handle;
+    await Promise.allSettled([handle?.loadPage(), handle?.loadData?.(queryClient)]);
+    delete root.dataset.prerendered;
+  }
+  createRoot(root).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+}
+
+start();

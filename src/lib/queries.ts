@@ -1,4 +1,4 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { getDatasets, getDatasetById, sampleDatasets, type DatasetQuery } from "./api/datasets";
 import { computeStats } from "./api/aggregations";
 import { resolvePublisherNames } from "./api/organisms";
@@ -71,12 +71,14 @@ export function usePublisherNames(codes: string[]) {
 }
 
 /** Every curated INE series (static file refreshed by CI). */
+export const ineQuery = queryOptions({
+  queryKey: queryKeys.ineSeries(),
+  queryFn: ({ signal }) => getIneSeries(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
 export function useIneSeries() {
-  return useQuery({
-    queryKey: queryKeys.ineSeries(),
-    queryFn: ({ signal }) => getIneSeries(signal),
-    staleTime: THIRTY_MINUTES,
-  });
+  return useQuery(ineQuery);
 }
 
 /** Latest unemployment rate of every province (static file refreshed by CI). */
@@ -108,12 +110,14 @@ export function useEuroIndicator(indicator: EuroIndicator) {
 }
 
 /** Latest weekly bulletin for every reservoir (static file refreshed by CI). */
+export const reservoirsQuery = queryOptions({
+  queryKey: queryKeys.reservoirs(),
+  queryFn: ({ signal }) => getReservoirs(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
 export function useReservoirs() {
-  return useQuery({
-    queryKey: queryKeys.reservoirs(),
-    queryFn: ({ signal }) => getReservoirs(signal),
-    staleTime: THIRTY_MINUTES,
-  });
+  return useQuery(reservoirsQuery);
 }
 
 /** Rain expected this week, straight from Open-Meteo. */

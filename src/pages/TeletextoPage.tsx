@@ -27,7 +27,7 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 
 export default function TeletextoPage() {
   useDocumentMeta(
-    "Teletexto",
+    "Teletexto de los embalses",
     "Los embalses de España en el teletexto, como en la tele de toda la vida: página 200.",
   );
   const { page } = useParams<{ page: string }>();

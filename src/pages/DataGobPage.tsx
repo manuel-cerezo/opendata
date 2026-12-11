@@ -54,7 +54,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export default function DataGobPage() {
   useDocumentMeta(
-    "datos.gob.es",
+    "datos.gob.es, en gráficos",
     "Panorámica del catálogo de datos.gob.es: sectores, formatos, organismos publicadores y evolución, con gráficos interactivos.",
   );
   const { data: stats, isLoading, isError, error, refetch } = useCatalogStats();

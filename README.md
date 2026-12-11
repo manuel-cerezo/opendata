@@ -85,6 +85,17 @@ Las imágenes están en `public/og` y son capturas de la propia web: `npm run bu
 y luego `npm run miniaturas`, que necesita Chrome. El flujo de los embalses las
 rehace con cada boletín.
 
+## Buscadores
+
+`npm run build` termina con `src/prerender.tsx`, que escribe en `dist` el HTML de
+cada página con su contenido, su título y su descripción, y el `sitemap.xml`.
+Así los buscadores no tienen que ejecutar la app. Al cargar, la app sustituye ese
+HTML cuando ya puede pintar lo mismo (`src/main.tsx`). Los mapas y los gráficos no
+van en el HTML, y el teletexto tampoco. Los datos estructurados están en
+`src/lib/seo.ts`.
+
+Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`.
+
 ## Estadísticas
 
 Las visitas se miden con PostHog (`src/lib/analytics.ts`), sin cookies ni nada
@@ -116,7 +127,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 ```bash
 npm install      # instalar dependencias
 npm run dev      # servidor de desarrollo
-npm run build    # typecheck + build de producción
+npm run build    # typecheck + build de producción + HTML de cada página
 npm run preview  # previsualizar el build
 npm test         # ejecutar los tests (Vitest)
 npm run lint     # comprobación de tipos (tsc --noEmit)
@@ -136,7 +147,8 @@ Ajustes del proyecto en Cloudflare Pages:
 | Build output directory | `dist` |
 | Node version | `22` (fijado en `.nvmrc`) |
 
-- `public/_redirects` contiene `/* /index.html 200` para que el enrutado de
-  React Router funcione en recargas y enlaces profundos (SPA fallback).
+- Cada página tiene su HTML (ver Buscadores). Las direcciones sin fichero reciben
+  `404.html`, que es la propia app, salvo las fichas del catálogo
+  (`public/_redirects`).
 - No requiere variables de entorno ni backend: los datos se consultan
   directamente contra la API pública de datos.gob.es (CORS abierto).

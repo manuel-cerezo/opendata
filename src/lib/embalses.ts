@@ -60,6 +60,13 @@ export function basinPath(name: string): string {
   return `/embalses/cuenca/${basinSlug(name)}`;
 }
 
+/** "del Tajo", "de la Cuenca Mediterránea Andaluza"… */
+export function ofBasin(name: string): string {
+  if (name.startsWith("Cuencas ")) return `de las ${name}`;
+  if (name.startsWith("Cuenca ")) return `de la ${name}`;
+  return name.startsWith("Galicia") ? `de ${name}` : `del ${name}`;
+}
+
 export interface Basin extends Volume {
   name: string;
   slug: string;
@@ -125,6 +132,16 @@ const compare: Record<Sort, (a: Reservoir, b: Reservoir) => number> = {
   empty: (a, b) => fillPercent(a) - fillPercent(b),
   name: (a, b) => a.name.localeCompare(b.name, "es"),
 };
+
+/** The closest ones to a reservoir, without itself. */
+export function nearestReservoirs(to: Reservoir, reservoirs: Reservoir[], count: number): Reservoir[] {
+  // At the latitude of Spain, a degree of longitude is about 3/4 of one of latitude.
+  const distance = (r: Reservoir) => Math.hypot((r.lon - to.lon) * 0.76, r.lat - to.lat);
+  return reservoirs
+    .filter((r) => r.id !== to.id)
+    .sort((a, b) => distance(a) - distance(b))
+    .slice(0, count);
+}
 
 export function selectReservoirs(
   reservoirs: Reservoir[],

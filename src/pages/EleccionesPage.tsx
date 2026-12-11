@@ -4,7 +4,7 @@ import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 export default function EleccionesPage() {
   useDocumentMeta(
-    "Elecciones",
+    "Elecciones generales en España: resultados oficiales",
     "De dónde salen los datos de las elecciones generales en España: Infoelectoral, Junta Electoral Central, BOE, INE e IGN.",
   );
 

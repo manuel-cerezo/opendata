@@ -6,7 +6,8 @@
   "description": "Explorador de datos abiertos de datos.gob.es con visualizaciones en Apache ECharts",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run prerender",
+    "prerender": "vite build --ssr src/prerender.tsx && node node_modules/.prerender/prerender.js",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "embalses": "node scripts/actualizar-embalses.mjs",

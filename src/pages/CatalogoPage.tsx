@@ -12,7 +12,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export default function CatalogoPage() {
   useDocumentMeta(
-    "Catálogo",
+    "Catálogo de datos abiertos de España",
     "Busca entre los conjuntos de datos públicos de datos.gob.es y encuentra otros portales de datos abiertos.",
   );
   const navigate = useNavigate();

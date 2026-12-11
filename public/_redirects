@@ -1,3 +1,8 @@
-# SPA fallback: serve index.html for client-side routes (React Router),
-# while real static assets (already-existing files) take precedence.
-/*    /index.html   200
+# Merged into /datos-gob-es.
+/panel         /datos-gob-es  301
+/sectores      /datos-gob-es  301
+/organismos    /datos-gob-es  301
+
+# The only pages that aren't prerendered. Any other address without a file gets
+# 404.html, which is the app too.
+/datasets/:id  /shell         200

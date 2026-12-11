@@ -29,7 +29,7 @@ function setTheme(theme: Theme) {
 
 /** Reads/writes the `dark` class on <html> and persists the choice. */
 export function useTheme() {
-  const theme = useSyncExternalStore(subscribe, getTheme);
+  const theme = useSyncExternalStore(subscribe, getTheme, () => "light" as const);
   const toggle = useCallback(() => setTheme(getTheme() === "dark" ? "light" : "dark"), []);
   return { theme, toggle };
 }

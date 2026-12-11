@@ -1,46 +1,36 @@
-import { useEffect } from "react";
+import { createContext, useContext, useEffect } from "react";
 
 const SITE = "OpenData";
+const DEFAULT_TITLE = "El mapa de los datos abiertos de España";
 const DEFAULT_DESCRIPTION =
   "El atlas de los datos abiertos de España: embalses, paro, indicadores del INE y el catálogo de datos.gob.es.";
 
-function upsertMeta(attr: "name" | "property", key: string, content: string) {
-  const selector = `meta[${attr}="${key}"]`;
-  let el = document.head.querySelector<HTMLMetaElement>(selector);
-  if (!el) {
-    el = document.createElement("meta");
-    el.setAttribute(attr, key);
-    document.head.appendChild(el);
-  }
-  el.setAttribute("content", content);
+export interface DocumentMeta {
+  title: string;
+  description: string;
 }
 
-/**
- * Client-side SEO: sets the document title, description and Open Graph/Twitter
- * tags per route, plus a canonical URL. (For crawler-grade SEO a prerender
- * step would be the next level; this covers titles, sharing and SPA nav.)
- */
-export function useDocumentMeta(title: string, description?: string) {
+/** Where prerender.tsx receives the title and description of each page. */
+export const DocumentMetaContext = createContext<((meta: DocumentMeta) => void) | null>(null);
+
+function upsert(tag: "meta" | "link", [key, name]: [string, string], [attribute, value]: [string, string]) {
+  let el = document.head.querySelector(`${tag}[${key}="${name}"]`);
+  if (!el) {
+    el = document.createElement(tag);
+    el.setAttribute(key, name);
+    document.head.append(el);
+  }
+  el.setAttribute(attribute, value);
+}
+
+/** Sets the title, the description and the canonical address of the page. */
+export function useDocumentMeta(pageTitle: string, description = DEFAULT_DESCRIPTION) {
+  const title = pageTitle ? `${pageTitle} | ${SITE}` : `${SITE} | ${DEFAULT_TITLE}`;
+  useContext(DocumentMetaContext)?.({ title, description });
+
   useEffect(() => {
-    const fullTitle = title ? `${title} | ${SITE}` : `${SITE} | Datos abiertos de España`;
-    const desc = description ?? DEFAULT_DESCRIPTION;
-
-    document.title = fullTitle;
-    upsertMeta("name", "description", desc);
-    upsertMeta("property", "og:title", fullTitle);
-    upsertMeta("property", "og:description", desc);
-    upsertMeta("property", "og:type", "website");
-    upsertMeta("name", "twitter:title", fullTitle);
-    upsertMeta("name", "twitter:description", desc);
-
-    const url = window.location.origin + window.location.pathname;
-    upsertMeta("property", "og:url", url);
-    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.setAttribute("rel", "canonical");
-      document.head.appendChild(canonical);
-    }
-    canonical.setAttribute("href", url);
+    document.title = title;
+    upsert("meta", ["name", "description"], ["content", description]);
+    upsert("link", ["rel", "canonical"], ["href", window.location.origin + window.location.pathname]);
   }, [title, description]);
 }

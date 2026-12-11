@@ -24,12 +24,12 @@ import { useTrackSearch } from "@/lib/useTrackSearch";
 const NationalChart = lazy(() => import("@/components/embalses/NationalChart"));
 
 export default function EmbalsesPage() {
-  useDocumentMeta(
-    "Embalses",
-    "Cuánta agua hay en los embalses de España: nivel de cada embalse y cuenca, actualizado cada semana con datos del Ministerio.",
-  );
   const [params] = useSearchParams();
   const { data, isError, error, refetch } = useReservoirs();
+  useDocumentMeta(
+    data ? `Embalses de España: están al ${Math.round(fillPercent(data.totals))} %` : "Embalses de España",
+    "Cuánta agua hay hoy en los embalses y pantanos de España: el nivel de cada uno y de cada cuenca, actualizado cada semana con datos del Ministerio.",
+  );
 
   // Basins used to be a filter of this page.
   const basin = params.get("cuenca");
@@ -60,7 +60,7 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
     <div>
       <div className="flex flex-col items-start gap-x-8 sm:flex-row sm:justify-between">
         <PageHeader
-          title={`Los embalses están al ${Math.round(fillPercent(totals))} % de su capacidad`}
+          title={`Los embalses de España están al ${Math.round(fillPercent(totals))} %`}
           description={summary(snapshot)}
         />
         <TeletextLink />

@@ -1,11 +1,13 @@
 import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router-dom";
 import { LocationMap } from "@/components/embalses/LocationMap";
+import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
 import { WaterCircle } from "@/components/embalses/WaterCircle";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
-import { basinPath, fillPercent, formatChange, formatVolume } from "@/lib/embalses";
+import { basinPath, fillPercent, formatChange, formatVolume, nearestReservoirs } from "@/lib/embalses";
+import { formatDate } from "@/lib/format";
 import { useReservoirHistory, useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
@@ -17,9 +19,10 @@ export default function EmbalsePage() {
   const reservoir = data?.reservoirs.find((r) => r.slug === slug);
 
   useDocumentMeta(
-    reservoir ? `Embalse ${reservoir.name}` : "Embalse",
-    reservoir &&
-      `${reservoir.name} está al ${Math.round(fillPercent(reservoir))} %: ${formatVolume(reservoir.water)} de ${formatVolume(reservoir.capacity)} hm³. Compáralo con hace un año y con su media.`,
+    reservoir ? `Embalse de ${reservoir.name}: está al ${Math.round(fillPercent(reservoir))} %` : "Embalse",
+    data &&
+      reservoir &&
+      `El ${formatDate(data.date)}, el embalse de ${reservoir.name} guardaba ${formatVolume(reservoir.water)} de los ${formatVolume(reservoir.capacity)} hm³ que caben. Mira su nivel, su historia desde 1988 y los embalses cercanos.`,
   );
 
   if (data && reservoir) return <Sheet reservoir={reservoir} snapshot={data} />;
@@ -61,7 +64,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
       </Link>
 
       <h1 className="mt-4 text-4xl leading-[1.05] text-fg md:text-5xl">
-        {r.name} está al {Math.round(fillPercent(r))}&nbsp;%
+        El embalse de {r.name} está al {Math.round(fillPercent(r))}&nbsp;%
       </h1>
       <p className="mt-2 text-[17px] text-muted">
         Cuenca:{" "}
@@ -96,6 +99,11 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
       <section className="mt-12">
         <h2 className="mb-4 text-2xl text-fg">Dónde está</h2>
         <LocationMap reservoir={r} reservoirs={snapshot.reservoirs} />
+      </section>
+
+      <section className="mt-12">
+        <h2 className="mb-2 text-2xl text-fg">Embalses cercanos</h2>
+        <ReservoirTable reservoirs={nearestReservoirs(r, snapshot.reservoirs, 6)} showBasin />
       </section>
 
       <Source date={snapshot.date} />

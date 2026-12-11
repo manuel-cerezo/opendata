@@ -11,6 +11,7 @@ import {
   formatVolume,
   groupByBasin,
   isSort,
+  ofBasin,
   selectReservoirs,
   type Basin,
 } from "@/lib/embalses";
@@ -23,7 +24,7 @@ export default function CuencaPage() {
   const { data, isError, error, refetch } = useReservoirs();
   const basin = data && groupByBasin(data.reservoirs).find((b) => b.slug === slug);
 
-  useDocumentMeta(basin ? `Embalses: ${basin.name}` : "Cuenca", basin && summary(basin));
+  useDocumentMeta(basin ? title(basin) : "Cuenca", basin && summary(basin));
 
   if (data && basin) return <Sheet basin={basin} date={data.date} />;
   if (data) {
@@ -40,6 +41,9 @@ export default function CuencaPage() {
   if (isError) return <ErrorState message={error.message} onRetry={() => refetch()} />;
   return <Spinner label="Cargando embalses…" />;
 }
+
+const title = (basin: Basin) =>
+  `Los embalses ${ofBasin(basin.name)} están al ${Math.round(fillPercent(basin))} %`;
 
 function summary(basin: Basin): string {
   const volumes = `Sus embalses guardan ${formatVolume(basin.water)} de los ${formatVolume(basin.capacity)} hm³ que caben.`;
@@ -59,7 +63,7 @@ function Sheet({ basin, date }: { basin: Basin; date: string }) {
       </Link>
       <div className="mt-4">
         <PageHeader
-          title={`${basin.name}, al ${Math.round(fillPercent(basin))} %`}
+          title={title(basin)}
           description={summary(basin)}
         />
       </div>

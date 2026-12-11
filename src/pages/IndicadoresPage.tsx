@@ -72,7 +72,7 @@ function Indicator({ indicator }: { indicator: IneIndicator }) {
 
 export default function IndicadoresPage() {
   useDocumentMeta(
-    "Indicadores",
+    "Indicadores de España: inflación, paro, PIB y vivienda",
     "Indicadores estadísticos de España (inflación, PIB, paro, población, vivienda) en series temporales del INE.",
   );
 

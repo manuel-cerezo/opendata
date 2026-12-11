@@ -22,12 +22,17 @@ export function LocationMap({ reservoir, reservoirs }: { reservoir: Reservoir; r
       role="img"
       aria-label={`Situación de ${reservoir.name} en el mapa`}
     >
-      <MapBase />
-      {dots
-        .filter((dot) => dot !== current)
-        .map((dot) => (
-          <circle key={dot.reservoir.id} cx={dot.x} cy={dot.y} r={dot.waterRadius} className="fill-water" opacity={0.35} />
-        ))}
+      {/* Too heavy for the prerendered HTML. */}
+      {!import.meta.env.SSR && (
+        <>
+          <MapBase />
+          {dots
+            .filter((dot) => dot !== current)
+            .map((dot) => (
+              <circle key={dot.reservoir.id} cx={dot.x} cy={dot.y} r={dot.waterRadius} className="fill-water" opacity={0.35} />
+            ))}
+        </>
+      )}
       <circle cx={current.x} cy={current.y} r={current.radius} className="fill-surface stroke-fg" strokeWidth={1} />
       <circle cx={current.x} cy={current.y} r={current.waterRadius} className="fill-water" />
       <text

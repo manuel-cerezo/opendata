@@ -1,4 +1,4 @@
-import { lazy, type ComponentType } from "react";
+import { createElement, lazy, useState, type ComponentType } from "react";
 
 /**
  * Like `React.lazy`, but if the dynamic import fails it triggers a single full
@@ -6,13 +6,17 @@ import { lazy, type ComponentType } from "react";
  * hashed chunk referenced by an already-loaded index.html, and reloading pulls
  * the fresh asset graph. A sessionStorage timestamp guards against reload loops
  * when the chunk is genuinely unavailable.
+ *
+ * Once `load` is done, `Page` renders at once, without suspending.
  */
-export function lazyWithReload<T extends ComponentType<unknown>>(
-  factory: () => Promise<{ default: T }>,
-) {
-  return lazy(async () => {
+export function lazyWithReload(factory: () => Promise<{ default: ComponentType }>) {
+  let loaded: ComponentType | undefined;
+
+  async function load(): Promise<{ default: ComponentType }> {
     try {
-      return await factory();
+      const module = await factory();
+      loaded = module.default;
+      return module;
     } catch (err) {
       const KEY = "chunk-reload-ts";
       const last = Number(sessionStorage.getItem(KEY) || 0);
@@ -21,9 +25,18 @@ export function lazyWithReload<T extends ComponentType<unknown>>(
         sessionStorage.setItem(KEY, String(now));
         window.location.reload();
         // Keep Suspense pending while the page reloads.
-        return new Promise<{ default: T }>(() => {});
+        return new Promise(() => {});
       }
       throw err;
     }
-  });
+  }
+
+  const Lazy = lazy(load);
+
+  function Page() {
+    const [Component] = useState<ComponentType>(() => loaded ?? Lazy);
+    return createElement(Component);
+  }
+
+  return { Page, load };
 }

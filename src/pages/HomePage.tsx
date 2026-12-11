@@ -126,7 +126,8 @@ function SpainMap({ label, children, ...events }: SVGProps<SVGSVGElement> & { la
       aria-label={label}
       {...events}
     >
-      {children}
+      {/* Too heavy for the prerendered HTML. */}
+      {!import.meta.env.SSR && children}
       <Graticule />
     </svg>
   );

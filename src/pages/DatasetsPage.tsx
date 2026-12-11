@@ -13,7 +13,7 @@ const PAGE_SIZE = 20;
 
 export default function DatasetsPage() {
   useDocumentMeta(
-    "Conjuntos de datos",
+    "Buscador de datos abiertos de España",
     "Busca y explora conjuntos de datos del catálogo de datos.gob.es: filtra por sector, formato u organismo.",
   );
   const [params, setParams] = useSearchParams();
