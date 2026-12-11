@@ -126,12 +126,9 @@ vistas en Web Analytics o agregaciones de eventos `$pageview`. Los visitantes si
 cookies son estimaciones, no personas identificadas ni un recuento exacto entre días.
 
 `/privacidad` explica el tratamiento y está enlazada también desde el teletexto.
-Para no contar tus propias visitas, abre una vez `/?no-contar`
-en cada navegador. La preferencia sí se guarda en localStorage; también se usan
-localStorage para el tema y la caché de datos públicos. La URL de exclusión se
-respeta incluso si el navegador bloquea ese almacenamiento, pero en ese caso no
-puede conservarse la preferencia entre cargas. El modo sin cookies, por sí solo,
-no acredita el cumplimiento de todas las obligaciones de privacidad y consentimiento.
+Se usa localStorage para el tema y la caché de datos públicos. El modo sin cookies,
+por sí solo, no acredita el cumplimiento de todas las obligaciones de privacidad y
+consentimiento.
 
 Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 
