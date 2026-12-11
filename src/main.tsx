@@ -5,7 +5,7 @@ import { QueryCache, QueryClient, QueryClientProvider, defaultShouldDehydrateQue
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { routes, type PageHandle } from "./routes";
-import { RESERVOIR_HISTORY } from "./lib/queries";
+import { RESERVOIR_HISTORY, RESERVOIR_SHAPES } from "./lib/queries";
 import { startAnalytics, track, trackPageview } from "./lib/analytics";
 import "./index.css";
 
@@ -53,7 +53,9 @@ async function start() {
     dehydrateOptions: {
       // ~2,000 points per reservoir would fill localStorage after a few visits.
       shouldDehydrateQuery: (query) =>
-        defaultShouldDehydrateQuery(query) && query.queryKey[0] !== RESERVOIR_HISTORY,
+        defaultShouldDehydrateQuery(query) &&
+        query.queryKey[0] !== RESERVOIR_HISTORY &&
+        query.queryKey[0] !== RESERVOIR_SHAPES,
     },
   });
   await restored;

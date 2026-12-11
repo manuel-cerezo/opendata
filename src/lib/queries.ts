@@ -7,6 +7,7 @@ import { getEurostatSeries } from "./api/eurostat";
 import { getUnemploymentMap } from "./api/paro";
 import { getReservoirArchive, getReservoirHistory, getReservoirs } from "./api/embalses";
 import { getRainForecast } from "./api/lluvia";
+import { getReservoirShapes } from "./api/siluetas";
 import { getWeeklyRain } from "./api/pluviometros";
 import { getRainYear } from "./api/rainYear";
 import { getRiverFlow } from "./api/rios";
@@ -16,6 +17,8 @@ import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
 export const RESERVOIR_HISTORY = "reservoir-history";
+/** The outlines are a few hundred KB: the browser cache keeps them, not localStorage. */
+export const RESERVOIR_SHAPES = "reservoir-shapes";
 
 /** Centralised query keys for cache consistency. */
 export const queryKeys = {
@@ -35,6 +38,7 @@ export const queryKeys = {
   groundwater: () => ["groundwater"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
+  reservoirShapes: () => [RESERVOIR_SHAPES] as const,
 };
 
 const THIRTY_MINUTES = 1000 * 60 * 30;
@@ -209,4 +213,13 @@ export const reservoirArchiveQuery = queryOptions({
 
 export function useReservoirArchive() {
   return useQuery(reservoirArchiveQuery);
+}
+
+/** Outline of every reservoir, from the MITECO inventory (static file, see scripts/generar-siluetas.mjs). */
+export function useReservoirShapes() {
+  return useQuery({
+    queryKey: queryKeys.reservoirShapes(),
+    queryFn: ({ signal }) => getReservoirShapes(signal),
+    staleTime: ONE_DAY,
+  });
 }

@@ -87,6 +87,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/subterraneas.json` | `npm run subterraneas` |
   | `public/data/indicadores.json` | `npm run indicadores` |
   | `public/data/paro-provincias.json` | `npm run indicadores` |
+  | `public/data/siluetas.json` | `npm run siluetas` |
   | `src/data/spainMap.json` | `npm run mapa` |
   | `src/data/teletextMap.json` | `npm run mapa-teletexto` |
   | `public/og/*.png` | `npm run miniaturas` |

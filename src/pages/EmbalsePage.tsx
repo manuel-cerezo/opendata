@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { LocationMap } from "@/components/embalses/LocationMap";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
-import { WaterCircle } from "@/components/embalses/WaterCircle";
+import { ReservoirOutline } from "@/components/embalses/ReservoirOutline";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
 import { basinPath, fillPercent, formatChange, formatVolume, nearestReservoirs } from "@/lib/embalses";
@@ -90,7 +90,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
       </p>
 
       <div className="mt-8 grid items-center gap-x-12 gap-y-8 sm:grid-cols-[16rem_1fr]">
-        <WaterCircle reservoir={r} />
+        <ReservoirOutline reservoir={r} />
         <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
           {figures.map(([value, label]) => (
             <div key={label} className="flex flex-col-reverse justify-end">

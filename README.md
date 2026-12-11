@@ -76,6 +76,22 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   con la capacidad de hoy («unos 840 hm³»). La portada y las páginas de embalses lo anuncian con
   `<link rel="alternate">` en el `<head>`, `/embalses` lo enlaza al pie y
   `public/_headers` lo sirve como `application/rss+xml`.
+- **Silueta de cada embalse:** `public/data/siluetas.json`, que genera `npm run siluetas`
+  (`scripts/generar-siluetas.mjs`, con la lógica en `scripts/siluetas.mjs`). Sale del
+  [Inventario de Presas y Embalses](https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/agua/inventario-presas-embalses.html)
+  del MITECO (3.170 contornos a escala 1:25.000, actualizado en 2021), que se puede usar
+  libremente citando «© Ministerio para la Transición Ecológica y el Reto Demográfico»; el
+  script lo lee de su servicio ArcGIS `UP_Presas_y_embalses`. Cada embalse del boletín se casa
+  con su contorno por el nombre, la distancia a su presa (10 km como mucho) y la capacidad;
+  el script lista al final los casos dudosos y los que se quedan sin silueta, y las
+  correcciones a mano van en `scripts/siluetas-manual.mjs` (los «Sistema…» son varios lagos
+  y no llevan silueta). Los contornos se simplifican con Douglas-Peucker y se guardan como
+  un trazo SVG de 400 unidades por el lado mayor, con el norte arriba (unos 300 KB, 120 KB
+  comprimidos). La ficha lo carga aparte, sin guardarlo en localStorage, y pinta de azul la
+  parte del embalse que corresponde a su porcentaje de agua, empezando por la presa: el
+  script guarda cuánto hay que alejarse de ella para cubrir cada 5 % de la superficie. Si
+  no hay silueta, la ficha muestra el círculo. Es un dato estático: solo hay que repetirlo
+  si cambian los embalses del boletín.
 
 ### Electricidad hidráulica
 
@@ -220,7 +236,7 @@ ese archivo y volver a ejecutar el script.
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro, con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal, y con `?capa=rios`, el caudal de los ríos |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado. Aparte, fuera de los totales, las islas y ciudades autónomas |
 | `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué no están en el boletín, de dónde sale su agua y quién publica sus reservas |
-| `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |
+| `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/indicadores` | Series del INE |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
