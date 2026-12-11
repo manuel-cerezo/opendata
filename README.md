@@ -30,7 +30,12 @@ reflejan tendencias, no el total exacto del catálogo (~90.000 conjuntos).
 ### Embalses
 
 Los datos son del boletín hidrológico semanal del MITECO, que pide citar la
-fuente y la fecha (lo hace `src/components/embalses/Source.tsx`).
+fuente y la fecha (lo hace `src/components/embalses/Source.tsx`). Esa nota, al pie
+de la portada, de cada cuenca y de cada embalse, enlaza también el boletín de cada
+semana en PDF (`sede.miteco.gob.es/BoleHWeb`, donde se elige la fecha: no hay una
+URL fija por PDF), la descarga oficial de todos los embalses desde 1988
+(`BD-Embalses.zip`, sin validar) y nuestros dos JSON: `/data/embalses.json` y
+`/data/embalses-historico.json`.
 
 - **Último boletín:** `public/data/embalses.json`, que genera `npm run embalses`.
   El flujo `.github/workflows/embalses.yml` lo ejecuta varias veces de martes a
