@@ -11,6 +11,7 @@ import { getWeeklyRain } from "./api/pluviometros";
 import { getRainYear } from "./api/rainYear";
 import { getRiverFlow } from "./api/rios";
 import { getHydroPower } from "./api/hidraulica";
+import { getGroundwater } from "./api/subterraneas";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -31,6 +32,7 @@ export const queryKeys = {
   rainYear: () => ["rain-year"] as const,
   riverFlow: () => ["river-flow"] as const,
   hydroPower: () => ["hydro-power"] as const,
+  groundwater: () => ["groundwater"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
 };
@@ -176,6 +178,17 @@ export const hydroQuery = queryOptions({
 
 export function useHydroPower() {
   return useQuery(hydroQuery);
+}
+
+/** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */
+export const groundwaterQuery = queryOptions({
+  queryKey: queryKeys.groundwater(),
+  queryFn: ({ signal }) => getGroundwater(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useGroundwater() {
+  return useQuery(groundwaterQuery);
 }
 
 /** Weekly series of one reservoir since 1988, straight from the MITECO service. */

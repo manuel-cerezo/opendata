@@ -1,6 +1,7 @@
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { FeedLink } from "@/components/embalses/FeedLink";
 import { FillBar } from "@/components/embalses/FillBar";
+import { Groundwater } from "@/components/embalses/Groundwater";
 import { HydroPower } from "@/components/embalses/HydroPower";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
@@ -106,6 +107,8 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
         </div>
         {text.trim() ? <Results snapshot={snapshot} basins={basins} text={text} /> : <BasinList basins={basins} />}
       </section>
+
+      <Groundwater />
 
       <IslandList />
 

@@ -10,7 +10,7 @@ import type { ReservoirSnapshot } from "@/lib/api/embalses";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
-import { hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
+import { groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData } from "@/lib/seo";
 import { DocumentMetaContext, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -27,6 +27,7 @@ queryClient.setQueryData(ineQuery.queryKey, readJson("public/data/indicadores.js
 queryClient.setQueryData(reservoirArchiveQuery.queryKey, readJson("public/data/embalses-historico.json"));
 queryClient.setQueryData(hydroQuery.queryKey, readJson("public/data/hidraulica.json"));
 queryClient.setQueryData(rainYearQuery.queryKey, readJson("public/data/lluvia-acumulada.json"));
+queryClient.setQueryData(groundwaterQuery.queryKey, readJson("public/data/subterraneas.json"));
 
 const handler = createStaticHandler(routes);
 

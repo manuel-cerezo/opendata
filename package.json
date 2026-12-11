@@ -15,6 +15,7 @@
     "lluvia-acumulada": "node scripts/actualizar-lluvia-acumulada.mjs",
     "rios": "node scripts/actualizar-rios.mjs",
     "hidraulica": "node scripts/actualizar-hidraulica.mjs",
+    "subterraneas": "node scripts/actualizar-subterraneas.mjs",
     "indicadores": "node scripts/actualizar-indicadores.mjs",
     "mapa": "node scripts/generar-mapa.mjs",
     "mapa-teletexto": "node scripts/generar-mapa-teletexto.mjs",

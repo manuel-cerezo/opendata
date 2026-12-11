@@ -132,6 +132,21 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   embalses; no publica boletines incompletos o inverosímiles y, si falla, los embalses se
   publican igual.
 
+### Aguas subterráneas
+
+- **Estado de los acuíferos:** `public/data/subterraneas.json`, que genera `npm run subterraneas`
+  (`scripts/actualizar-subterraneas.mjs`, con la lógica en `scripts/subterraneas.mjs`). Son los 50
+  piezómetros de referencia del boletín hidrológico del MITECO, solo en las cuencas peninsulares que
+  gestiona el Estado: el servicio ArcGIS `Piezómetros_Situacion_Evolucion_Mensual` da la situación de
+  cada uno (nivel bajo, normal o alto) y su evolución frente a los dos meses anteriores, y
+  `Evolucion_Mensual_2`, la cota del agua de cada mes desde los años setenta. El Ministerio lo
+  actualiza una vez al mes y con retraso, así que la portada de los embalses muestra bien el mes del
+  dato. Su regla: el nivel es bajo si la medida del mes queda por debajo del percentil 30 de toda la
+  serie del piezómetro, y alto si pasa del 70. El script repite esa regla para comprobar la
+  clasificación (si no cuadra, no publica) y para contar los cinco años anteriores con las medidas
+  que había cada mes. Lo ejecuta el mismo flujo que los embalses; si falla, los embalses se publican
+  igual. La reutilización pide citar la fuente y conservar la fecha de actualización.
+
 La página 888 del teletexto dice dónde lloverá en los próximos siete días. El
 navegador lo pide en directo a [Open-Meteo](https://open-meteo.com/) (sin clave,
 para uso no comercial, citando la fuente) para la capital de cada provincia.
@@ -193,7 +208,7 @@ ese archivo y volver a ejecutar el script.
 | Ruta | Descripción |
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro, con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal, y con `?capa=rios`, el caudal de los ríos |
-| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Aparte, fuera de los totales, las islas y ciudades autónomas |
+| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado. Aparte, fuera de los totales, las islas y ciudades autónomas |
 | `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué no están en el boletín, de dónde sale su agua y quién publica sus reservas |
 | `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
