@@ -1,6 +1,7 @@
 import { useMemo, useState, type MouseEvent, type ReactNode, type SVGProps } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CanaryInset, MapBase } from "@/components/map/MapBase";
+import { MapViewport } from "@/components/map/MapViewport";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
 import { PROVINCES } from "@/constants/provinces";
 import { track } from "@/lib/analytics";
@@ -8,7 +9,7 @@ import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
 import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
 import { useReservoirs, useUnemploymentMap } from "@/lib/queries";
-import { BASIN_SHAPES, MAP_HEIGHT, MAP_WIDTH, dotAt, project, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
+import { BASIN_SHAPES, dotAt, project, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 const LAYERS = { agua: "Agua embalsada", paro: "Tasa de paro" } as const;
@@ -116,20 +117,13 @@ function BackToSpain({ onClick }: { onClick: () => void }) {
   );
 }
 
-function SpainMap({ label, children, ...events }: SVGProps<SVGSVGElement> & { label: string }) {
+function SpainMap({ label, children, onInteractionStart, ...events }: SVGProps<SVGSVGElement> & { label: string; onInteractionStart: () => void }) {
   return (
-    <svg
-      viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-      // Phones drop the ocean where the legend goes on wider screens.
-      className="-ml-[40%] block min-h-0 w-[142%] max-w-none flex-1 overflow-visible md:ml-0 md:h-full md:w-full"
-      role="group"
-      aria-label={label}
-      {...events}
-    >
+    <MapViewport label={label} onInteractionStart={onInteractionStart} {...events}>
       {/* Too heavy for the prerendered HTML. */}
       {!import.meta.env.SSR && children}
       <Graticule />
-    </svg>
+    </MapViewport>
   );
 }
 
@@ -215,6 +209,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
   return (
     <>
       <SpainMap
+        onInteractionStart={() => setHover(null)}
         onClickCapture={pick}
         {...hoverHandlers(placeAt, setHover)}
         label="Mapa de los embalses de España. Pulsa en una cuenca o un embalse para abrir su página. La misma información está, en forma de lista, en la página de embalses."
@@ -275,7 +270,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
               </svg>
               El círculo es lo que cabe. El relleno, lo que hay.
             </div>
-            <p className="mt-3 text-sm text-muted">Pulsa en una cuenca o un embalse para ver sus datos.</p>
+            <p className="mt-3 text-sm text-muted">Pulsa para abrir sus datos. Arrastra para mover el mapa y usa + y − para acercarlo.</p>
           </>
         ) : (
           <Waiting error={isError ? error.message : null} onRetry={() => refetch()} />
@@ -339,6 +334,7 @@ function UnemploymentLayer({ selected, onSelect }: LayerProps) {
   return (
     <>
       <SpainMap
+        onInteractionStart={() => setHover(null)}
         label="Mapa de la tasa de paro por provincias"
         onClick={(e) => onSelect(provinceAt(e))}
         {...hoverHandlers(provinceAt, setHover)}

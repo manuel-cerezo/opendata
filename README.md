@@ -51,6 +51,12 @@ Las provincias, las cuencas y los países vecinos están en `src/data/spainMap.j
 `npm run mapa`. Solo hay que repetirlo para cambiar el tamaño o el detalle del
 mapa. `src/lib/spainMap.ts` sitúa encima cada embalse por sus coordenadas.
 
+El mapa de portada permite acercar con la rueda, los botones o un pellizco con
+dos dedos, y desplazarse arrastrando. `src/components/map/MapViewport.tsx` separa
+los gestos de los enlaces: un toque abre la ficha, pero un arrastre no navega.
+Los controles permiten restablecer la vista; con el mapa enfocado, también
+funcionan las flechas, +, − e Inicio. La misma interacción se aplica a la capa del paro.
+
 ### Indicadores del INE
 
 La API del INE no envía cabeceras CORS, así que el navegador no puede leerla.
