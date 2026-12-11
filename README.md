@@ -98,11 +98,29 @@ Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`.
 
 ## Estadísticas
 
-Las visitas se miden con PostHog (`src/lib/analytics.ts`), sin cookies ni nada
-guardado en el navegador, y solo en el dominio de producción. El token de
-`.env.production` es público. El país lo da Cloudflare (`/cdn-cgi/trace`), porque
-sin cookies PostHog no puede saberlo. Para no contar tus propias visitas, abre una
-vez `/?no-contar` en cada navegador.
+Las visitas se miden con PostHog (`src/lib/analytics.ts`), en modo sin cookies,
+sin identificadores persistentes de analítica ni perfiles personales, y solo en
+el dominio de producción. El token de `.env.production` es público. El país se
+consulta a Cloudflare (`/cdn-cgi/trace`), sin bloquear el arranque de la medición;
+solo se incorpora el código de país, no el resto del diagnóstico.
+
+La primera página se encola al arrancar, antes de `window.load`, y `main.tsx`
+informa de cada navegación completada del router, incluido el teletexto. Las
+páginas vistas automáticas del SDK están desactivadas para evitar duplicados.
+Las interacciones esperan al SDK si aún está cargando.
+
+La lista de Personas no representa las visitas: con `person_profiles: "never"`
+no se crean perfiles. Para contar tráfico hay que consultar visitantes y páginas
+vistas en Web Analytics o agregaciones de eventos `$pageview`. Los visitantes sin
+cookies son estimaciones, no personas identificadas ni un recuento exacto entre días.
+
+`/privacidad` explica el tratamiento y permite excluir este navegador, también
+desde el teletexto. Para no contar tus propias visitas, abre una vez `/?no-contar`
+en cada navegador. La preferencia sí se guarda en localStorage; también se usan
+localStorage para el tema y la caché de datos públicos. La URL de exclusión se
+respeta incluso si el navegador bloquea ese almacenamiento, pero en ese caso no
+puede conservarse la preferencia entre cargas. El modo sin cookies, por sí solo,
+no acredita el cumplimiento de todas las obligaciones de privacidad y consentimiento.
 
 Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 

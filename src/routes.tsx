@@ -40,6 +40,7 @@ export const routes: RouteObject[] = [
       { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), reservoirs) },
       { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirs) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
+      { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },
       { path: "datos-gob-es", ...page(() => import("@/pages/DataGobPage")) },
       { path: "indicadores", ...page(() => import("@/pages/IndicadoresPage"), ine) },

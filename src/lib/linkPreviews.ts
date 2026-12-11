@@ -86,6 +86,12 @@ function teletextPreviews(snapshot: ReservoirSnapshot): LinkPreview[] {
 
 const SECTIONS: LinkPreview[] = [
   {
+    path: "privacidad",
+    title: "Privacidad y estadísticas",
+    description: "Cómo mide OpenData las visitas y cómo excluir tu navegador de las estadísticas.",
+    image: "mapa.png",
+  },
+  {
     path: "indicadores",
     title: "Los números de España",
     description: "Inflación, PIB, paro, población y vivienda: cómo van y cómo han ido, con datos del INE.",

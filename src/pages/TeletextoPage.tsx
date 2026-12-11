@@ -199,6 +199,9 @@ function Screen({ number, snapshot }: { number: number; snapshot: ReservoirSnaps
           Datos del boletín hidrológico del MITECO del {snapshot.date.split("-").reverse().join("/")}.
         </p>
       )}
+      <p className="mt-3 text-[0.7em] text-[#a8a8a8]">
+        <Link to="/privacidad" className="underline underline-offset-2">Privacidad y estadísticas</Link>
+      </p>
     </div>
   );
 }

@@ -7,34 +7,43 @@ const HOST = "opendata.manuelcerezo.com";
 const OPT_OUT = "no-contar";
 
 let client: Promise<PostHog> | undefined;
+let lastPage: string | undefined;
 
 function optedOut(): boolean {
+  const excluded = new URLSearchParams(location.search).has(OPT_OUT);
   try {
-    if (new URLSearchParams(location.search).has(OPT_OUT)) localStorage.setItem(OPT_OUT, "1");
-    return localStorage.getItem(OPT_OUT) !== null;
+    if (excluded) localStorage.setItem(OPT_OUT, "1");
+    return excluded || localStorage.getItem(OPT_OUT) !== null;
   } catch {
-    return false;
+    return excluded;
   }
 }
 
-/** Two-letter country, from Cloudflare: PostHog can't tell it without cookies. */
+/** Cloudflare's two-letter country; never send the trace's IP or other fields. */
 async function country(): Promise<string | undefined> {
   try {
     const response = await fetch("/cdn-cgi/trace", { signal: AbortSignal.timeout(2000) });
+    if (!response.ok) return undefined;
     return /^loc=([A-Z]{2})$/m.exec(await response.text())?.[1];
   } catch {
     return undefined;
   }
 }
 
-/** Cookieless: nothing is stored on the device, so no banner is needed. */
+/** No analytics cookies, persistent identifiers, person profiles or recordings. */
 async function load(token: string): Promise<PostHog> {
-  const [{ default: posthog }, code] = await Promise.all([import("posthog-js"), country()]);
+  let code: string | undefined;
+  // Country enrichment must not hold up the first pageview or early interactions.
+  void country().then((value) => { code = value; });
+  const { default: posthog } = await import("posthog-js");
   posthog.init(token, {
     api_host: import.meta.env.VITE_POSTHOG_HOST,
     defaults: "2026-08-30",
     cookieless_mode: "always",
     person_profiles: "never",
+    // The router explicitly reports completed navigations, including teletext.
+    capture_pageview: false,
+    capture_pageleave: true,
     disable_session_recording: true,
     disable_surveys: true,
     // No remote settings: fewer requests, and clicks don't depend on them loading.
@@ -49,17 +58,24 @@ async function load(token: string): Promise<PostHog> {
   return posthog;
 }
 
-/** Page views are captured on their own, including route changes. */
+/** Starts once, without waiting for images or other window.load resources. */
 export function startAnalytics() {
   const token: string | undefined = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN;
-  if (!token || location.hostname !== HOST || optedOut()) return;
-  const start = () => {
-    client = load(token);
-    // Blocked or offline: the site works the same.
-    client.catch(() => {});
-  };
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true });
+  if (client || !token || location.hostname !== HOST || optedOut()) return;
+  client = load(token);
+  // Blocked or offline: the site works the same.
+  client.catch(() => {});
+  trackPageview();
+}
+
+/** Queue the actual URL now, even while the SDK is loading. Ignore hash-only changes. */
+export function trackPageview() {
+  if (!client) return;
+  const url = new URL(location.href);
+  url.hash = "";
+  if (lastPage === url.href) return;
+  lastPage = url.href;
+  track("$pageview", { $current_url: url.href, $pathname: url.pathname, $host: url.host });
 }
 
 export function track(event: string, properties?: Properties) {

@@ -1,4 +1,4 @@
-import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
+import { Link, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { Header } from "./Header";
 
 export function Layout() {
@@ -22,7 +22,8 @@ export function Layout() {
           >
             información geográfica del Instituto Geográfico Nacional
           </a>{" "}
-          y de Natural Earth.
+          y de Natural Earth.{" "}
+          <Link to="/privacidad" className="underline underline-offset-2 hover:text-accent">Privacidad y estadísticas</Link>
         </p>
       </footer>
       <ScrollRestoration />

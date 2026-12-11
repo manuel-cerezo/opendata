@@ -6,7 +6,7 @@ import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { routes, type PageHandle } from "./routes";
 import { RESERVOIR_HISTORY } from "./lib/queries";
-import { startAnalytics, track } from "./lib/analytics";
+import { startAnalytics, track, trackPageview } from "./lib/analytics";
 import "./index.css";
 
 const ONE_DAY = 1000 * 60 * 60 * 24;
@@ -28,14 +28,19 @@ const queryClient = new QueryClient({
 
 // Persist the query cache to localStorage so reloads/return visits hydrate
 // instantly from disk instead of hitting the datos.gob.es API every time.
+let cacheStorage: Storage | undefined;
+try { cacheStorage = window.localStorage; } catch { /* Storage can be blocked by the browser. */ }
 const persister = createSyncStoragePersister({
-  storage: window.localStorage,
+  storage: cacheStorage,
   key: "opendata-query-cache",
 });
 
 startAnalytics();
 
 const router = createBrowserRouter(routes);
+router.subscribe((state) => {
+  if (state.initialized && state.navigation.state === "idle") trackPageview();
+});
 
 async function start() {
   const [, restored] = persistQueryClient({
