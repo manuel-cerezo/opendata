@@ -31,6 +31,9 @@ jobs:
       # La lluvia de la semana sale del mismo boletín. Si falla, los embalses se publican igual.
       - run: node scripts/actualizar-lluvia.mjs
         continue-on-error: true
+      # Y el caudal de los ríos, igual.
+      - run: node scripts/actualizar-rios.mjs
+        continue-on-error: true
       - name: ¿Hay boletín nuevo?
         id: boletin
         run: git diff --quiet -- public/data/embalses.json public/data/embalses-historico.json || echo "nuevo=true" >> "$GITHUB_OUTPUT"
@@ -45,7 +48,7 @@ jobs:
           npm run miniaturas
       - name: Publicar si hay cambios
         run: |
-          git add public/data/embalses.json public/data/embalses-historico.json public/data/lluvia.json public/og
+          git add public/data/embalses.json public/data/embalses-historico.json public/data/lluvia.json public/data/rios.json public/og
           git diff --cached --quiet && exit 0
           fecha=$(node -p "require('./public/data/embalses.json').date")
           git config user.name "github-actions[bot]"

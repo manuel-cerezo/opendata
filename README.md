@@ -2,7 +2,7 @@
 
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
-Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro y de la lluvia,
+Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, de la lluvia y de los ríos,
 los **indicadores** del INE, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
@@ -56,6 +56,18 @@ fuente y la fecha (lo hace `src/components/embalses/Source.tsx`).
   mismo flujo que los embalses; no publica datos incompletos o inverosímiles y, si
   falla, los embalses se publican igual.
 
+### Ríos
+
+- **Caudal de los ríos:** `public/data/rios.json`, que genera `npm run rios`
+  (`scripts/actualizar-rios.mjs`, con la lógica en `scripts/rios.mjs`). Son las 124
+  estaciones de aforo del boletín hidrológico del MITECO: el servicio ArcGIS `Caudales_Mapa`
+  da sus coordenadas y el caudal del último boletín, en m³/s, y `Caudales_Total`, el histórico
+  desde 2001. Lo normal es la mediana de esa semana y de las dos vecinas en los años anteriores
+  (al menos cinco): una crecida no lo cambia. Las estaciones que no dan dato esa semana se
+  guardan sin caudal y el mapa las muestra como «sin dato». Lo ejecuta el mismo flujo que los
+  embalses; no publica boletines incompletos o inverosímiles y, si falla, los embalses se
+  publican igual.
+
 La página 888 del teletexto dice dónde lloverá en los próximos siete días. El
 navegador lo pide en directo a [Open-Meteo](https://open-meteo.com/) (sin clave,
 para uso no comercial, citando la fuente) para la capital de cada provincia.
@@ -79,8 +91,9 @@ El mapa de portada permite acercar con la rueda, los botones o un pellizco con
 dos dedos, y desplazarse arrastrando. `src/components/map/MapViewport.tsx` separa
 los gestos de los enlaces: un toque abre la ficha, pero un arrastre no navega.
 Los controles permiten restablecer la vista; con el mapa enfocado, también
-funcionan las flechas, +, − e Inicio. La misma interacción se aplica a las capas del paro
-y de la lluvia. La de la lluvia está en `src/components/map/RainLayer.tsx`; las piezas
+funcionan las flechas, +, − e Inicio. La misma interacción se aplica a las capas del paro,
+de la lluvia y de los ríos. La de la lluvia está en `src/components/map/RainLayer.tsx` y la de los
+ríos, en `src/components/map/RiverLayer.tsx`; las piezas
 que comparten las capas (leyenda, mapa con zoom), en `src/components/map/MapPanel.tsx`.
 
 ### Indicadores del INE
@@ -96,7 +109,7 @@ ese archivo y volver a ejecutar el script.
 
 | Ruta | Descripción |
 | --- | --- |
-| `/` | Mapa de los embalses; con `?capa=paro`, el del paro, y con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal |
+| `/` | Mapa de los embalses; con `?capa=paro`, el del paro, con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal, y con `?capa=rios`, el caudal de los ríos |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos, los que más suben y bajan, uso y buscador. Aparte, fuera de los totales, las islas y ciudades autónomas |
 | `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué no están en el boletín, de dónde sale su agua y quién publica sus reservas |
 | `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |

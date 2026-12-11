@@ -5,6 +5,7 @@ import { CanaryInset, MapBase } from "@/components/map/MapBase";
 import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
 import { RainLayer } from "@/components/map/RainLayer";
+import { RiverLayer } from "@/components/map/RiverLayer";
 import { PROVINCES } from "@/constants/provinces";
 import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
@@ -15,8 +16,15 @@ import { useReservoirs, useUnemploymentMap } from "@/lib/queries";
 import { BASIN_SHAPES, dotAt, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
-const LAYERS = { agua: "Agua embalsada", paro: "Tasa de paro", lluvia: "Lluvia de la semana" } as const;
+/** Each layer, with a shorter label for the four buttons in a row on phones. */
+const LAYERS = {
+  agua: ["Agua embalsada", "Embalses"],
+  paro: ["Tasa de paro", "Paro"],
+  lluvia: ["Lluvia de la semana", "Lluvia"],
+  rios: ["Caudal de los ríos", "Ríos"],
+} as const;
 type Layer = keyof typeof LAYERS;
+const isLayer = (key: string | null): key is Layer => key !== null && key !== "agua" && key in LAYERS;
 
 /** Reservoirs named on the map, with where their label goes (in map units). */
 const LABELS: Record<string, [dx: number, dy: number, anchor: "start" | "end"]> = {
@@ -49,7 +57,7 @@ export default function HomePage() {
   );
   const [params, setParams] = useSearchParams();
   const capa = params.get("capa");
-  const layer: Layer = capa === "paro" || capa === "lluvia" ? capa : "agua";
+  const layer: Layer = isLayer(capa) ? capa : "agua";
   // A reservoir, a basin or a province, depending on the layer.
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -64,19 +72,20 @@ export default function HomePage() {
     setParams(next === "agua" ? {} : { capa: next }, { replace: true, preventScrollReset: true });
   }
 
-  const Current = { agua: WaterLayer, paro: UnemploymentLayer, lluvia: RainLayer }[layer];
+  const Current = { agua: WaterLayer, paro: UnemploymentLayer, lluvia: RainLayer, rios: RiverLayer }[layer];
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-sea md:block">
       <Current selected={selected} onSelect={select} />
-      <div className="grid grid-cols-3 gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:grid-cols-1 md:p-0" role="group" aria-label="Capa del mapa">
-        {Object.entries(LAYERS).map(([key, label]) => (
+      <div className="grid grid-cols-4 gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:grid-cols-1 md:p-0" role="group" aria-label="Capa del mapa">
+        {Object.entries(LAYERS).map(([key, [label, short]]) => (
           <button
             key={key}
             onClick={() => show(key as Layer)}
             aria-pressed={layer === key}
-            className="border border-fg bg-bg px-3 py-1.5 text-left text-fg transition-colors hover:bg-land aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light dark:aria-pressed:text-dark"
+            className="border border-fg bg-bg px-1 py-1.5 text-center text-fg transition-colors hover:bg-land aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light md:px-3 md:text-left dark:aria-pressed:text-dark"
           >
-            {label}
+            <span className="md:hidden">{short}</span>
+            <span className="hidden md:inline">{label}</span>
           </button>
         ))}
       </div>

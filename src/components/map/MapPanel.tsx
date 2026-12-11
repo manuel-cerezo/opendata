@@ -9,12 +9,12 @@ export interface LayerProps {
   onSelect: (id: string | null) => void;
 }
 
-/** Under the map on phones; otherwise, over the ocean. */
+/** Under the map on phones; otherwise, over the ocean, scrolling rather than covering the layer buttons. */
 export function Legend({ children }: { children: ReactNode }) {
   return (
     <div
       aria-live="polite"
-      className="min-h-44 border-y border-fg bg-bg p-4 leading-snug md:absolute md:left-5 md:top-5 md:z-10 md:min-h-60 md:w-60 md:border"
+      className="min-h-44 border-y border-fg bg-bg p-4 leading-snug md:absolute md:left-5 md:top-5 md:z-10 md:max-h-[calc(100%-14rem)] md:min-h-60 md:w-60 md:overflow-y-auto md:border"
     >
       {children}
     </div>

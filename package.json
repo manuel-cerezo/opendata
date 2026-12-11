@@ -12,6 +12,7 @@
     "lint": "tsc --noEmit",
     "embalses": "node scripts/actualizar-embalses.mjs",
     "lluvia": "node scripts/actualizar-lluvia.mjs",
+    "rios": "node scripts/actualizar-rios.mjs",
     "indicadores": "node scripts/actualizar-indicadores.mjs",
     "mapa": "node scripts/generar-mapa.mjs",
     "mapa-teletexto": "node scripts/generar-mapa-teletexto.mjs",
