@@ -74,7 +74,11 @@ function trimTeletext({ address, footer }) {
 
   screen.style.fontSize = "38px";
   header.children[2].remove();
-  header.lastElementChild.textContent = address;
+  // Una copia del reloj, para que React no vuelva a poner la hora.
+  const clock = header.lastElementChild;
+  const url = clock.cloneNode();
+  url.textContent = address;
+  clock.replaceWith(url);
   banner.style.margin = "10px 0 24px";
   banner.querySelector("h1").style.fontSize = "92px";
   body.style.minHeight = "0";
