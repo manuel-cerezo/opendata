@@ -101,6 +101,25 @@ de la lluvia y de los ríos. La de la lluvia está en `src/components/map/RainLa
 ríos, en `src/components/map/RiverLayer.tsx`; las piezas
 que comparten las capas (leyenda, mapa con zoom), en `src/components/map/MapPanel.tsx`.
 
+### Fuentes de las islas
+
+Antes de publicar datos de las islas, Ceuta y Melilla hay que mirar qué deja hacer cada
+fuente (revisado en diciembre de 2026, OD-22). Que una web no diga nada no equivale a una
+licencia abierta. Las cifras de cada isla se citan siempre con su fuente y su fecha, y nunca
+se suman a los totales del boletín.
+
+| Fuente | Condiciones | Cómo citarla |
+| --- | --- | --- |
+| Confederación Hidrográfica del Guadalquivir: SAIH de Ceuta y Melilla | Se puede reproducir citando el origen ([aviso legal del SAIH](https://www.chguadalquivir.es/saih/AvisoLegal.aspx)). | «Fuente: SAIH Guadalquivir (CHG). Datos no contrastados», con la fecha y la hora de la lectura. |
+| Consejo Insular de Aguas de Gran Canaria | Se puede reproducir citando el origen ([aviso legal](https://www.aguasgrancanaria.com/el_consejo/avisos.php)). | «Fuente: Consejo Insular de Aguas de Gran Canaria», con el mes de la lectura. |
+| Govern de les Illes Balears: reservas hídricas e índice de sequía | Licencia CC BY-SA ([avís legal](https://www.caib.es/webgoib/av%C3%ADs-legal)): hay que citar y publicar lo que derivemos con la misma licencia. | «Fuente: Direcció General de Recursos Hídrics, Govern de les Illes Balears (CC BY-SA)», con el mes. |
+| ISTAC | Licencia tipo de la Ley 37/2007 ([aviso legal](https://www.gobiernodecanarias.org/istac/aviso_legal.html)). | «Fuente: Instituto Canario de Estadística (ISTAC)», con la fecha de actualización. |
+| INE | Reutilización citando la fuente ([aviso legal](https://www.ine.es/dyngs/AYU/index.htm?cid=125)). | «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es», con la fecha. |
+| Emaya: Cúber y Gorg Blau | Hace falta su permiso por escrito ([nota legal](https://www.emaya.es/nota-legal/)). | No usar hasta que contesten. |
+| Consejo Insular de Aguas de La Palma | Todos los derechos reservados; uso público solo con permiso escrito ([aviso legal](https://lapalmaaguas.com/aviso-legal/)). | No usar hasta que contesten. |
+| BALTEN (Tenerife) | Solo copias privadas ([aviso legal](https://www.balten.es/Home/AvisoLegal)), y no publica las cifras en su web. | No usar hasta que contesten. |
+| Consejos Insulares de Aguas de Lanzarote, Fuerteventura, La Gomera y El Hierro | Lanzarote pide permiso; los demás reservan los derechos o no dicen nada de los datos. | Para el origen del agua, mejor citar el plan hidrológico insular aprobado por decreto, el ISTAC o el INE. |
+
 ### Indicadores del INE
 
 La API del INE no envía cabeceras CORS, así que el navegador no puede leerla.
