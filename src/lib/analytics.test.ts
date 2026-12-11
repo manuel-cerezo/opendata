@@ -65,22 +65,6 @@ describe("analytics", () => {
     expect(sdk.init).not.toHaveBeenCalled();
   });
 
-  it("does not count browsers with an existing exclusion", async () => {
-    localStorage.setItem("no-contar", "1");
-    const { startAnalytics } = await import("./analytics");
-    startAnalytics();
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
-  it("honors the exclusion URL even when storage is blocked", async () => {
-    visit("/privacidad?no-contar");
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Blocked"); });
-    const { startAnalytics } = await import("./analytics");
-    startAnalytics();
-    expect(fetch).not.toHaveBeenCalled();
-    expect(sdk.init).not.toHaveBeenCalled();
-  });
-
   it("enriches events with only the country from the trace", async () => {
     const { startAnalytics } = await import("./analytics");
     startAnalytics();

@@ -3,21 +3,8 @@ import type { PostHog, Properties } from "posthog-js";
 /** Previews and local builds stay out of the numbers. */
 const HOST = "opendata.manuelcerezo.com";
 
-/** Whoever opens the site once with ?no-contar stops being counted on that browser. */
-const OPT_OUT = "no-contar";
-
 let client: Promise<PostHog> | undefined;
 let lastPage: string | undefined;
-
-function optedOut(): boolean {
-  const excluded = new URLSearchParams(location.search).has(OPT_OUT);
-  try {
-    if (excluded) localStorage.setItem(OPT_OUT, "1");
-    return excluded || localStorage.getItem(OPT_OUT) !== null;
-  } catch {
-    return excluded;
-  }
-}
 
 /** Cloudflare's two-letter country; never send the trace's IP or other fields. */
 async function country(): Promise<string | undefined> {
@@ -61,7 +48,7 @@ async function load(token: string): Promise<PostHog> {
 /** Starts once, without waiting for images or other window.load resources. */
 export function startAnalytics() {
   const token: string | undefined = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN;
-  if (client || !token || location.hostname !== HOST || optedOut()) return;
+  if (client || !token || location.hostname !== HOST) return;
   client = load(token);
   // Blocked or offline: the site works the same.
   client.catch(() => {});
