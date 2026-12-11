@@ -14,10 +14,10 @@ describe("linkPreviews", () => {
     for (const { image } of previews) expect(existsSync(`public/og/${image}`), image).toBe(true);
   });
 
-  it("covers reservoirs, basins and the teletext", () => {
+  it("covers reservoirs, basins, the islands and the teletext", () => {
     const paths = previews.map((p) => p.path);
     expect(paths).toEqual(
-      expect.arrayContaining(["embalses", "embalses/alcantara", "embalses/cuenca/tajo", "embalses/teletexto/888"]),
+      expect.arrayContaining(["embalses", "embalses/alcantara", "embalses/cuenca/tajo", "embalses/cuenca/gran-canaria", "embalses/cuenca/ceuta", "embalses/teletexto/888"]),
     );
   });
 });

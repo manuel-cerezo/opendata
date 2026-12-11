@@ -1,7 +1,8 @@
 // Genera src/data/spainMap.json, el mapa de fondo de la web. Solo hay que
 // volver a ejecutarlo para cambiar el encuadre o el detalle: npm run mapa
-// Fuentes: provincias del IGN (es-atlas), países de Natural Earth (world-atlas) y
-// cuencas del boletín hidrológico del MITECO.
+// Fuentes: provincias del IGN (es-atlas), países de Natural Earth (world-atlas),
+// cuencas del boletín hidrológico del MITECO y demarcaciones de las islas, Ceuta y
+// Melilla, que el boletín no cubre.
 import { writeFile } from "node:fs/promises";
 
 const PROVINCES = "https://unpkg.com/es-atlas@0.6.0/es/provinces.json";
@@ -10,17 +11,26 @@ const COUNTRIES = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.
 const BASINS =
   "https://services-eu1.arcgis.com/RvnYk1PBUJ9rrAuT/arcgis/rest/services/DDHH/FeatureServer/0/query" +
   "?where=1%3D1&outFields=NOM_DEMAR&outSR=4326&maxAllowableOffset=0.015&geometryPrecision=4&f=geojson";
+/** Baleares (111), las siete de Canarias (121–127), Ceuta (150) y Melilla (160). */
+const ISLAND_CODES = ["111", "121", "122", "123", "124", "125", "126", "127", "150", "160"];
+const ISLANDS =
+  "https://services-eu1.arcgis.com/RvnYk1PBUJ9rrAuT/arcgis/rest/services/Demarcaciones/FeatureServer/0/query" +
+  `?where=${encodeURIComponent(`COD_DEMAR IN (${ISLAND_CODES.map((c) => `'${c}'`).join(",")})`)}` +
+  "&outFields=COD_DEMAR&outSR=4326&maxAllowableOffset=0.002&geometryPrecision=4&f=geojson";
 const OUTPUT = new URL("../src/data/spainMap.json", import.meta.url);
 
 // Grados -> unidades del mapa. La longitud se estrecha según el coseno de 40°.
-const projection = { lon0: -14.9, lat0: 44.4, kx: 36.8, ky: 48 };
+// lat0 deja sitio abajo a Melilla, que está más al sur que el resto.
+const projection = { lon0: -14.9, lat0: 44.1, kx: 36.8, ky: 48 };
 const size = { width: 712, height: 432 };
 /** Recuadro de Canarias, en su propia escala. */
 const canary = { lon0: -18.3, lat0: 29.5, kx: 22, ky: 28 };
 /** Los países vecinos se cortan aquí, fuera de la vista incluso en pantallas muy anchas. */
 const LIMITS = { west: -30, east: 17, south: 28, north: 52 };
 /** Distancia mínima entre puntos, en unidades del mapa. */
-const DETAIL = { spain: 1.1, neighbours: 2 };
+const DETAIL = { spain: 1.1, neighbours: 2, tiny: 0.25 };
+/** Ceuta y Melilla miden unos pocos kilómetros: necesitan más detalle. */
+const TINY = ["150", "160"];
 
 const getJson = async (url) => {
   const res = await fetch(url);
@@ -120,5 +130,34 @@ const basins = (await getJson(BASINS)).features
   }))
   .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
-await writeFile(OUTPUT, JSON.stringify({ ...size, projection, neighbours, provinces, basins }));
-console.log(`${provinces.length} provincias y ${basins.length} cuencas`);
+/** Quita los puntos que están a menos de `detail` del anterior. */
+const thin = (ring, detail) => {
+  const kept = [ring[0]];
+  for (const point of ring.slice(1, -1)) {
+    const [ax, ay] = kept.at(-1);
+    if (Math.abs(ax - point[0]) + Math.abs(ay - point[1]) > detail) kept.push(point);
+  }
+  return [...kept, ring.at(-1)];
+};
+const round = (n) => Math.round(n * 10) / 10;
+const islands = (await getJson(ISLANDS)).features
+  .map(({ properties, geometry }) => {
+    const code = properties.COD_DEMAR.trim();
+    const inset = code.startsWith("12");
+    const tiny = TINY.includes(code);
+    const all = (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates)
+      .flat()
+      .map((ring) => thin(ring.map(project(inset ? canary : projection)), tiny ? DETAIL.tiny : DETAIL.spain));
+    const largest = all.reduce((a, b) => (area(b) > area(a) ? b : a));
+    const kept = all.filter((ring) => ring === largest || area(ring) > (tiny ? 0.05 : 0.4));
+    const xs = largest.map(([x]) => x);
+    const ys = largest.map(([, y]) => y);
+    // El centro del recuadro de la mayor de sus tierras, para la etiqueta y la zona sensible.
+    const centre = [round((Math.min(...xs) + Math.max(...xs)) / 2), round((Math.min(...ys) + Math.max(...ys)) / 2)];
+    return { code, d: kept.map(path).join(""), centre, ...(inset ? { inset } : {}) };
+  })
+  .sort((a, b) => a.code.localeCompare(b.code));
+if (islands.length !== ISLAND_CODES.length) throw new Error(`Faltan demarcaciones: ${islands.map((i) => i.code)}`);
+
+await writeFile(OUTPUT, JSON.stringify({ ...size, projection, neighbours, provinces, basins, islands }));
+console.log(`${provinces.length} provincias, ${basins.length} cuencas y ${islands.length} demarcaciones de islas, Ceuta y Melilla`);

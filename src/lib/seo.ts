@@ -1,5 +1,6 @@
 import type { ReservoirSnapshot } from "./api/embalses";
 import { basinPath, groupByBasin, ofBasin } from "./embalses";
+import { ISLAND_ZONES, islandPath, islandTitle } from "./islands";
 
 export const SITE_URL = "https://opendata.manuelcerezo.com";
 
@@ -70,6 +71,8 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot): objec
   });
   const basin = groupByBasin(snapshot.reservoirs).find((b) => basinPath(b.name) === `/${path}`);
   if (basin) return [breadcrumb([home, basinCrumb(basin.name)])];
+  const island = ISLAND_ZONES.find((zone) => islandPath(zone) === `/${path}`);
+  if (island) return [breadcrumb([home, { name: islandTitle(island), path }])];
   const reservoir = snapshot.reservoirs.find((r) => `embalses/${r.slug}` === path);
   if (reservoir) return [breadcrumb([home, basinCrumb(reservoir.basin), { name: reservoir.name, path }])];
   return [];

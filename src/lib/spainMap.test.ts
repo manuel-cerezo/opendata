@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Reservoir } from "./api/embalses";
-import { dotAt, reservoirDots } from "./spainMap";
+import { dotAt, pathBox, reservoirDots } from "./spainMap";
 
 function reservoir(name: string, capacity: number, lon: number): Reservoir {
   return { id: 1, slug: name, name, basin: "Tajo", use: "supply", lon, lat: 40, water: capacity / 4, capacity, weekChange: 0, yearAgo: null, fiveYearMean: null, tenYearMean: null };
@@ -27,5 +27,11 @@ describe("dotAt", () => {
   it("forgives near misses, but not far ones", () => {
     expect(nameAt(x + radius + 4, y)).toBe("grande");
     expect(nameAt(x + radius + 6, y)).toBeUndefined();
+  });
+});
+
+describe("pathBox", () => {
+  it("follows relative lines across every piece", () => {
+    expect(pathBox("M10 20l5 -3 -8 10zM2 1l1 1z")).toEqual({ x: 2, y: 1, width: 13, height: 26 });
   });
 });

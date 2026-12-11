@@ -20,6 +20,39 @@ export const PROVINCE_SHAPES: ProvinceShape[] = map.provinces;
 /** River basins, named as in the reservoirs. */
 export const BASIN_SHAPES: { name: string; d: string }[] = map.basins;
 
+export interface IslandShape {
+  /** COD_DEMAR of the MITECO, as in src/lib/islands.ts. */
+  code: string;
+  d: string;
+  /** Middle of its largest piece of land. */
+  centre: number[];
+  /** Drawn in the inset of the Canary Islands, with its own origin. */
+  inset?: boolean;
+}
+
+/** River basin districts outside the weekly bulletin: the islands, Ceuta and Melilla. */
+export const ISLAND_SHAPES: IslandShape[] = map.islands;
+
+/** The box around a path of the map (absolute moves and relative lines, as the script writes them). */
+export function pathBox(d: string): { x: number; y: number; width: number; height: number } {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const piece of d.split("M").filter(Boolean)) {
+    const [x0, y0, ...steps] = (piece.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    let [x, y] = [x0, y0];
+    xs.push(x);
+    ys.push(y);
+    for (let i = 0; i + 1 < steps.length; i += 2) {
+      x += steps[i];
+      y += steps[i + 1];
+      xs.push(x);
+      ys.push(y);
+    }
+  }
+  const [left, top] = [Math.min(...xs), Math.min(...ys)];
+  return { x: left, y: top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+}
+
 export function project({ lon, lat }: { lon: number; lat: number }): { x: number; y: number } {
   const { lon0, lat0, kx, ky } = map.projection;
   return { x: (lon - lon0) * kx, y: (lat0 - lat) * ky };

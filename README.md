@@ -67,6 +67,14 @@ Las provincias, las cuencas y los países vecinos están en `src/data/spainMap.j
 `npm run mapa`. Solo hay que repetirlo para cambiar el tamaño o el detalle del
 mapa. `src/lib/spainMap.ts` sitúa encima cada embalse por sus coordenadas.
 
+El boletín semanal solo cubre la península, así que las islas, Ceuta y Melilla
+se dibujan aparte con línea discontinua y sin círculos (`src/components/map/IslandZones.tsx`).
+Son diez demarcaciones hidrográficas: Baleares, las siete islas canarias, Ceuta y
+Melilla. Sus contornos salen del servicio `Demarcaciones` del MITECO, en el mismo
+script. Su texto, el organismo que publica sus reservas y un punto para el tiempo
+están en `src/lib/islands.ts`. Canarias va en su recuadro, y Ceuta y Melilla llevan
+un anillo para que se vean y se puedan tocar.
+
 El mapa de portada permite acercar con la rueda, los botones o un pellizco con
 dos dedos, y desplazarse arrastrando. `src/components/map/MapViewport.tsx` separa
 los gestos de los enlaces: un toque abre la ficha, pero un arrastre no navega.
@@ -89,8 +97,8 @@ ese archivo y volver a ejecutar el script.
 | Ruta | Descripción |
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro, y con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal |
-| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos, los que más suben y bajan, uso y buscador |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico |
+| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos, los que más suben y bajan, uso y buscador. Aparte, fuera de los totales, las islas y ciudades autónomas |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué no están en el boletín, de dónde sale su agua y quién publica sus reservas |
 | `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/indicadores` | Series del INE |

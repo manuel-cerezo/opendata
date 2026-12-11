@@ -1,5 +1,6 @@
 import type { ReservoirSnapshot } from "./api/embalses";
 import { basinPath, fillPercent, formatVolume, groupByBasin } from "./embalses";
+import { ISLAND_ZONES, islandPath, islandSummary, islandTitle } from "./islands";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
 /** What a social network shows when someone shares a link. */
@@ -29,6 +30,12 @@ function reservoirPreviews({ totals, reservoirs }: ReservoirSnapshot): LinkPrevi
       path: basinPath(basin.name).slice(1),
       title: `${basin.name}: embalses al ${percent(basin)}`,
       description: `Los embalses de la cuenca guardan ${volumes(basin)}. Míralos uno a uno.`,
+      image: "embalses.png",
+    })),
+    ...ISLAND_ZONES.map((zone) => ({
+      path: islandPath(zone).slice(1),
+      title: islandTitle(zone),
+      description: islandSummary(zone),
       image: "embalses.png",
     })),
     ...reservoirs.map((r) => ({

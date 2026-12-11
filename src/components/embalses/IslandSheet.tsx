@@ -1,0 +1,109 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { IslandMap } from "@/components/embalses/IslandMap";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { islandSummary, islandTitle, type IslandGroup, type IslandZone } from "@/lib/islands";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
+
+/** Who runs its water, after "El boletín… solo recoge los embalses de la península." */
+const MANAGER: Record<IslandGroup, (zone: IslandZone) => string> = {
+  canarias: (zone) => `En Canarias, cada isla tiene su propia demarcación hidrográfica, y la ${zone.of} la lleva su Consejo Insular de Aguas.`,
+  baleares: () => "Las Islas Baleares tienen su propia demarcación hidrográfica, que lleva el Govern balear.",
+  ciudad: (zone) =>
+    `${zone.name} tiene su propia demarcación hidrográfica, que planifica la Confederación Hidrográfica del Guadalquivir.`,
+};
+
+const RIVERS: Record<IslandGroup, string> = {
+  canarias:
+    "En Canarias no hay ríos que lleven agua todo el año. Hay barrancos: cauces secos casi siempre, que bajan con fuerza solo cuando llueve mucho.",
+  baleares:
+    "En Baleares no hay ríos permanentes. Hay torrentes: cauces que pasan secos buena parte del año y solo corren cuando llueve.",
+  ciudad: "Tampoco hay ríos permanentes: solo arroyos que corren cuando llueve.",
+};
+
+const SOURCES: [title: string, text: string][] = [
+  ["Embalses y balsas", "Guardan la lluvia que baja por los cauces y el agua que se bombea desde otros sitios."],
+  [
+    "Acuíferos y galerías",
+    "El agua que se filtra bajo tierra. Se saca con pozos y, en Canarias, también con galerías: túneles que entran en el monte hasta encontrarla.",
+  ],
+  ["Desaladoras", "Convierten agua de mar en agua para beber. Gastan mucha electricidad, pero no dependen de la lluvia."],
+];
+
+/** Page of a river basin district outside the weekly bulletin. */
+export function IslandSheet({ zone }: { zone: IslandZone }) {
+  useDocumentMeta(islandTitle(zone), islandSummary(zone));
+
+  return (
+    <div>
+      <Link to="/embalses" className="font-semibold text-accent underline underline-offset-3">
+        Todas las cuencas
+      </Link>
+      <div className="mt-4">
+        <PageHeader title={islandTitle(zone)} description={islandSummary(zone)} />
+      </div>
+
+      <IslandMap zone={zone} />
+      <p className="mt-2 text-sm text-muted">
+        La línea discontinua es el límite de la demarcación hidrográfica, que incluye una franja de mar.
+      </p>
+
+      <Section title="Fuera del boletín semanal">
+        <p>
+          El boletín hidrológico del Ministerio, del que salen las cifras semanales de esta web, solo recoge los
+          embalses de la península. {MANAGER[zone.group](zone)} Por eso sus reservas no cuentan en el total de España,
+          que sigue cuadrando con el del Ministerio.
+        </p>
+      </Section>
+
+      <Section title="Sin ríos permanentes">
+        <p>{RIVERS[zone.group]}</p>
+      </Section>
+
+      <Section title="De dónde sale el agua">
+        <p>{zone.water}</p>
+        <dl className="mt-5 grid gap-x-8 gap-y-4 border-t border-fg pt-4 sm:grid-cols-3">
+          {SOURCES.map(([title, text]) => (
+            <div key={title}>
+              <dt className="font-heading text-lg font-medium italic leading-tight text-water-line">{title}</dt>
+              <dd className="mt-1 text-[15px] leading-snug text-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section title="Sus reservas">
+        <p>
+          Las publica{" "}
+          {zone.group === "ciudad" ? "la " : "el "}
+          <a href={zone.publisher.url} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
+            {zone.publisher.name}
+          </a>
+          . Cada organismo las mide a su manera y cada cierto tiempo, así que no se pueden sumar a las del boletín.
+        </p>
+      </Section>
+
+      <p className="mt-10 max-w-2xl text-xs leading-relaxed text-muted">
+        Límites de las demarcaciones hidrográficas:{" "}
+        <a
+          href="https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/agua/demarcaciones-hidrograficas.html"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2 hover:text-accent"
+        >
+          Ministerio para la Transición Ecológica y el Reto Demográfico
+        </a>
+        .
+      </p>
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10 max-w-2xl text-[17px] leading-relaxed">
+      <h2 className="mb-2 text-2xl text-fg">{title}</h2>
+      {children}
+    </section>
+  );
+}

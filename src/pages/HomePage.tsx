@@ -1,5 +1,6 @@
 import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { IslandZones } from "@/components/map/IslandZones";
 import { CanaryInset, MapBase } from "@/components/map/MapBase";
 import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
@@ -9,6 +10,7 @@ import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
 import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
+import { islandByCode, islandBySlug, islandPath, type IslandZone } from "@/lib/islands";
 import { useReservoirs, useUnemploymentMap } from "@/lib/queries";
 import { BASIN_SHAPES, dotAt, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -102,6 +104,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
 
   const reservoir = data?.reservoirs.find((r) => r.slug === selected);
   const basin = basins.find((b) => b.name === selected);
+  const island = islandBySlug(selected ?? undefined);
 
   function placeAt(e: MouseEvent<SVGSVGElement>): Place | null {
     const matrix = e.currentTarget.getScreenCTM()?.inverse();
@@ -110,19 +113,24 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
     const isMouse = "pointerType" in e.nativeEvent && e.nativeEvent.pointerType === "mouse";
     const dot = dotAt(dots, x, y, (isMouse ? TOLERANCE.mouse : TOLERANCE.touch) * matrix.a);
     if (dot) return { reservoir: dot.reservoir };
-    const name = e.target instanceof Element ? e.target.getAttribute("data-basin") : null;
+    const target = e.target instanceof Element ? e.target : null;
+    const zone = islandByCode(target?.getAttribute("data-island") ?? "");
+    if (zone) return { island: zone };
+    const name = target?.getAttribute("data-basin");
     const over = basins.find((b) => b.name === name);
     return over ? { basin: over } : null;
   }
 
   function pick(e: MouseEvent<SVGSVGElement>) {
     const place = placeAt(e);
-    onSelect(place && (place.reservoir ? place.reservoir.slug : place.basin.name));
+    onSelect(place && (place.reservoir?.slug ?? place.basin?.name ?? place.island?.slug ?? null));
     // Keep native links for modifier clicks, and the larger hit area around
     // small circles for ordinary clicks and fingers, even over a basin link.
     if (place && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
-      navigate(place.reservoir ? `/embalses/${place.reservoir.slug}` : basinPath(place.basin.name));
+      navigate(
+        place.reservoir ? `/embalses/${place.reservoir.slug}` : place.basin ? basinPath(place.basin.name) : islandPath(place.island),
+      );
     }
   }
 
@@ -156,7 +164,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
     [dots, selected],
   );
 
-  const marked = [basin?.name, hover && (hover.item.reservoir?.basin ?? hover.item.basin?.name)];
+  const marked = [basin?.name, island?.code, hover && (hover.item.reservoir?.basin ?? hover.item.basin?.name ?? hover.item.island?.code)];
 
   return (
     <>
@@ -178,6 +186,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
             </Link>
           ))}
         </g>
+        <IslandZones marked={marked} />
         {circles}
         {dots.map(({ reservoir: r, x, y }) => {
           const label = LABELS[r.name];
@@ -208,6 +217,13 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
             </LegendLink>
             <BackToSpain onClick={() => onSelect(null)} />
           </>
+        ) : island ? (
+          <>
+            <LegendTitle>{island.name}</LegendTitle>
+            <p>No sale en el boletín semanal de embalses, que solo cubre la península.</p>
+            <LegendLink to={islandPath(island)}>De dónde sale su agua</LegendLink>
+            <BackToSpain onClick={() => onSelect(null)} />
+          </>
         ) : data ? (
           <>
             <LegendTitle>Los embalses están al {Math.round(fillPercent(data.totals))}&nbsp;%</LegendTitle>
@@ -222,6 +238,12 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
               </svg>
               El círculo es lo que cabe. El relleno, lo que hay.
             </div>
+            <div className="mt-2 flex items-center gap-3 text-sm">
+              <svg viewBox="0 0 46 30" className="w-10 shrink-0" aria-hidden="true">
+                <rect x="3" y="3" width="40" height="24" rx="10" className="fill-none stroke-water-line" strokeWidth="2" strokeDasharray="4 3" />
+              </svg>
+              Las islas, Ceuta y Melilla no salen en el boletín.
+            </div>
             <p className="mt-3 text-sm text-muted">Pulsa para abrir sus datos. Arrastra para mover el mapa y usa + y − para acercarlo.</p>
           </>
         ) : (
@@ -231,8 +253,12 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
 
       {hover && (
         <MapTooltip at={hover}>
-          <TooltipTitle>{hover.item.reservoir?.name ?? hover.item.basin?.name}</TooltipTitle>
-          <VolumeText of={hover.item.reservoir ?? hover.item.basin} />
+          <TooltipTitle>{hover.item.reservoir?.name ?? hover.item.basin?.name ?? hover.item.island?.name}</TooltipTitle>
+          {hover.item.island ? (
+            <p className="text-muted">Fuera del boletín semanal</p>
+          ) : (
+            <VolumeText of={hover.item.reservoir ?? hover.item.basin} />
+          )}
           {hover.item.reservoir && <p className="text-muted">Cuenca: {hover.item.reservoir.basin}</p>}
           {hover.item.basin && <p className="text-muted">{hover.item.basin.reservoirs.length} embalses</p>}
         </MapTooltip>
@@ -242,7 +268,10 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
 }
 
 /** What the mouse can be over in the water layer. */
-type Place = { reservoir: Reservoir; basin?: undefined } | { basin: Basin; reservoir?: undefined };
+type Place =
+  | { reservoir: Reservoir; basin?: undefined; island?: undefined }
+  | { basin: Basin; reservoir?: undefined; island?: undefined }
+  | { island: IslandZone; reservoir?: undefined; basin?: undefined };
 
 type Volume = Pick<Reservoir, "water" | "capacity">;
 

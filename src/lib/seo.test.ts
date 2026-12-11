@@ -16,6 +16,13 @@ describe("structuredData", () => {
     });
   });
 
+  it("places an island under the reservoirs of Spain", () => {
+    const [breadcrumb] = structuredData("embalses/cuenca/la-palma", snapshot);
+    expect(breadcrumb).toMatchObject({
+      itemListElement: [{ name: "Embalses de España" }, { name: "El agua de La Palma", item: `${SITE_URL}/embalses/cuenca/la-palma` }],
+    });
+  });
+
   it("has nothing to say about the rest", () => {
     expect(structuredData("europa", snapshot)).toEqual([]);
   });

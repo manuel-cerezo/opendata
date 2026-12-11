@@ -27,13 +27,18 @@ export const INSET = { x: MAP_WIDTH - 126, y: MAP_HEIGHT - 68, width: 112, heigh
 /** The Canary Islands, brought next to the Peninsula. */
 export function CanaryInset(props: ProvincesProps) {
   return (
-    <g transform={`translate(${INSET.x} ${INSET.y})`}>
-      <rect width={INSET.width} height={INSET.height} className="fill-sea stroke-fg" strokeWidth={0.8} />
-      <g transform="translate(3 0)">
+    <>
+      <rect x={INSET.x} y={INSET.y} width={INSET.width} height={INSET.height} className="fill-sea stroke-fg" strokeWidth={0.8} />
+      <InCanaryInset>
         <Provinces shapes={PROVINCE_SHAPES.filter((s) => s.inset)} {...props} />
-      </g>
-    </g>
+      </InCanaryInset>
+    </>
   );
+}
+
+/** Places whatever is drawn in the coordinates of the inset (shapes with `inset`) over it. */
+export function InCanaryInset({ children }: { children: ReactNode }) {
+  return <g transform={`translate(${INSET.x + 3} ${INSET.y})`}>{children}</g>;
 }
 
 function Provinces({ shapes, province = plainProvince, outlined = [] }: ProvincesProps & { shapes: ProvinceShape[] }) {

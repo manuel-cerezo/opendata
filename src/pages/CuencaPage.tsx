@@ -1,4 +1,5 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { IslandSheet } from "@/components/embalses/IslandSheet";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
 import { UseSplit } from "@/components/embalses/UseSplit";
@@ -19,11 +20,18 @@ import {
   type Basin,
 } from "@/lib/embalses";
 import { track } from "@/lib/analytics";
+import { islandBySlug } from "@/lib/islands";
 import { useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 export default function CuencaPage() {
   const { slug } = useParams<{ slug: string }>();
+  // The islands, Ceuta and Melilla are basins too, but outside the weekly bulletin.
+  const zone = islandBySlug(slug);
+  return zone ? <IslandSheet key={zone.code} zone={zone} /> : <BasinPage slug={slug} />;
+}
+
+function BasinPage({ slug }: { slug: string | undefined }) {
   const { data, isError, error, refetch } = useReservoirs();
   const basin = data && groupByBasin(data.reservoirs).find((b) => b.slug === slug);
 

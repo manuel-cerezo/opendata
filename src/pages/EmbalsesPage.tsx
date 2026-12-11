@@ -19,6 +19,7 @@ import {
   type Basin,
 } from "@/lib/embalses";
 import { formatDate } from "@/lib/format";
+import { ISLAND_GROUPS, ISLAND_ZONES, islandPath } from "@/lib/islands";
 import { useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import { useTrackSearch } from "@/lib/useTrackSearch";
@@ -99,6 +100,8 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
         {text.trim() ? <Results snapshot={snapshot} basins={basins} text={text} /> : <BasinList basins={basins} />}
       </section>
 
+      <IslandList />
+
       <Source date={date} />
     </div>
   );
@@ -143,6 +146,32 @@ function BasinList({ basins }: { basins: Basin[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Apart from the totals: the weekly bulletin doesn't cover them. */
+function IslandList() {
+  return (
+    <section className="mt-10">
+      <h2 className="text-2xl text-fg">Islas y ciudades autónomas</h2>
+      <p className="mb-4 mt-1 max-w-2xl text-muted">
+        No salen en el boletín semanal, que solo cubre la península, ni cuentan en las cifras de arriba. Cada una
+        tiene su página con de dónde sale su agua y quién publica sus reservas.
+      </p>
+      <ul className="grid border-t border-fg sm:grid-cols-2 sm:gap-x-8">
+        {ISLAND_ZONES.map((zone) => (
+          <li key={zone.code}>
+            <Link
+              to={islandPath(zone)}
+              className="flex items-baseline justify-between gap-4 border-b border-border py-2 hover:bg-land"
+            >
+              <span className="font-heading text-lg font-medium italic leading-tight text-water-line">{zone.name}</span>
+              <span className="text-sm text-muted">{ISLAND_GROUPS[zone.group]}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
