@@ -34,15 +34,30 @@ export function Source({ date }: { date: string }) {
         <a href={MINISTRY_DOWNLOAD} className={LINK}>
           todos los embalses desde 1988
         </a>{" "}
-        (ZIP, 10 MB). Nuestros datos en JSON:{" "}
-        <a href="/data/embalses.json" download className={LINK}>
-          último boletín
-        </a>{" "}
-        y{" "}
-        <a href="/data/embalses-historico.json" download className={LINK}>
-          serie semanal desde 1988
-        </a>
-        .
+        (ZIP, 10 MB). Nuestros datos: último boletín{" "}
+        <span className="whitespace-nowrap">
+          (
+          <a href="/data/embalses.csv" download className={LINK}>
+            CSV
+          </a>{" "}
+          ·{" "}
+          <a href="/data/embalses.json" download className={LINK}>
+            JSON
+          </a>
+          )
+        </span>{" "}
+        y serie semanal desde 1988{" "}
+        <span className="whitespace-nowrap">
+          (
+          <a href="/data/embalses-historico.csv" download className={LINK}>
+            CSV
+          </a>{" "}
+          ·{" "}
+          <a href="/data/embalses-historico.json" download className={LINK}>
+            JSON
+          </a>
+          ).
+        </span>
       </p>
     </div>
   );

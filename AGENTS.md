@@ -78,6 +78,8 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | --- | --- |
   | `public/data/embalses.json` | `npm run embalses` |
   | `public/data/embalses-historico.json` | `npm run embalses` |
+  | `public/data/embalses.csv` | `npm run embalses` |
+  | `public/data/embalses-historico.csv` | `npm run embalses` |
   | `public/data/lluvia.json` | `npm run lluvia` |
   | `public/data/rios.json` | `npm run rios` |
   | `public/data/indicadores.json` | `npm run indicadores` |

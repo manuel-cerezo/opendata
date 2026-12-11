@@ -19,3 +19,9 @@ https://:version.:project.pages.dev/*
 /embalses/feed.xml
   Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=3600
+
+# Los CSV llevan BOM, pero así el navegador también los lee en UTF-8.
+/data/embalses.csv
+  Content-Type: text/csv; charset=utf-8
+/data/embalses-historico.csv
+  Content-Type: text/csv; charset=utf-8

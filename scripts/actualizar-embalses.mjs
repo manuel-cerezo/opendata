@@ -1,11 +1,14 @@
-// Descarga el último boletín hidrológico del MITECO y escribe public/data/embalses.json.
+// Descarga el último boletín hidrológico del MITECO y escribe public/data/embalses.json,
+// el histórico por cuencas (embalses-historico.json) y sus copias en CSV.
 // Uso: npm run embalses   (Node 22, sin dependencias)
 import { readFile, writeFile } from "node:fs/promises";
 import {
+  archiveCsv,
   basinName,
   buildArchive,
   buildSnapshot,
   findProblem,
+  reservoirsCsv,
   sameWeekYearsAgo,
   serialize,
   serializeArchive,
@@ -14,9 +17,17 @@ import {
 const SERVICES = "https://services-eu1.arcgis.com/RvnYk1PBUJ9rrAuT/arcgis/rest/services";
 const OUTPUT = new URL("../public/data/embalses.json", import.meta.url);
 const ARCHIVE = new URL("../public/data/embalses-historico.json", import.meta.url);
+const OUTPUT_CSV = new URL("../public/data/embalses.csv", import.meta.url);
+const ARCHIVE_CSV = new URL("../public/data/embalses-historico.csv", import.meta.url);
 const PAGE = 2000;
 
 const isoDate = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+/** Escribe solo si cambia, para no tocar el fichero (ni su fecha) sin motivo. */
+async function writeIfChanged(file, text) {
+  const before = await readFile(file, "utf8").catch(() => null);
+  if (text !== before) await writeFile(file, text);
+}
 
 async function query(service, params) {
   const rows = [];
@@ -113,9 +124,9 @@ const archive = buildArchive(
 if (archive.date !== date || archive.dates.length < 2000) {
   throw new Error(`El histórico por cuencas no cuadra con el boletín del ${date}.`);
 }
-const archiveText = serializeArchive(archive);
-const previousArchive = await readFile(ARCHIVE, "utf8").catch(() => null);
-if (archiveText !== previousArchive) await writeFile(ARCHIVE, archiveText);
+await writeIfChanged(ARCHIVE, serializeArchive(archive));
+await writeIfChanged(ARCHIVE_CSV, archiveCsv(archive));
+await writeIfChanged(OUTPUT_CSV, reservoirsCsv(snapshot));
 
 const text = serialize(snapshot);
 if (text === previousText) {

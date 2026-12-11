@@ -1,4 +1,5 @@
 // Lógica pura de la actualización de embalses (sin red), para poder probarla.
+import { toCsv } from "./csv.mjs";
 
 /** "Atazar, El" -> "El Atazar" (el boletín pone el artículo al final). */
 export function readableName(raw) {
@@ -175,4 +176,48 @@ export function findProblem(snapshot, published) {
 export function serialize(snapshot) {
   const rows = snapshot.reservoirs.map((r) => `    ${JSON.stringify(r)}`).join(",\n");
   return `{\n  "date": ${JSON.stringify(snapshot.date)},\n  "totals": ${JSON.stringify(snapshot.totals)},\n  "history": ${JSON.stringify(snapshot.history)},\n  "reservoirs": [\n${rows}\n  ]\n}\n`;
+}
+
+const percent = (water, capacity) => (capacity > 0 ? round1((water * 100) / capacity) : null);
+
+/** Los embalses del último boletín, en el orden del JSON (de mayor a menor capacidad). */
+export function reservoirsCsv(snapshot) {
+  return toCsv(
+    [
+      { header: "Embalse", value: (r) => r.name },
+      { header: "Cuenca", value: (r) => r.basin },
+      { header: "Uso", value: (r) => (r.use === "hydro" ? "Hidroeléctrico" : "Consumo") },
+      { header: "Capacidad (hm³)", value: (r) => r.capacity },
+      { header: "Agua embalsada (hm³)", value: (r) => r.water },
+      { header: "Llenado (%)", value: (r) => percent(r.water, r.capacity) },
+      { header: "Cambio en la semana (hm³)", value: (r) => r.weekChange },
+      { header: "Hace un año (hm³)", value: (r) => r.yearAgo },
+      { header: "Media de los últimos 5 años (hm³)", value: (r) => r.fiveYearMean },
+      { header: "Media de los últimos 10 años (hm³)", value: (r) => r.tenYearMean },
+      { header: "Electricidad posible con el agua de ahora (GWh)", value: (r) => r.energy },
+      { header: "Electricidad posible con el embalse lleno (GWh)", value: (r) => r.energyCapacity },
+      { header: "Fecha del boletín", value: () => snapshot.date },
+      { header: "Código del Ministerio", value: (r) => r.id },
+      { header: "Longitud", value: (r) => r.lon },
+      { header: "Latitud", value: (r) => r.lat },
+    ],
+    snapshot.reservoirs,
+  );
+}
+
+/**
+ * El histórico en formato ancho: una fila por semana y una columna por serie, como
+ * lo espera un gráfico de Excel. En largo serían 17 veces más filas. Las cuencas van
+ * por orden alfabético, para que las columnas no cambien de sitio.
+ */
+export function archiveCsv(archive) {
+  const basins = Object.entries(archive.basins).sort(([a], [b]) => a.localeCompare(b, "es"));
+  return toCsv(
+    [
+      { header: "Fecha", value: (i) => archive.dates[i] },
+      { header: "España (%)", value: (i) => archive.spain[i] },
+      ...basins.map(([name, values]) => ({ header: `${name} (%)`, value: (i) => values[i] })),
+    ],
+    archive.dates.map((_, i) => i),
+  );
 }

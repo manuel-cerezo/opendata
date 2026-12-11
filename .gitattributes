@@ -1,0 +1,2 @@
+# Los CSV llevan CRLF (lo que espera Excel): que git no les cambie los saltos de línea.
+*.csv -text

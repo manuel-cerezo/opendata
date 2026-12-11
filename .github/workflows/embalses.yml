@@ -36,7 +36,7 @@ jobs:
         continue-on-error: true
       - name: ¿Hay boletín nuevo?
         id: boletin
-        run: git diff --quiet -- public/data/embalses.json public/data/embalses-historico.json || echo "nuevo=true" >> "$GITHUB_OUTPUT"
+        run: git diff --quiet -- public/data/embalses.json public/data/embalses-historico.json public/data/embalses.csv public/data/embalses-historico.csv || echo "nuevo=true" >> "$GITHUB_OUTPUT"
       # Las miniaturas llevan los datos. Si fallan, el boletín se publica igual.
       - name: Rehacer las miniaturas
         if: steps.boletin.outputs.nuevo || github.event_name == 'workflow_dispatch'
@@ -48,7 +48,7 @@ jobs:
           npm run miniaturas
       - name: Publicar si hay cambios
         run: |
-          git add public/data/embalses.json public/data/embalses-historico.json public/data/lluvia.json public/data/rios.json public/og
+          git add public/data/embalses.json public/data/embalses-historico.json public/data/embalses.csv public/data/embalses-historico.csv public/data/lluvia.json public/data/rios.json public/og
           git diff --cached --quiet && exit 0
           fecha=$(node -p "require('./public/data/embalses.json').date")
           git config user.name "github-actions[bot]"

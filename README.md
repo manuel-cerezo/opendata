@@ -34,8 +34,9 @@ fuente y la fecha (lo hace `src/components/embalses/Source.tsx`). Esa nota, al p
 de la portada, de cada cuenca y de cada embalse, enlaza también el boletín de cada
 semana en PDF (`sede.miteco.gob.es/BoleHWeb`, donde se elige la fecha: no hay una
 URL fija por PDF), la descarga oficial de todos los embalses desde 1988
-(`BD-Embalses.zip`, sin validar) y nuestros dos JSON: `/data/embalses.json` y
-`/data/embalses-historico.json`.
+(`BD-Embalses.zip`, sin validar) y nuestros datos, cada uno en CSV y en JSON:
+`/data/embalses.csv` y `/data/embalses.json` (último boletín), y
+`/data/embalses-historico.csv` y `/data/embalses-historico.json` (serie desde 1988).
 
 - **Último boletín:** `public/data/embalses.json`, que genera `npm run embalses`.
   El flujo `.github/workflows/embalses.yml` lo ejecuta varias veces de martes a
@@ -46,6 +47,15 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
 - **Histórico de España y de cada cuenca desde 1988:** `public/data/embalses-historico.json`,
   con el porcentaje de llenado de cada semana. Lo genera el mismo script y se carga
   aparte para no frenar la página. Cada semana cuenta solo los embalses que dieron dato.
+- **Los mismos datos en CSV, para una hoja de cálculo:** `public/data/embalses.csv` (un
+  embalse por fila: cuenca, uso, capacidad, agua, llenado, cambio de la semana, hace un
+  año, medias de 5 y 10 años, electricidad, fecha, código y coordenadas) y
+  `public/data/embalses-historico.csv` (una fila por semana, con el llenado de España y
+  de cada cuenca en columnas, por orden alfabético: el formato ancho es el que Excel
+  convierte en gráfico sin más pasos). Los genera el mismo script, con la lógica en
+  `scripts/csv.mjs`, para abrirse con doble clic en un Excel en español: UTF-8 con BOM,
+  separador `;`, **coma decimal**, sin separador de miles, fechas `AAAA-MM-DD`, saltos de
+  línea CRLF (`.gitattributes` evita que git los cambie) y celdas vacías donde falta el dato.
 - **Histórico de cada embalse:** el navegador lo pide en directo al servicio
   ArcGIS del Ministerio. Es el que usa su panel público, sin documentación ni
   garantía de continuidad.

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { buildArchive, buildSnapshot, findProblem, readableName, sameWeekYearsAgo, slugify } from "./embalses.mjs";
+import {
+  archiveCsv,
+  buildArchive,
+  buildSnapshot,
+  findProblem,
+  readableName,
+  reservoirsCsv,
+  sameWeekYearsAgo,
+  slugify,
+} from "./embalses.mjs";
 
 const YEARS = Array.from({ length: 10 }, (_, i) => `${2025 - i}-12-08`);
 const row = (id, nombre, agua, total = 100) => ({
@@ -119,5 +128,40 @@ describe("findProblem", () => {
     expect(findProblem(broken, null)).toMatch(/no válidos/);
 
     expect(findProblem(good(), { date: "2026-12-15" })).toMatch(/anterior/);
+  });
+});
+
+describe("CSV", () => {
+  const lines = (csv) => csv.slice(1).trimEnd().split("\r\n");
+
+  it("da una fila por embalse, con las columnas en castellano y en orden", () => {
+    const history = [{ id: 1, date: "2026-12-01", water: 50 }];
+    const snapshot = buildSnapshot([row(1, "Atazar, El", 40), row(2, "Dos", 33.3, 50)], history, compare);
+    const [header, ...rows] = lines(reservoirsCsv(snapshot));
+    expect(header.split(";")).toEqual([
+      "Embalse", "Cuenca", "Uso", "Capacidad (hm³)", "Agua embalsada (hm³)", "Llenado (%)",
+      "Cambio en la semana (hm³)", "Hace un año (hm³)", "Media de los últimos 5 años (hm³)",
+      "Media de los últimos 10 años (hm³)", "Electricidad posible con el agua de ahora (GWh)",
+      "Electricidad posible con el embalse lleno (GWh)", "Fecha del boletín", "Código del Ministerio",
+      "Longitud", "Latitud",
+    ]);
+    expect(rows).toEqual([
+      "El Atazar;Miño-Sil;Consumo;100;40;40;-10;;;;;;2026-12-08;1;-5,1235;38,5",
+      "Dos;Miño-Sil;Hidroeléctrico;50;33,3;66,6;;;;;30;90;2026-12-08;2;-5,1235;38,5",
+    ]);
+  });
+
+  it("da el histórico en ancho: una fila por semana y una columna por serie, con las cuencas en orden", () => {
+    const archive = {
+      date: "1988-01-12",
+      dates: ["1988-01-05", "1988-01-12"],
+      spain: [20, 30.5],
+      basins: { "Miño-Sil": [20, 30], Duero: [20, null] },
+    };
+    expect(lines(archiveCsv(archive))).toEqual([
+      "Fecha;España (%);Duero (%);Miño-Sil (%)",
+      "1988-01-05;20;20;20",
+      "1988-01-12;30,5;;30",
+    ]);
   });
 });
