@@ -1,5 +1,5 @@
 import { useMemo, useState, type MouseEvent, type ReactNode, type SVGProps } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CanaryInset, MapBase } from "@/components/map/MapBase";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
 import { PROVINCES } from "@/constants/provinces";
@@ -122,7 +122,7 @@ function SpainMap({ label, children, ...events }: SVGProps<SVGSVGElement> & { la
       viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
       // Phones drop the ocean where the legend goes on wider screens.
       className="-ml-[40%] block min-h-0 w-[142%] max-w-none flex-1 overflow-visible md:ml-0 md:h-full md:w-full"
-      role="img"
+      role="group"
       aria-label={label}
       {...events}
     >
@@ -145,6 +145,7 @@ function Graticule() {
 }
 
 function WaterLayer({ selected, onSelect }: LayerProps) {
+  const navigate = useNavigate();
   const { data, isError, error, refetch } = useReservoirs();
   const dots = useMemo(
     () => reservoirDots((data?.reservoirs ?? []).filter((r) => r.capacity >= MIN_CAPACITY)),
@@ -171,6 +172,12 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
   function pick(e: MouseEvent<SVGSVGElement>) {
     const place = placeAt(e);
     onSelect(place && (place.reservoir ? place.reservoir.slug : place.basin.name));
+    // Keep native links for modifier clicks, and the larger hit area around
+    // small circles for ordinary clicks and fingers, even over a basin link.
+    if (place && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      navigate(place.reservoir ? `/embalses/${place.reservoir.slug}` : basinPath(place.basin.name));
+    }
   }
 
   // Memoised because the mouse renders this component continuously.
@@ -187,7 +194,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
     () => (
       <g className="cursor-pointer">
         {dots.map(({ reservoir: r, x, y, radius, waterRadius }) => (
-          <g key={r.id}>
+          <Link key={r.id} to={`/embalses/${r.slug}`} aria-label={`Abrir el embalse de ${r.name}`}>
             <circle
               cx={x}
               cy={y}
@@ -196,7 +203,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
               strokeWidth={r.slug === selected ? 2.4 : 0.9}
             />
             <circle cx={x} cy={y} r={waterRadius} className="fill-water" />
-          </g>
+          </Link>
         ))}
       </g>
     ),
@@ -208,19 +215,20 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
   return (
     <>
       <SpainMap
-        onClick={pick}
+        onClickCapture={pick}
         {...hoverHandlers(placeAt, setHover)}
-        label="Mapa de los embalses de España. La misma información está, en forma de lista, en la página de embalses."
+        label="Mapa de los embalses de España. Pulsa en una cuenca o un embalse para abrir su página. La misma información está, en forma de lista, en la página de embalses."
       >
         {base}
         <g className="cursor-pointer" strokeLinejoin="round">
           {BASIN_SHAPES.map(({ name, d }) => (
-            <path
-              key={name}
-              data-basin={name}
-              d={d}
-              className={marked.includes(name) ? "fill-water/20 stroke-water-line" : "fill-transparent"}
-            />
+            <Link key={name} to={basinPath(name)} aria-label={`Abrir la cuenca ${name}`}>
+              <path
+                data-basin={name}
+                d={d}
+                className={marked.includes(name) ? "fill-water/20 stroke-water-line" : "fill-transparent"}
+              />
+            </Link>
           ))}
         </g>
         {circles}
@@ -267,6 +275,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
               </svg>
               El círculo es lo que cabe. El relleno, lo que hay.
             </div>
+            <p className="mt-3 text-sm text-muted">Pulsa en una cuenca o un embalse para ver sus datos.</p>
           </>
         ) : (
           <Waiting error={isError ? error.message : null} onRetry={() => refetch()} />
