@@ -1,0 +1,118 @@
+# OpenData — instrucciones del proyecto
+
+Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de modificar código.
+
+## Sincronización antes de empezar
+
+- Antes de empezar cualquier tarea, ejecuta `git fetch origin main` y comprueba la divergencia con `origin/main`.
+- Si `origin/main` tiene commits nuevos, intégralos en `main` antes de modificar archivos. Usa `git merge --ff-only origin/main` cuando sea posible.
+  - Ojo con los commits automáticos: las acciones de GitHub suben el boletín de embalses y los indicadores varias veces por semana.
+- Conserva el trabajo local ajeno. Si hay divergencia o conflictos, integra y valida los cambios antes de seguir, sin sobrescribir trabajo ni hacer force-push.
+- Vuelve a hacer `git fetch origin main` justo antes de subir: puede haber otras sesiones o acciones publicando en `main` a la vez.
+
+## Tareas
+
+### Dónde viven
+
+- Las tareas de este proyecto viven **solo en Kanvas**, en el tablero único de Manuel: `tareas/kanvas.json` del repo privado [manuel-cerezo/kanvas](https://github.com/manuel-cerezo/kanvas).
+  - En el Mac está en `~/projects/kanvas/tareas/kanvas.json`.
+  - En Woody está en `C:\Users\manue\Documents\projects\kanvas\tareas\kanvas.json`. El tablero se ve en http://127.0.0.1:8765/tareas/.
+  - El grupo de este proyecto es **OpenData**, con prefijo `OD`.
+- No se usan ni Linear ni GitHub Issues: no crees, actualices ni cierres tareas allí. No recrees un backlog paralelo en Markdown.
+- Los identificadores son los de Kanvas (p. ej. `OD-3`).
+
+### Cómo se usa el tablero
+
+- Usa siempre la CLI; nunca edites el JSON a mano: `python3 ~/projects/kanvas/kanvas.py --board ~/projects/kanvas/tareas/kanvas.json <comando> --as claude-code`.
+  - Con otra herramienta, cambia el nombre: `--as codex`, etc.
+  - En Woody, usa las rutas de Windows equivalentes.
+  - También puedes definir `KANVAS_BOARD` con la ruta del tablero.
+- Comandos:
+  - `status`, `ready`, `show ID`
+  - `start ID -m "Plan: ..."`, `note ID "..."`
+  - `finish ID -m "resumen"`, `pause ID`, `ask ID "pregunta"`
+  - `propose OpenData "título" "descripción" --deps ID`
+- El flujo completo está en `skill/SKILL.md` del repo kanvas.
+
+### Flujo de una tarea
+
+- El flujo es proposed → todo → doing → review → done.
+  - Tú propones, empiezas tareas en todo que no estén bloqueadas y las terminas con un resumen; entonces pasan a review.
+  - Solo Manuel aprueba las propuestas y marca las tareas como hechas.
+  - Solo aprueba tú una propuesta, con `approve ID --human-approved`, si Manuel te lo pide expresamente para esa tarea.
+- Antes de implementar una tarea, lee con `show ID` su descripción, notas, dependencias y enlaces. Usa sus criterios de aceptación para delimitar y validar el trabajo. Al empezar, ejecuta `start ID`.
+
+### Publicar los cambios
+
+- Trabajar en una tarea del tablero autoriza a completar sus cambios, validarlos, hacer commit y subirlos directamente a `origin/main`, sin pedir otra confirmación a Manuel.
+  - Al terminar cada tarea, publica sus cambios. Esto vale también en sesiones iterativas.
+  - Solo retén los cambios si Manuel lo pide expresamente.
+  - La subida incluye el despliegue automático de Cloudflare Pages.
+  - Cualquier operación destructiva fuera del alcance de la tarea requiere autorización específica.
+- Usa commits centrados en la tarea, con formato Conventional Commits y su id de Kanvas (p. ej. `feat(embalses): histórico desde 1988 (OD-3)`).
+  - Incluye solo los cambios de la tarea.
+  - Conserva el trabajo local ajeno y nunca hagas force-push.
+- Tras validar y confirmar la subida, ejecuta `finish ID -m "..."` con:
+  - un resumen de lo que ha cambiado para quien visita la web;
+  - las comprobaciones realizadas;
+  - qué debe mirar Manuel;
+  - el commit publicado.
+- Si hay un bloqueo, documéntalo con `note` o `pause` y no des la tarea por terminada.
+- Sube el tablero una sola vez por tarea.
+  - Al hacer `finish`, `pause` o `ask`, haz un único commit y push del repo kanvas: `git -C ~/projects/kanvas add tareas/kanvas.json`, commit y push.
+  - No hagas push tras un `start`, `note` o `propose` sueltos. Esos cambios se suben con el siguiente cierre, o al final de la sesión si quedan pendientes.
+- Si la sesión no corre en una máquina de Manuel, clona manuel-cerezo/kanvas y usa su `kanvas.py` sobre `tareas/kanvas.json`, con el mismo único commit y push por tarea.
+
+## Convenciones y validación
+
+### Arquitectura
+
+- Conserva la arquitectura: SPA en Vite + React 19 + TypeScript, prerenderizada al construir (`src/prerender.tsx`) y servida como estáticos desde Cloudflare Pages.
+- Los datos que no tienen CORS o que se actualizan por lotes se generan con los scripts de Node de `scripts/`. Los ejecutan las acciones de `.github/workflows/`.
+
+### Datos
+
+- No edites a mano los ficheros generados. Cada uno sale de su script:
+
+  | Fichero | Script |
+  | --- | --- |
+  | `public/data/embalses.json` | `npm run embalses` |
+  | `public/data/embalses-historico.json` | `npm run embalses` |
+  | `public/data/indicadores.json` | `npm run indicadores` |
+  | `public/data/paro-provincias.json` | `npm run indicadores` |
+  | `src/data/spainMap.json` | `npm run mapa` |
+  | `src/data/teletextMap.json` | `npm run mapa-teletexto` |
+  | `public/og/*.png` | `npm run miniaturas` |
+
+- La lógica pura de los scripts va aparte (p. ej. `scripts/embalses.mjs`) y lleva tests.
+- Los datos de embalses son **provisionales**.
+  - Cita siempre la fuente y la fecha (`src/components/embalses/Source.tsx`).
+  - No publiques boletines incompletos o inverosímiles: `findProblem` debe seguir protegiéndolo.
+- No mezcles en los totales nacionales datos de otras fuentes o fechas, como las islas, Ceuta o Melilla. Muéstralos aparte para que las cifras sigan cuadrando con el Ministerio.
+
+### Páginas y diseño
+
+- Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`. Su contenido debe salir en el HTML prerenderizado. Los gráficos y mapas pueden quedar fuera.
+- Mantén el diseño:
+  - colores y tipografías de `src/index.css`;
+  - gráficos con `src/components/charts/options.ts` y `chartTheme()`;
+  - textos en castellano sencillo, con cifras redondeadas y unidades.
+- Comprueba escritorio, móvil y modo oscuro cuando cambies la interfaz.
+
+### Analítica
+
+- Respeta lo descrito en «Estadísticas» del `README.md`:
+  - PostHog sin cookies y sin perfiles personales;
+  - solo en el dominio de producción.
+- Los eventos nuevos se documentan en su tabla.
+
+### Comprobaciones
+
+- Antes de subir, ejecuta `npm run lint`, `npm test` y `npm run build`. Node según `.nvmrc`.
+- No publiques código que falle alguna de estas comprobaciones.
+- Los cambios solo de documentación, que no alteren código, configuración ni datos generados, pueden omitir tests y build. Indícalo en la entrega.
+
+### Documentación y secretos
+
+- Actualiza la documentación afectada (`README.md`) y registra el progreso de la tarea en Kanvas con `note`.
+- No incluyas secretos ni credenciales en Git. El token público de PostHog de `.env.production` es la única excepción.

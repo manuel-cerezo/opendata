@@ -1,5 +1,7 @@
 # OpenData
 
+Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
+
 Un atlas de los datos abiertos de España: el mapa de los **embalses** y del paro,
 los **indicadores** del INE, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
@@ -34,6 +36,9 @@ fuente y la fecha (lo hace `src/components/embalses/Source.tsx`).
   El flujo `.github/workflows/embalses.yml` lo ejecuta varias veces de martes a
   viernes y hace commit en `main` solo si el dato cambia. El script no publica
   boletines incompletos o inverosímiles: en ese caso falla y se conserva el anterior.
+- **Histórico de España y de cada cuenca desde 1988:** `public/data/embalses-historico.json`,
+  con el porcentaje de llenado de cada semana. Lo genera el mismo script y se carga
+  aparte para no frenar la página. Cada semana cuenta solo los embalses que dieron dato.
 - **Histórico de cada embalse:** el navegador lo pide en directo al servicio
   ArcGIS del Ministerio. Es el que usa su panel público, sin documentación ni
   garantía de continuidad.
@@ -71,8 +76,8 @@ ese archivo y volver a ejecutar el script.
 | Ruta | Descripción |
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro |
-| `/embalses` | Agua embalsada en España y por cuencas, con buscador |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca |
+| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos, los que más suben y bajan, uso y buscador |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico |
 | `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/indicadores` | Series del INE |
