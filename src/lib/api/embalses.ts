@@ -1,10 +1,14 @@
 import { ApiError, getJson } from "./client";
 
+export type ReservoirUse = "supply" | "hydro";
+
 export interface Reservoir {
   id: number;
   slug: string;
   name: string;
   basin: string;
+  /** Irrigation and drinking water, or electricity. */
+  use: ReservoirUse;
   lon: number;
   lat: number;
   /** Volumes in hm³. */
@@ -24,6 +28,18 @@ export interface ReservoirSnapshot {
   reservoirs: Reservoir[];
 }
 
+/** How full Spain and each basin were, every week since 1988. */
+export interface ReservoirArchive {
+  /** ISO date of the last week. */
+  date: string;
+  /** ISO dates, oldest first. */
+  dates: string[];
+  /** 0–100 for each of `dates`. Only the reservoirs that reported that week count. */
+  spain: (number | null)[];
+  /** The same, by basin name (as in `Reservoir.basin`). */
+  basins: Record<string, (number | null)[]>;
+}
+
 export interface WaterPoint {
   date: string;
   water: number;
@@ -36,6 +52,10 @@ const PAGE = 2000;
 
 export function getReservoirs(signal?: AbortSignal): Promise<ReservoirSnapshot> {
   return getJson("/data/embalses.json", signal);
+}
+
+export function getReservoirArchive(signal?: AbortSignal): Promise<ReservoirArchive> {
+  return getJson("/data/embalses-historico.json", signal);
 }
 
 interface HistoryResponse {

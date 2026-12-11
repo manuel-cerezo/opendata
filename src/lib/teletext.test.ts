@@ -4,7 +4,7 @@ import { blockGraph, mosaic, teletextPage, type TeletextPage } from "./teletext"
 
 function reservoir(id: number, basin: string, water: number, capacity: number): Reservoir {
   const name = `Embalse ${id}`;
-  return { id, slug: name, name, basin, lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
+  return { id, slug: name, name, basin, use: "supply", lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
 }
 
 const snapshot: ReservoirSnapshot = {

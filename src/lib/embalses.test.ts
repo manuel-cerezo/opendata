@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
 import type { Reservoir } from "./api/embalses";
-import { basinChanges, basinPath, compareText, comparisonText, formatChange, groupByBasin, selectReservoirs } from "./embalses";
+import {
+  basinChanges,
+  basinPath,
+  byYear,
+  compareText,
+  comparisonText,
+  formatChange,
+  groupByBasin,
+  groupByUse,
+  meanOfYears,
+  selectReservoirs,
+  weekMovers,
+  weekOfYear,
+} from "./embalses";
 
 function reservoir(name: string, basin: string, water: number, capacity: number): Reservoir {
-  return { id: 1, slug: name, name, basin, lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
+  return { id: 1, slug: name, name, basin, use: "supply", lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
 }
 
 const list = [
@@ -58,5 +71,48 @@ describe("text", () => {
       " Son 4 hm³ menos que la semana anterior y 1.420 hm³ más que hace un año.",
     );
     expect(comparisonText({ week: null, year: null, tenYears: null })).toBe("");
+  });
+});
+
+describe("weekly movers", () => {
+  const moving = (name: string, weekChange: number | null, use: Reservoir["use"] = "supply") => ({
+    ...reservoir(name, "Tajo", 50, 100),
+    id: name.length,
+    use,
+    weekChange,
+  });
+  const all = [moving("Sube", 12), moving("Baja mucho", -30), moving("Casi igual", 0.3), moving("Sin dato", null), moving("Baja", -2)];
+
+  it("lists the biggest rises and falls, leaving out what rounds to nothing", () => {
+    const { rising, falling } = weekMovers(all, 5);
+    expect(rising.map((r) => r.name)).toEqual(["Sube"]);
+    expect(falling.map((r) => r.name)).toEqual(["Baja mucho", "Baja"]);
+  });
+  it("sorts a basin by change with the ones lacking data last", () => {
+    expect(selectReservoirs(all, { sort: "rising" }).map((r) => r.name)).toEqual([
+      "Sube", "Casi igual", "Baja", "Baja mucho", "Sin dato",
+    ]);
+    expect(selectReservoirs(all, { sort: "falling" }).at(-1)!.name).toBe("Sin dato");
+  });
+  it("adds up by use, consumption first", () => {
+    const groups = groupByUse([moving("A", 1, "hydro"), moving("B", 2), moving("C", 3)]);
+    expect(groups.map((g) => [g.use, g.count, g.water, g.weekChange])).toEqual([
+      ["supply", 2, 100, 5],
+      ["hydro", 1, 50, 1],
+    ]);
+  });
+});
+
+describe("years on top of each other", () => {
+  it("puts each Tuesday in its week of the year", () => {
+    expect(weekOfYear("2026-01-06")).toBe(0);
+    expect(weekOfYear("2026-01-13")).toBe(1);
+    expect(weekOfYear("2024-12-31")).toBe(52);
+  });
+  it("splits a series by year and averages them", () => {
+    const years = byYear(["2024-01-02", "2024-01-09", "2025-01-07"], [40, 41, 50]);
+    expect(years.get(2024)!.slice(0, 2)).toEqual([40, 41]);
+    expect(years.get(2025)!.slice(0, 2)).toEqual([50, null]);
+    expect(meanOfYears([years.get(2024)!, years.get(2025)!]).slice(0, 2)).toEqual([45, null]);
   });
 });

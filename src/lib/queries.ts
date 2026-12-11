@@ -5,7 +5,7 @@ import { resolvePublisherNames } from "./api/organisms";
 import { getIneSeries } from "./api/ine";
 import { getEurostatSeries } from "./api/eurostat";
 import { getUnemploymentMap } from "./api/paro";
-import { getReservoirHistory, getReservoirs } from "./api/embalses";
+import { getReservoirArchive, getReservoirHistory, getReservoirs } from "./api/embalses";
 import { getRainForecast } from "./api/lluvia";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
@@ -24,6 +24,7 @@ export const queryKeys = {
   reservoirs: () => ["reservoirs"] as const,
   rainForecast: () => ["rain-forecast"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
+  reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
 };
 
 const THIRTY_MINUTES = 1000 * 60 * 30;
@@ -135,5 +136,14 @@ export function useReservoirHistory(id: number) {
     queryKey: queryKeys.reservoirHistory(id),
     queryFn: ({ signal }) => getReservoirHistory(id, signal),
     staleTime: ONE_DAY,
+  });
+}
+
+/** Spain and every basin since 1988 (static file refreshed by CI with the bulletin). */
+export function useReservoirArchive() {
+  return useQuery({
+    queryKey: queryKeys.reservoirArchive(),
+    queryFn: ({ signal }) => getReservoirArchive(signal),
+    staleTime: THIRTY_MINUTES,
   });
 }

@@ -1,6 +1,9 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
+import { UseSplit } from "@/components/embalses/UseSplit";
+import { WaterHistory } from "@/components/embalses/WaterHistory";
+import { WeekMovers } from "@/components/embalses/WeekMovers";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import {
@@ -55,6 +58,7 @@ function Sheet({ basin, date }: { basin: Basin; date: string }) {
   const sortParam = params.get("orden");
   const sort = isSort(sortParam) ? sortParam : "capacity";
   const count = basin.reservoirs.length;
+  const uses = new Set(basin.reservoirs.map((r) => r.use));
 
   return (
     <div>
@@ -68,7 +72,26 @@ function Sheet({ basin, date }: { basin: Basin; date: string }) {
         />
       </div>
 
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <WaterHistory basin={basin.name} where={`en la cuenca ${ofBasin(basin.name)}`} />
+
+      {count > 3 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-2xl text-fg">Esta semana</h2>
+          <WeekMovers reservoirs={basin.reservoirs} count={3} />
+        </section>
+      )}
+
+      {uses.size > 1 && (
+        <section className="mt-10">
+          <h2 className="text-2xl text-fg">Para qué sirven</h2>
+          <p className="mb-4 mt-1 text-muted">
+            Unos guardan agua para regar, beber y la industria. Otros, para producir electricidad.
+          </p>
+          <UseSplit reservoirs={basin.reservoirs} />
+        </section>
+      )}
+
+      <div className="mb-4 mt-10 flex items-center justify-between gap-4">
         <h2 className="text-2xl text-fg">{count === 1 ? "Su embalse" : `Sus ${count} embalses`}</h2>
         {count > 1 && (
           <select

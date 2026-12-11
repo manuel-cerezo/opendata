@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildSnapshot, findProblem, readableName, sameWeekYearsAgo, slugify } from "./embalses.mjs";
+import { buildArchive, buildSnapshot, findProblem, readableName, sameWeekYearsAgo, slugify } from "./embalses.mjs";
 
 const YEARS = Array.from({ length: 10 }, (_, i) => `${2025 - i}-12-08`);
 const row = (id, nombre, agua, total = 100) => ({
   EMBALSE_ID: id,
   embalse_nombre: nombre,
   ambito_nombre: "Miño - Sil",
+  Uso: id % 2 ? "Consuntivo" : "Hidroeléctrico",
   agua_actual: agua,
   agua_total: total,
   lon: -5.12345678,
@@ -64,6 +65,33 @@ describe("buildSnapshot", () => {
   it("no confunde una semana sin datos con cero agua", () => {
     const { totals } = buildSnapshot([row(1, "Uno", 40)], [], compare);
     expect(totals).toMatchObject({ weekChange: null, yearAgo: null, tenYearMean: null });
+  });
+});
+
+describe("uso", () => {
+  it("separa consumo e hidroeléctricos", () => {
+    const { reservoirs } = buildSnapshot([row(1, "Uno", 1), row(2, "Dos", 1)], [], compare);
+    expect(reservoirs.map((r) => r.use)).toEqual(["supply", "hydro"]);
+  });
+});
+
+describe("buildArchive", () => {
+  const names = new Map([[1, "Miño-Sil"], [2, "Duero"]]);
+  const archive = buildArchive(
+    [
+      { date: "1988-01-12", basinId: 1, water: 30, capacity: 100 },
+      { date: "1988-01-05", basinId: 1, water: 20, capacity: 100 },
+      { date: "1988-01-05", basinId: 2, water: 10, capacity: 50 },
+    ],
+    names,
+  );
+  it("ordena las semanas y calcula España y cada cuenca", () => {
+    expect(archive).toEqual({
+      date: "1988-01-12",
+      dates: ["1988-01-05", "1988-01-12"],
+      spain: [20, 30],
+      basins: { "Miño-Sil": [20, 30], Duero: [20, null] },
+    });
   });
 });
 

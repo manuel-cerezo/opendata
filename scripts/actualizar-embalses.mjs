@@ -1,10 +1,19 @@
 // Descarga el último boletín hidrológico del MITECO y escribe public/data/embalses.json.
 // Uso: npm run embalses   (Node 22, sin dependencias)
 import { readFile, writeFile } from "node:fs/promises";
-import { buildSnapshot, findProblem, sameWeekYearsAgo, serialize } from "./embalses.mjs";
+import {
+  basinName,
+  buildArchive,
+  buildSnapshot,
+  findProblem,
+  sameWeekYearsAgo,
+  serialize,
+  serializeArchive,
+} from "./embalses.mjs";
 
 const SERVICES = "https://services-eu1.arcgis.com/RvnYk1PBUJ9rrAuT/arcgis/rest/services";
 const OUTPUT = new URL("../public/data/embalses.json", import.meta.url);
+const ARCHIVE = new URL("../public/data/embalses-historico.json", import.meta.url);
 const PAGE = 2000;
 
 const isoDate = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -84,6 +93,29 @@ const snapshot = buildSnapshot(
 );
 const problem = findProblem(snapshot, previousText && JSON.parse(previousText));
 if (problem) throw new Error(`No se publica el boletín del ${date}: ${problem}.`);
+
+// Todo el histórico desde 1988, por cuencas. Va aparte porque pesa más que el boletín.
+const names = new Map(current.map((r) => [r.ambito_id, basinName(r.ambito_nombre)]));
+const archive = buildArchive(
+  (
+    await query("Embalses_Total", {
+      where: "agua_actual IS NOT NULL AND fecha IS NOT NULL",
+      groupByFieldsForStatistics: "fecha,ambito_id",
+      outStatistics: JSON.stringify([
+        { statisticType: "sum", onStatisticField: "agua_actual", outStatisticFieldName: "water" },
+        { statisticType: "sum", onStatisticField: "agua_total", outStatisticFieldName: "capacity" },
+      ]),
+      orderByFields: "fecha,ambito_id",
+    })
+  ).map((r) => ({ date: isoDate(r.fecha), basinId: r.ambito_id, water: r.water, capacity: r.capacity })),
+  names,
+);
+if (archive.date !== date || archive.dates.length < 2000) {
+  throw new Error(`El histórico por cuencas no cuadra con el boletín del ${date}.`);
+}
+const archiveText = serializeArchive(archive);
+const previousArchive = await readFile(ARCHIVE, "utf8").catch(() => null);
+if (archiveText !== previousArchive) await writeFile(ARCHIVE, archiveText);
 
 const text = serialize(snapshot);
 if (text === previousText) {

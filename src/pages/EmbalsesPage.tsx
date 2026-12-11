@@ -1,8 +1,10 @@
-import { lazy, Suspense } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { FillBar } from "@/components/embalses/FillBar";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
+import { UseSplit } from "@/components/embalses/UseSplit";
+import { WaterHistory } from "@/components/embalses/WaterHistory";
+import { WeekMovers } from "@/components/embalses/WeekMovers";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { ReservoirSnapshot } from "@/lib/api/embalses";
@@ -20,8 +22,6 @@ import { formatDate } from "@/lib/format";
 import { useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import { useTrackSearch } from "@/lib/useTrackSearch";
-
-const NationalChart = lazy(() => import("@/components/embalses/NationalChart"));
 
 export default function EmbalsesPage() {
   const [params] = useSearchParams();
@@ -66,10 +66,20 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
         <TeletextLink />
       </div>
 
-      <h2 className="mb-3 text-2xl text-fg">Diez años de agua</h2>
-      <Suspense fallback={<div className="h-65" />}>
-        <NationalChart history={history} />
-      </Suspense>
+      <WaterHistory where="en España" fallback={history} />
+
+      <section className="mt-10">
+        <h2 className="mb-4 text-2xl text-fg">Esta semana</h2>
+        <WeekMovers reservoirs={reservoirs} showBasin />
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-2xl text-fg">Para qué sirven</h2>
+        <p className="mb-4 mt-1 text-muted">
+          Unos guardan agua para regar, beber y la industria. Otros, para producir electricidad.
+        </p>
+        <UseSplit reservoirs={reservoirs} />
+      </section>
 
       <section className="mt-10">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">

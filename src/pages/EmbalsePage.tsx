@@ -74,6 +74,10 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
         >
           {r.basin}
         </Link>
+        <span className="block sm:inline">
+          <span className="hidden sm:inline"> · </span>
+          {r.use === "hydro" ? "Hidroeléctrico: produce electricidad" : "De consumo: para regar, beber y la industria"}
+        </span>
       </p>
 
       <div className="mt-8 grid items-center gap-x-12 gap-y-8 sm:grid-cols-[16rem_1fr]">

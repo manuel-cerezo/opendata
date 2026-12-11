@@ -16,6 +16,11 @@ export function slugify(text) {
     .replace(/^-|-$/g, "");
 }
 
+const basinName = (raw) => raw.trim().replace(/ - /g, "-");
+
+/** "Consuntivo" (riego y abastecimiento) o "Hidroeléctrico". */
+const reservoirUse = (raw) => (raw?.trim().startsWith("Hidro") ? "hydro" : "supply");
+
 /** Fecha disponible más próxima al mismo día de hace `years` años. */
 export function sameWeekYearsAgo(dates, date, years) {
   const target = new Date(`${date}T00:00:00Z`);
@@ -36,6 +41,8 @@ const round1 = (value) => Math.round(value * 10) / 10;
  * @param series   semanas del total nacional: { date, water, capacity }
  * @param compare  { date, previous, years: [hace 1 año, hace 2, … hace 10] } (fechas ISO o null)
  */
+export { basinName };
+
 export function buildSnapshot(current, history, compare, series = []) {
   const waterAt = new Map(
     history.filter((r) => r.water != null).map((r) => [`${r.id}|${r.date}`, r.water]),
@@ -59,7 +66,8 @@ export function buildSnapshot(current, history, compare, series = []) {
         id,
         slug: slugs.get(slug) > 1 ? `${slug}-${id}` : slug,
         name,
-        basin: row.ambito_nombre.trim().replace(/ - /g, "-"),
+        basin: basinName(row.ambito_nombre),
+        use: reservoirUse(row.Uso),
         lon: round4(row.lon),
         lat: round4(row.lat),
         capacity: row.agua_total,
@@ -100,6 +108,45 @@ export function buildSnapshot(current, history, compare, series = []) {
   };
 }
 
+/**
+ * Porcentaje de llenado de España y de cada cuenca, semana a semana.
+ * @param rows   sumas de Embalses_Total por semana y cuenca, solo de los embalses
+ *               que dieron dato: { date, basinId, water, capacity }
+ * @param names  nombre actual de cada cuenca por su id
+ */
+export function buildArchive(rows, names) {
+  const dates = [...new Set(rows.map((r) => r.date))].sort();
+  const index = new Map(dates.map((d, i) => [d, i]));
+  const empty = () => dates.map(() => ({ water: 0, capacity: 0 }));
+  const spain = empty();
+  const basins = new Map([...names.values()].map((name) => [name, empty()]));
+  for (const { date, basinId, water, capacity } of rows) {
+    const i = index.get(date);
+    spain[i].water += water;
+    spain[i].capacity += capacity;
+    const name = names.get(basinId);
+    if (!name) continue;
+    basins.get(name)[i].water += water;
+    basins.get(name)[i].capacity += capacity;
+  }
+  const percents = (weeks) =>
+    weeks.map(({ water, capacity }) => (capacity > 0 ? round1((water * 100) / capacity) : null));
+  return {
+    date: dates.at(-1),
+    dates,
+    spain: percents(spain),
+    basins: Object.fromEntries([...basins].map(([name, weeks]) => [name, percents(weeks)])),
+  };
+}
+
+/** Una serie por línea. */
+export function serializeArchive(archive) {
+  const basins = Object.entries(archive.basins)
+    .map(([name, values]) => `    ${JSON.stringify(name)}: ${JSON.stringify(values)}`)
+    .join(",\n");
+  return `{\n  "date": ${JSON.stringify(archive.date)},\n  "dates": ${JSON.stringify(archive.dates)},\n  "spain": ${JSON.stringify(archive.spain)},\n  "basins": {\n${basins}\n  }\n}\n`;
+}
+
 /** Motivo para NO publicar el dato, o null si es razonable. */
 export function findProblem(snapshot, published) {
   const { reservoirs, totals } = snapshot;
@@ -108,6 +155,7 @@ export function findProblem(snapshot, published) {
     (r) => !Number.isFinite(r.water) || !Number.isFinite(r.capacity) || !Number.isFinite(r.lon) || !Number.isFinite(r.lat) || r.water < 0 || r.capacity <= 0,
   );
   if (invalid.length > 0) return `valores no válidos: ${invalid.map((r) => r.name).join(", ")}`;
+  if (reservoirs.every((r) => r.use === "supply")) return "no hay ningún embalse hidroeléctrico";
   if (new Set(reservoirs.map((r) => r.slug)).size !== reservoirs.length) return "hay slugs repetidos";
   if (published && snapshot.date < published.date) return "es anterior al ya publicado";
   if (totals.weekChange != null && Math.abs(totals.weekChange) > totals.capacity * 0.15) {

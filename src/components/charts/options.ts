@@ -44,9 +44,9 @@ export function chartTheme(): ChartTheme {
   };
 }
 
-const FONT = '"Barlow", system-ui, sans-serif';
+export const FONT = '"Barlow", system-ui, sans-serif';
 
-function baseTooltip(t: ChartTheme) {
+export function baseTooltip(t: ChartTheme) {
   return {
     backgroundColor: t.tooltipBg,
     borderColor: t.frame,

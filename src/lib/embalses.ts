@@ -1,4 +1,4 @@
-import type { Reservoir } from "./api/embalses";
+import type { Reservoir, ReservoirUse } from "./api/embalses";
 
 type Volume = Pick<Reservoir, "water" | "capacity">;
 
@@ -117,6 +117,8 @@ export const SORTS = {
   capacity: "Más grandes",
   full: "Más llenos",
   empty: "Más vacíos",
+  rising: "Los que más suben",
+  falling: "Los que más bajan",
   name: "Por nombre",
 } as const;
 
@@ -126,10 +128,17 @@ export function isSort(value: string | null): value is Sort {
   return value !== null && value in SORTS;
 }
 
+/** By weekly change, the ones without data last. */
+const byChange = (direction: 1 | -1) => (a: Reservoir, b: Reservoir) =>
+  (a.weekChange === null ? 1 : 0) - (b.weekChange === null ? 1 : 0) ||
+  direction * ((b.weekChange ?? 0) - (a.weekChange ?? 0));
+
 const compare: Record<Sort, (a: Reservoir, b: Reservoir) => number> = {
   capacity: (a, b) => b.capacity - a.capacity,
   full: (a, b) => fillPercent(b) - fillPercent(a),
   empty: (a, b) => fillPercent(a) - fillPercent(b),
+  rising: byChange(1),
+  falling: byChange(-1),
   name: (a, b) => a.name.localeCompare(b.name, "es"),
 };
 
@@ -149,4 +158,66 @@ export function selectReservoirs(
 ): Reservoir[] {
   const needle = normalize(text);
   return reservoirs.filter((r) => normalize(r.name).includes(needle)).sort(compare[sort]);
+}
+
+/** The ones that gained and lost the most water this week, in hm³. */
+export function weekMovers(reservoirs: Reservoir[], count: number) {
+  // Rounded as shown: a change of 0.3 hm³ reads "igual", not as a rise.
+  const changed = (sign: 1 | -1) =>
+    reservoirs.filter((r) => r.weekChange !== null && Math.round(r.weekChange) * sign > 0);
+  return {
+    rising: changed(1).sort(compare.rising).slice(0, count),
+    falling: changed(-1).sort(compare.falling).slice(0, count),
+  };
+}
+
+export const USES: Record<ReservoirUse, { name: string; description: string }> = {
+  supply: { name: "Consumo", description: "Para regar, beber y la industria" },
+  hydro: { name: "Hidroeléctricos", description: "Para producir electricidad" },
+};
+
+export interface UseGroup extends Volume {
+  use: ReservoirUse;
+  count: number;
+  /** Null when too many lack last week's data. */
+  weekChange: number | null;
+}
+
+/** Reservoirs added up by what they are for, consumption first. */
+export function groupByUse(reservoirs: Reservoir[]): UseGroup[] {
+  return (Object.keys(USES) as ReservoirUse[])
+    .map((use) => {
+      const own = reservoirs.filter((r) => r.use === use);
+      const capacity = own.reduce((a, r) => a + r.capacity, 0);
+      const water = own.reduce((a, r) => a + r.water, 0);
+      const week = basinChanges({ name: use, slug: use, water, capacity, reservoirs: own }).week;
+      return { use, count: own.length, water, capacity, weekChange: week };
+    })
+    .filter((g) => g.count > 0);
+}
+
+/** Week of the year, 0–52, from an ISO date. */
+export function weekOfYear(date: string): number {
+  const day = (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${date.slice(0, 4)}-01-01T00:00:00Z`)) / 86_400_000;
+  return Math.floor(day / 7);
+}
+
+/** A weekly series split by calendar year: 53 slots each, null where there is no bulletin. */
+export function byYear(dates: string[], values: (number | null)[]): Map<number, (number | null)[]> {
+  const years = new Map<number, (number | null)[]>();
+  dates.forEach((date, i) => {
+    const year = Number(date.slice(0, 4));
+    if (!years.has(year)) years.set(year, Array<number | null>(53).fill(null));
+    years.get(year)![weekOfYear(date)] = values[i];
+  });
+  return years;
+}
+
+/** Mean of each week over some years, null where any of them lacks it. */
+export function meanOfYears(years: (number | null)[][]): (number | null)[] {
+  return Array.from({ length: 53 }, (_, week) => {
+    const values = years.map((y) => y[week]);
+    if (values.length === 0 || values.some((v) => v === null)) return null;
+    return Math.round((values.reduce<number>((a, v) => a + v!, 0) / values.length) * 10) / 10;
+  });
 }
