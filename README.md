@@ -114,8 +114,8 @@ no se crean perfiles. Para contar tráfico hay que consultar visitantes y págin
 vistas en Web Analytics o agregaciones de eventos `$pageview`. Los visitantes sin
 cookies son estimaciones, no personas identificadas ni un recuento exacto entre días.
 
-`/privacidad` explica el tratamiento y permite excluir este navegador, también
-desde el teletexto. Para no contar tus propias visitas, abre una vez `/?no-contar`
+`/privacidad` explica el tratamiento y está enlazada también desde el teletexto.
+Para no contar tus propias visitas, abre una vez `/?no-contar`
 en cada navegador. La preferencia sí se guarda en localStorage; también se usan
 localStorage para el tema y la caché de datos públicos. La URL de exclusión se
 respeta incluso si el navegador bloquea ese almacenamiento, pero en ese caso no

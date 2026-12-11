@@ -88,7 +88,7 @@ const SECTIONS: LinkPreview[] = [
   {
     path: "privacidad",
     title: "Privacidad y estadísticas",
-    description: "Cómo mide OpenData las visitas y cómo excluir tu navegador de las estadísticas.",
+    description: "Cómo mide OpenData las visitas y qué datos utiliza para sus estadísticas.",
     image: "mapa.png",
   },
   {
