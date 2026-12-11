@@ -104,6 +104,21 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   semana y de las dos vecinas en los años anteriores (al menos cinco). Lo ejecuta el
   mismo flujo que los embalses; no publica datos incompletos o inverosímiles y, si
   falla, los embalses se publican igual.
+- **Lluvia desde el 1 de octubre:** `public/data/lluvia-acumulada.json`, que genera
+  `npm run lluvia-acumulada` (`scripts/actualizar-lluvia-acumulada.mjs`, con la lógica en
+  `scripts/lluvia-acumulada.mjs`). El año hidrológico empieza el 1 de octubre. El servicio
+  `Pluviometros_Total` suma en el servidor lo que llovió en cada estación desde la primera
+  semana de octubre hasta el último boletín, cada año desde 1995. Lo normal es la **media** de
+  esas mismas semanas en los años anteriores completos (al menos diez), como en los valores
+  normales de la AEMET. La mediana no hace falta: al sumar semanas la cifra ya no depende de una
+  tormenta suelta como en una semana sola, y la media de las estaciones cuadra con la de cada una. La cifra de cada cuenca y la de la península (sin Baleares, Canarias, Ceuta ni
+  Melilla, como en los embalses) son la media de sus estaciones, y lo normal, la de esas mismas.
+  Una estación a la que le falta una semana se queda fuera, y una cuenca sin la mitad de sus
+  estaciones se queda sin cifra. No se publica si falta una semana entera o el 10 % de las
+  estaciones. El boletín junta en una zona las dos cuencas del Cantábrico y las de Guadalete-Barbate
+  y Tinto, Odiel y Piedras: sus páginas muestran la de esa zona (`src/lib/rainYear.ts`). Sale con una
+  frase en `/embalses` y en cada cuenca (`src/components/embalses/RainSinceOctober.tsx`). Lo ejecuta
+  el mismo flujo que los embalses y, si falla, lo demás se publica igual.
 
 ### Ríos
 
@@ -178,8 +193,8 @@ ese archivo y volver a ejecutar el script.
 | Ruta | Descripción |
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro, con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal, y con `?capa=rios`, el caudal de los ríos |
-| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Aparte, fuera de los totales, las islas y ciudades autónomas |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué no están en el boletín, de dónde sale su agua y quién publica sus reservas |
+| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Aparte, fuera de los totales, las islas y ciudades autónomas |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué no están en el boletín, de dónde sale su agua y quién publica sus reservas |
 | `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/indicadores` | Series del INE |

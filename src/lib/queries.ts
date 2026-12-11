@@ -8,6 +8,7 @@ import { getUnemploymentMap } from "./api/paro";
 import { getReservoirArchive, getReservoirHistory, getReservoirs } from "./api/embalses";
 import { getRainForecast } from "./api/lluvia";
 import { getWeeklyRain } from "./api/pluviometros";
+import { getRainYear } from "./api/rainYear";
 import { getRiverFlow } from "./api/rios";
 import { getHydroPower } from "./api/hidraulica";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
@@ -27,6 +28,7 @@ export const queryKeys = {
   reservoirs: () => ["reservoirs"] as const,
   rainForecast: () => ["rain-forecast"] as const,
   weeklyRain: () => ["weekly-rain"] as const,
+  rainYear: () => ["rain-year"] as const,
   riverFlow: () => ["river-flow"] as const,
   hydroPower: () => ["hydro-power"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
@@ -143,6 +145,17 @@ export function useWeeklyRain() {
     queryFn: ({ signal }) => getWeeklyRain(signal),
     staleTime: THIRTY_MINUTES,
   });
+}
+
+/** Rain since 1 October at the gauges of the MITECO (static file refreshed by CI). */
+export const rainYearQuery = queryOptions({
+  queryKey: queryKeys.rainYear(),
+  queryFn: ({ signal }) => getRainYear(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useRainYear() {
+  return useQuery(rainYearQuery);
 }
 
 /** Flow of the rivers in the last bulletin of the MITECO (static file refreshed by CI). */

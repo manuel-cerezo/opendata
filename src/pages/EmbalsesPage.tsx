@@ -2,6 +2,7 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { FeedLink } from "@/components/embalses/FeedLink";
 import { FillBar } from "@/components/embalses/FillBar";
 import { HydroPower } from "@/components/embalses/HydroPower";
+import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
 import { UseSplit } from "@/components/embalses/UseSplit";
@@ -71,6 +72,8 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
       </div>
 
       <WaterHistory where="en España" fallback={history} />
+
+      <RainSinceOctober />
 
       <section className="mt-10">
         <h2 className="mb-4 text-2xl text-fg">Esta semana</h2>

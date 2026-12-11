@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { IslandSheet } from "@/components/embalses/IslandSheet";
+import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
 import { UseSplit } from "@/components/embalses/UseSplit";
@@ -81,6 +82,8 @@ function Sheet({ basin, date }: { basin: Basin; date: string }) {
       </div>
 
       <WaterHistory basin={basin.name} where={`en la cuenca ${ofBasin(basin.name)}`} />
+
+      <RainSinceOctober basin={basin.name} />
 
       {count > 3 && (
         <section className="mt-10">

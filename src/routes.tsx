@@ -5,7 +5,7 @@ import { Layout } from "@/components/layout/Layout";
 import { RouteError } from "@/components/RouteError";
 import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
-import { hydroQuery, ineQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
+import { hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -35,6 +35,11 @@ const reservoirsAndArchive = (client: QueryClient) =>
 const reservoirsArchiveAndHydro = (client: QueryClient) =>
   Promise.all([reservoirsAndArchive(client), client.prefetchQuery(hydroQuery)]);
 const ine = (client: QueryClient) => client.prefetchQuery(ineQuery);
+/** The rain since October (see RainSinceOctober) is in the prerendered HTML too. */
+const rainYear = (client: QueryClient) => client.prefetchQuery(rainYearQuery);
+const reservoirsArchiveHydroAndRain = (client: QueryClient) =>
+  Promise.all([reservoirsArchiveAndHydro(client), rainYear(client)]);
+const reservoirsArchiveAndRain = (client: QueryClient) => Promise.all([reservoirsAndArchive(client), rainYear(client)]);
 
 export const routes: RouteObject[] = [
   {
@@ -42,8 +47,8 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { index: true, ...page(() => import("@/pages/HomePage"), reservoirs) },
-      { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsArchiveAndHydro) },
-      { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), reservoirsAndArchive) },
+      { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsArchiveHydroAndRain) },
+      { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), reservoirsArchiveAndRain) },
       { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirs) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
