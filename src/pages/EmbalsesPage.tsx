@@ -1,6 +1,7 @@
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { FeedLink } from "@/components/embalses/FeedLink";
 import { FillBar } from "@/components/embalses/FillBar";
+import { HydroPower } from "@/components/embalses/HydroPower";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
 import { UseSplit } from "@/components/embalses/UseSplit";
@@ -83,6 +84,8 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
         </p>
         <UseSplit reservoirs={reservoirs} />
       </section>
+
+      <HydroPower reservoirs={reservoirs} />
 
       <section className="mt-10">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">

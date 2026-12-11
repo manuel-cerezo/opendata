@@ -9,6 +9,7 @@ import { getReservoirArchive, getReservoirHistory, getReservoirs } from "./api/e
 import { getRainForecast } from "./api/lluvia";
 import { getWeeklyRain } from "./api/pluviometros";
 import { getRiverFlow } from "./api/rios";
+import { getHydroPower } from "./api/hidraulica";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -27,6 +28,7 @@ export const queryKeys = {
   rainForecast: () => ["rain-forecast"] as const,
   weeklyRain: () => ["weekly-rain"] as const,
   riverFlow: () => ["river-flow"] as const,
+  hydroPower: () => ["hydro-power"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
 };
@@ -150,6 +152,17 @@ export function useRiverFlow() {
     queryFn: ({ signal }) => getRiverFlow(signal),
     staleTime: THIRTY_MINUTES,
   });
+}
+
+/** Electricity from hydro power plants, from Red Eléctrica (static file refreshed by CI). */
+export const hydroQuery = queryOptions({
+  queryKey: queryKeys.hydroPower(),
+  queryFn: ({ signal }) => getHydroPower(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useHydroPower() {
+  return useQuery(hydroQuery);
 }
 
 /** Weekly series of one reservoir since 1988, straight from the MITECO service. */

@@ -82,6 +82,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/embalses-historico.csv` | `npm run embalses` |
   | `public/data/lluvia.json` | `npm run lluvia` |
   | `public/data/rios.json` | `npm run rios` |
+  | `public/data/hidraulica.json` | `npm run hidraulica` |
   | `public/data/indicadores.json` | `npm run indicadores` |
   | `public/data/paro-provincias.json` | `npm run indicadores` |
   | `src/data/spainMap.json` | `npm run mapa` |

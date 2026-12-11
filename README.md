@@ -77,6 +77,23 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   `<link rel="alternate">` en el `<head>`, `/embalses` lo enlaza al pie y
   `public/_headers` lo sirve como `application/rss+xml`.
 
+### Electricidad hidráulica
+
+- **Lo que producen las centrales hidráulicas:** `public/data/hidraulica.json`, que genera
+  `npm run hidraulica` (`scripts/actualizar-hidraulica.mjs`, con la lógica en `scripts/hidraulica.mjs`).
+  Sale de [REData](https://www.ree.es/es/datos/apidatos), la API pública de Red Eléctrica: la
+  generación diaria de toda España por tecnología, «Hidráulica» y el total. Guarda la última semana
+  completa (de lunes a domingo) y los últimos doce meses, con su peso en el total, el mismo periodo
+  del año anterior y lo normal: la media de los diez años anteriores. La semana se compara con la
+  que cae 52 semanas antes de cada año, para que empiece también en lunes.
+- La API tiene CORS, pero se descarga por lotes para no depender de ella al cargar la página y porque
+  sin su caché tarda unos minutos. Lo ejecuta el mismo flujo que los embalses; no publica semanas o
+  meses incompletos o inverosímiles y, si falla, los embalses se publican igual. Si solo cambia la
+  fecha de actualización, no reescribe el fichero.
+- Sus condiciones permiten publicar los datos con fines informativos y no comerciales, citando a Red
+  Eléctrica como fuente y la fecha de la última actualización, sin alterar su sentido ni usar sus
+  logotipos. Lo hace `src/components/embalses/HydroPower.tsx`.
+
 ### Lluvia
 
 - **Lluvia de la última semana:** `public/data/lluvia.json`, que genera `npm run lluvia`
@@ -161,7 +178,7 @@ ese archivo y volver a ejecutar el script.
 | Ruta | Descripción |
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro, con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal, y con `?capa=rios`, el caudal de los ríos |
-| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, los que más suben y bajan, uso y buscador. Aparte, fuera de los totales, las islas y ciudades autónomas |
+| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Aparte, fuera de los totales, las islas y ciudades autónomas |
 | `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué no están en el boletín, de dónde sale su agua y quién publica sus reservas |
 | `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |

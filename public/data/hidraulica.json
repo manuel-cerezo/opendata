@@ -1,0 +1,19 @@
+{
+  "updated": "2026-12-11",
+  "years": 10,
+  "week": {"start":"2026-11-30","end":"2026-12-06","energy":894.6,"share":15.5,"lastYear":576.7,"normal":583.4},
+  "months": [
+    {"month":"2025-12","energy":3270.7,"share":14,"lastYear":2467.1,"normal":2664.1},
+    {"month":"2026-01","energy":3212.6,"share":12.6,"lastYear":3124.6,"normal":3067.9},
+    {"month":"2026-02","energy":4437.4,"share":20.3,"lastYear":4136.3,"normal":2909.4},
+    {"month":"2026-03","energy":4325.2,"share":18.7,"lastYear":4157.2,"normal":3319},
+    {"month":"2026-04","energy":2466.6,"share":12,"lastYear":3946.4,"normal":3077.8},
+    {"month":"2026-05","energy":2614.3,"share":11.9,"lastYear":3583.8,"normal":2742},
+    {"month":"2026-06","energy":2108.1,"share":8.7,"lastYear":2413,"normal":2236.8},
+    {"month":"2026-07","energy":2019.2,"share":7.4,"lastYear":1906.2,"normal":1857.6},
+    {"month":"2026-08","energy":1573.1,"share":6.2,"lastYear":1798.8,"normal":1587.4},
+    {"month":"2026-09","energy":1663.7,"share":6.9,"lastYear":1611.8,"normal":1441.5},
+    {"month":"2026-10","energy":1657.2,"share":7.2,"lastYear":1763.5,"normal":1478.5},
+    {"month":"2026-11","energy":2238.3,"share":9.6,"lastYear":2033.6,"normal":2037.9}
+  ]
+}

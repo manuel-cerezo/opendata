@@ -5,7 +5,7 @@ import { Layout } from "@/components/layout/Layout";
 import { RouteError } from "@/components/RouteError";
 import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
-import { ineQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
+import { hydroQuery, ineQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -31,6 +31,9 @@ const reservoirs = (client: QueryClient) => client.prefetchQuery(reservoirsQuery
 // The record of the week (see WaterHistory) is in the prerendered HTML: keep it until it can be drawn again.
 const reservoirsAndArchive = (client: QueryClient) =>
   Promise.all([reservoirs(client), client.prefetchQuery(reservoirArchiveQuery)]);
+/** The page of all the reservoirs also shows the electricity they produce. */
+const reservoirsArchiveAndHydro = (client: QueryClient) =>
+  Promise.all([reservoirsAndArchive(client), client.prefetchQuery(hydroQuery)]);
 const ine = (client: QueryClient) => client.prefetchQuery(ineQuery);
 
 export const routes: RouteObject[] = [
@@ -39,7 +42,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { index: true, ...page(() => import("@/pages/HomePage"), reservoirs) },
-      { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsAndArchive) },
+      { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsArchiveAndHydro) },
       { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), reservoirsAndArchive) },
       { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirs) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
