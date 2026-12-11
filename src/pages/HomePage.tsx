@@ -1,18 +1,19 @@
-import { useMemo, useState, type MouseEvent, type ReactNode, type SVGProps } from "react";
+import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CanaryInset, MapBase } from "@/components/map/MapBase";
-import { MapViewport } from "@/components/map/MapViewport";
+import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
+import { RainLayer } from "@/components/map/RainLayer";
 import { PROVINCES } from "@/constants/provinces";
 import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
 import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
 import { useReservoirs, useUnemploymentMap } from "@/lib/queries";
-import { BASIN_SHAPES, dotAt, project, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
+import { BASIN_SHAPES, dotAt, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
-const LAYERS = { agua: "Agua embalsada", paro: "Tasa de paro" } as const;
+const LAYERS = { agua: "Agua embalsada", paro: "Tasa de paro", lluvia: "Lluvia de la semana" } as const;
 type Layer = keyof typeof LAYERS;
 
 /** Reservoirs named on the map, with where their label goes (in map units). */
@@ -45,7 +46,8 @@ export default function HomePage() {
     "El mapa de los datos abiertos de España: cuánta agua hay en cada embalse, el paro por provincias, indicadores del INE y elecciones.",
   );
   const [params, setParams] = useSearchParams();
-  const layer: Layer = params.get("capa") === "paro" ? "paro" : "agua";
+  const capa = params.get("capa");
+  const layer: Layer = capa === "paro" || capa === "lluvia" ? capa : "agua";
   // A reservoir, a basin or a province, depending on the layer.
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -60,11 +62,11 @@ export default function HomePage() {
     setParams(next === "agua" ? {} : { capa: next }, { replace: true, preventScrollReset: true });
   }
 
-  const Current = layer === "agua" ? WaterLayer : UnemploymentLayer;
+  const Current = { agua: WaterLayer, paro: UnemploymentLayer, lluvia: RainLayer }[layer];
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-sea md:block">
       <Current selected={selected} onSelect={select} />
-      <div className="grid grid-cols-2 gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:grid-cols-1 md:p-0" role="group" aria-label="Capa del mapa">
+      <div className="grid grid-cols-3 gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:grid-cols-1 md:p-0" role="group" aria-label="Capa del mapa">
         {Object.entries(LAYERS).map(([key, label]) => (
           <button
             key={key}
@@ -80,62 +82,12 @@ export default function HomePage() {
   );
 }
 
-interface LayerProps {
-  selected: string | null;
-  onSelect: (id: string | null) => void;
-}
-
-/** Under the map on phones; otherwise, over the ocean. */
-function Legend({ children }: { children: ReactNode }) {
-  return (
-    <div
-      aria-live="polite"
-      className="min-h-44 border-y border-fg bg-bg p-4 leading-snug md:absolute md:left-5 md:top-5 md:z-10 md:min-h-60 md:w-60 md:border"
-    >
-      {children}
-    </div>
-  );
-}
-
-function LegendTitle({ children }: { children: ReactNode }) {
-  return <h1 className="mb-2 text-[28px] leading-[1.06] text-fg">{children}</h1>;
-}
-
 function LegendLink({ to, children }: { to: string; children: ReactNode }) {
   return (
     <Link to={to} className="mt-2 mr-5 inline-block font-semibold text-accent underline underline-offset-3 md:mr-0 md:block">
       {children}
     </Link>
   );
-}
-
-function BackToSpain({ onClick }: { onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="mt-2 mr-5 font-semibold text-accent underline underline-offset-3">
-      Volver a España
-    </button>
-  );
-}
-
-function SpainMap({ label, children, onInteractionStart, ...events }: SVGProps<SVGSVGElement> & { label: string; onInteractionStart: () => void }) {
-  return (
-    <MapViewport label={label} onInteractionStart={onInteractionStart} {...events}>
-      {/* Too heavy for the prerendered HTML. */}
-      {!import.meta.env.SSR && children}
-      <Graticule />
-    </MapViewport>
-  );
-}
-
-/** Meridians and parallels every two degrees, beyond the edges for wide screens. */
-function Graticule() {
-  const meridians = Array.from({ length: 22 }, (_, i) => project({ lon: -28 + i * 2, lat: 0 }).x);
-  const parallels = Array.from({ length: 12 }, (_, i) => project({ lon: 0, lat: 28 + i * 2 }).y);
-  const d = [
-    ...meridians.map((x) => `M${x.toFixed(1)} -400V900`),
-    ...parallels.map((y) => `M-600 ${y.toFixed(1)}H1400`),
-  ].join("");
-  return <path d={d} className="pointer-events-none fill-none stroke-fg" strokeOpacity={0.12} strokeWidth={0.6} />;
 }
 
 function WaterLayer({ selected, onSelect }: LayerProps) {
@@ -403,16 +355,4 @@ function UnemploymentLayer({ selected, onSelect }: LayerProps) {
 function compareRate(points: number): string {
   if (Math.abs(points) < 0.05) return "Es igual que la media.";
   return `Son ${rateFmt.format(Math.abs(points))} puntos ${points > 0 ? "más" : "menos"} que la media.`;
-}
-
-function Waiting({ error, onRetry }: { error: string | null; onRetry: () => void }) {
-  if (!error) return <p className="text-muted">Cargando el mapa…</p>;
-  return (
-    <div role="alert">
-      <p>{error}</p>
-      <button onClick={onRetry} className="mt-2 font-semibold text-accent underline underline-offset-3">
-        Reintentar
-      </button>
-    </div>
-  );
 }

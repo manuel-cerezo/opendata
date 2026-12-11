@@ -49,8 +49,8 @@ export function reservoirDots(reservoirs: Reservoir[]): ReservoirDot[] {
  * The circle a pointer means: the one it is over (the smallest, if several) or
  * else the nearest within `tolerance`.
  */
-export function dotAt(dots: ReservoirDot[], x: number, y: number, tolerance: number): ReservoirDot | null {
-  let best: ReservoirDot | null = null;
+export function dotAt<D extends { x: number; y: number; radius: number }>(dots: D[], x: number, y: number, tolerance: number): D | null {
+  let best: D | null = null;
   let bestGap = tolerance;
   for (const dot of dots) {
     const gap = Math.max(0, Math.hypot(dot.x - x, dot.y - y) - dot.radius);

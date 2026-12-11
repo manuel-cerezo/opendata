@@ -22,7 +22,7 @@ export function MapBase(props: ProvincesProps) {
   );
 }
 
-const INSET = { x: MAP_WIDTH - 126, y: MAP_HEIGHT - 68, width: 112, height: 56 };
+export const INSET = { x: MAP_WIDTH - 126, y: MAP_HEIGHT - 68, width: 112, height: 56 };
 
 /** The Canary Islands, brought next to the Peninsula. */
 export function CanaryInset(props: ProvincesProps) {

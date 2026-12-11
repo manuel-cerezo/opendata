@@ -7,6 +7,7 @@ import { getEurostatSeries } from "./api/eurostat";
 import { getUnemploymentMap } from "./api/paro";
 import { getReservoirArchive, getReservoirHistory, getReservoirs } from "./api/embalses";
 import { getRainForecast } from "./api/lluvia";
+import { getWeeklyRain } from "./api/pluviometros";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -23,6 +24,7 @@ export const queryKeys = {
   euroIndicator: (id: string) => ["euro", id] as const,
   reservoirs: () => ["reservoirs"] as const,
   rainForecast: () => ["rain-forecast"] as const,
+  weeklyRain: () => ["weekly-rain"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
 };
@@ -127,6 +129,15 @@ export function useRainForecast() {
     queryKey: queryKeys.rainForecast(),
     queryFn: ({ signal }) => getRainForecast(signal),
     staleTime: ONE_HOUR,
+  });
+}
+
+/** Rain measured last week at the gauges of the MITECO (static file refreshed by CI). */
+export function useWeeklyRain() {
+  return useQuery({
+    queryKey: queryKeys.weeklyRain(),
+    queryFn: ({ signal }) => getWeeklyRain(signal),
+    staleTime: THIRTY_MINUTES,
   });
 }
 
