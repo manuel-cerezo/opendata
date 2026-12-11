@@ -23,10 +23,12 @@ interface YearsChartProps {
   /** How full, 0–100, for each date. */
   values: (number | null)[];
   ariaLabel: string;
+  /** Earlier year to pick out: the one this week is compared with (see weekRecord). */
+  highlight?: number | null;
 }
 
 /** Each year from January to December, one on top of another, this year on top. */
-export default function YearsChart({ dates, values, ariaLabel }: YearsChartProps) {
+export default function YearsChart({ dates, values, ariaLabel, highlight }: YearsChartProps) {
   const { theme } = useTheme();
 
   const option = useMemo((): EChartsCoreOption => {
@@ -36,6 +38,8 @@ export default function YearsChart({ dates, values, ariaLabel }: YearsChartProps
     const past = [...years.keys()].filter((y) => y < current);
     const lastTen = past.slice(-10);
     const meanName = `Media ${lastTen[0]}–${lastTen.at(-1)}`;
+    // Last year has its own line already.
+    const picked = highlight && highlight < current - 1 && years.has(highlight) ? highlight : null;
 
     const line = (name: string, data: (number | null)[], color: string, width: number, z: number, extra = {}) => ({
       name,
@@ -53,16 +57,17 @@ export default function YearsChart({ dates, values, ariaLabel }: YearsChartProps
 
     const series = [
       ...past
-        .filter((y) => y !== current - 1)
+        .filter((y) => y !== current - 1 && y !== picked)
         .map((y) => line(OTHERS, years.get(y)!, t.axis, 1, 1, { silent: true, symbol: "none" })),
       line(meanName, meanOfYears(lastTen.map((y) => years.get(y)!)), t.frame, 1.5, 2, {
         lineStyle: { color: t.frame, width: 1.5, type: "dashed" },
       }),
+      ...(picked ? [line(String(picked), years.get(picked)!, t.series.rust, 2, 3)] : []),
       ...(years.has(current - 1) ? [line(String(current - 1), years.get(current - 1)!, t.series.ochre, 2, 3)] : []),
       line(String(current), years.get(current)!, t.waterLine, 3, 4),
     ];
 
-    return {
+    const option = {
       grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true, show: true, backgroundColor: t.land, borderColor: t.frame },
       legend: {
         top: 0,
@@ -72,7 +77,7 @@ export default function YearsChart({ dates, values, ariaLabel }: YearsChartProps
         itemHeight: 3,
         itemGap: 12,
         textStyle: { color: t.text, fontFamily: FONT },
-        data: [String(current), String(current - 1), meanName, OTHERS].filter((name) => series.some((s) => s.name === name)),
+        data: [String(current), String(picked), String(current - 1), meanName, OTHERS].filter((name) => series.some((s) => s.name === name)),
       },
       tooltip: {
         trigger: "axis",
@@ -111,7 +116,9 @@ export default function YearsChart({ dates, values, ariaLabel }: YearsChartProps
       },
       series,
     };
-  }, [dates, values, theme]);
+    // On a phone the legend takes two lines: lower the plot.
+    return { baseOption: option, media: [{ query: { maxWidth: 480 }, option: { grid: { top: 64 } } }] };
+  }, [dates, values, highlight, theme]);
 
   return <EChart option={option} height={320} ariaLabel={ariaLabel} />;
 }

@@ -56,6 +56,13 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   `scripts/csv.mjs`, para abrirse con doble clic en un Excel en español: UTF-8 con BOM,
   separador `;`, **coma decimal**, sin separador de miles, fechas `AAAA-MM-DD`, saltos de
   línea CRLF (`.gitattributes` evita que git los cambie) y celdas vacías donde falta el dato.
+- **Récords de la semana:** la portada y cada cuenca dicen si el agua de esta semana es
+  la más baja o la más alta para esta época del año desde 1988, o desde qué año
+  (`src/lib/weekRecord.ts`). Cada año anterior cuenta con su valor más bajo (o más alto)
+  entre una semana antes y una después de la misma fecha, y los empates no son récord.
+  Si no es récord, ni lo más en diez años, ni de los cinco primeros, no se dice nada. El
+  año con el que se compara se resalta en el gráfico de años superpuestos. La frase va
+  en el HTML prerenderizado.
 - **Histórico de cada embalse:** el navegador lo pide en directo al servicio
   ArcGIS del Ministerio. Es el que usa su panel público, sin documentación ni
   garantía de continuidad.
@@ -154,7 +161,7 @@ ese archivo y volver a ejecutar el script.
 | Ruta | Descripción |
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro, con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal, y con `?capa=rios`, el caudal de los ríos |
-| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos, los que más suben y bajan, uso y buscador. Aparte, fuera de los totales, las islas y ciudades autónomas |
+| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, los que más suben y bajan, uso y buscador. Aparte, fuera de los totales, las islas y ciudades autónomas |
 | `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué no están en el boletín, de dónde sale su agua y quién publica sus reservas |
 | `/embalses/:slug` | Ficha de un embalse: nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |

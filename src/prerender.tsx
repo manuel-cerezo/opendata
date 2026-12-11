@@ -8,8 +8,9 @@ import { StaticRouterProvider, createStaticHandler, createStaticRouter } from "r
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReservoirSnapshot } from "@/lib/api/embalses";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
+import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
-import { ineQuery, reservoirsQuery } from "@/lib/queries";
+import { ineQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData } from "@/lib/seo";
 import { DocumentMetaContext, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -22,6 +23,8 @@ const snapshot: ReservoirSnapshot = readJson("public/data/embalses.json");
 const queryClient = new QueryClient();
 queryClient.setQueryData(reservoirsQuery.queryKey, snapshot);
 queryClient.setQueryData(ineQuery.queryKey, readJson("public/data/indicadores.json"));
+// For the record of the week; the charts stay out anyway.
+queryClient.setQueryData(reservoirArchiveQuery.queryKey, readJson("public/data/embalses-historico.json"));
 
 const handler = createStaticHandler(routes);
 
@@ -89,6 +92,10 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   if (data) head.push(`<link rel="preload" href="/data/${data}.json" as="fetch" crossorigin />`);
   if (data === "embalses") {
     head.push(`<link rel="alternate" type="application/rss+xml" title="${escapeHtml(FEED_TITLE)}" href="${SITE_URL}${FEED_PATH}" />`);
+  }
+  // The record of the week needs the archive too (see routes.tsx).
+  if (path === "embalses" || (path.startsWith("embalses/cuenca/") && !islandBySlug(path.split("/")[2]))) {
+    head.push(`<link rel="preload" href="/data/embalses-historico.json" as="fetch" crossorigin />`);
   }
   for (const item of structuredData(path, snapshot)) {
     // The escape keeps the text from closing the script.

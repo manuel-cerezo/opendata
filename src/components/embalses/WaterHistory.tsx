@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo } from "react";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import type { ReservoirSnapshot } from "@/lib/api/embalses";
 import { useReservoirArchive } from "@/lib/queries";
+import { recordText, recordYear, weekRecord } from "@/lib/weekRecord";
 
 const FillHistoryChart = lazy(() => import("@/components/embalses/FillHistoryChart"));
 const YearsChart = lazy(() => import("@/components/embalses/YearsChart"));
@@ -22,6 +23,8 @@ export function WaterHistory({ basin, where, fallback }: WaterHistoryProps) {
   const short = useMemo(() => fallback && toSeries(fallback), [fallback]);
   const series = data && values ? { dates: data.dates, values } : short;
   const failed = isError || (data && !values);
+  const record = useMemo(() => (data && values ? weekRecord(data.dates, values) : null), [data, values]);
+  const recordSentence = recordText(record);
 
   return (
     <>
@@ -45,10 +48,22 @@ export function WaterHistory({ basin, where, fallback }: WaterHistoryProps) {
 
       <section className="mt-10">
         <h2 className="text-2xl text-fg">Este año y los anteriores</h2>
-        <p className="mb-4 mt-1 text-muted">Cada línea es un año, de enero a diciembre.</p>
+        <div className="mb-4 mt-1">
+          <p className="text-muted">Cada línea es un año, de enero a diciembre.</p>
+          {recordSentence && (
+            <p className="mt-3 max-w-2xl border-l-4 border-fg pl-3 text-[17px] font-semibold leading-snug text-fg">
+              {recordSentence}
+            </p>
+          )}
+        </div>
         {data && values ? (
           <Suspense fallback={<div className="h-80" />}>
-            <YearsChart dates={data.dates} values={values} ariaLabel={`Agua embalsada ${where} cada año desde 1988`} />
+            <YearsChart
+              dates={data.dates}
+              values={values}
+              highlight={recordYear(record)}
+              ariaLabel={`Agua embalsada ${where} cada año desde 1988`}
+            />
           </Suspense>
         ) : failed ? (
           <ErrorState message={error?.message ?? "No hay histórico de esta cuenca."} onRetry={() => refetch()} />

@@ -5,7 +5,7 @@ import { Layout } from "@/components/layout/Layout";
 import { RouteError } from "@/components/RouteError";
 import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
-import { ineQuery, reservoirsQuery } from "@/lib/queries";
+import { ineQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -28,6 +28,9 @@ function page(factory: () => Promise<{ default: ComponentType }>, loadData?: Pag
 }
 
 const reservoirs = (client: QueryClient) => client.prefetchQuery(reservoirsQuery);
+// The record of the week (see WaterHistory) is in the prerendered HTML: keep it until it can be drawn again.
+const reservoirsAndArchive = (client: QueryClient) =>
+  Promise.all([reservoirs(client), client.prefetchQuery(reservoirArchiveQuery)]);
 const ine = (client: QueryClient) => client.prefetchQuery(ineQuery);
 
 export const routes: RouteObject[] = [
@@ -36,8 +39,8 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { index: true, ...page(() => import("@/pages/HomePage"), reservoirs) },
-      { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirs) },
-      { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), reservoirs) },
+      { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsAndArchive) },
+      { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), reservoirsAndArchive) },
       { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirs) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },

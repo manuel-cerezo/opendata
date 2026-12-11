@@ -162,10 +162,12 @@ export function useReservoirHistory(id: number) {
 }
 
 /** Spain and every basin since 1988 (static file refreshed by CI with the bulletin). */
+export const reservoirArchiveQuery = queryOptions({
+  queryKey: queryKeys.reservoirArchive(),
+  queryFn: ({ signal }) => getReservoirArchive(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
 export function useReservoirArchive() {
-  return useQuery({
-    queryKey: queryKeys.reservoirArchive(),
-    queryFn: ({ signal }) => getReservoirArchive(signal),
-    staleTime: THIRTY_MINUTES,
-  });
+  return useQuery(reservoirArchiveQuery);
 }
