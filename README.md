@@ -77,6 +77,14 @@ ese archivo y volver a ejecutar el script.
 | `/datos-gob-es` | Análisis del catálogo: sectores, formatos y organismos |
 | `/europa` | España frente a la UE, con datos de Eurostat |
 
+## Miniaturas al compartir
+
+Las redes sociales no ejecutan la aplicación, así que al compilar se escribe una
+copia de `index.html` por página con su título y su imagen (`src/lib/linkPreviews.ts`).
+Las imágenes están en `public/og` y son capturas de la propia web: `npm run build`
+y luego `npm run miniaturas`, que necesita Chrome. El flujo de los embalses las
+rehace con cada boletín.
+
 ## Estadísticas
 
 Las visitas se miden con PostHog (`src/lib/analytics.ts`), sin cookies ni nada

@@ -1,5 +1,5 @@
 import type { ReservoirSnapshot } from "./api/embalses";
-import { fillPercent, groupByBasin } from "./embalses";
+import { basinPath, fillPercent, formatVolume, groupByBasin } from "./embalses";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
 /** What a social network shows when someone shares a link. */
@@ -12,7 +12,33 @@ export interface LinkPreview {
   image: string;
 }
 
-const percent = (volume: Parameters<typeof fillPercent>[0]) => `${Math.round(fillPercent(volume))} %`;
+type Volume = Parameters<typeof fillPercent>[0];
+
+const percent = (volume: Volume) => `${Math.round(fillPercent(volume))} %`;
+const volumes = ({ water, capacity }: Volume) => `${formatVolume(water)} de los ${formatVolume(capacity)} hm³ que caben`;
+
+function reservoirPreviews({ totals, reservoirs }: ReservoirSnapshot): LinkPreview[] {
+  return [
+    {
+      path: "embalses",
+      title: `Los embalses de España están al ${percent(totals)}`,
+      description: `Guardan ${volumes(totals)}. Míralo por cuencas y embalse a embalse, con los datos de cada semana.`,
+      image: "mapa.png",
+    },
+    ...groupByBasin(reservoirs).map((basin) => ({
+      path: basinPath(basin.name).slice(1),
+      title: `${basin.name}: embalses al ${percent(basin)}`,
+      description: `Los embalses de la cuenca guardan ${volumes(basin)}. Míralos uno a uno.`,
+      image: "embalses.png",
+    })),
+    ...reservoirs.map((r) => ({
+      path: `embalses/${r.slug}`,
+      title: `${r.name} está al ${percent(r)}`,
+      description: `El embalse guarda ${volumes(r)}. Compáralo con hace un año y con su media.`,
+      image: "embalses.png",
+    })),
+  ];
+}
 
 function teletextPreviews(snapshot: ReservoirSnapshot): LinkPreview[] {
   const front = {
@@ -58,7 +84,46 @@ function teletextPreviews(snapshot: ReservoirSnapshot): LinkPreview[] {
   ];
 }
 
+const SECTIONS: LinkPreview[] = [
+  {
+    path: "indicadores",
+    title: "Los números de España",
+    description: "Inflación, PIB, paro, población y vivienda: cómo van y cómo han ido, con datos del INE.",
+    image: "indicadores.png",
+  },
+  {
+    path: "europa",
+    title: "España y la Unión Europea",
+    description: "Paro, inflación y PIB de España frente a la media de los Veintisiete, con datos de Eurostat.",
+    image: "europa.png",
+  },
+  {
+    path: "elecciones",
+    title: "Elecciones generales en España",
+    description: "Dónde están los resultados oficiales de cada elección, de 1996 a 2026.",
+    image: "elecciones.png",
+  },
+  {
+    path: "catalogo",
+    title: "El catálogo de datos abiertos de España",
+    description: "Busca entre los 90.000 conjuntos de datos públicos de datos.gob.es.",
+    image: "catalogo.png",
+  },
+  {
+    path: "datasets",
+    title: "Busca un conjunto de datos",
+    description: "Los 90.000 conjuntos de datos públicos de datos.gob.es, por sector y formato.",
+    image: "catalogo.png",
+  },
+  {
+    path: "datos-gob-es",
+    title: "datos.gob.es, en gráficos",
+    description: "Quién publica los datos abiertos de España, de qué tratan y en qué formatos.",
+    image: "catalogo.png",
+  },
+];
+
 /** The pages whose preview isn't the one in index.html. */
 export function linkPreviews(snapshot: ReservoirSnapshot): LinkPreview[] {
-  return teletextPreviews(snapshot);
+  return [...reservoirPreviews(snapshot), ...teletextPreviews(snapshot), ...SECTIONS];
 }

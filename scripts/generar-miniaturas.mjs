@@ -12,6 +12,58 @@ const { date } = JSON.parse(await readFile("public/data/embalses.json", "utf8"))
 const day = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
 const bulletin = `Boletín del ${day}`;
 
+/** El mapa de la portada: solo el mapa y su leyenda, con la dirección arriba. */
+function trimMap({ address, title, text, footer }) {
+  document.querySelector("footer").remove();
+  document.querySelector("[role=group]").remove();
+  document.querySelector("header nav").remove();
+  document.querySelector("header button").parentElement.remove();
+  const url = document.createElement("span");
+  url.textContent = address;
+  url.style.cssText = "margin-left:auto;font-size:20px;font-weight:500";
+  document.querySelector("header > div").append(url);
+
+  const legend = document.querySelector("[aria-live]");
+  legend.style.cssText = "width:300px;min-height:0;padding:22px;font-size:21px;line-height:1.3";
+  const heading = legend.querySelector("h1");
+  heading.style.fontSize = "42px";
+  if (title) heading.textContent = title;
+  const total = legend.querySelector("p");
+  // Las comparaciones con otras fechas no caben.
+  total.textContent = text ?? total.textContent.replace(/ Son .*/, "");
+  if (footer) {
+    const p = document.createElement("p");
+    p.textContent = footer;
+    p.style.cssText = "margin-top:10px;font-size:17px;opacity:.75";
+    total.after(p);
+  }
+}
+
+/** Las demás secciones: el título a la izquierda y, a la derecha, un trozo de la página. */
+function makeCard({ address, title, text, caption, selector, max, height }) {
+  const visual = document.querySelector(selector);
+  const brand = document.querySelector("header a");
+  const card = document.createElement("div");
+  card.style.cssText = "position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column";
+  card.innerHTML = `
+    <div style="display:flex;align-items:center;height:44px;padding:0 22px;border-bottom:1px solid var(--fg)">
+      <span style="margin-left:auto;font-size:15px;font-weight:500">${address}</span>
+    </div>
+    <div style="flex:1;display:grid;grid-template-columns:270px 1fr;gap:34px;align-items:center;padding:0 30px;min-height:0">
+      <div>
+        <h1 style="font-size:43px;line-height:1.04">${title}</h1>
+        <p style="margin-top:14px;font-size:18px;line-height:1.35;color:var(--muted)">${text}</p>
+      </div>
+      <div>${caption ? `<h3 style="font-size:20px;margin-bottom:10px">${caption}</h3>` : ""}</div>
+    </div>`;
+  card.firstElementChild.prepend(brand);
+  if (max) [...visual.children].slice(max).forEach((el) => el.remove());
+  if (height) visual.style.height = `${height}px`;
+  visual.style.margin = "0";
+  card.lastElementChild.lastElementChild.append(visual);
+  document.body.append(card);
+}
+
 /** Deja la pantalla del teletexto sin botones, con la dirección en vez del reloj. */
 function trimTeletext({ address, footer }) {
   const main = document.querySelector("main");
@@ -82,36 +134,87 @@ function drawWeather() {
 }
 
 const THUMBNAILS = [
+  { file: "mapa", path: "/", steps: [trimMap], footer: bulletin },
+  {
+    file: "embalses",
+    path: "/",
+    steps: [trimMap],
+    title: "¿Cuánta agua queda?",
+    text: "En cada embalse y en cada cuenca de España, semana a semana.",
+  },
   { file: "teletexto", path: "/embalses/teletexto", steps: [trimFront, trimTeletext], footer: bulletin },
   { file: "teletexto-llenos", path: "/embalses/teletexto/221", steps: [trimRanking, trimTeletext], footer: bulletin },
   { file: "teletexto-vacios", path: "/embalses/teletexto/222", steps: [trimRanking, trimTeletext], footer: bulletin },
   { file: "teletexto-lluvia", path: "/embalses/teletexto/888", steps: [drawWeather, trimTeletext] },
+  {
+    file: "indicadores",
+    path: "/indicadores",
+    steps: [makeCard],
+    title: "Los números de España",
+    text: "Inflación, PIB, paro, población y vivienda, con datos del INE.",
+    caption: "Inflación (IPC)",
+    selector: '[aria-label="Inflación (IPC)"]',
+    height: 290,
+  },
+  {
+    file: "europa",
+    path: "/europa",
+    steps: [makeCard],
+    title: "España y la Unión Europea",
+    text: "Paro, inflación y PIB frente a la media de los Veintisiete.",
+    caption: "Tasa de paro",
+    selector: '[aria-label="Tasa de paro"]',
+    height: 290,
+  },
+  {
+    file: "elecciones",
+    path: "/elecciones",
+    steps: [makeCard],
+    title: "Elecciones generales",
+    text: "Los resultados oficiales, de 1996 a 2026.",
+    caption: "Resultados oficiales en el BOE",
+    selector: "main section:nth-of-type(2) ul",
+    max: 8,
+  },
+  {
+    file: "catalogo",
+    path: "/catalogo",
+    steps: [makeCard],
+    title: "90.000 conjuntos de datos",
+    text: "El catálogo público de datos.gob.es, en un buscador.",
+    selector: "main form + ul",
+  },
 ];
 
 const server = await preview({ preview: { port: 4188, strictPort: true }, logLevel: "warn" });
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const page = await browser.newPage({
-    viewport: { width: 1200, height: 630 },
-    colorScheme: "light",
-    reducedMotion: "reduce",
-    locale: "es-ES",
-    timezoneId: "Europe/Madrid",
-  });
-  // Nada de estadísticas, y sin depender de que llegue la previsión del tiempo.
-  await page.route(/posthog/, (route) => route.abort());
-  await page.route(/api\.open-meteo\.com/, (route) => {
-    const places = new URL(route.request().url()).searchParams.get("latitude").split(",");
-    route.fulfill({ json: places.map(() => ({ daily: { time: [date], precipitation_sum: [0] } })) });
-  });
+  for (const { file, path, steps, ...options } of THUMBNAILS) {
+    // Las tarjetas se hacen en pequeño y se amplían, para que se lean en un móvil.
+    const scale = steps.includes(makeCard) ? 1.5 : 1;
+    const page = await browser.newPage({
+      viewport: { width: 1200 / scale, height: 630 / scale },
+      deviceScaleFactor: scale,
+      colorScheme: "light",
+      reducedMotion: "reduce",
+      locale: "es-ES",
+      timezoneId: "Europe/Madrid",
+    });
+    // Nada de estadísticas, y sin depender de que llegue la previsión del tiempo.
+    await page.route(/posthog/, (route) => route.abort());
+    await page.route(/api\.open-meteo\.com/, (route) => {
+      const places = new URL(route.request().url()).searchParams.get("latitude").split(",");
+      route.fulfill({ json: places.map(() => ({ daily: { time: [date], precipitation_sum: [0] } })) });
+    });
 
-  for (const { file, path, steps, footer } of THUMBNAILS) {
     await page.goto(`http://localhost:4188${path}`, { waitUntil: "networkidle" });
-    await page.waitForSelector("main h1");
+    await page.waitForSelector(options.selector ?? "main h1");
+    for (const step of steps) await page.evaluate(step, { address: ADDRESS, ...options });
     await page.evaluate(() => document.fonts.ready);
-    for (const step of steps) await page.evaluate(step, { address: ADDRESS, footer });
-    await page.evaluate(() => document.fonts.ready);
+    // Los gráficos se animan al cambiar de tamaño.
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/${file}.png` });
+    await page.close();
     console.log(`${OUT}/${file}.png`);
   }
 } finally {

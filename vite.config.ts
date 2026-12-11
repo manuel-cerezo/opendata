@@ -22,7 +22,6 @@ function linkPreviewPages(): Plugin {
       for (const { path, title, description, image } of linkPreviews(snapshot)) {
         const tags = {
           'name="description"': description,
-          'property="og:url"': `${SITE}/${path}`,
           'property="og:title"': title,
           'property="og:description"': description,
           'property="og:image"': `${SITE}/og/${image}`,

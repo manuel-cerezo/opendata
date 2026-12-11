@@ -28,9 +28,21 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: node scripts/actualizar-embalses.mjs
+      - name: ¿Hay boletín nuevo?
+        id: boletin
+        run: git diff --quiet -- public/data/embalses.json || echo "nuevo=true" >> "$GITHUB_OUTPUT"
+      # Las miniaturas llevan los datos. Si fallan, el boletín se publica igual.
+      - name: Rehacer las miniaturas
+        if: steps.boletin.outputs.nuevo || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          npm ci
+          npm run build
+          npm run miniaturas
       - name: Publicar si hay cambios
         run: |
-          git add public/data/embalses.json
+          git add public/data/embalses.json public/og
           git diff --cached --quiet && exit 0
           fecha=$(node -p "require('./public/data/embalses.json').date")
           git config user.name "github-actions[bot]"
