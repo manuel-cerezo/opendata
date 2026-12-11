@@ -1,9 +1,13 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { track } from "@/lib/analytics";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 export default function NotFoundPage() {
   useDocumentMeta("Página no encontrada");
+  const { pathname } = useLocation();
+  useEffect(() => track("page_not_found", { path: pathname }), [pathname]);
   return (
     <div>
       <PageHeader

@@ -14,6 +14,7 @@ import {
   selectReservoirs,
   type Basin,
 } from "@/lib/embalses";
+import { track } from "@/lib/analytics";
 import { useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
@@ -68,7 +69,10 @@ function Sheet({ basin, date }: { basin: Basin; date: string }) {
         {count > 1 && (
           <select
             value={sort}
-            onChange={(e) => setParams({ orden: e.target.value }, { replace: true, preventScrollReset: true })}
+            onChange={(e) => {
+              track("basin_sorted", { order: e.target.value });
+              setParams({ orden: e.target.value }, { replace: true, preventScrollReset: true });
+            }}
             aria-label="Orden"
             className="h-11 border border-fg bg-surface px-3 text-fg"
           >

@@ -89,8 +89,20 @@ rehace con cada boletín.
 
 Las visitas se miden con PostHog (`src/lib/analytics.ts`), sin cookies ni nada
 guardado en el navegador, y solo en el dominio de producción. El token de
-`.env.production` es público. Además de las páginas vistas hay dos eventos:
-`map_place_selected` y `map_layer_changed`.
+`.env.production` es público. El país lo da Cloudflare (`/cdn-cgi/trace`), porque
+sin cookies PostHog no puede saberlo. Para no contar tus propias visitas, abre una
+vez `/?no-contar` en cada navegador.
+
+Además de las páginas vistas, los clics, los errores y la velocidad de carga:
+
+| Evento | Cuándo |
+| --- | --- |
+| `map_place_selected`, `map_layer_changed` | Se toca un sitio o se cambia la capa del mapa |
+| `teletext_tuned` | Se cambia de página en el teletexto |
+| `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |
+| `basin_sorted` | Se cambia el orden de una cuenca |
+| `page_not_found` | La dirección no existe |
+| `data_failed` | No llegan los datos de una fuente |
 
 ## Rendimiento
 

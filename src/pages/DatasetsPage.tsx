@@ -5,6 +5,7 @@ import { Spinner, ErrorState, EmptyState } from "@/components/ui/States";
 import { DatasetCard } from "@/components/DatasetCard";
 import { useDatasets, usePublisherNames } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
+import { useTrackSearch } from "@/lib/useTrackSearch";
 import { SECTORS } from "@/constants/sectors";
 
 const FORMATS = ["CSV", "JSON", "XML", "XLSX", "PDF", "GEOJSON", "HTML", "RDF"];
@@ -33,6 +34,8 @@ export default function DatasetsPage() {
     page,
     pageSize: PAGE_SIZE,
   });
+
+  useTrackSearch("dataset_searched", query, isPlaceholderData ? undefined : data?.items.length);
 
   // Resolve organism names for the datasets on screen (plus the active filter).
   const codes = (data?.items ?? [])

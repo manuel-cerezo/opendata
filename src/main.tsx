@@ -1,17 +1,20 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
-import { QueryClient, defaultShouldDehydrateQuery } from "@tanstack/react-query";
+import { QueryCache, QueryClient, defaultShouldDehydrateQuery } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { router } from "./router";
 import { RESERVOIR_HISTORY } from "./lib/queries";
-import { startAnalytics } from "./lib/analytics";
+import { startAnalytics, track } from "./lib/analytics";
 import "./index.css";
 
 const ONE_DAY = 1000 * 60 * 60 * 24;
 
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => track("data_failed", { source: query.queryKey[0], message: error.message }),
+  }),
   defaultOptions: {
     queries: {
       retry: 1,

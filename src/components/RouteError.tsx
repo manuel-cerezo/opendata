@@ -1,8 +1,11 @@
+import { useEffect } from "react";
 import { useRouteError, Link } from "react-router-dom";
+import { trackError } from "@/lib/analytics";
 
 /** Friendly fallback shown when a route (or its lazy chunk) fails to load. */
 export function RouteError() {
   const error = useRouteError();
+  useEffect(() => trackError(error), [error]);
   const message = error instanceof Error ? error.message : String(error ?? "");
   const isChunkError = /dynamically imported module|importing|chunk/i.test(message);
 

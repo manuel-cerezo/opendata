@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, ScrollRestoration, useNavigate, useParams } from "react-router-dom";
+import { track } from "@/lib/analytics";
 import type { Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
 import { fillPercent, formatVolume } from "@/lib/embalses";
 import { useRainForecast, useReservoirs } from "@/lib/queries";
@@ -78,7 +79,8 @@ function Screen({ number, snapshot }: { number: number; snapshot: ReservoirSnaps
 
   /** The counter runs up to the page before showing it, as on a real set. */
   const tune = useCallback(
-    (target: number) => {
+    (target: number, byDigits = false) => {
+      track("teletext_tuned", { page: target, from: number, by_digits: byDigits });
       window.clearInterval(timer.current);
       setTyped("");
       const arrive = () => {
@@ -104,7 +106,7 @@ function Screen({ number, snapshot }: { number: number; snapshot: ReservoirSnaps
     (digit: string) => {
       const next = typed + digit;
       if (next.length < 3) setTyped(next);
-      else tune(Number(next));
+      else tune(Number(next), true);
     },
     [typed, tune],
   );

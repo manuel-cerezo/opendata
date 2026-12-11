@@ -19,6 +19,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
+import { useTrackSearch } from "@/lib/useTrackSearch";
 
 const NationalChart = lazy(() => import("@/components/embalses/NationalChart"));
 
@@ -95,6 +96,7 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
 function Results({ snapshot, basins, text }: { snapshot: ReservoirSnapshot; basins: Basin[]; text: string }) {
   const foundBasins = basins.filter((b) => normalize(b.name).includes(normalize(text)));
   const found = selectReservoirs(snapshot.reservoirs, { text });
+  useTrackSearch("reservoir_searched", text, foundBasins.length + found.length);
 
   if (foundBasins.length === 0 && found.length === 0) {
     return <EmptyState title="No hay ningún embalse ni cuenca con ese nombre">Prueba a escribir solo una parte.</EmptyState>;
