@@ -73,7 +73,7 @@ export function RainLayer({ selected, onSelect }: LayerProps) {
           onSelect(s ? String(s.id) : null);
         }}
         {...hoverHandlers(stationAt, setHover)}
-        label="Mapa de la lluvia de la última semana en las estaciones del Ministerio. Pulsa en un punto para ver su dato. La misma información está, en forma de lista, a continuación."
+        label="Mapa de la lluvia de la última semana en las estaciones del Ministerio. Pulsa en un punto para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
       >
         {base}
         {circles}
@@ -128,15 +128,6 @@ export function RainLayer({ selected, onSelect }: LayerProps) {
         </MapTooltip>
       )}
 
-      {data && (
-        <ul className="sr-only">
-          {data.stations.map((s) => (
-            <li key={s.id}>
-              {s.name}: {formatMm(s.rain)}. {compareRain(s)}
-            </li>
-          ))}
-        </ul>
-      )}
     </>
   );
 }

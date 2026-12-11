@@ -1,0 +1,339 @@
+import { useEffect, useRef, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { Waiting } from "@/components/map/MapPanel";
+import { FooterCell, SortableTable, type Column } from "@/components/map/SortableTable";
+import { formatEuroPeriod } from "@/lib/api/eurostat";
+import type { RainStation } from "@/lib/api/pluviometros";
+import type { RiverStation } from "@/lib/api/rios";
+import { basinChanges, basinPath, fillPercent, formatChange, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
+import { formatDate } from "@/lib/format";
+import { useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
+import { FLOW_CLASSES, flowClass, formatFlow } from "@/lib/riverFlow";
+import { compareRate, formatPoints, formatRate, provinceName } from "@/lib/unemployment";
+import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
+
+// The data of each layer of the map in a table, for screen readers, keyboards
+// and whoever prefers figures to circles.
+
+export type MapTableLayer = "agua" | "paro" | "lluvia" | "rios";
+
+export const MAP_TABLE_ID = "tabla-del-mapa";
+const TITLE_ID = "tabla-del-mapa-titulo";
+
+const TITLES: Record<MapTableLayer, string> = {
+  agua: "Agua embalsada por cuencas",
+  paro: "Tasa de paro por provincias",
+  lluvia: "Lluvia de la semana por estaciones",
+  rios: "Caudal de los ríos por estaciones",
+};
+
+const LINK = "underline underline-offset-2 hover:text-accent";
+
+interface Props {
+  layer: MapTableLayer;
+  open: boolean;
+  onClose: () => void;
+}
+
+/**
+ * Over the map, beside the legend; the whole map on phones. Hidden rather than
+ * removed when closed, so that its HTML is prerendered with the page.
+ */
+export function MapTable({ layer, open, onClose }: Props) {
+  const panel = useRef<HTMLElement>(null);
+  // Further down in the page than the button that opens it: take the focus there.
+  useEffect(() => {
+    if (open) panel.current?.focus();
+  }, [open]);
+
+  const Body = { agua: WaterTable, paro: UnemploymentTable, lluvia: RainTable, rios: RiverTable }[layer];
+  return (
+    <section
+      ref={panel}
+      id={MAP_TABLE_ID}
+      hidden={!open}
+      tabIndex={-1}
+      aria-labelledby={TITLE_ID}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+      className="absolute inset-0 z-20 flex flex-col bg-bg text-fg md:inset-auto md:top-5 md:right-5 md:bottom-5 md:w-[min(44rem,calc(100%-18.75rem))] md:border md:border-fg"
+    >
+      <div className="flex items-start justify-between gap-3 px-4 pt-3 pb-1">
+        <h2 id={TITLE_ID} className="text-2xl leading-tight">
+          {TITLES[layer]}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar la tabla"
+          className="-mr-2 inline-flex min-h-11 shrink-0 items-center gap-1 px-2 font-semibold text-accent underline underline-offset-3"
+        >
+          Cerrar
+        </button>
+      </div>
+      <Body title={TITLES[layer]} />
+    </section>
+  );
+}
+
+/** Says what the table is to screen readers, which don't see the heading above it. */
+function Caption({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <span className="block text-xs leading-relaxed font-normal text-muted">
+      <span className="sr-only">{title}. </span>
+      {children}
+    </span>
+  );
+}
+
+function Loading({ error, onRetry }: { error: string | null; onRetry: () => void }) {
+  return (
+    <div className="px-4 py-3">
+      <Waiting error={error} onRetry={onRetry} />
+    </div>
+  );
+}
+
+/** The colour of the map for that row, beside its words. */
+function Dot({ color }: { color: string }) {
+  return (
+    <svg viewBox="0 0 12 12" className="mr-1.5 inline-block w-3 shrink-0 align-[-1px]" aria-hidden="true">
+      <circle cx="6" cy="6" r="5" fill={color} stroke="var(--fg)" strokeOpacity={0.6} />
+    </svg>
+  );
+}
+
+const NO_DATA = <span className="text-muted">sin dato</span>;
+
+type BasinRow = Basin & { week: number | null };
+
+const WATER_COLUMNS: Column<BasinRow>[] = [
+  {
+    key: "name",
+    label: "Cuenca",
+    value: (b) => b.name,
+    render: (b) => (
+      <Link to={basinPath(b.name)} className={LINK}>
+        {b.name}
+      </Link>
+    ),
+  },
+  { key: "percent", label: "Lleno", numeric: true, value: (b) => fillPercent(b), render: (b) => `${Math.round(fillPercent(b))} %` },
+  { key: "water", label: "Agua", numeric: true, value: (b) => b.water, render: (b) => `${formatVolume(b.water)} hm³` },
+  { key: "capacity", label: "Capacidad", numeric: true, value: (b) => b.capacity, render: (b) => `${formatVolume(b.capacity)} hm³` },
+  {
+    key: "week",
+    label: "En la semana",
+    numeric: true,
+    value: (b) => b.week,
+    render: (b) => (b.week === null ? NO_DATA : formatChange(b.week)),
+  },
+];
+
+export function WaterTable({ title }: { title: string }) {
+  const { data, isError, error, refetch } = useReservoirs();
+  if (!data) return <Loading error={isError ? error.message : null} onRetry={() => refetch()} />;
+  const rows = groupByBasin(data.reservoirs).map((b) => ({ ...b, week: basinChanges(b).week }));
+  const { totals } = data;
+  return (
+    <>
+      <SortableTable
+        caption={
+          <Caption title={title}>
+            Fuente: MITECO, boletín hidrológico del {formatDate(data.date)}. Datos provisionales. «En la semana» es lo
+            que ha subido o bajado desde el boletín anterior.
+          </Caption>
+        }
+        columns={WATER_COLUMNS}
+        rows={rows}
+        rowKey={(b) => b.name}
+        initialSort={{ column: "capacity", direction: "descending" }}
+        footer={
+          <tr>
+            <FooterCell first>Península</FooterCell>
+            <FooterCell numeric>{Math.round(fillPercent(totals))} %</FooterCell>
+            <FooterCell numeric>{formatVolume(totals.water)} hm³</FooterCell>
+            <FooterCell numeric>{formatVolume(totals.capacity)} hm³</FooterCell>
+            <FooterCell numeric>{totals.weekChange === null ? NO_DATA : formatChange(totals.weekChange)}</FooterCell>
+          </tr>
+        }
+      />
+      <p className="border-t border-border px-4 py-2 text-xs leading-relaxed text-muted">
+        Las islas, Ceuta y Melilla no salen en el boletín semanal, así que no están en la tabla. Están aparte en{" "}
+        <Link to="/embalses" className={LINK}>
+          la página de los embalses
+        </Link>
+        .
+      </p>
+    </>
+  );
+}
+
+interface ProvinceRow {
+  code: string;
+  name: string;
+  rate: number;
+  points: number;
+}
+
+const UNEMPLOYMENT_COLUMNS: Column<ProvinceRow>[] = [
+  { key: "name", label: "Provincia", value: (p) => p.name },
+  { key: "rate", label: "Tasa de paro", numeric: true, value: (p) => p.rate, render: (p) => `${formatRate(p.rate)} %` },
+  {
+    key: "points",
+    label: "Frente a la media",
+    numeric: true,
+    value: (p) => p.points,
+    render: (p) => <span title={compareRate(p.points)}>{formatPoints(p.points)}</span>,
+  },
+];
+
+export function UnemploymentTable({ title }: { title: string }) {
+  const { data, isError, error, refetch } = useUnemploymentMap();
+  if (!data) return <Loading error={isError ? error.message : null} onRetry={() => refetch()} />;
+  const rows = Object.entries(data.rates).map(([code, rate]) => ({
+    code,
+    name: provinceName.get(code) ?? code,
+    rate,
+    points: rate - data.spain,
+  }));
+  return (
+    <SortableTable
+      caption={
+        <Caption title={title}>
+          Fuente: INE, Encuesta de Población Activa, {formatEuroPeriod(data.period)}. «Frente a la media» son los puntos
+          por encima o por debajo de la de España.
+        </Caption>
+      }
+      columns={UNEMPLOYMENT_COLUMNS}
+      rows={rows}
+      rowKey={(p) => p.code}
+      initialSort={{ column: "name", direction: "ascending" }}
+      footer={
+        <tr>
+          <FooterCell first>España</FooterCell>
+          <FooterCell numeric>{formatRate(data.spain)} %</FooterCell>
+          <FooterCell />
+        </tr>
+      }
+    />
+  );
+}
+
+/** Position in the legend, to sort from less to more than usual. */
+const rainOrder = (s: RainStation) => {
+  const key = rainClass(s);
+  return key ? RAIN_CLASSES.findIndex((c) => c.key === key) : null;
+};
+
+const RAIN_COLUMNS: Column<RainStation>[] = [
+  { key: "name", label: "Estación", value: (s) => s.name },
+  { key: "zone", label: "Cuenca", value: (s) => s.zone },
+  { key: "rain", label: "Lluvia", numeric: true, value: (s) => s.rain, render: (s) => formatMm(s.rain) },
+  {
+    key: "normal",
+    label: "Lo normal",
+    numeric: true,
+    value: (s) => s.normal,
+    render: (s) => (s.normal === null ? NO_DATA : formatMm(s.normal)),
+  },
+  {
+    key: "class",
+    label: "Frente a lo normal",
+    value: rainOrder,
+    render: (s) => {
+      const c = RAIN_CLASSES.find(({ key }) => key === rainClass(s));
+      return c ? (
+        <span className="whitespace-nowrap">
+          <Dot color={c.color} />
+          {c.label}
+        </span>
+      ) : (
+        NO_DATA
+      );
+    },
+  },
+];
+
+export function RainTable({ title }: { title: string }) {
+  const { data, isError, error, refetch } = useWeeklyRain();
+  if (!data) return <Loading error={isError ? error.message : null} onRetry={() => refetch()} />;
+  return (
+    <SortableTable
+      caption={
+        <Caption title={title}>
+          Litros por metro cuadrado en la última semana. Fuente: MITECO, boletín hidrológico del{" "}
+          {formatDate(data.date)}. Datos provisionales. Lo normal es la media de esas fechas desde {data.since}.
+        </Caption>
+      }
+      columns={RAIN_COLUMNS}
+      rows={data.stations}
+      rowKey={(s) => s.id}
+      initialSort={{ column: "rain", direction: "descending" }}
+    />
+  );
+}
+
+const flowOrder = (s: RiverStation) => {
+  const key = flowClass(s);
+  return key ? FLOW_CLASSES.findIndex((c) => c.key === key) : null;
+};
+
+const RIVER_COLUMNS: Column<RiverStation>[] = [
+  { key: "place", label: "Estación", value: (s) => s.place },
+  { key: "river", label: "Río", value: (s) => s.river },
+  { key: "zone", label: "Cuenca", value: (s) => s.zone },
+  {
+    key: "flow",
+    label: "Caudal",
+    numeric: true,
+    value: (s) => s.flow,
+    render: (s) => (s.flow === null ? NO_DATA : formatFlow(s.flow)),
+  },
+  {
+    key: "normal",
+    label: "Lo normal",
+    numeric: true,
+    value: (s) => s.normal,
+    render: (s) => (s.normal === null ? NO_DATA : formatFlow(s.normal)),
+  },
+  {
+    key: "class",
+    label: "Frente a lo normal",
+    value: flowOrder,
+    render: (s) => {
+      const c = FLOW_CLASSES.find(({ key }) => key === flowClass(s));
+      return c ? (
+        <span className="whitespace-nowrap">
+          <Dot color={c.color} />
+          {c.label}
+        </span>
+      ) : (
+        NO_DATA
+      );
+    },
+  },
+];
+
+export function RiverTable({ title }: { title: string }) {
+  const { data, isError, error, refetch } = useRiverFlow();
+  if (!data) return <Loading error={isError ? error.message : null} onRetry={() => refetch()} />;
+  return (
+    <SortableTable
+      caption={
+        <Caption title={title}>
+          Metros cúbicos por segundo. Fuente: MITECO, boletín hidrológico del {formatDate(data.date)}. Datos
+          provisionales. Lo normal es la mediana de esas fechas desde {data.since}.
+        </Caption>
+      }
+      columns={RIVER_COLUMNS}
+      rows={data.stations}
+      rowKey={(s) => s.id}
+      initialSort={{ column: "flow", direction: "descending" }}
+    />
+  );
+}

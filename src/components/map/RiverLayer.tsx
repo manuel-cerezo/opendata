@@ -75,7 +75,7 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
           onSelect(s ? String(s.id) : null);
         }}
         {...hoverHandlers(stationAt, setHover)}
-        label="Mapa del caudal de los ríos en las estaciones de aforo del Ministerio. Pulsa en un punto para ver su dato. La misma información está, en forma de lista, a continuación."
+        label="Mapa del caudal de los ríos en las estaciones de aforo del Ministerio. Pulsa en un punto para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
       >
         {base}
         {circles}
@@ -140,15 +140,6 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
         </MapTooltip>
       )}
 
-      {data && (
-        <ul className="sr-only">
-          {data.stations.map((s) => (
-            <li key={s.id}>
-              {s.river} en {s.place}: {s.flow === null ? "sin dato" : formatFlow(s.flow)}. {compareFlow(s)}
-            </li>
-          ))}
-        </ul>
-      )}
     </>
   );
 }

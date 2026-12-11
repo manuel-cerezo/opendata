@@ -1,12 +1,12 @@
-import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { IslandZones } from "@/components/map/IslandZones";
 import { CanaryInset, MapBase } from "@/components/map/MapBase";
 import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
+import { MAP_TABLE_ID, MapTable } from "@/components/map/MapTable";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
 import { RainLayer } from "@/components/map/RainLayer";
 import { RiverLayer } from "@/components/map/RiverLayer";
-import { PROVINCES } from "@/constants/provinces";
 import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
@@ -14,6 +14,7 @@ import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type B
 import { islandByCode, islandBySlug, islandPath, type IslandZone } from "@/lib/islands";
 import { useReservoirs, useUnemploymentMap } from "@/lib/queries";
 import { BASIN_SHAPES, dotAt, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
+import { compareRate, formatRate, provinceName } from "@/lib/unemployment";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 /** Each layer, with a shorter label for the four buttons in a row on phones. */
@@ -46,10 +47,6 @@ const RAMP = [0, 6, 8, 11, 15];
 
 const rampColor = (rate: number) => `var(--ramp-${RAMP.filter((from) => rate >= from).length})`;
 
-const rateFmt = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-const provinceName = new Map(PROVINCES.map((p) => [p.code, p.name]));
-
 export default function HomePage() {
   useDocumentMeta(
     "",
@@ -66,30 +63,78 @@ export default function HomePage() {
     if (id) track("map_place_selected", { layer, place: id });
   }
 
+  // The same data in a table, and what screen readers hear when the layer changes.
+  const [tableOpen, setTableOpen] = useState(false);
+  const tableButton = useRef<HTMLButtonElement>(null);
+  const [announcement, setAnnouncement] = useState("");
+
   function show(next: Layer) {
     track("map_layer_changed", { layer: next });
     setSelected(null);
+    setAnnouncement(`Capa del mapa: ${LAYERS[next][0].toLowerCase()}.${tableOpen ? " La tabla muestra ahora sus datos." : ""}`);
     setParams(next === "agua" ? {} : { capa: next }, { replace: true, preventScrollReset: true });
+  }
+
+  function toggleTable() {
+    if (!tableOpen) track("map_table_opened", { layer });
+    setTableOpen(!tableOpen);
+  }
+
+  function closeTable() {
+    setTableOpen(false);
+    tableButton.current?.focus();
   }
 
   const Current = { agua: WaterLayer, paro: UnemploymentLayer, lluvia: RainLayer, rios: RiverLayer }[layer];
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-sea md:block">
-      <Current selected={selected} onSelect={select} />
-      <div className="grid grid-cols-4 gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:grid-cols-1 md:p-0" role="group" aria-label="Capa del mapa">
-        {Object.entries(LAYERS).map(([key, [label, short]]) => (
-          <button
-            key={key}
-            onClick={() => show(key as Layer)}
-            aria-pressed={layer === key}
-            className="border border-fg bg-bg px-1 py-1.5 text-center text-fg transition-colors hover:bg-land aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light md:px-3 md:text-left dark:aria-pressed:text-dark"
-          >
-            <span className="md:hidden">{short}</span>
-            <span className="hidden md:inline">{label}</span>
-          </button>
-        ))}
+      {/* On phones the table covers the map and its legend, but not the buttons. */}
+      <div className="relative flex min-h-0 flex-1 flex-col md:contents">
+        <Current selected={selected} onSelect={select} />
+        <MapTable layer={layer} open={tableOpen} onClose={closeTable} />
       </div>
+      <div className="flex gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:flex-col md:p-0">
+        <div className="grid flex-1 grid-cols-4 gap-1.5 md:grid-cols-1" role="group" aria-label="Capa del mapa">
+          {Object.entries(LAYERS).map(([key, [label, short]]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => show(key as Layer)}
+              aria-pressed={layer === key}
+              className="border border-fg bg-bg px-1 py-1.5 text-center text-fg transition-colors hover:bg-land aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light md:px-3 md:text-left dark:aria-pressed:text-dark"
+            >
+              <span className="md:hidden">{short}</span>
+              <span className="hidden md:inline">{label}</span>
+            </button>
+          ))}
+        </div>
+        <button
+          ref={tableButton}
+          type="button"
+          onClick={toggleTable}
+          aria-expanded={tableOpen}
+          aria-controls={MAP_TABLE_ID}
+          title="Ver como tabla"
+          className="flex w-11 shrink-0 items-center justify-center gap-2 border border-fg bg-bg py-1.5 text-fg transition-colors hover:bg-land aria-expanded:bg-land md:w-auto md:justify-start md:px-3"
+        >
+          <TableIcon />
+          {/* Only the icon on phones, where the four layers need the room. */}
+          <span className="sr-only md:not-sr-only">Ver como tabla</span>
+        </button>
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
     </div>
+  );
+}
+
+function TableIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="w-5 shrink-0 md:w-4" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="13" height="11" />
+      <path d="M1.5 6h13M1.5 9.5h13M6 6v7.5" />
+    </svg>
   );
 }
 
@@ -181,7 +226,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
         onInteractionStart={() => setHover(null)}
         onClickCapture={pick}
         {...hoverHandlers(placeAt, setHover)}
-        label="Mapa de los embalses de España. Pulsa en una cuenca o un embalse para abrir su página. La misma información está, en forma de lista, en la página de embalses."
+        label="Mapa de los embalses de España. Pulsa en una cuenca o un embalse para abrir su página. La misma información está en una tabla, con el botón «Ver como tabla»."
       >
         {base}
         <g className="cursor-pointer" strokeLinejoin="round">
@@ -325,7 +370,7 @@ function UnemploymentLayer({ selected, onSelect }: LayerProps) {
     <>
       <SpainMap
         onInteractionStart={() => setHover(null)}
-        label="Mapa de la tasa de paro por provincias"
+        label="Mapa de la tasa de paro por provincias. Pulsa en una provincia para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
         onClick={(e) => onSelect(provinceAt(e))}
         {...hoverHandlers(provinceAt, setHover)}
       >
@@ -338,7 +383,7 @@ function UnemploymentLayer({ selected, onSelect }: LayerProps) {
           <>
             <LegendTitle>{provinceName.get(selected)}</LegendTitle>
             <p>
-              Su tasa de paro es del {rateFmt.format(rate)}&nbsp;%. {compareRate(rate - data.spain)}
+              Su tasa de paro es del {formatRate(rate)}&nbsp;%. {compareRate(rate - data.spain)}
             </p>
             <BackToSpain onClick={() => onSelect(null)} />
           </>
@@ -346,7 +391,7 @@ function UnemploymentLayer({ selected, onSelect }: LayerProps) {
           <>
             <LegendTitle>El paro, provincia a provincia</LegendTitle>
             <p>
-              La media de España es del {rateFmt.format(data.spain)}&nbsp;% ({formatEuroPeriod(data.period)}).
+              La media de España es del {formatRate(data.spain)}&nbsp;% ({formatEuroPeriod(data.period)}).
             </p>
           </>
         ) : (
@@ -371,26 +416,11 @@ function UnemploymentLayer({ selected, onSelect }: LayerProps) {
         <MapTooltip at={hover}>
           <TooltipTitle>{provinceName.get(hover.item)}</TooltipTitle>
           <p>
-            <strong className="font-semibold">{rateFmt.format(hoverRate)} %</strong> de paro
+            <strong className="font-semibold">{formatRate(hoverRate)} %</strong> de paro
           </p>
           <p className="text-muted">{compareRate(hoverRate - data.spain)}</p>
         </MapTooltip>
       )}
-
-      {data && (
-        <ul className="sr-only">
-          {PROVINCES.map((p) => (
-            <li key={p.code}>
-              {p.name}: {rateFmt.format(data.rates[p.code])} %
-            </li>
-          ))}
-        </ul>
-      )}
     </>
   );
-}
-
-function compareRate(points: number): string {
-  if (Math.abs(points) < 0.05) return "Es igual que la media.";
-  return `Son ${rateFmt.format(Math.abs(points))} puntos ${points > 0 ? "más" : "menos"} que la media.`;
 }

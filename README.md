@@ -175,6 +175,16 @@ de la lluvia y de los ríos. La de la lluvia está en `src/components/map/RainLa
 ríos, en `src/components/map/RiverLayer.tsx`; las piezas
 que comparten las capas (leyenda, mapa con zoom), en `src/components/map/MapPanel.tsx`.
 
+Junto a los botones de capa, «Ver como tabla» abre los datos de la capa activa en una tabla
+(`src/components/map/MapTable.tsx`) para quien usa un lector de pantalla o el teclado, o prefiere
+las cifras: los embalses por cuenca, con el total de la península aparte; el paro por provincia,
+frente a la media de España; y la lluvia y el caudal de cada estación frente a lo normal. Las
+estaciones de aforo sin dato salen como «sin dato». Cada columna se ordena con el botón de su
+cabecera (`src/components/map/SortableTable.tsx`, con la lógica en `src/lib/sortTable.ts`) y el
+título de la tabla lleva la fuente y la fecha. Se cierra con Escape. La tabla está siempre en el
+HTML, oculta, así que la de los embalses sale también prerenderizada. Al cambiar de capa, un
+aviso para lectores de pantalla dice cuál se muestra.
+
 ### Fuentes de las islas
 
 Antes de publicar datos de las islas, Ceuta y Melilla hay que mirar qué deja hacer cada
@@ -268,6 +278,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | Evento | Cuándo |
 | --- | --- |
 | `map_place_selected`, `map_layer_changed` | Se toca un sitio o se cambia la capa del mapa |
+| `map_table_opened` | Se abre la tabla del mapa, con la capa que muestra |
 | `teletext_tuned` | Se cambia de página en el teletexto |
 | `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |
 | `basin_sorted` | Se cambia el orden de una cuenca |
