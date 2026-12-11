@@ -14,3 +14,8 @@ https://:version.:project.pages.dev/*
   Cache-Control: no-cache
 /
   Cache-Control: no-cache
+
+# The weekly feed of the reservoirs (src/lib/embalsesFeed.ts), rebuilt with each bulletin.
+/embalses/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=3600

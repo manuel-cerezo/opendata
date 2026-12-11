@@ -7,6 +7,7 @@ import { prerender } from "react-dom/static";
 import { StaticRouterProvider, createStaticHandler, createStaticRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReservoirSnapshot } from "@/lib/api/embalses";
+import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { ineQuery, reservoirsQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData } from "@/lib/seo";
@@ -86,6 +87,9 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   const head = [`<link rel="canonical" href="${url}" />`];
   const data = dataFile(path);
   if (data) head.push(`<link rel="preload" href="/data/${data}.json" as="fetch" crossorigin />`);
+  if (data === "embalses") {
+    head.push(`<link rel="alternate" type="application/rss+xml" title="${escapeHtml(FEED_TITLE)}" href="${SITE_URL}${FEED_PATH}" />`);
+  }
   for (const item of structuredData(path, snapshot)) {
     // The escape keeps the text from closing the script.
     head.push(`<script type="application/ld+json">${JSON.stringify(item).replace(/</g, "\\u003c")}</script>`);
@@ -107,6 +111,7 @@ async function main() {
   write("404.html", template);
   write("shell.html", template);
   write("sitemap.xml", sitemap(["", ...previews.map((p) => p.path)], snapshot.date));
+  write(FEED_PATH.slice(1), embalsesFeed(readJson("public/data/embalses-historico.json"), snapshot, { siteUrl: SITE_URL }));
   console.log(`${previews.length + 1} páginas prerenderizadas`);
   // Queries leave timers behind.
   process.exit();

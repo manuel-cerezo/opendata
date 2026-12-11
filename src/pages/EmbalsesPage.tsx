@@ -1,4 +1,5 @@
 import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { FeedLink } from "@/components/embalses/FeedLink";
 import { FillBar } from "@/components/embalses/FillBar";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
@@ -103,6 +104,7 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
       <IslandList />
 
       <Source date={date} />
+      <FeedLink />
     </div>
   );
 }

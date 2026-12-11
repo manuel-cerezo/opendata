@@ -49,6 +49,16 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
 - **Histórico de cada embalse:** el navegador lo pide en directo al servicio
   ArcGIS del Ministerio. Es el que usa su panel público, sin documentación ni
   garantía de continuidad.
+- **Feed RSS:** `/embalses/feed.xml`, con una entrada por boletín de las últimas 26
+  semanas: el agua embalsada en España, el cambio desde el boletín anterior en puntos y
+  en hm³, y la cuenca que más sube y la que más baja. Lo escribe `npm run build` en
+  `dist` a partir de los dos JSON (lógica en `src/lib/embalsesFeed.ts`), así que se
+  rehace con cada boletín y no se edita a mano. Es RSS 2.0 y no Atom porque lo leen
+  todos los lectores y servicios. El histórico solo guarda porcentajes: los hm³ del
+  último boletín son los del Ministerio y los de las semanas anteriores se calculan
+  con la capacidad de hoy («unos 840 hm³»). La portada y las páginas de embalses lo anuncian con
+  `<link rel="alternate">` en el `<head>`, `/embalses` lo enlaza al pie y
+  `public/_headers` lo sirve como `application/rss+xml`.
 
 ### Lluvia
 
@@ -157,7 +167,8 @@ rehace con cada boletín.
 ## Buscadores
 
 `npm run build` termina con `src/prerender.tsx`, que escribe en `dist` el HTML de
-cada página con su contenido, su título y su descripción, y el `sitemap.xml`.
+cada página con su contenido, su título y su descripción, el `sitemap.xml` y el
+feed RSS de los embalses (`embalses/feed.xml`).
 Así los buscadores no tienen que ejecutar la app. Al cargar, la app sustituye ese
 HTML cuando ya puede pintar lo mismo (`src/main.tsx`). Los mapas y los gráficos no
 van en el HTML, y el teletexto tampoco. Los datos estructurados están en
