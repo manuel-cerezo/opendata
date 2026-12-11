@@ -199,6 +199,17 @@ export function groupByUse(reservoirs: Reservoir[]): UseGroup[] {
     .filter((g) => g.count > 0);
 }
 
+/** GWh the stored water could produce, and the most it could when full; null without power plants. */
+export function storedEnergy(reservoirs: Reservoir[]): { count: number; energy: number; capacity: number } | null {
+  const plants = reservoirs.filter((r) => r.energyCapacity !== undefined);
+  if (plants.length === 0) return null;
+  return {
+    count: plants.length,
+    energy: plants.reduce((a, r) => a + r.energy!, 0),
+    capacity: plants.reduce((a, r) => a + r.energyCapacity!, 0),
+  };
+}
+
 /** Week of the year, 0–52, from an ISO date. */
 export function weekOfYear(date: string): number {
   const day = (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${date.slice(0, 4)}-01-01T00:00:00Z`)) / 86_400_000;

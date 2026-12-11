@@ -51,6 +51,12 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
     [formatVolume(r.water), "hm³ ahora"],
     [formatVolume(r.capacity), "hm³ si estuviera lleno"],
   ];
+  if (r.energyCapacity !== undefined) {
+    figures.push(
+      [formatVolume(r.energy!), "GWh que daría su central ahora"],
+      [formatVolume(r.energyCapacity), "GWh si estuviera lleno"],
+    );
+  }
   if (r.weekChange !== null) figures.push([formatChange(r.weekChange), "en una semana"]);
   if (r.yearAgo !== null) figures.push([formatChange(r.water - r.yearAgo), "en un año"]);
   if (r.fiveYearMean !== null) {

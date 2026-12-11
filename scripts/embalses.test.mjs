@@ -7,6 +7,8 @@ const row = (id, nombre, agua, total = 100) => ({
   embalse_nombre: nombre,
   ambito_nombre: "Miño - Sil",
   Uso: id % 2 ? "Consuntivo" : "Hidroeléctrico",
+  energia_actual: id % 2 ? 0 : 30,
+  energia_total: id % 2 ? 0 : 90,
   agua_actual: agua,
   agua_total: total,
   lon: -5.12345678,
@@ -72,6 +74,11 @@ describe("uso", () => {
   it("separa consumo e hidroeléctricos", () => {
     const { reservoirs } = buildSnapshot([row(1, "Uno", 1), row(2, "Dos", 1)], [], compare);
     expect(reservoirs.map((r) => r.use)).toEqual(["supply", "hydro"]);
+  });
+  it("guarda la energía solo de los que tienen central", () => {
+    const { reservoirs } = buildSnapshot([row(1, "Uno", 1), row(2, "Dos", 1)], [], compare);
+    expect(reservoirs[0].energy).toBeUndefined();
+    expect(reservoirs[1]).toMatchObject({ energy: 30, energyCapacity: 90 });
   });
 });
 

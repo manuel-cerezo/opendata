@@ -78,6 +78,10 @@ export function buildSnapshot(current, history, compare, series = []) {
         lat: round4(row.lat),
         capacity: row.agua_total,
         water: row.agua_actual,
+        // GWh que podrían producir sus centrales con el agua de ahora y con el embalse lleno.
+        ...(row.energia_total > 0 && row.energia_actual != null
+          ? { energy: row.energia_actual, energyCapacity: row.energia_total }
+          : {}),
         weekChange: previous == null ? null : round1(row.agua_actual - previous),
         yearAgo: past[0] ?? null,
         fiveYearMean: fullMean(past, 5),

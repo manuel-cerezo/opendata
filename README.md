@@ -36,6 +36,8 @@ fuente y la fecha (lo hace `src/components/embalses/Source.tsx`).
   El flujo `.github/workflows/embalses.yml` lo ejecuta varias veces de martes a
   viernes y hace commit en `main` solo si el dato cambia. El script no publica
   boletines incompletos o inverosímiles: en ese caso falla y se conserva el anterior.
+  De cada embalse con central guarda también la electricidad, en GWh, que podría
+  producir con el agua de ahora y con el embalse lleno (`energia_actual` y `energia_total`).
 - **Histórico de España y de cada cuenca desde 1988:** `public/data/embalses-historico.json`,
   con el porcentaje de llenado de cada semana. Lo genera el mismo script y se carga
   aparte para no frenar la página. Cada semana cuenta solo los embalses que dieron dato.

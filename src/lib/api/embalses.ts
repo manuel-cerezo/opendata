@@ -14,6 +14,9 @@ export interface Reservoir {
   /** Volumes in hm³. */
   capacity: number;
   water: number;
+  /** GWh its power plants could produce with the water now and when full; only where there are any. */
+  energy?: number;
+  energyCapacity?: number;
   weekChange: number | null;
   yearAgo: number | null;
   fiveYearMean: number | null;

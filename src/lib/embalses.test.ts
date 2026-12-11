@@ -11,6 +11,7 @@ import {
   groupByUse,
   meanOfYears,
   selectReservoirs,
+  storedEnergy,
   weekMovers,
   weekOfYear,
 } from "./embalses";
@@ -103,6 +104,24 @@ describe("weekly movers", () => {
       ["supply", 2, 100, 5],
       ["hydro", 1, 50, 1],
     ]);
+  });
+});
+
+describe("storedEnergy", () => {
+  it("adds up only the reservoirs with power plants", () => {
+    const plant = (name: string, energy: number, energyCapacity: number) => ({
+      ...reservoir(name, "Duero", 30, 50),
+      energy,
+      energyCapacity,
+    });
+    expect(storedEnergy([plant("Almendra", 300, 1000), list[0], plant("Ricobayo", 100, 200)])).toEqual({
+      count: 2,
+      energy: 400,
+      capacity: 1200,
+    });
+  });
+  it("is null where there are none", () => {
+    expect(storedEnergy(list)).toBeNull();
   });
 });
 
