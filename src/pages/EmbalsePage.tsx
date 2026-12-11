@@ -53,6 +53,9 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
   ];
   if (r.weekChange !== null) figures.push([formatChange(r.weekChange), "en una semana"]);
   if (r.yearAgo !== null) figures.push([formatChange(r.water - r.yearAgo), "en un año"]);
+  if (r.fiveYearMean !== null) {
+    figures.push([formatChange(r.water - r.fiveYearMean), "respecto a la media de cinco años"]);
+  }
   if (r.tenYearMean !== null) {
     figures.push([formatChange(r.water - r.tenYearMean), "respecto a la media de diez años"]);
   }

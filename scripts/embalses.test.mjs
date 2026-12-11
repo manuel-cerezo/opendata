@@ -41,13 +41,13 @@ describe("buildSnapshot", () => {
   ];
   const snapshot = buildSnapshot([row(1, "Uno", 40), row(2, "Dos", 20)], history, compare);
 
-  it("compara con la semana, el año anterior y la media de diez años", () => {
+  it("compara con la semana, el año anterior y las medias de cinco y diez años", () => {
     expect(snapshot.reservoirs[0]).toMatchObject({
-      basin: "Miño-Sil", weekChange: -10, yearAgo: 10, tenYearMean: 14.5,
+      basin: "Miño-Sil", weekChange: -10, yearAgo: 10, fiveYearMean: 12, tenYearMean: 14.5,
     });
   });
   it("no inventa una media cuando faltan años", () => {
-    expect(snapshot.reservoirs[1]).toMatchObject({ weekChange: null, yearAgo: 5, tenYearMean: null });
+    expect(snapshot.reservoirs[1]).toMatchObject({ weekChange: null, yearAgo: 5, fiveYearMean: null, tenYearMean: null });
   });
   it("suma los totales", () => {
     expect(snapshot.totals).toMatchObject({ water: 60, capacity: 200, yearAgo: 15 });

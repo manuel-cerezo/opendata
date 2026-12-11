@@ -4,12 +4,12 @@ import { blockGraph, mosaic, teletextPage, type TeletextPage } from "./teletext"
 
 function reservoir(id: number, basin: string, water: number, capacity: number): Reservoir {
   const name = `Embalse ${id}`;
-  return { id, slug: name, name, basin, use: "supply", lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
+  return { id, slug: name, name, basin, use: "supply", lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, fiveYearMean: null, tenYearMean: null };
 }
 
 const snapshot: ReservoirSnapshot = {
   date: "2026-12-08",
-  totals: { capacity: 2000, water: 1000, weekChange: 0, yearAgo: null, tenYearMean: null },
+  totals: { capacity: 2000, water: 1000, weekChange: 0, yearAgo: null, fiveYearMean: null, tenYearMean: null },
   history: [],
   reservoirs: [
     // The largest basin, with enough reservoirs for two subpages.

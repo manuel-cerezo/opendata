@@ -41,10 +41,11 @@ export default function EmbalsesPage() {
 }
 
 function summary({ date, totals }: ReservoirSnapshot): string {
-  const { water, weekChange, yearAgo, tenYearMean } = totals;
+  const { water, weekChange, yearAgo, fiveYearMean, tenYearMean } = totals;
   const changes = comparisonText({
     week: weekChange,
     year: yearAgo === null ? null : water - yearAgo,
+    fiveYears: fiveYearMean === null ? null : water - fiveYearMean,
     tenYears: tenYearMean === null ? null : water - tenYearMean,
   });
   return `El ${formatDate(date)} guardaban ${formatVolume(water)} hm³ de agua.${changes}`;

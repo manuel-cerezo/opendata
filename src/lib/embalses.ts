@@ -35,15 +35,17 @@ export function compareText(hm3: number): string {
 export interface Changes {
   week: number | null;
   year: number | null;
+  fiveYears: number | null;
   tenYears: number | null;
 }
 
 /** " Son 806 hm³ menos que la semana anterior y 12 hm³ más que hace un año.", or nothing. */
-export function comparisonText({ week, year, tenYears }: Changes): string {
+export function comparisonText({ week, year, fiveYears, tenYears }: Changes): string {
   const parts = [
     week !== null && `${compareText(week)} la semana anterior`,
     year !== null && `${compareText(year)} hace un año`,
-    tenYears !== null && `${compareText(tenYears)} la media de los últimos diez años`,
+    fiveYears !== null && `${compareText(fiveYears)} la media de los últimos cinco años`,
+    tenYears !== null && `${compareText(tenYears)} la media de los últimos diez`,
   ].filter((part) => part !== false);
   return parts.length > 0 ? ` Son ${new Intl.ListFormat("es-ES").format(parts)}.` : "";
 }
@@ -109,6 +111,7 @@ export function basinChanges({ reservoirs, capacity }: Basin): Changes {
   return {
     week: change((r) => (r.weekChange === null ? null : r.water - r.weekChange)),
     year: change((r) => r.yearAgo),
+    fiveYears: change((r) => r.fiveYearMean),
     tenYears: change((r) => r.tenYearMean),
   };
 }

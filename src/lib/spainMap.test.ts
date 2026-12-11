@@ -3,7 +3,7 @@ import type { Reservoir } from "./api/embalses";
 import { dotAt, reservoirDots } from "./spainMap";
 
 function reservoir(name: string, capacity: number, lon: number): Reservoir {
-  return { id: 1, slug: name, name, basin: "Tajo", use: "supply", lon, lat: 40, water: capacity / 4, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
+  return { id: 1, slug: name, name, basin: "Tajo", use: "supply", lon, lat: 40, water: capacity / 4, capacity, weekChange: 0, yearAgo: null, fiveYearMean: null, tenYearMean: null };
 }
 
 const dots = reservoirDots([reservoir("pequeño", 10, -4), reservoir("grande", 3000, -4), reservoir("lejano", 100, -1)]);

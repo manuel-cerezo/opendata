@@ -35,6 +35,12 @@ const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
 const round4 = (value) => Math.round(value * 10_000) / 10_000;
 const round1 = (value) => Math.round(value * 10) / 10;
 
+/** Media de los últimos `years` años, solo si están todos: una media parcial engañaría. */
+function fullMean(past, years) {
+  const values = past.slice(0, years);
+  return values.length === years && values.every((v) => v != null) ? round1(mean(values)) : null;
+}
+
 /**
  * @param current  filas de Embalses_Mapa (último boletín)
  * @param history  filas de Embalses_Total en las fechas de comparación: { id, date, water }
@@ -74,9 +80,8 @@ export function buildSnapshot(current, history, compare, series = []) {
         water: row.agua_actual,
         weekChange: previous == null ? null : round1(row.agua_actual - previous),
         yearAgo: past[0] ?? null,
-        // Solo con los diez años completos: una media parcial engañaría.
-        tenYearMean:
-          past.length === 10 && past.every((v) => v != null) ? round1(mean(past)) : null,
+        fiveYearMean: fullMean(past, 5),
+        tenYearMean: fullMean(past, 10),
       };
     })
     .sort((a, b) => b.capacity - a.capacity || a.id - b.id);
@@ -97,10 +102,8 @@ export function buildSnapshot(current, history, compare, series = []) {
       water,
       weekChange: previousTotal == null ? null : round1(water - previousTotal),
       yearAgo: yearTotals[0] ?? null,
-      tenYearMean:
-        yearTotals.length === 10 && yearTotals.every((v) => v != null)
-          ? round1(mean(yearTotals))
-          : null,
+      fiveYearMean: fullMean(yearTotals, 5),
+      tenYearMean: fullMean(yearTotals, 10),
     },
     // Porcentaje de llenado de toda España, semana a semana.
     history: series.map(({ date, water, capacity }) => [date, round1((water * 100) / capacity)]),

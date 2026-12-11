@@ -16,7 +16,7 @@ import {
 } from "./embalses";
 
 function reservoir(name: string, basin: string, water: number, capacity: number): Reservoir {
-  return { id: 1, slug: name, name, basin, use: "supply", lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, tenYearMean: null };
+  return { id: 1, slug: name, name, basin, use: "supply", lon: 0, lat: 0, water, capacity, weekChange: 0, yearAgo: null, fiveYearMean: null, tenYearMean: null };
 }
 
 const list = [
@@ -45,7 +45,7 @@ describe("basins", () => {
       { ...list[0], weekChange: -3, yearAgo: 0 },
       { ...list[1], weekChange: 1, yearAgo: 100, tenYearMean: 50 },
     ];
-    expect(basinChanges(groupByBasin(reservoirs)[0])).toEqual({ week: -2, year: 35, tenYears: null });
+    expect(basinChanges(groupByBasin(reservoirs)[0])).toEqual({ week: -2, year: 35, fiveYears: null, tenYears: null });
   });
 });
 
@@ -67,10 +67,13 @@ describe("text", () => {
     expect(formatChange(1412)).toBe("+1.412 hm³");
     expect(formatChange(0.2)).toBe("igual");
     expect(compareText(-806)).toBe("806 hm³ menos que");
-    expect(comparisonText({ week: -4, year: 1420, tenYears: null })).toBe(
+    expect(comparisonText({ week: -4, year: 1420, fiveYears: null, tenYears: null })).toBe(
       " Son 4 hm³ menos que la semana anterior y 1.420 hm³ más que hace un año.",
     );
-    expect(comparisonText({ week: null, year: null, tenYears: null })).toBe("");
+    expect(comparisonText({ week: null, year: 10, fiveYears: 20, tenYears: -30 })).toBe(
+      " Son 10 hm³ más que hace un año, 20 hm³ más que la media de los últimos cinco años y 30 hm³ menos que la media de los últimos diez.",
+    );
+    expect(comparisonText({ week: null, year: null, fiveYears: null, tenYears: null })).toBe("");
   });
 });
 

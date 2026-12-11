@@ -16,13 +16,14 @@ export interface Reservoir {
   water: number;
   weekChange: number | null;
   yearAgo: number | null;
+  fiveYearMean: number | null;
   tenYearMean: number | null;
 }
 
 export interface ReservoirSnapshot {
   /** ISO date of the bulletin. */
   date: string;
-  totals: Pick<Reservoir, "capacity" | "water" | "weekChange" | "yearAgo" | "tenYearMean">;
+  totals: Pick<Reservoir, "capacity" | "water" | "weekChange" | "yearAgo" | "fiveYearMean" | "tenYearMean">;
   /** How full the whole country was each week of the last ten years, 0–100, oldest first. */
   history: [date: string, percent: number][];
   reservoirs: Reservoir[];
