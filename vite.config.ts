@@ -3,35 +3,38 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { fileURLToPath, URL } from "node:url";
+import { linkPreviews } from "./src/lib/linkPreviews";
 
 const SITE = "https://opendata.manuelcerezo.com";
 
-/** Pages whose link preview isn't the one in index.html. */
-const PREVIEWS = [
-  {
-    path: "embalses/teletexto",
-    title: "Los embalses de España, en el teletexto",
-    description: "Cuánta agua queda, página a página y como en la tele de toda la vida. Empieza por la 200.",
-    image: "/og/teletexto.png",
-  },
-];
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-/** Writes a copy of index.html per preview: crawlers don't run the app. */
-function linkPreviews(): Plugin {
+/** Writes a copy of index.html per page with its own preview: crawlers don't run the app. */
+function linkPreviewPages(): Plugin {
   return {
     name: "link-previews",
     apply: "build",
     async closeBundle() {
       const html = await readFile("dist/index.html", "utf8");
-      for (const { path, title, description, image } of PREVIEWS) {
-        const tags = { "og:url": `${SITE}/${path}`, "og:title": title, "og:description": description, "og:image": SITE + image };
-        const page = Object.entries(tags).reduce(
-          (text, [key, value]) => text.replace(new RegExp(`(property="${key}"\\s+content=")[^"]*`), `$1${value}`),
-          html,
-        );
+      const snapshot = JSON.parse(await readFile("public/data/embalses.json", "utf8"));
+      for (const { path, title, description, image } of linkPreviews(snapshot)) {
+        const tags = {
+          'name="description"': description,
+          'property="og:url"': `${SITE}/${path}`,
+          'property="og:title"': title,
+          'property="og:description"': description,
+          'property="og:image"': `${SITE}/og/${image}`,
+        };
+        let page = html.replace(/<title>[^<]*/, () => `<title>${escapeHtml(title)} | OpenData`);
+        for (const [attribute, value] of Object.entries(tags)) {
+          const tag = new RegExp(`(<meta\\s+${attribute}\\s+content=")[^"]*`);
+          if (!tag.test(page)) throw new Error(`A index.html le falta ${attribute}`);
+          page = page.replace(tag, (_, start) => start + escapeHtml(value));
+        }
         const file = `dist/${path}.html`;
-        await mkdir(file.slice(0, file.lastIndexOf("/")), { recursive: true });
+        await mkdir(dirname(file), { recursive: true });
         await writeFile(file, page);
       }
     },
@@ -40,7 +43,7 @@ function linkPreviews(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), linkPreviews()],
+  plugins: [react(), tailwindcss(), linkPreviewPages()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
