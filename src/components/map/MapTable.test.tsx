@@ -36,8 +36,9 @@ const rivers: RiverFlow = {
   date: "2026-12-09",
   since: 2001,
   stations: [
-    { id: 1, river: "Ebro", place: "Zaragoza", zone: "Ebro", lon: -0.9, lat: 41.6, flow: 300, normal: 100 },
-    { id: 2, river: "Tajo", place: "Aranjuez", zone: "Tajo", lon: -3.6, lat: 40, flow: null, normal: 20 },
+    { id: 1, river: "Ebro", place: "Zaragoza", zone: "Ebro", lon: -0.9, lat: 41.6, flow: 300, normal: 100, dam: null },
+    { id: 2, river: "Tajo", place: "Aranjuez", zone: "Tajo", lon: -3.6, lat: 40, flow: null, normal: 20, dam: null },
+    { id: 3, river: "Tajo", place: "Cedillo", zone: "Tajo", lon: -7.5, lat: 39.7, flow: 925, normal: 111, dam: "Cedillo" },
   ],
 };
 
@@ -96,10 +97,18 @@ describe("MapTable", () => {
   it("keeps the gauging stations without data, as such, at the end", () => {
     const table = renderTable("rios");
     const rows = within(table).getAllByRole("row");
-    expect(cellsOf(rows[1])).toEqual(["Zaragoza", "Ebro", "Ebro", "300 m³/s", "100 m³/s", "El doble o más"]);
-    expect(cellsOf(rows[2])).toEqual(["Aranjuez", "Tajo", "Tajo", "sin dato", "20 m³/s", "sin dato"]);
+    expect(cellsOf(rows[1])).toEqual(["Cedillo", "Tajo", "Tajo", "925 m³/s", "111 m³/s", "Bajo la presa de Cedillo"]);
+    expect(cellsOf(rows[2])).toEqual(["Zaragoza", "Ebro", "Ebro", "300 m³/s", "100 m³/s", "El doble o más"]);
+    expect(cellsOf(rows[3])).toEqual(["Aranjuez", "Tajo", "Tajo", "sin dato", "20 m³/s", "sin dato"]);
     fireEvent.click(within(table).getByRole("button", { name: /Caudal/ }));
-    expect(within(table).getAllByRole("row")[2]).toHaveTextContent("Aranjuez");
+    expect(within(table).getAllByRole("row")[3]).toHaveTextContent("Aranjuez");
+  });
+
+  it("tells apart the stations below a dam, after the rest", () => {
+    const table = renderTable("rios");
+    fireEvent.click(within(table).getByRole("button", { name: /Frente a lo normal/ }));
+    const rows = within(table).getAllByRole("row");
+    expect(rows.map((r) => cellsOf(r)[0]).slice(1)).toEqual(["Zaragoza", "Cedillo", "Aranjuez"]);
   });
 
   it("closes with Escape and with its button", () => {

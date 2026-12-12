@@ -8,7 +8,7 @@ import type { RiverStation } from "@/lib/api/rios";
 import { basinChanges, basinPath, fillPercent, formatChange, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
 import { formatDate } from "@/lib/format";
 import { useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
-import { FLOW_CLASSES, flowClass, formatFlow } from "@/lib/riverFlow";
+import { DAM_COLOR, damLabel, diamond, FLOW_CLASSES, flowClass, formatFlow } from "@/lib/riverFlow";
 import { compareRate, formatPoints, formatRate, provinceName } from "@/lib/unemployment";
 import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
 
@@ -99,10 +99,14 @@ function Loading({ error, onRetry }: { error: string | null; onRetry: () => void
 }
 
 /** The colour of the map for that row, beside its words. */
-function Dot({ color }: { color: string }) {
+function Dot({ color, diamond: isDiamond = false }: { color: string; diamond?: boolean }) {
   return (
     <svg viewBox="0 0 12 12" className="mr-1.5 inline-block w-3 shrink-0 align-[-1px]" aria-hidden="true">
-      <circle cx="6" cy="6" r="5" fill={color} stroke="var(--fg)" strokeOpacity={0.6} />
+      {isDiamond ? (
+        <path d={diamond(6, 6, 4.4)} fill={color} stroke="var(--fg)" strokeOpacity={0.6} strokeLinejoin="round" />
+      ) : (
+        <circle cx="6" cy="6" r="5" fill={color} stroke="var(--fg)" strokeOpacity={0.6} />
+      )}
     </svg>
   );
 }
@@ -279,6 +283,8 @@ export function RainTable({ title }: { title: string }) {
 }
 
 const flowOrder = (s: RiverStation) => {
+  // The stations below a dam go after the rest: their flow is up to the reservoir.
+  if (s.dam) return FLOW_CLASSES.length;
   const key = flowClass(s);
   return key ? FLOW_CLASSES.findIndex((c) => c.key === key) : null;
 };
@@ -306,6 +312,14 @@ const RIVER_COLUMNS: Column<RiverStation>[] = [
     label: "Frente a lo normal",
     value: flowOrder,
     render: (s) => {
+      if (s.dam) {
+        return (
+          <span className="whitespace-nowrap">
+            <Dot color={DAM_COLOR} diamond />
+            {damLabel(s.dam)}
+          </span>
+        );
+      }
       const c = FLOW_CLASSES.find(({ key }) => key === flowClass(s));
       return c ? (
         <span className="whitespace-nowrap">
@@ -327,7 +341,8 @@ export function RiverTable({ title }: { title: string }) {
       caption={
         <Caption title={title}>
           Metros cúbicos por segundo. Fuente: MITECO, boletín hidrológico del {formatDate(data.date)}. Datos
-          provisionales. Lo normal es la mediana de esas fechas desde {data.since}.
+          provisionales. Lo normal es la mediana de esas fechas desde {data.since}. Las estaciones «bajo la presa» miden
+          lo que suelta el embalse, no lo que trae el río.
         </Caption>
       }
       columns={RIVER_COLUMNS}

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { RiverStation } from "./api/rios";
-import { compareFlow, flowClass, flowColor, formatFlow, NO_DATA_COLOR, riverDots } from "./riverFlow";
+import { compareFlow, DAM_COLOR, damLabel, damNote, diamond, flowClass, flowColor, formatFlow, NO_DATA_COLOR, riverDots } from "./riverFlow";
 import { project } from "./spainMap";
 
 const station = (flow: number | null, normal: number | null, lon = -0.88, lat = 41.66): RiverStation => ({
-  id: 1, river: "Ebro", place: "Zaragoza", zone: "Ebro", lon, lat, flow, normal,
+  id: 1, river: "Ebro", place: "Zaragoza", zone: "Ebro", lon, lat, flow, normal, dam: null,
 });
+const belowDam = (flow: number | null, normal: number | null, dam = "Gabriel y Galán"): RiverStation => ({ ...station(flow, normal), dam });
 
 describe("flowClass", () => {
   it("compares the week with the usual flow of those dates", () => {
@@ -37,6 +38,24 @@ describe("compareFlow", () => {
     expect(compareFlow(station(42, 34))).toMatch(/^Es lo habitual/);
     expect(compareFlow(station(null, 14.09))).toBe("Esta semana no ha dado dato; en estas fechas suele llevar 14 m³/s.");
     expect(compareFlow(station(null, null))).toBe("Esta semana no ha dado dato.");
+  });
+});
+
+describe("stations below a dam", () => {
+  it("are not painted or told as a flood", () => {
+    expect(flowColor(belowDam(51, 0.28))).toBe(DAM_COLOR);
+    expect(compareFlow(belowDam(51, 0.28))).toBe("En estas fechas suele soltar 0,28 m³/s.");
+    expect(compareFlow(belowDam(null, 14))).toBe("Esta semana no ha dado dato; en estas fechas suele soltar 14 m³/s.");
+    expect(compareFlow(belowDam(3, null))).toMatch(/^No hay bastantes años/);
+  });
+
+  it("say why", () => {
+    expect(damNote("Cedillo")).toBe("Está justo debajo de la presa de Cedillo: mide el agua que suelta el embalse, no lo que trae el río.");
+    expect(damLabel("El Atazar")).toBe("Bajo la presa del Atazar");
+  });
+
+  it("are drawn as a diamond", () => {
+    expect(diamond(10, 10, 4)).toBe("M10 5L15 10L10 15L5 10Z");
   });
 });
 

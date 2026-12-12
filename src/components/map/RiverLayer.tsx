@@ -5,7 +5,18 @@ import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/component
 import type { RiverStation } from "@/lib/api/rios";
 import { formatDate } from "@/lib/format";
 import { useRiverFlow } from "@/lib/queries";
-import { compareFlow, FLOW_CLASSES, flowClass, flowColor, formatFlow, NO_DATA_COLOR, riverDots } from "@/lib/riverFlow";
+import {
+  compareFlow,
+  DAM_COLOR,
+  damNote,
+  diamond,
+  FLOW_CLASSES,
+  flowClass,
+  flowColor,
+  formatFlow,
+  NO_DATA_COLOR,
+  riverDots,
+} from "@/lib/riverFlow";
 import { dotAt } from "@/lib/spainMap";
 
 /** How far from a circle the pointer still counts, in CSS pixels. Fingers need more room. */
@@ -44,18 +55,18 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
       <g className="cursor-pointer">
         {dots.map(({ station: s, x, y, radius }) => {
           const isSelected = String(s.id) === selected;
-          return (
-            <circle
-              key={s.id}
-              cx={x}
-              cy={y}
-              r={radius}
-              fill={flowColor(s)}
-              stroke="var(--fg)"
-              strokeOpacity={isSelected ? 1 : 0.6}
-              strokeWidth={isSelected ? 2.2 : 0.7}
-              strokeDasharray={s.flow === null && !isSelected ? NO_DATA_DASH : undefined}
-            />
+          const style = {
+            fill: flowColor(s),
+            stroke: "var(--fg)",
+            strokeOpacity: isSelected ? 1 : 0.6,
+            strokeWidth: isSelected ? 2.2 : 0.7,
+            strokeDasharray: s.flow === null && !isSelected ? NO_DATA_DASH : undefined,
+          };
+          // Below a dam, a diamond: it measures the releases, not the river.
+          return s.dam ? (
+            <path key={s.id} d={diamond(x, y, radius)} strokeLinejoin="round" {...style} />
+          ) : (
+            <circle key={s.id} cx={x} cy={y} r={radius} {...style} />
           );
         })}
       </g>
@@ -63,8 +74,11 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
     [dots, selected],
   );
 
-  const count = (...keys: string[]) => data?.stations.filter((s) => keys.includes(flowClass(s) ?? "")).length ?? 0;
-  const missing = data?.stations.filter((s) => s.flow === null).length ?? 0;
+  // The stations below a dam say nothing about the rain: they are told apart.
+  const free = data?.stations.filter((s) => !s.dam) ?? [];
+  const dams = (data?.stations.length ?? 0) - free.length;
+  const count = (...keys: string[]) => free.filter((s) => keys.includes(flowClass(s) ?? "")).length;
+  const missing = free.filter((s) => s.flow === null).length;
 
   return (
     <>
@@ -75,7 +89,7 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
           onSelect(s ? String(s.id) : null);
         }}
         {...hoverHandlers(stationAt, setHover)}
-        label="Mapa del caudal de los ríos en las estaciones de aforo del Ministerio. Pulsa en un punto para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
+        label="Mapa del caudal de los ríos en las estaciones de aforo del Ministerio. Los rombos están justo debajo de una presa y miden lo que suelta el embalse. Pulsa en un punto para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
       >
         {base}
         {circles}
@@ -86,6 +100,7 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
           <>
             <LegendTitle>{station.river}</LegendTitle>
             <p className="mb-1 text-muted">{station.place}</p>
+            {station.dam && <p className="mb-1">{damNote(station.dam)}</p>}
             <p>
               {station.flow === null ? (
                 compareFlow(station)
@@ -101,8 +116,9 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
           <>
             <LegendTitle>El caudal de los ríos</LegendTitle>
             <p>
-              Más agua de lo normal en {count("more", "much")} de las {data.stations.length} estaciones y menos en{" "}
-              {count("less", "muchLess")}.{missing > 0 && ` Sin dato: ${missing}.`}
+              Más agua de lo normal en {count("more", "much")} de las {free.length} estaciones que miden el río y menos
+              en {count("less", "muchLess")}.{missing > 0 && ` Sin dato: ${missing}.`}
+              {dams > 0 && ` Otras ${dams} están justo debajo de una presa y miden lo que suelta.`}
             </p>
           </>
         ) : (
@@ -118,6 +134,10 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
           <li className="flex items-center gap-2">
             <Swatch color={NO_DATA_COLOR} dashed />
             Sin dato
+          </li>
+          <li className="flex items-center gap-2">
+            <Swatch color={DAM_COLOR} diamond />
+            Bajo una presa: lo que suelta
           </li>
         </ul>
         {data && (
@@ -136,6 +156,7 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
           <p>
             <strong className="font-semibold">{hover.item.flow === null ? "Sin dato" : formatFlow(hover.item.flow)}</strong>
           </p>
+          {hover.item.dam && <p>{damNote(hover.item.dam)}</p>}
           <p className="text-muted">{compareFlow(hover.item)}</p>
         </MapTooltip>
       )}
@@ -144,10 +165,11 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
   );
 }
 
-function Swatch({ color, dashed = false }: { color: string; dashed?: boolean }) {
+function Swatch({ color, dashed = false, diamond: isDiamond = false }: { color: string; dashed?: boolean; diamond?: boolean }) {
+  const style = { fill: color, stroke: "var(--fg)", strokeOpacity: 0.6, strokeDasharray: dashed ? "2.4 1.8" : undefined };
   return (
     <svg viewBox="0 0 14 14" className="w-3.5 shrink-0" aria-hidden="true">
-      <circle cx="7" cy="7" r="6" fill={color} stroke="var(--fg)" strokeOpacity={0.6} strokeDasharray={dashed ? "2.4 1.8" : undefined} />
+      {isDiamond ? <path d={diamond(7, 7, 5.2)} strokeLinejoin="round" {...style} /> : <circle cx="7" cy="7" r="6" {...style} />}
     </svg>
   );
 }

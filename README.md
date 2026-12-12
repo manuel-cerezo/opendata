@@ -171,6 +171,16 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   guardan sin caudal y el mapa las muestra como «sin dato». Lo ejecuta el mismo flujo que los
   embalses; no publica boletines incompletos o inverosímiles y, si falla, los embalses se
   publican igual.
+- **Estaciones bajo una presa:** unas 30 estaciones están justo debajo de una presa (Cedillo,
+  Alcántara, Gabriel y Galán…) y miden lo que suelta el embalse, no lo que trae el río: pueden salir
+  con 100 veces lo normal sin que haya crecida. El mismo script las marca con el campo `dam` (el
+  nombre de la presa) a partir de la capa de puntos del Inventario de Presas y Embalses del MITECO
+  (servicio ArcGIS `UP_Presas_y_embalses`, capa 0). Una estación está bajo una presa si hay una de
+  al menos 5 hm³ a menos de 1 km, o en el mismo río a menos de 5 km. Las presas más pequeñas son
+  azudes o balsas, y las estaciones de entrada a un embalse («Cíjara (Entrada)») quedan fuera
+  porque están aguas arriba. Las correcciones a mano van en `DAM_CORRECTIONS`
+  (`scripts/rios.mjs`). El mapa las pinta como rombos grises, sin compararlas con lo normal como
+  si fuera una crecida; la tabla lo dice en «Frente a lo normal».
 
 ### Aguas subterráneas
 
@@ -219,7 +229,8 @@ Junto a los botones de capa, «Ver como tabla» abre los datos de la capa activa
 (`src/components/map/MapTable.tsx`) para quien usa un lector de pantalla o el teclado, o prefiere
 las cifras: los embalses por cuenca, con el total de la península aparte; el paro por provincia,
 frente a la media de España; y la lluvia y el caudal de cada estación frente a lo normal. Las
-estaciones de aforo sin dato salen como «sin dato». Cada columna se ordena con el botón de su
+estaciones de aforo sin dato salen como «sin dato», y las que están bajo una presa, como «Bajo la
+presa de…». Cada columna se ordena con el botón de su
 cabecera (`src/components/map/SortableTable.tsx`, con la lógica en `src/lib/sortTable.ts`) y el
 título de la tabla lleva la fuente y la fecha. Se cierra con Escape. La tabla está siempre en el
 HTML, oculta, así que la de los embalses sale también prerenderizada. Al cambiar de capa, un

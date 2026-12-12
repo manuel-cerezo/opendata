@@ -14,6 +14,11 @@ export interface RiverStation {
   flow: number | null;
   /** Median of the same dates in earlier years, or null when there are too few. */
   normal: number | null;
+  /**
+   * The dam right above the station, when there is one: then it measures what
+   * the reservoir releases, not what the river brings.
+   */
+  dam: string | null;
 }
 
 /** Flow of the rivers in the last bulletin, refreshed by CI (scripts/actualizar-rios.mjs). */

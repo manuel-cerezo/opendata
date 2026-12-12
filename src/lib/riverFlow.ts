@@ -15,6 +15,14 @@ export const FLOW_CLASSES: { key: FlowClass; label: string; color: string }[] = 
 /** Stations without data this week: grey and dashed, but on the map. */
 export const NO_DATA_COLOR = "var(--neighbour)";
 
+/**
+ * Stations right below a dam: what they measure is up to the reservoir, so
+ * they get a neutral colour, not the one of a flood or a drought.
+ */
+export const DAM_COLOR = "color-mix(in srgb, var(--muted) 45%, var(--surface))";
+
+type Compared = Pick<RiverStation, "flow" | "normal"> & { dam?: string | null };
+
 /** Below this, in m³/s, a difference is not worth telling apart: a dry stream is still dry. */
 const TOLERANCE = 0.1;
 
@@ -29,7 +37,17 @@ export function flowClass({ flow, normal }: Pick<RiverStation, "flow" | "normal"
 }
 
 export const flowColor = (station: RiverStation) =>
-  FLOW_CLASSES.find((c) => c.key === flowClass(station))?.color ?? NO_DATA_COLOR;
+  station.dam ? DAM_COLOR : (FLOW_CLASSES.find((c) => c.key === flowClass(station))?.color ?? NO_DATA_COLOR);
+
+/** "de Cedillo", but "del Atazar". */
+const ofDam = (dam: string) => (dam.startsWith("El ") ? `del ${dam.slice(3)}` : `de ${dam}`);
+
+/** Why a station right below a dam does not tell how the river is doing. */
+export const damNote = (dam: string) =>
+  `Está justo debajo de la presa ${ofDam(dam)}: mide el agua que suelta el embalse, no lo que trae el río.`;
+
+/** Short, for the table. */
+export const damLabel = (dam: string) => `Bajo la presa ${ofDam(dam)}`;
 
 const twoDecimals = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const oneDecimal = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
@@ -42,8 +60,14 @@ export function formatFlow(flow: number): string {
 }
 
 /** "Lleva el doble de lo normal", in a sentence that follows the flow of the week. */
-export function compareFlow(station: Pick<RiverStation, "flow" | "normal">): string {
-  const { flow, normal } = station;
+export function compareFlow(station: Compared): string {
+  const { flow, normal, dam } = station;
+  if (dam) {
+    // Below a dam, the week depends on the releases: no comparison that reads like a flood.
+    if (normal === null) return flow === null ? "Esta semana no ha dado dato." : "No hay bastantes años para saber qué suele soltar.";
+    const usual = `en estas fechas suele soltar ${formatFlow(normal)}`;
+    return flow === null ? `Esta semana no ha dado dato; ${usual}.` : `${usual.charAt(0).toUpperCase()}${usual.slice(1)}.`;
+  }
   const usual = normal === null ? "" : `en estas fechas suele llevar ${formatFlow(normal)}`;
   if (flow === null) return normal === null ? "Esta semana no ha dado dato." : `Esta semana no ha dado dato; ${usual}.`;
   if (normal === null) return "No hay bastantes años para saber qué es lo normal.";
@@ -62,6 +86,15 @@ export function compareFlow(station: Pick<RiverStation, "flow" | "normal">): str
       return `${amount}: ${usual}.`;
     }
   }
+}
+
+/**
+ * A diamond for the stations below a dam, with about the area of the circle
+ * it replaces (half diagonal √(π/2) times the radius).
+ */
+export function diamond(x: number, y: number, radius: number): string {
+  const d = radius * 1.25;
+  return `M${x} ${y - d}L${x + d} ${y}L${x} ${y + d}L${x - d} ${y}Z`;
 }
 
 export interface RiverDot {
