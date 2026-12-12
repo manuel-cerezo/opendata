@@ -21,7 +21,8 @@ export default function PrivacyPage() {
             esos números no son un censo exacto de personas.</p>
           <p className="mt-3">La web también usa el almacenamiento local para recordar preferencias y guardar datos públicos en caché.
             Cloudflare sirve la web y facilita el código
-            del país; la analítica no incorpora los demás campos de ese diagnóstico.</p>
+            del país; la analítica no incorpora los demás campos de ese diagnóstico. Las tipografías se sirven
+            desde la propia web: abrir una página no hace ninguna petición a Google Fonts.</p>
         </section>
         <section>
           <h2 className="mb-2 text-2xl">Más información</h2>

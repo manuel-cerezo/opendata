@@ -17,13 +17,10 @@
       content="El atlas de los datos abiertos de España: embalses, paro, indicadores del INE y el catálogo de datos.gob.es."
     />
     <meta name="theme-color" content="#fbfaf3" />
-    <!-- Fonts: Newsreader (headings), Barlow (body) and VT323 (teletext) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400;1,6..72,500&family=VT323&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fonts: Newsreader (headings), Barlow (body) and VT323 (teletext), served
+         from this site (src/fonts.css). Only the two of the first paint are preloaded. -->
+    <link rel="preload" href="/src/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/newsreader-500.woff2" as="font" type="font/woff2" crossorigin />
     <title>OpenData | El mapa de los datos abiertos de España</title>
     <!-- Link previews don't run scripts: src/prerender.tsx adapts these tags to
          each page. -->

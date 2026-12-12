@@ -419,6 +419,17 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 - ECharts se carga solo cuando se renderiza un gráfico.
 - Caché de consultas con `staleTime` de 10 min y `keepPreviousData` en la paginación.
 - Tema claro/oscuro aplicado antes del primer paint para evitar parpadeos.
+- Fuentes servidas desde la propia web, sin pedir nada a Google Fonts (OD-38).
+  `npm run fuentes` (`scripts/generar-fuentes.mjs`) descarga Barlow, Newsreader y
+  VT323 del repositorio `google/fonts` en un commit fijo y deja en `src/assets/fonts/`
+  solo las caras que se usan (Barlow 400, 500, 600 y 700; Newsreader 500 recta y
+  cursiva, con el eje de tamaño óptico; VT323), en woff2 y con el subconjunto latino.
+  Junto a ellas está su licencia (SIL Open Font License 1.1). El script genera
+  también `src/fonts.css`: las `@font-face` con `font-display: swap` y fuentes de
+  reserva (Arial, Georgia y Courier New) con las métricas ajustadas para que el
+  texto no salte al cargar. Vite pone un hash a cada woff2, así que se sirven desde
+  `/assets/` con caché inmutable. `index.html` precarga solo las dos del primer
+  pintado: Barlow 400 y Newsreader 500.
 
 ## Scripts
 
@@ -429,6 +440,7 @@ npm run build    # typecheck + build de producción + HTML de cada página
 npm run preview  # previsualizar el build
 npm test         # ejecutar los tests (Vitest)
 npm run lint     # comprobación de tipos (tsc --noEmit)
+npm run fuentes  # regenerar las fuentes (src/assets/fonts y src/fonts.css)
 ```
 
 ## Despliegue (Cloudflare Pages)
