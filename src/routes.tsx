@@ -5,7 +5,7 @@ import { Layout } from "@/components/layout/Layout";
 import { RouteError } from "@/components/RouteError";
 import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
-import { groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
+import { balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -40,6 +40,9 @@ const rainYear = (client: QueryClient) => client.prefetchQuery(rainYearQuery);
 const reservoirsArchiveHydroAndRain = (client: QueryClient) =>
   Promise.all([reservoirsArchiveAndHydro(client), rainYear(client)]);
 const reservoirsArchiveAndRain = (client: QueryClient) => Promise.all([reservoirsAndArchive(client), rainYear(client)]);
+// Keep the Balearic section in place when replacing its prerendered HTML.
+const basinAndIslandData = (client: QueryClient) =>
+  Promise.all([reservoirsArchiveAndRain(client), client.prefetchQuery(balearicReservesQuery)]);
 /** And the state of the aquifers. */
 const reservoirsArchiveHydroRainAndAquifers = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery)]);
@@ -51,7 +54,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, ...page(() => import("@/pages/HomePage"), reservoirs) },
       { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsArchiveHydroRainAndAquifers) },
-      { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), reservoirsArchiveAndRain) },
+      { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), basinAndIslandData) },
       { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirs) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },

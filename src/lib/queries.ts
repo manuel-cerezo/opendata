@@ -13,6 +13,7 @@ import { getRainYear } from "./api/rainYear";
 import { getRiverFlow } from "./api/rios";
 import { getHydroPower } from "./api/hidraulica";
 import { getGroundwater } from "./api/subterraneas";
+import { getBalearicReserves } from "./api/baleares";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -36,6 +37,7 @@ export const queryKeys = {
   riverFlow: () => ["river-flow"] as const,
   hydroPower: () => ["hydro-power"] as const,
   groundwater: () => ["groundwater"] as const,
+  balearicReserves: () => ["balearic-reserves"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
   reservoirShapes: () => [RESERVOIR_SHAPES] as const,
@@ -193,6 +195,17 @@ export const groundwaterQuery = queryOptions({
 
 export function useGroundwater() {
   return useQuery(groundwaterQuery);
+}
+
+/** Island figures stay separate from the mainland bulletin. */
+export const balearicReservesQuery = queryOptions({
+  queryKey: queryKeys.balearicReserves(),
+  queryFn: ({ signal }) => getBalearicReserves(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useBalearicReserves() {
+  return useQuery(balearicReservesQuery);
 }
 
 /** Weekly series of one reservoir since 1988, straight from the MITECO service. */

@@ -1,12 +1,14 @@
-import data from "../../../public/data/baleares.json";
+import { useBalearicReserves } from "@/lib/queries";
 
 const LINK = "underline underline-offset-2 hover:text-accent";
 const monthName = (month: string) => new Date(`${month}-01T12:00:00Z`).toLocaleDateString("es-ES", {
   month: "long", year: "numeric", timeZone: "UTC",
 });
 
-/** Small monthly snapshot included in the build, including the prerendered HTML. */
+/** Monthly snapshot, also seeded in the prerendered HTML. */
 export function BalearicReserves() {
+  const { data } = useBalearicReserves();
+  if (!data) return null;
   const { reserves, drought } = data;
   return (
     <section className="mt-10 max-w-2xl">

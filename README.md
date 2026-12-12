@@ -284,8 +284,8 @@ las tres islas, los rangos, las celdas vacías y la coherencia del total pondera
 Si falta la hoja, cambió el formato, una isla desaparece o el dato retrocede,
 el script avisa y conserva íntegro el fichero anterior. No completa huecos con
 cifras del mes anterior. La ficha `/embalses/cuenca/islas-baleares` incorpora
-esta pequeña instantánea en el build, también en su HTML prerenderizado; no
-entra en las cifras peninsulares. Junto a cada bloque figura «Fuente: Direcció
+esta pequeña instantánea en su HTML prerenderizado y la consulta desde el JSON
+con la caché habitual de la web; no entra en las cifras peninsulares. Junto a cada bloque figura «Fuente: Direcció
 General de Recursos Hídrics, Govern de les Illes Balears (CC BY-SA)», el mes y
 el aviso de que los datos derivados se publican también bajo CC BY-SA. El JSON
 incluye la misma atribución y licencia.
