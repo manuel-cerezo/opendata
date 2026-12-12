@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyChart } from "@/lib/lazyChart";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Spinner, ErrorState } from "@/components/ui/States";
@@ -7,7 +8,7 @@ import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import type { EuroSeries } from "@/lib/api/eurostat";
 import { EURO_GEOS, EURO_INDICATORS, type EuroIndicator } from "@/constants/euroIndicators";
 
-const EuroChart = lazy(() => import("@/components/charts/EuroChart"));
+const EuroChart = lazyChart(() => import("@/components/charts/EuroChart"));
 
 function lastValue(serie: EuroSeries | undefined): number | null {
   if (!serie) return null;

@@ -20,6 +20,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   - El grupo de este proyecto es **OpenData**, con prefijo `OD`.
 - No se usan ni Linear ni GitHub Issues: no crees, actualices ni cierres tareas allí. No recrees un backlog paralelo en Markdown.
 - Los identificadores son los de Kanvas (p. ej. `OD-3`).
+- Preferencia expresa de Manuel: cada nueva petición de trabajo va en su propio hilo top level independiente, con su worktree. No se sustituye por subagentes.
 
 ### Cómo se usa el tablero
 

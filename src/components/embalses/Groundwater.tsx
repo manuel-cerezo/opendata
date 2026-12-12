@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyChart } from "@/lib/lazyChart";
 import type { Groundwater as GroundwaterData } from "@/lib/api/subterraneas";
 import { formatDate } from "@/lib/format";
 import {
@@ -14,7 +15,7 @@ import {
 import { ISLAND_ZONES } from "@/lib/islands";
 import { useGroundwater } from "@/lib/queries";
 
-const GroundwaterChart = lazy(() => import("@/components/embalses/GroundwaterChart"));
+const GroundwaterChart = lazyChart(() => import("@/components/embalses/GroundwaterChart"));
 
 const LINK = "underline underline-offset-2 hover:text-accent";
 const BULLETIN = "https://www.miteco.gob.es/es/agua/temas/evaluacion-de-los-recursos-hidricos/boletin-hidrologico.html";

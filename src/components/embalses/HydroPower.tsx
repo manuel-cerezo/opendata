@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyChart } from "@/lib/lazyChart";
 import type { Reservoir } from "@/lib/api/embalses";
 import type { HydroPower as HydroData } from "@/lib/api/hidraulica";
 import { formatVolume, storedEnergy } from "@/lib/embalses";
@@ -6,7 +7,7 @@ import { formatDate } from "@/lib/format";
 import { changeText, formatPercentChange, lastingText, monthText, percentChange, weekText } from "@/lib/hidraulica";
 import { useHydroPower } from "@/lib/queries";
 
-const HydroChart = lazy(() => import("@/components/embalses/HydroChart"));
+const HydroChart = lazyChart(() => import("@/components/embalses/HydroChart"));
 
 /** What the hydro power plants really produce, next to what the stored water could. */
 export function HydroPower({ reservoirs }: { reservoirs: Reservoir[] }) {

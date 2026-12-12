@@ -1,11 +1,12 @@
-import { lazy, Suspense, useMemo } from "react";
+import { Suspense, useMemo } from "react";
+import { lazyChart } from "@/lib/lazyChart";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import type { ReservoirSnapshot } from "@/lib/api/embalses";
 import { useReservoirArchive } from "@/lib/queries";
 import { recordText, recordYear, weekRecord } from "@/lib/weekRecord";
 
-const FillHistoryChart = lazy(() => import("@/components/embalses/FillHistoryChart"));
-const YearsChart = lazy(() => import("@/components/embalses/YearsChart"));
+const FillHistoryChart = lazyChart(() => import("@/components/embalses/FillHistoryChart"));
+const YearsChart = lazyChart(() => import("@/components/embalses/YearsChart"));
 
 interface WaterHistoryProps {
   /** Basin name, as in the archive; all of Spain when missing. */

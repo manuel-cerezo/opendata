@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo } from "react";
+import { Suspense, useMemo } from "react";
+import { lazyChart } from "@/lib/lazyChart";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Spinner, ErrorState } from "@/components/ui/States";
 import { useIneSeries } from "@/lib/queries";
@@ -8,7 +9,7 @@ import type { InePoint } from "@/lib/api/ine";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import { INE_THEMES, indicatorsByTheme, type IneIndicator } from "@/constants/ineIndicators";
 
-const IneChart = lazy(() => import("@/components/charts/IneChart"));
+const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
 
 function formatValue(value: number, indicator: IneIndicator): string {
   const scaled = value * (indicator.scale ?? 1);

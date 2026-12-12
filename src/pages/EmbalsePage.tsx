@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyChart } from "@/lib/lazyChart";
 import { Link, useParams } from "react-router-dom";
 import { LocationMap } from "@/components/embalses/LocationMap";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
@@ -12,7 +13,7 @@ import { reservoirDescription, reservoirLabel, reservoirTitle } from "@/lib/emba
 import { useReservoirHistory, useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
-const HistoryChart = lazy(() => import("@/components/embalses/HistoryChart"));
+const HistoryChart = lazyChart(() => import("@/components/embalses/HistoryChart"));
 
 export default function EmbalsePage() {
   const { slug } = useParams<{ slug: string }>();

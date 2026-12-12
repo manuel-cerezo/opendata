@@ -424,6 +424,11 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 
 - Code-splitting por ruta (`React.lazy`) y chunks separados para `echarts` y `vendor`.
 - ECharts se carga solo cuando se renderiza un gráfico.
+- Tras un despliegue nuevo, los chunks viejos desaparecen. Si una página o un gráfico
+  no se puede descargar, la web se recarga una sola vez (`src/lib/lazyWithReload.ts`,
+  con una marca en `sessionStorage` contra los bucles). Los gráficos cargados en diferido
+  se declaran con `lazyChart` (`src/lib/lazyChart.tsx`): si la recarga ya se intentó,
+  muestran un aviso con un botón «Recargar» en lugar del gráfico, sin romper la página (OD-32).
 - Caché de consultas con `staleTime` de 10 min y `keepPreviousData` en la paginación.
 - Tema claro/oscuro aplicado antes del primer paint para evitar parpadeos.
 - Fuentes servidas desde la propia web, sin pedir nada a Google Fonts (OD-38).

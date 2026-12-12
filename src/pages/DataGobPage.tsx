@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
+import { lazyChart } from "@/lib/lazyChart";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -11,16 +12,16 @@ import { formatNumber } from "@/lib/format";
 import type { CatalogStats } from "@/lib/api/aggregations";
 
 // Charts share a single lazy chunk (CatalogCharts) regardless of how many we import.
-const SectorDonut = lazy(() =>
+const SectorDonut = lazyChart(() =>
   import("@/components/charts/CatalogCharts").then((m) => ({ default: m.SectorDonut })),
 );
-const FormatBars = lazy(() =>
+const FormatBars = lazyChart(() =>
   import("@/components/charts/CatalogCharts").then((m) => ({ default: m.FormatBars })),
 );
-const PublisherBars = lazy(() =>
+const PublisherBars = lazyChart(() =>
   import("@/components/charts/CatalogCharts").then((m) => ({ default: m.PublisherBars })),
 );
-const YearLine = lazy(() =>
+const YearLine = lazyChart(() =>
   import("@/components/charts/CatalogCharts").then((m) => ({ default: m.YearLine })),
 );
 
