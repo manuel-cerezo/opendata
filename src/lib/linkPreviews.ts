@@ -18,7 +18,9 @@ type Volume = Parameters<typeof fillPercent>[0];
 const percent = (volume: Volume) => `${Math.round(fillPercent(volume))} %`;
 const volumes = ({ water, capacity }: Volume) => `${formatVolume(water)} de los ${formatVolume(capacity)} hm³ que caben`;
 
-function reservoirPreviews({ totals, reservoirs }: ReservoirSnapshot): LinkPreview[] {
+function reservoirPreviews({ totals, reservoirs, missingReservoirs = [] }: ReservoirSnapshot): LinkPreview[] {
+  const knownBasins = new Set(reservoirs.map((r) => r.basin));
+  const missingBasins = [...new Set(missingReservoirs.map((r) => r.basin))].filter((name) => !knownBasins.has(name));
   return [
     {
       path: "embalses",
@@ -42,6 +44,18 @@ function reservoirPreviews({ totals, reservoirs }: ReservoirSnapshot): LinkPrevi
       path: `embalses/${r.slug}`,
       title: `${r.name} está al ${percent(r)}`,
       description: `El embalse guarda ${volumes(r)}. Compáralo con hace un año y con su media.`,
+      image: "embalses.png",
+    })),
+    ...missingBasins.map((name) => ({
+      path: basinPath(name).slice(1),
+      title: `${name}: sin dato esta semana`,
+      description: "No hay lecturas de esta cuenca en los datos del boletín de esta semana. No significa que sus embalses estén vacíos.",
+      image: "embalses.png",
+    })),
+    ...missingReservoirs.map((r) => ({
+      path: `embalses/${r.slug}`,
+      title: `${r.name}: sin dato esta semana`,
+      description: "No aparece una lectura de este embalse en los datos del boletín de esta semana. Consulta su historia y su cuenca.",
       image: "embalses.png",
     })),
   ];

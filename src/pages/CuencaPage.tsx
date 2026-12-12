@@ -1,4 +1,6 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { MissingReadings } from "@/components/embalses/MissingReadings";
+import type { MissingReservoir } from "@/lib/api/embalses";
 import { IslandSheet } from "@/components/embalses/IslandSheet";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
@@ -11,6 +13,7 @@ import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import {
   SORTS,
   basinChanges,
+  basinPath,
   comparisonText,
   fillPercent,
   formatVolume,
@@ -35,10 +38,23 @@ export default function CuencaPage() {
 function BasinPage({ slug }: { slug: string | undefined }) {
   const { data, isError, error, refetch } = useReservoirs();
   const basin = data && groupByBasin(data.reservoirs).find((b) => b.slug === slug);
+  const missing = data?.missingReservoirs?.filter((r) => basinPath(r.basin) === `/embalses/cuenca/${slug}`) ?? [];
 
-  useDocumentMeta(basin ? title(basin) : "Cuenca", basin && summary(basin));
+  useDocumentMeta(
+    basin ? title(basin) : missing.length ? `${missing[0].basin}: sin dato esta semana` : "Cuenca",
+    basin ? summary(basin) : missing.length ? "No hay lecturas de esta cuenca en el boletín de esta semana." : undefined,
+  );
 
-  if (data && basin) return <Sheet basin={basin} date={data.date} />;
+  if (data && basin) return <Sheet basin={basin} date={data.date} missing={missing} />;
+  if (data && missing.length) {
+    return (
+      <div>
+        <PageHeader title={`${missing[0].basin}: sin dato esta semana`} />
+        <MissingReadings reservoirs={missing} date={data.date} />
+        <Source date={data.date} />
+      </div>
+    );
+  }
   if (data) {
     return (
       <EmptyState title="No conocemos esa cuenca">
@@ -62,7 +78,7 @@ function summary(basin: Basin): string {
   return volumes + comparisonText(basinChanges(basin));
 }
 
-function Sheet({ basin, date }: { basin: Basin; date: string }) {
+function Sheet({ basin, date, missing }: { basin: Basin; date: string; missing: MissingReservoir[] }) {
   const [params, setParams] = useSearchParams();
   const sortParam = params.get("orden");
   const sort = isSort(sortParam) ? sortParam : "capacity";
@@ -81,6 +97,7 @@ function Sheet({ basin, date }: { basin: Basin; date: string }) {
         />
       </div>
 
+      <MissingReadings reservoirs={missing} date={date} />
       <WaterHistory basin={basin.name} where={`en la cuenca ${ofBasin(basin.name)}`} />
 
       <RainSinceOctober basin={basin.name} />

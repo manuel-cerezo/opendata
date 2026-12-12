@@ -303,6 +303,12 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
         ) : (
           <Waiting error={isError ? error.message : null} onRetry={() => refetch()} />
         )}
+        {!!data?.missingReservoirs?.length && (
+          <p className="mt-3 text-sm text-muted">
+            Faltan lecturas de {data.missingReservoirs.length} embalses esta semana; las cifras y los círculos solo
+            incluyen los que dieron dato. <Link to="/embalses" className="text-accent underline">Ver cuáles</Link>.
+          </p>
+        )}
       </Legend>
 
       {hover && (

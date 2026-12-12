@@ -1,5 +1,6 @@
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { FeedLink } from "@/components/embalses/FeedLink";
+import { MissingReadings } from "@/components/embalses/MissingReadings";
 import { FillBar } from "@/components/embalses/FillBar";
 import { Groundwater } from "@/components/embalses/Groundwater";
 import { HydroPower } from "@/components/embalses/HydroPower";
@@ -72,6 +73,7 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
         <TeletextLink />
       </div>
 
+      <MissingReadings reservoirs={snapshot.missingReservoirs} date={date} />
       <WaterHistory where="en España" fallback={history} />
 
       <RainSinceOctober />
@@ -121,14 +123,16 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
 function Results({ snapshot, basins, text }: { snapshot: ReservoirSnapshot; basins: Basin[]; text: string }) {
   const foundBasins = basins.filter((b) => normalize(b.name).includes(normalize(text)));
   const found = selectReservoirs(snapshot.reservoirs, { text });
-  useTrackSearch("reservoir_searched", text, foundBasins.length + found.length);
+  const missing = snapshot.missingReservoirs?.filter((r) => normalize(`${r.name} ${r.basin}`).includes(normalize(text))) ?? [];
+  useTrackSearch("reservoir_searched", text, foundBasins.length + found.length + missing.length);
 
-  if (foundBasins.length === 0 && found.length === 0) {
+  if (foundBasins.length === 0 && found.length === 0 && missing.length === 0) {
     return <EmptyState title="No hay ningún embalse ni cuenca con ese nombre">Prueba a escribir solo una parte.</EmptyState>;
   }
   return (
     <>
       {foundBasins.length > 0 && <BasinList basins={foundBasins} />}
+      <MissingReadings reservoirs={missing} date={snapshot.date} />
       {found.length > 0 && (
         <div className={foundBasins.length > 0 ? "mt-8" : undefined}>
           <ReservoirTable reservoirs={found} showBasin />

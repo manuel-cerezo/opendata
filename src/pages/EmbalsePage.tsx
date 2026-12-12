@@ -5,7 +5,7 @@ import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
 import { ReservoirOutline } from "@/components/embalses/ReservoirOutline";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
-import type { Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
+import type { MissingReservoir, Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
 import { basinPath, fillPercent, formatChange, formatVolume, nearestReservoirs } from "@/lib/embalses";
 import { formatDate } from "@/lib/format";
 import { useReservoirHistory, useReservoirs } from "@/lib/queries";
@@ -17,15 +17,20 @@ export default function EmbalsePage() {
   const { slug } = useParams<{ slug: string }>();
   const { data, isError, error, refetch } = useReservoirs();
   const reservoir = data?.reservoirs.find((r) => r.slug === slug);
+  const missing = data?.missingReservoirs?.find((r) => r.slug === slug);
 
   useDocumentMeta(
-    reservoir ? `Embalse de ${reservoir.name}: está al ${Math.round(fillPercent(reservoir))} %` : "Embalse",
-    data &&
-      reservoir &&
-      `El ${formatDate(data.date)}, el embalse de ${reservoir.name} guardaba ${formatVolume(reservoir.water)} de los ${formatVolume(reservoir.capacity)} hm³ que caben. Mira su nivel, su historia desde 1988 y los embalses cercanos.`,
+    missing
+      ? `Embalse de ${missing.name}: sin dato esta semana`
+      : reservoir ? `Embalse de ${reservoir.name}: está al ${Math.round(fillPercent(reservoir))} %` : "Embalse",
+    missing && data
+      ? `El embalse de ${missing.name} no tiene lectura en los datos del Ministerio del ${formatDate(data.date)}. No significa que esté vacío.`
+      : data && reservoir &&
+        `El ${formatDate(data.date)}, el embalse de ${reservoir.name} guardaba ${formatVolume(reservoir.water)} de los ${formatVolume(reservoir.capacity)} hm³ que caben. Mira su nivel, su historia desde 1988 y los embalses cercanos.`,
   );
 
   if (data && reservoir) return <Sheet reservoir={reservoir} snapshot={data} />;
+  if (data && missing) return <MissingSheet reservoir={missing} date={data.date} />;
   if (data) {
     return (
       <EmptyState title="No conocemos ese embalse">
@@ -124,7 +129,30 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
   );
 }
 
-function History({ reservoir }: { reservoir: Reservoir }) {
+function MissingSheet({ reservoir: r, date }: { reservoir: MissingReservoir; date: string }) {
+  return (
+    <div>
+      <Link to="/embalses" className="font-semibold text-accent underline underline-offset-3">Todos los embalses</Link>
+      <h1 className="mt-4 text-4xl leading-[1.05] text-fg md:text-5xl">El embalse de {r.name}: sin dato esta semana</h1>
+      <p className="mt-4 max-w-2xl text-lg text-muted">
+        No aparece una lectura de este embalse en los datos del Ministerio del {formatDate(date)}.
+        No significa que esté vacío. Su última lectura publicada en esta web es del {formatDate(r.lastReported)}.
+      </p>
+      <p className="mt-4 text-muted">
+        Cuenca: <Link to={basinPath(r.basin)} className="text-accent underline underline-offset-2">{r.basin}</Link>.
+        {" "}Capacidad conocida: {formatVolume(r.capacity)} hm³.
+      </p>
+      <section className="mt-10">
+        <h2 className="text-2xl text-fg">Su historia</h2>
+        <p className="mb-4 mt-1 text-muted">Lecturas anteriores, en hm³. El histórico no sustituye el dato de esta semana.</p>
+        <History reservoir={r} />
+      </section>
+      <Source date={date} />
+    </div>
+  );
+}
+
+function History({ reservoir }: { reservoir: Pick<Reservoir, "id" | "name"> }) {
   const { data, isError, error, refetch } = useReservoirHistory(reservoir.id);
   if (isError) return <ErrorState message={error.message} onRetry={() => refetch()} />;
   if (!data) return <Spinner label="Cargando el histórico…" />;

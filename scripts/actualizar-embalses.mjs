@@ -9,6 +9,7 @@ import {
   buildSnapshot,
   findArchiveProblem,
   findProblem,
+  missingReservoirs,
   reservoirsCsv,
   sameWeekYearsAgo,
   serialize,
@@ -97,13 +98,15 @@ const history = (
 ).map((r) => ({ id: r.EMBALSE_ID, date: isoDate(r.fecha), water: r.agua_actual }));
 
 const previousText = await readFile(OUTPUT, "utf8").catch(() => null);
+const published = previousText ? JSON.parse(previousText) : null;
 const snapshot = buildSnapshot(
   current,
   history,
   compare,
   weeks.filter((w) => w.date >= (compare.years.at(-1) ?? since) && w.date <= date),
 );
-const problem = findProblem(snapshot, previousText && JSON.parse(previousText));
+snapshot.missingReservoirs = missingReservoirs(snapshot.reservoirs, published);
+const problem = findProblem(snapshot, published);
 if (problem) throw new Error(`No se publica el boletín del ${date}: ${problem}.`);
 
 // Todo el histórico desde 1988, por cuencas. Va aparte porque pesa más que el boletín.

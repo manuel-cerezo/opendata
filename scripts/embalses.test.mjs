@@ -6,11 +6,13 @@ import {
   buildSnapshot,
   findArchiveProblem,
   findProblem,
+  missingReservoirs,
   readableName,
   reservoirsCsv,
   sameWeekYearsAgo,
   slugify,
   serializeArchive,
+  serialize,
 } from "./embalses.mjs";
 
 const YEARS = Array.from({ length: 10 }, (_, i) => `${2025 - i}-12-08`);
@@ -169,6 +171,28 @@ describe("findProblem", () => {
   it("acepta un boletín normal", () => {
     expect(findProblem(good(), null)).toBeNull();
   });
+  it("mantiene el rechazo de null, negativos, NaN, slugs repetidos y cambios inverosímiles", () => {
+    for (const water of [null, -1, NaN]) {
+      const broken = good();
+      broken.reservoirs[0].water = water;
+      expect(findProblem(broken, null)).toMatch(/no válidos/);
+    }
+    const repeated = good();
+    repeated.reservoirs[1].slug = repeated.reservoirs[0].slug;
+    expect(findProblem(repeated, null)).toMatch(/slugs repetidos/);
+    const jump = good();
+    jump.totals.weekChange = jump.totals.capacity;
+    expect(findProblem(jump, null)).toMatch(/inverosímil/);
+  });
+
+  it("permite un hueco pequeño sin relajar la cobertura del boletín", () => {
+    const previous = good();
+    const current = buildSnapshot(Array.from({ length: 374 }, (_, i) => row(i + 1, `Embalse ${i + 1}`, 50)), [], compare);
+    current.missingReservoirs = missingReservoirs(current.reservoirs, previous);
+    expect(findProblem(current, previous)).toBeNull();
+    current.missingReservoirs[0].capacity = current.totals.capacity;
+    expect(findProblem(current, previous)).toMatch(/1 %/);
+  });
   it("rechaza un boletín incompleto, vacío de datos o antiguo", () => {
     const few = good();
     few.reservoirs = few.reservoirs.slice(0, 100);
@@ -179,6 +203,29 @@ describe("findProblem", () => {
     expect(findProblem(broken, null)).toMatch(/no válidos/);
 
     expect(findProblem(good(), { date: "2026-12-15" })).toMatch(/anterior/);
+  });
+});
+
+describe("embalses omitidos por el servicio", () => {
+  const previous = buildSnapshot([row(1, "Uno", 50), row(2, "Dos", 30)], [], compare);
+  const current = buildSnapshot([row(2, "Dos", 0)], [], compare);
+
+  it("conserva la ficha y su fecha, sin reutilizar agua, energía ni variaciones", () => {
+    const missing = missingReservoirs(current.reservoirs, previous);
+    expect(missing).toEqual([{
+      id: 1, slug: "uno", name: "Uno", basin: "Miño-Sil", use: "supply", capacity: 100, lastReported: compare.date,
+    }]);
+    expect(current.totals).toMatchObject({ water: 0, capacity: 100 });
+    expect(JSON.parse(serialize({ ...current, missingReservoirs: missing })).missingReservoirs).toEqual(missing);
+  });
+
+  it("mantiene ausencias sucesivas y las retira al volver la lectura, incluso cero", () => {
+    const missing = missingReservoirs(current.reservoirs, previous);
+    const published = { ...current, date: "2026-12-15", missingReservoirs: missing };
+    expect(missingReservoirs(current.reservoirs, published)).toEqual(missing);
+    const recovered = buildSnapshot([row(1, "Uno", 0), row(2, "Dos", 30)], [], compare);
+    expect(missingReservoirs(recovered.reservoirs, published)).toEqual([]);
+    expect(missingReservoirs(current.reservoirs, null)).toEqual([]);
   });
 });
 

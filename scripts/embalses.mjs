@@ -50,6 +50,18 @@ function fullMean(past, years) {
  */
 export { basinName };
 
+/** Conserva la identidad de los embalses omitidos, nunca su lectura anterior. */
+export function missingReservoirs(current, published) {
+  if (!published) return [];
+  const ids = new Set(current.map((r) => r.id));
+  const known = [
+    ...published.reservoirs.map((r) => ({ ...r, lastReported: published.date })),
+    ...(published.missingReservoirs ?? []),
+  ];
+  return known.filter((r) => !ids.has(r.id)).map(({ id, slug, name, basin, use, capacity, lastReported }) =>
+    ({ id, slug, name, basin, use, capacity, lastReported }));
+}
+
 export function buildSnapshot(current, history, compare, series = []) {
   const waterAt = new Map(
     history.filter((r) => r.water != null).map((r) => [`${r.id}|${r.date}`, r.water]),
@@ -195,6 +207,15 @@ export function findProblem(snapshot, published) {
   if (reservoirs.every((r) => r.use === "supply")) return "no hay ningún embalse hidroeléctrico";
   if (new Set(reservoirs.map((r) => r.slug)).size !== reservoirs.length) return "hay slugs repetidos";
   if (published && snapshot.date < published.date) return "es anterior al ya publicado";
+  // Un servicio recortado no debe parecer una semana normal con unos pocos huecos.
+  const missing = snapshot.missingReservoirs ?? [];
+  const missingCapacity = missing.reduce((sum, r) => sum + r.capacity, 0);
+  if (missingCapacity > (totals.capacity + missingCapacity) * 0.01) {
+    return "falta más del 1 % de la capacidad conocida";
+  }
+  if (missing.some((r) => reservoirs.some((known) => known.id === r.id || known.slug === r.slug))) {
+    return "embalses sin dato repetidos o con lectura";
+  }
   if (totals.weekChange != null && Math.abs(totals.weekChange) > totals.capacity * 0.15) {
     return `variación semanal inverosímil (${totals.weekChange} hm³)`;
   }
@@ -204,7 +225,8 @@ export function findProblem(snapshot, published) {
 /** Un embalse por línea, para que los cambios semanales se lean bien en git. */
 export function serialize(snapshot) {
   const rows = snapshot.reservoirs.map((r) => `    ${JSON.stringify(r)}`).join(",\n");
-  return `{\n  "date": ${JSON.stringify(snapshot.date)},\n  "totals": ${JSON.stringify(snapshot.totals)},\n  "history": ${JSON.stringify(snapshot.history)},\n  "reservoirs": [\n${rows}\n  ]\n}\n`;
+  const missing = snapshot.missingReservoirs?.length ? `,\n  "missingReservoirs": ${JSON.stringify(snapshot.missingReservoirs)}` : "";
+  return `{\n  "date": ${JSON.stringify(snapshot.date)},\n  "totals": ${JSON.stringify(snapshot.totals)},\n  "history": ${JSON.stringify(snapshot.history)},\n  "reservoirs": [\n${rows}\n  ]${missing}\n}\n`;
 }
 
 const percent = (water, capacity) => (capacity > 0 ? round1((water * 100) / capacity) : null);

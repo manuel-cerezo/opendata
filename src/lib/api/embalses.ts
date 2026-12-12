@@ -23,6 +23,11 @@ export interface Reservoir {
   tenYearMean: number | null;
 }
 
+/** Known reservoir absent from this bulletin; no old volumes masquerading as current data. */
+export type MissingReservoir = Pick<Reservoir, "id" | "slug" | "name" | "basin" | "use" | "capacity"> & {
+  lastReported: string;
+};
+
 export interface ReservoirSnapshot {
   /** ISO date of the bulletin. */
   date: string;
@@ -30,6 +35,7 @@ export interface ReservoirSnapshot {
   /** How full the whole country was each week of the last ten years, 0–100, oldest first. */
   history: [date: string, percent: number][];
   reservoirs: Reservoir[];
+  missingReservoirs?: MissingReservoir[];
 }
 
 /** How full Spain and each basin were, every week since 1988. */

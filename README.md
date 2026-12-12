@@ -44,6 +44,15 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   boletines incompletos o inverosímiles: en ese caso falla y se conserva el anterior.
   De cada embalse con central guarda también la electricidad, en GWh, que podría
   producir con el agua de ahora y con el embalse lleno (`energia_actual` y `energia_total`).
+  Si un embalse conocido desaparece del servicio, conserva su ficha como **«sin dato esta
+  semana»**, sin reutilizar su nivel anterior ni sumarlo a los totales. El JSON lo guarda
+  aparte en `missingReservoirs` (identidad, capacidad conocida y fecha de su última lectura,
+  sin agua ni energía); se mantiene mientras falte y se retira cuando vuelve a dar dato.
+  La portada, el buscador y la cuenca avisan de los huecos; las fichas y los avisos salen
+  también prerenderizados. Solo se detectan embalses que ya estaban en un boletín publicado
+  en esta web, no todo el inventario de presas. Los valores nulos o inválidos siguen
+  bloqueando la actualización, al igual que una ausencia de más del 1 % de la capacidad
+  conocida. Se mantienen los controles de `findProblem` y el cotejo con el histórico.
 - **Histórico de España y de cada cuenca desde 1988:** `public/data/embalses-historico.json`,
   con el porcentaje de llenado de cada semana y sus hm³ de agua y capacidad. Conserva
   `dates`, `spain` y `basins` para los gráficos y los récords; añade `water` y `capacity`,
