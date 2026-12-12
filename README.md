@@ -346,6 +346,17 @@ van en el HTML, y el teletexto tampoco. Los datos estructurados están en
 
 Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`.
 
+### Fichas del catálogo, sin indexar
+
+Las fichas `/datasets/:id` no se prerenderizan (`public/_redirects` sirve
+`shell.html`) y copian lo que publica datos.gob.es, así que no deben salir en los
+buscadores: `public/_headers` les pone `X-Robots-Tag: noindex`, y la página
+añade además `<meta name="robots" content="noindex">` al cargar. No están en el
+sitemap ni se bloquean en `robots.txt`, porque Google tiene que rastrearlas para
+ver el `noindex`. La lista (`/datasets`) y `/datos-gob-es` sí se indexan. Lo fija
+`src/lib/noindex.test.ts`. La tarea OD-39 propone servirlas desde Workers con
+contenido propio; entonces se quitará el `noindex`.
+
 ### Icono y nombre del sitio
 
 Google muestra junto a cada resultado el icono y el nombre del sitio, y los toma

@@ -8,6 +8,15 @@ https://:project.pages.dev/*
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 
+# Las fichas del catálogo (/datasets/:id, que _redirects sirve con shell.html)
+# copian lo que publica datos.gob.es: fuera de los buscadores. :id necesita un
+# tramo más de ruta, así que /datasets (la lista) y /datos-gob-es siguen
+# indexables. No se bloquean en robots.txt: Google tiene que leer esta cabecera.
+/datasets/:id
+  X-Robots-Tag: noindex
+/shell
+  X-Robots-Tag: noindex
+
 # The HTML entry must always be revalidated so new deploys (with new chunk
 # hashes) are picked up immediately instead of loading stale references.
 /index.html

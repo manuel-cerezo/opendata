@@ -15,6 +15,8 @@ export default function DatasetDetailPage() {
   useDocumentMeta(
     data?.title ?? "Conjunto de datos",
     data?.description?.slice(0, 200) || "Detalle de un conjunto de datos del catálogo de datos.gob.es.",
+    // Copies datos.gob.es; public/_headers says the same (OD-35).
+    { noindex: true },
   );
 
   return (

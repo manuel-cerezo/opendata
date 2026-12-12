@@ -23,8 +23,11 @@ function upsert(tag: "meta" | "link", [key, name]: [string, string], [attribute,
   el.setAttribute(attribute, value);
 }
 
-/** Sets the title, the description and the canonical address of the page. */
-export function useDocumentMeta(pageTitle: string, description = DEFAULT_DESCRIPTION) {
+/**
+ * Sets the title, the description and the canonical address of the page.
+ * `noindex` asks search engines to leave it out, until the page leaves.
+ */
+export function useDocumentMeta(pageTitle: string, description = DEFAULT_DESCRIPTION, { noindex = false } = {}) {
   const title = pageTitle ? `${pageTitle} | ${SITE}` : `${SITE} | ${DEFAULT_TITLE}`;
   useContext(DocumentMetaContext)?.({ title, description });
 
@@ -33,4 +36,13 @@ export function useDocumentMeta(pageTitle: string, description = DEFAULT_DESCRIP
     upsert("meta", ["name", "description"], ["content", description]);
     upsert("link", ["rel", "canonical"], ["href", window.location.origin + window.location.pathname]);
   }, [title, description]);
+
+  useEffect(() => {
+    if (!noindex) return;
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.append(robots);
+    return () => robots.remove();
+  }, [noindex]);
 }
