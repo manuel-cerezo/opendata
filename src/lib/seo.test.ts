@@ -31,6 +31,40 @@ describe("structuredData", () => {
     expect(site.alternateName.at(-1)).toBe(new URL(SITE_URL).hostname);
   });
 
+  it("keeps the Dataset of Spain only for /embalses", () => {
+    const [dataset] = structuredData("embalses", snapshot);
+    expect(dataset).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/embalses` });
+  });
+
+  it("describes the Dataset of a basin", () => {
+    const [, dataset] = structuredData("embalses/cuenca/tajo", snapshot) as [{}, any];
+    expect(dataset["@type"]).toBe("Dataset");
+    expect(dataset.name).toBe("Nivel de los embalses del Tajo");
+    expect(dataset.url).toBe(`${SITE_URL}/embalses/cuenca/tajo`);
+    expect(dataset.dateModified).toBe(snapshot.date);
+    expect(dataset.spatialCoverage).toMatchObject({ "@type": "Place", name: "Tajo" });
+    expect(dataset.creator.name).toContain("Ministerio");
+    expect(dataset.isBasedOn).toContain("boletin-hidrologico");
+    expect(dataset.distribution).toEqual([
+      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE_URL}/data/embalses.json` },
+      { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${SITE_URL}/data/embalses.csv` },
+      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE_URL}/data/embalses-historico.json` },
+      { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${SITE_URL}/data/embalses-historico.csv` },
+    ]);
+  });
+
+  it("places the Dataset of a reservoir with its coordinates", () => {
+    const [, dataset] = structuredData("embalses/alcantara", snapshot) as [{}, any];
+    expect(dataset["@type"]).toBe("Dataset");
+    expect(dataset.url).toBe(`${SITE_URL}/embalses/alcantara`);
+    expect(dataset.dateModified).toBe(snapshot.date);
+    expect(dataset.spatialCoverage).toEqual({
+      "@type": "Place",
+      name: "Embalse de Alcántara",
+      geo: { "@type": "GeoCoordinates", latitude: 39.7301, longitude: -6.8848 },
+    });
+  });
+
   it("has nothing to say about the rest", () => {
     expect(structuredData("europa", snapshot)).toEqual([]);
   });

@@ -24,6 +24,7 @@ import {
   type Basin,
 } from "@/lib/embalses";
 import { formatDate } from "@/lib/format";
+import { spainDescription, spainTitle } from "@/lib/embalsesSeo";
 import { ISLAND_GROUPS, ISLAND_ZONES, islandPath } from "@/lib/islands";
 import { useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -33,8 +34,8 @@ export default function EmbalsesPage() {
   const [params] = useSearchParams();
   const { data, isError, error, refetch } = useReservoirs();
   useDocumentMeta(
-    data ? `Embalses de España: están al ${Math.round(fillPercent(data.totals))} %` : "Embalses de España",
-    "Cuánta agua hay hoy en los embalses y pantanos de España: el nivel de cada uno y de cada cuenca, actualizado cada semana con datos del Ministerio.",
+    data ? spainTitle(data.totals) : "Embalses de España",
+    data ? spainDescription(data) : undefined,
   );
 
   // Basins used to be a filter of this page.

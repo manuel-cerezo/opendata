@@ -1,5 +1,6 @@
 import type { ReservoirSnapshot } from "./api/embalses";
-import { basinPath, fillPercent, formatVolume, groupByBasin } from "./embalses";
+import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
+import { basinDescription, basinTitle, reservoirDescription, reservoirLabel, reservoirTitle, spainDescription, spainTitle } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandSummary, islandTitle } from "./islands";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
@@ -13,25 +14,22 @@ export interface LinkPreview {
   image: string;
 }
 
-type Volume = Parameters<typeof fillPercent>[0];
+const percent = (volume: Parameters<typeof fillPercent>[0]) => `${Math.round(fillPercent(volume))} %`;
 
-const percent = (volume: Volume) => `${Math.round(fillPercent(volume))} %`;
-const volumes = ({ water, capacity }: Volume) => `${formatVolume(water)} de los ${formatVolume(capacity)} hm³ que caben`;
-
-function reservoirPreviews({ totals, reservoirs, missingReservoirs = [] }: ReservoirSnapshot): LinkPreview[] {
+function reservoirPreviews({ totals, date, reservoirs, missingReservoirs = [] }: ReservoirSnapshot): LinkPreview[] {
   const knownBasins = new Set(reservoirs.map((r) => r.basin));
   const missingBasins = [...new Set(missingReservoirs.map((r) => r.basin))].filter((name) => !knownBasins.has(name));
   return [
     {
       path: "embalses",
-      title: `Los embalses de España están al ${percent(totals)}`,
-      description: `Guardan ${volumes(totals)}. Míralo por cuencas y embalse a embalse, con los datos de cada semana.`,
+      title: spainTitle(totals),
+      description: spainDescription({ date, totals }),
       image: "mapa.png",
     },
     ...groupByBasin(reservoirs).map((basin) => ({
       path: basinPath(basin.name).slice(1),
-      title: `${basin.name}: embalses al ${percent(basin)}`,
-      description: `Los embalses de la cuenca guardan ${volumes(basin)}. Míralos uno a uno.`,
+      title: basinTitle(basin.name, basin),
+      description: basinDescription({ ...basin, ...basinChanges(basin), date }),
       image: "embalses.png",
     })),
     ...ISLAND_ZONES.map((zone) => ({
@@ -42,8 +40,8 @@ function reservoirPreviews({ totals, reservoirs, missingReservoirs = [] }: Reser
     })),
     ...reservoirs.map((r) => ({
       path: `embalses/${r.slug}`,
-      title: `${r.name} está al ${percent(r)}`,
-      description: `El embalse guarda ${volumes(r)}. Compáralo con hace un año y con su media.`,
+      title: reservoirTitle(r),
+      description: reservoirDescription(r, date),
       image: "embalses.png",
     })),
     ...missingBasins.map((name) => ({
@@ -54,7 +52,7 @@ function reservoirPreviews({ totals, reservoirs, missingReservoirs = [] }: Reser
     })),
     ...missingReservoirs.map((r) => ({
       path: `embalses/${r.slug}`,
-      title: `${r.name}: sin dato esta semana`,
+      title: `${reservoirLabel(r.name)}: sin dato esta semana`,
       description: "No aparece una lectura de este embalse en los datos del boletín de esta semana. Consulta su historia y su cuenca.",
       image: "embalses.png",
     })),

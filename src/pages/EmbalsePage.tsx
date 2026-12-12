@@ -6,8 +6,9 @@ import { Source } from "@/components/embalses/Source";
 import { ReservoirOutline } from "@/components/embalses/ReservoirOutline";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { MissingReservoir, Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
-import { basinPath, fillPercent, formatChange, formatVolume, nearestReservoirs } from "@/lib/embalses";
+import { basinPath, fillPercent, formatChange, formatVolume, nearestReservoirs, ofBasin, selectReservoirs } from "@/lib/embalses";
 import { formatDate } from "@/lib/format";
+import { reservoirDescription, reservoirLabel, reservoirTitle } from "@/lib/embalsesSeo";
 import { useReservoirHistory, useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
@@ -21,12 +22,15 @@ export default function EmbalsePage() {
 
   useDocumentMeta(
     missing
-      ? `Embalse de ${missing.name}: sin dato esta semana`
-      : reservoir ? `Embalse de ${reservoir.name}: está al ${Math.round(fillPercent(reservoir))} %` : "Embalse",
+      ? `${reservoirLabel(missing.name)}: sin dato esta semana`
+      : reservoir
+        ? reservoirTitle(reservoir)
+        : "Embalse",
     missing && data
       ? `El embalse de ${missing.name} no tiene lectura en los datos del Ministerio del ${formatDate(data.date)}. No significa que esté vacío.`
-      : data && reservoir &&
-        `El ${formatDate(data.date)}, el embalse de ${reservoir.name} guardaba ${formatVolume(reservoir.water)} de los ${formatVolume(reservoir.capacity)} hm³ que caben. Mira su nivel, su historia desde 1988 y los embalses cercanos.`,
+      : data && reservoir
+        ? reservoirDescription(reservoir, data.date)
+        : undefined,
   );
 
   if (data && reservoir) return <Sheet reservoir={reservoir} snapshot={data} />;
@@ -70,6 +74,12 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
   if (r.tenYearMean !== null) {
     figures.push([formatChange(r.water - r.tenYearMean), "respecto a la media de diez años"]);
   }
+
+  // The largest of its basin, itself out: a small way from one reservoir to the rest of its basin.
+  const basinMates = selectReservoirs(
+    snapshot.reservoirs.filter((other) => other.basin === r.basin && other.id !== r.id),
+    { sort: "capacity" },
+  ).slice(0, 5);
 
   return (
     <div>
@@ -123,6 +133,25 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
         <h2 className="mb-2 text-2xl text-fg">Embalses cercanos</h2>
         <ReservoirTable reservoirs={nearestReservoirs(r, snapshot.reservoirs, 6)} showBasin />
       </section>
+
+      {basinMates.length > 0 && (
+        <section className="mt-12">
+          <h2 className="mb-4 text-2xl text-fg">Otros embalses {ofBasin(r.basin)}</h2>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {basinMates.map((mate) => (
+              <li key={mate.id}>
+                <Link
+                  to={`/embalses/${mate.slug}`}
+                  className="font-medium text-fg underline-offset-2 hover:text-accent hover:underline"
+                >
+                  {mate.name}
+                </Link>{" "}
+                <span className="text-sm tabular-nums text-muted">al {Math.round(fillPercent(mate))} %</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <Source date={snapshot.date} />
     </div>

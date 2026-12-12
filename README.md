@@ -342,7 +342,14 @@ feed RSS de los embalses (`embalses/feed.xml`).
 Así los buscadores no tienen que ejecutar la app. Al cargar, la app sustituye ese
 HTML cuando ya puede pintar lo mismo (`src/main.tsx`). Los mapas y los gráficos no
 van en el HTML, y el teletexto tampoco. Los datos estructurados están en
-`src/lib/seo.ts`.
+`src/lib/seo.ts` y los títulos y descripciones de los embalses, compartidos con
+las miniaturas de `linkPreviews.ts`, en `src/lib/embalsesSeo.ts`: empiezan por lo
+que se busca («Embalse de Alcántara hoy: al 45 %») y la descripción lleva la
+cifra, la fecha del boletín y el cambio de la semana. Cada cuenca y cada embalse
+llevan, además de sus migas de pan, un `Dataset` con su fecha, su cobertura
+espacial (coordenadas en los embalses), el Ministerio como autor y sus ficheros
+en JSON y CSV como `distribution`. La ficha de cada embalse enlaza a los mayores
+de su cuenca («Otros embalses del Tajo») y a los cercanos.
 
 Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`.
 

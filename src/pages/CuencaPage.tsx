@@ -24,6 +24,7 @@ import {
   type Basin,
 } from "@/lib/embalses";
 import { track } from "@/lib/analytics";
+import { basinDescription, basinTitle } from "@/lib/embalsesSeo";
 import { islandBySlug } from "@/lib/islands";
 import { useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -41,8 +42,12 @@ function BasinPage({ slug }: { slug: string | undefined }) {
   const missing = data?.missingReservoirs?.filter((r) => basinPath(r.basin) === `/embalses/cuenca/${slug}`) ?? [];
 
   useDocumentMeta(
-    basin ? title(basin) : missing.length ? `${missing[0].basin}: sin dato esta semana` : "Cuenca",
-    basin ? summary(basin) : missing.length ? "No hay lecturas de esta cuenca en el boletín de esta semana." : undefined,
+    basin ? basinTitle(basin.name, basin) : missing.length ? `${missing[0].basin}: sin dato esta semana` : "Cuenca",
+    basin
+      ? basinDescription({ ...basin, ...basinChanges(basin), date: data!.date })
+      : missing.length
+        ? "No hay lecturas de esta cuenca en el boletín de esta semana."
+        : undefined,
   );
 
   if (data && basin) return <Sheet basin={basin} date={data.date} missing={missing} />;

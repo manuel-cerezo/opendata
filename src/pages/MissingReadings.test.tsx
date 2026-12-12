@@ -55,7 +55,7 @@ describe("lecturas ausentes en el HTML", () => {
   });
 
   it("incluye fichas ausentes en las vistas previas sin porcentaje ficticio", () => {
-    expect(linkPreviews(snapshot).find((p) => p.path === "embalses/ausente")?.title).toBe("Ausente: sin dato esta semana");
+    expect(linkPreviews(snapshot).find((p) => p.path === "embalses/ausente")?.title).toBe("Embalse de Ausente: sin dato esta semana");
   });
 
   it("conserva también una cuenca entera sin lecturas, sin un total de cero", () => {
