@@ -133,8 +133,14 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   estaciones se queda sin cifra. No se publica si falta una semana entera o el 10 % de las
   estaciones. El boletín junta en una zona las dos cuencas del Cantábrico y las de Guadalete-Barbate
   y Tinto, Odiel y Piedras: sus páginas muestran la de esa zona (`src/lib/rainYear.ts`). Sale con una
-  frase en `/embalses` y en cada cuenca (`src/components/embalses/RainSinceOctober.tsx`). Lo ejecuta
-  el mismo flujo que los embalses y, si falla, lo demás se publica igual.
+  frase y barras en `/embalses`, en cada cuenca y en las fichas de las islas, Ceuta y Melilla
+  (`src/components/embalses/RainSinceOctober.tsx`), también en su HTML prerenderizado.
+  Cada isla canaria muestra la cifra del conjunto de Canarias, con esa aclaración y las
+  estaciones usadas. Baleares y las ciudades muestran su propia zona del boletín. Estas
+  cifras no entran en la media peninsular. La sección se omite si la zona no tiene dato
+  suficiente; la nota indica los años completos de referencia de sus estaciones (12 en
+  Ceuta en el boletín de diciembre de 2026). Lo ejecuta el mismo flujo que los embalses y,
+  si falla, lo demás se publica igual.
 
 ### Ríos
 
@@ -235,7 +241,7 @@ ese archivo y volver a ejecutar el script.
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro, con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal, y con `?capa=rios`, el caudal de los ríos |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado. Aparte, fuera de los totales, las islas y ciudades autónomas |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué no están en el boletín, de dónde sale su agua y quién publica sus reservas |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (Canarias en conjunto) y quién publica sus reservas |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/indicadores` | Series del INE |

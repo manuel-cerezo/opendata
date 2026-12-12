@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { IslandMap } from "@/components/embalses/IslandMap";
+import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { islandSummary, islandTitle, type IslandGroup, type IslandZone } from "@/lib/islands";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -48,7 +49,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
         La línea discontinua es el límite de la demarcación hidrográfica, que incluye una franja de mar.
       </p>
 
-      <Section title="Fuera del boletín semanal">
+      <Section title="Embalses fuera del boletín semanal">
         <p>
           El boletín hidrológico del Ministerio, del que salen las cifras semanales de esta web, solo recoge los
           embalses de la península. {MANAGER[zone.group](zone)} Por eso sus reservas no cuentan en el total de España,
@@ -71,6 +72,9 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
           ))}
         </dl>
       </Section>
+
+      {/* Its own figure, never in the one of the mainland. */}
+      <RainSinceOctober island={zone} />
 
       <Section title="Sus reservas">
         <p>

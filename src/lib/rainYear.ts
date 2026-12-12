@@ -1,5 +1,6 @@
-import type { RainFigure, RainYear } from "./api/rainYear";
+import type { RainFigure, RainYear, RainYearStation } from "./api/rainYear";
 import { ofBasin } from "./embalses";
+import type { IslandZone } from "./islands";
 
 /**
  * Zone of the rain bulletin for each reservoir basin with another name. The
@@ -29,8 +30,51 @@ export function rainWhere(basin?: string): string {
 }
 
 export function rainOfBasin(data: RainYear, basin: string) {
-  const zone = zoneOfBasin(basin);
-  return data.zones.find((z) => z.zone === zone);
+  return rainOfZone(data, zoneOfBasin(basin));
+}
+
+export const rainOfZone = (data: RainYear, zone: string) => data.zones.find((z) => z.zone === zone);
+
+/**
+ * Zone of the rain bulletin for the page of an island, Ceuta or Melilla. The
+ * bulletin keeps the Canary Islands together, so each of them shows the figure
+ * of all of them. They are never in the figure of the mainland.
+ */
+export const zoneOfIsland = (zone: IslandZone) => (zone.group === "canarias" ? "Islas Canarias" : zone.name);
+
+/** "en Canarias", "en las Islas Baleares", "en Ceuta". */
+export const rainWhereIsland = (zone: IslandZone) =>
+  zone.group === "canarias" ? "en Canarias" : `en ${zone.of.replace(/^de /, "")}`;
+
+/** Gauges used in a zone's figure, with both rain and a historical mean. */
+export const stationsOfZone = (data: RainYear, zone: string): RainYearStation[] =>
+  data.stations.filter((s) => s.zone === zone && s.rain !== null && s.normal !== null);
+
+/**
+ * "Es la media de Palma de Mallorca y Mahón (aeropuerto).", "Es la estación de
+ * Ceuta." For a Canary Island, also that the figure is of all of them.
+ */
+export function stationsText(data: RainYear, zone: string, island?: IslandZone): string {
+  const names = stationsOfZone(data, zone).map((s) => s.name);
+  if (!names.length) return "";
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}` : names[0];
+  const text = names.length > 1 ? `Es la media de ${list}` : `Es la estación de ${list}`;
+  if (island?.group !== "canarias") return `${text}.`;
+  return `El boletín da la lluvia de Canarias en conjunto, no por isla. ${text}.`;
+}
+
+/**
+ * Count the complete reference years without implying that each station has
+ * records since the beginning of the bulletin (Ceuta has fewer, for example).
+ */
+export function normalYearsText(data: RainYear, stations: RainYearStation[]): string {
+  if (!stations.length) return `en los años anteriores, desde ${data.since}`;
+  const years = stations.map((s) => s.years);
+  const min = Math.min(...years);
+  const max = Math.max(...years);
+  return min === max
+    ? `en los ${min} años anteriores con datos completos`
+    : `en los años anteriores con datos completos (entre ${min} y ${max} por estación)`;
 }
 
 const oneDecimal = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });

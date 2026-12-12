@@ -1,25 +1,42 @@
-import type { RainFigure, RainYear } from "@/lib/api/rainYear";
+import type { RainFigure } from "@/lib/api/rainYear";
 import { formatDate } from "@/lib/format";
+import type { IslandZone } from "@/lib/islands";
 import { useRainYear } from "@/lib/queries";
-import { formatLitres, rainOfBasin, rainWhere, rainYearText, zoneOfBasin } from "@/lib/rainYear";
+import {
+  formatLitres,
+  normalYearsText,
+  rainOfZone,
+  rainWhere,
+  rainWhereIsland,
+  rainYearText,
+  stationsOfZone,
+  stationsText,
+  zoneOfBasin,
+  zoneOfIsland,
+} from "@/lib/rainYear";
 
 const LINK = "underline underline-offset-2 hover:text-accent";
 
 interface RainSinceOctoberProps {
   /** Reservoir basin; the mainland when missing. */
   basin?: string;
+  /** Or an island, Ceuta or Melilla, apart from the mainland. */
+  island?: IslandZone;
 }
 
 /** Rain of the hydrological year so far, against the usual for these dates. */
-export function RainSinceOctober({ basin }: RainSinceOctoberProps) {
+export function RainSinceOctober({ basin, island }: RainSinceOctoberProps) {
   const { data } = useRainYear();
   // Not essential: without the file the page goes on as before.
   if (!data) return null;
 
-  const zone = basin ? zoneOfBasin(basin) : null;
-  const figure = basin ? rainOfBasin(data, basin) : data.peninsula;
-  const text = rainYearText(data, figure, rainWhere(basin));
+  const zone = island ? zoneOfIsland(island) : basin ? zoneOfBasin(basin) : null;
+  const figure = zone ? rainOfZone(data, zone) : data.peninsula;
+  const where = island ? rainWhereIsland(island) : rainWhere(basin);
+  // Without enough gauges or years there is no figure, and no section.
+  const text = rainYearText(data, figure, where);
   if (!text || !figure) return null;
+  const stations = island && zone ? stationsOfZone(data, zone) : [];
 
   return (
     <section className="mt-10">
@@ -27,7 +44,7 @@ export function RainSinceOctober({ basin }: RainSinceOctoberProps) {
       <p className="mb-4 mt-1 max-w-2xl text-muted">{text}</p>
       <Bars figure={figure} />
       <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted">
-        {stationsText(data, figure, zone)} Son pluviómetros del{" "}
+        {zone ? stationsText(data, zone, island) : `Es la media de ${figure.stations} estaciones de la península.`} Los datos son de los pluviómetros del{" "}
         <a
           href="https://www.miteco.gob.es/es/agua/temas/evaluacion-de-los-recursos-hidricos/boletin-hidrologico.html"
           target="_blank"
@@ -36,8 +53,8 @@ export function RainSinceOctober({ basin }: RainSinceOctoberProps) {
         >
           boletín hidrológico del Ministerio para la Transición Ecológica
         </a>
-        , con datos provisionales hasta el {formatDate(data.date)}. Lo normal es la media de las mismas semanas en los años
-        anteriores, desde {data.since}.{" "}
+        , con datos provisionales hasta el {formatDate(data.date)}. Lo normal es la media de las mismas semanas{" "}
+        {normalYearsText(data, stations)}.{" "}
         <a href="/data/lluvia-acumulada.json" download className={LINK}>
           Datos en JSON
         </a>
@@ -45,15 +62,6 @@ export function RainSinceOctober({ basin }: RainSinceOctoberProps) {
       </p>
     </section>
   );
-}
-
-function stationsText(data: RainYear, figure: RainFigure, zone: string | null): string {
-  if (!zone) return `Es la media de ${figure.stations} estaciones de la península.`;
-  const names = data.stations
-    .filter((s) => s.zone === zone && s.rain !== null && s.normal !== null)
-    .map((s) => s.name);
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}` : names[0];
-  return names.length > 1 ? `Es la media de ${list}.` : `Es la estación de ${list}.`;
 }
 
 /** This year against the usual, as two bars on the same scale. */
