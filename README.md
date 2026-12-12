@@ -271,6 +271,16 @@ En Fuerteventura se advierte de la información parcial del plan; en La Palma, d
 excepcional de la desalación al riego tras la erupción, en los datos de 2022. Las fuentes
 primarias son los documentos oficiales aprobados, no las webs de los consejos insulares.
 
+La ficha de Tenerife dice si la isla está en emergencia hídrica
+(`src/components/embalses/WaterEmergency.tsx`, con las fechas en `src/lib/waterEmergency.ts`).
+Cada fecha sale de un documento oficial enlazado: el anuncio del Consejo Insular de Aguas en el
+[BOC n.º 223 de 2025](https://sede.gobiernodecanarias.org/boc/boc-a-2025-223-3803.pdf) (última
+prórroga, de cuatro meses, acordada el 16/10/2025) y la nota del Cabildo del 27/2/2026 que la da
+por terminada. La prensa solo sirve para localizar esos documentos. La frase se calcula con la
+fecha del día (la del build en el HTML prerenderizado): pasado el último día de la prórroga o tras
+el cierre oficial, ya no dice que esté vigente. Si se declara una emergencia nueva o una prórroga,
+se añade en `WATER_EMERGENCIES` con su anuncio oficial.
+
 ### Reservas de Baleares
 
 | Fichero generado | Script |
