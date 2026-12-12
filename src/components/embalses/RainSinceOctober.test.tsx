@@ -39,18 +39,39 @@ function html(snapshot: RainYear | undefined, slug?: string) {
 }
 
 describe("RainSinceOctober fuera de la península", () => {
-  it.each(ISLAND_ZONES.filter((zone) => zone.group === "canarias"))(
-    "$name muestra Canarias en conjunto, incluso sin estación propia",
-    (zone) => {
-      const markup = html(data, zone.slug);
+  it.each([
+    ["tenerife", "38 l/m² en Santa Cruz de Tenerife, un 40 % menos", "Es una estación de costa: no representa"],
+    ["fuerteventura", "30 l/m² en el aeropuerto de Fuerteventura, un 58 % más", "Es una estación de aeropuerto, junto a la costa: no representa"],
+  ])("%s muestra primero su estación y la media de Canarias como contexto", (slug, phrase, coast) => {
+    const markup = html(data, slug);
+    expect(markup).toContain(phrase);
+    expect(markup).toContain(coast);
+    expect(markup).toContain("ni en las cumbres");
+    expect(markup).toContain("En el conjunto de Canarias han caído 34 l/m², un 17 % menos de lo normal (41 l/m²).");
+    expect(markup).toContain("La media de Canarias es la de Santa Cruz de Tenerife y Fuerteventura (aeropuerto).");
+    expect(markup).toContain("en los 31 años anteriores con datos completos");
+    expect(markup.indexOf(phrase)).toBeLessThan(markup.indexOf("En el conjunto de Canarias"));
+  });
+
+  it.each(["la-palma", "la-gomera", "el-hierro", "gran-canaria", "lanzarote"])(
+    "%s, sin estación propia en los datos, muestra la media de Canarias y lo dice",
+    (slug) => {
+      const zone = ISLAND_ZONES.find((z) => z.slug === slug)!;
+      const markup = html(data, slug);
       expect(markup).toContain("34 l/m² en Canarias, un 17 % menos");
-      expect(markup).toContain("Canarias en conjunto, no por isla");
-      expect(markup).toContain("Santa Cruz de Tenerife y Fuerteventura (aeropuerto)");
-      expect(markup).toContain("Este año");
-      expect(markup).toContain("Lo normal");
-      expect(markup).not.toContain(`l/m² en ${zone.name}`);
+      expect(markup).toContain(`${zone.name} no tiene estación en el boletín, así que la cifra es la media de Canarias.`);
+      expect(markup).toContain(`no representan lo que llueve en ${zone.name}`);
+      expect(markup).toContain("Es la media de Santa Cruz de Tenerife y Fuerteventura (aeropuerto).");
+      expect(markup).not.toContain("En el conjunto de Canarias");
     },
   );
+
+  it("si la estación de la isla no tiene datos completos, vuelve a la media de Canarias", () => {
+    const snapshot = { ...data, stations: data.stations.map((s) => (s.id === 1 ? { ...s, rain: null } : s)) };
+    const markup = html(snapshot, "tenerife");
+    expect(markup).toContain("34 l/m² en Canarias");
+    expect(markup).toContain("La estación de Tenerife, la de Santa Cruz de Tenerife, no tiene datos completos este año");
+  });
 
   it.each([
     ["islas-baleares", "100 l/m² en las Islas Baleares, un 38 % menos", "Palma de Mallorca y Mahón (aeropuerto)"],

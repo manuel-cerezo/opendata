@@ -37,8 +37,8 @@ export const rainOfZone = (data: RainYear, zone: string) => data.zones.find((z) 
 
 /**
  * Zone of the rain bulletin for the page of an island, Ceuta or Melilla. The
- * bulletin keeps the Canary Islands together, so each of them shows the figure
- * of all of them. They are never in the figure of the mainland.
+ * bulletin keeps the Canary Islands together. They are never in the figure of
+ * the mainland.
  */
 export const zoneOfIsland = (zone: IslandZone) => (zone.group === "canarias" ? "Islas Canarias" : zone.name);
 
@@ -50,17 +50,98 @@ export const rainWhereIsland = (zone: IslandZone) =>
 export const stationsOfZone = (data: RainYear, zone: string): RainYearStation[] =>
   data.stations.filter((s) => s.zone === zone && s.rain !== null && s.normal !== null);
 
-/**
- * "Es la media de Palma de Mallorca y Mahón (aeropuerto).", "Es la estación de
- * Ceuta." For a Canary Island, also that the figure is of all of them.
- */
-export function stationsText(data: RainYear, zone: string, island?: IslandZone): string {
+const hasFigure = (s: RainYearStation) => s.rain !== null && s.normal !== null;
+
+/** "Santa Cruz de Tenerife y Fuerteventura (aeropuerto)". */
+const listOf = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}` : names[0]);
+
+/** "Es la media de Palma de Mallorca y Mahón (aeropuerto).", "Es la estación de Ceuta." */
+export function stationsText(data: RainYear, zone: string): string {
   const names = stationsOfZone(data, zone).map((s) => s.name);
   if (!names.length) return "";
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}` : names[0];
-  const text = names.length > 1 ? `Es la media de ${list}` : `Es la estación de ${list}`;
-  if (island?.group !== "canarias") return `${text}.`;
-  return `El boletín da la lluvia de Canarias en conjunto, no por isla. ${text}.`;
+  return names.length > 1 ? `Es la media de ${listOf(names)}.` : `Es la estación de ${names[0]}.`;
+}
+
+/** Whole name as a word: "La Palma" is not in "Las Palmas de Gran Canaria". */
+const hasName = (text: string, name: string) =>
+  new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\p{L}]|$)`, "u").test(text);
+
+/**
+ * The gauge of a Canary Island, found by the island in its name: "Santa Cruz
+ * de Tenerife", "Las Palmas de Gran Canaria (aeropuerto)", "Lanzarote
+ * (aeropuerto)". None when the bulletin has none, or more than one.
+ */
+export function stationOfIsland(data: RainYear, island: IslandZone): RainYearStation | undefined {
+  if (island.group !== "canarias") return undefined;
+  const found = data.stations.filter((s) => s.zone === zoneOfIsland(island) && hasName(s.name, island.name));
+  return found.length === 1 ? found[0] : undefined;
+}
+
+const AIRPORT = /\s*\(aeropuerto\)$/;
+
+/** "Santa Cruz de Tenerife", "el aeropuerto de Lanzarote". */
+export const stationPlace = (name: string) => (AIRPORT.test(name) ? `el aeropuerto de ${name.replace(AIRPORT, "")}` : name);
+
+/** What an island page shows: its own gauge when it has one, otherwise its zone. */
+export interface IslandRain {
+  figure: RainFigure;
+  /** "en Santa Cruz de Tenerife", "en Canarias". */
+  where: string;
+  /** Right after the figure: what it stands for, and what it does not. */
+  caveat: string | null;
+  /** The figure of all the Canary Islands, when the main one is a single island. */
+  context: string | null;
+  /** Gauges in the note at the bottom. */
+  stationsNote: string;
+  /** Gauges behind the usual, for its reference years. */
+  stations: RainYearStation[];
+}
+
+/**
+ * Rain for the page of an island, Ceuta or Melilla. Tenerife, Gran Canaria,
+ * Fuerteventura and Lanzarote show their own gauge, at the coast or an airport,
+ * with the Canary figure as context. La Palma, La Gomera and El Hierro have no
+ * gauge in the bulletin and show the Canary figure, saying so.
+ */
+export function islandRain(data: RainYear, island: IslandZone): IslandRain | null {
+  const zone = zoneOfIsland(island);
+  const figure = rainOfZone(data, zone);
+  const stations = stationsOfZone(data, zone);
+  const ofZone = figure?.rain != null && figure.normal != null ? figure : undefined;
+  if (island.group !== "canarias") {
+    if (!ofZone) return null;
+    return { figure: ofZone, where: rainWhereIsland(island), caveat: null, context: null, stationsNote: stationsText(data, zone), stations };
+  }
+
+  const own = stationOfIsland(data, island);
+  const canary = `La media de Canarias es la de ${listOf(stations.map((s) => s.name))}.`;
+  if (own && hasFigure(own)) {
+    const place = stationPlace(own.name);
+    const airport = place !== own.name;
+    return {
+      figure: { rain: own.rain, normal: own.normal, stations: 1, of: 1 },
+      where: `en ${place}`,
+      caveat: `Es una estación ${airport ? "de aeropuerto, junto a la costa" : "de costa"}: no representa lo que llueve en el interior de la isla ni en las cumbres, donde suele llover más.`,
+      context: ofZone
+        ? `En el conjunto de Canarias han caído ${formatLitres(ofZone.rain!)}, ${comparedWithNormal(ofZone.rain!, ofZone.normal!)} (${formatLitres(ofZone.normal!)}).`
+        : null,
+      stationsNote: `Es la estación de ${own.name}.${ofZone ? ` ${canary}` : ""}`,
+      stations: [own],
+    };
+  }
+
+  if (!ofZone) return null;
+  const why = own
+    ? `La estación de ${island.name}, la de ${stationPlace(own.name)}, no tiene datos completos este año`
+    : `${island.name} no tiene estación en el boletín`;
+  return {
+    figure: ofZone,
+    where: rainWhereIsland(island),
+    caveat: `${why}, así que la cifra es la media de Canarias. Son estaciones de costa y de aeropuerto de otras islas: no representan lo que llueve en ${island.name}.`,
+    context: null,
+    stationsNote: stationsText(data, zone),
+    stations,
+  };
 }
 
 /**

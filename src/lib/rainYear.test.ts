@@ -1,6 +1,19 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { RainYear } from "./api/rainYear";
-import { comparedWithNormal, formatLitres, rainOfBasin, rainWhere, rainYearText, sinceText, zoneOfBasin } from "./rainYear";
+import { ISLAND_ZONES } from "./islands";
+import {
+  comparedWithNormal,
+  formatLitres,
+  islandRain,
+  rainOfBasin,
+  rainWhere,
+  rainYearText,
+  sinceText,
+  stationOfIsland,
+  stationPlace,
+  zoneOfBasin,
+} from "./rainYear";
 
 const figure = (rain: number | null, normal: number | null) => ({ rain, normal, stations: 3, of: 3 });
 
@@ -68,5 +81,63 @@ describe("rainYearText", () => {
   it("pone el año cuando ya es el siguiente", () => {
     expect(sinceText({ start: "2026-10-01", date: "2027-03-02" })).toBe("Desde el 1 de octubre de 2026");
     expect(formatLitres(6.54)).toBe("6,5 l/m²");
+  });
+});
+
+const island = (name: string) => ISLAND_ZONES.find((zone) => zone.name === name)!;
+const real: RainYear = JSON.parse(readFileSync("public/data/lluvia-acumulada.json", "utf8"));
+
+describe("stationOfIsland", () => {
+  // The coast warning assumes these gauges: if the bulletin changes them, review it.
+  it("encuentra por su nombre la estación de cada isla en los datos publicados", () => {
+    const found = Object.fromEntries(
+      ISLAND_ZONES.filter((zone) => zone.group === "canarias").map((zone) => [zone.name, stationOfIsland(real, zone)?.name ?? null]),
+    );
+    expect(found).toEqual({
+      Lanzarote: "Lanzarote (aeropuerto)",
+      Fuerteventura: "Fuerteventura (aeropuerto)",
+      "Gran Canaria": "Las Palmas de Gran Canaria (aeropuerto)",
+      Tenerife: "Santa Cruz de Tenerife",
+      "La Gomera": null,
+      "La Palma": null,
+      "El Hierro": null,
+    });
+    expect(real.stations.filter((s) => s.zone === "Islas Canarias")).toHaveLength(4);
+  });
+
+  it("no confunde La Palma con Las Palmas ni busca fuera de Canarias", () => {
+    const only = { ...real, stations: [{ id: 1, name: "Las Palmas de Gran Canaria", zone: "Islas Canarias", rain: 1, normal: 1, years: 31 }] };
+    expect(stationOfIsland(only, island("La Palma"))).toBeUndefined();
+    expect(stationOfIsland(only, island("Gran Canaria"))?.id).toBe(1);
+    expect(stationOfIsland(real, island("Islas Baleares"))).toBeUndefined();
+  });
+
+  it("nombra el lugar de la estación", () => {
+    expect(stationPlace("Lanzarote (aeropuerto)")).toBe("el aeropuerto de Lanzarote");
+    expect(stationPlace("Santa Cruz de Tenerife")).toBe("Santa Cruz de Tenerife");
+  });
+});
+
+describe("islandRain", () => {
+  it("Tenerife da su estación y deja Canarias como contexto", () => {
+    const rain = islandRain(real, island("Tenerife"))!;
+    expect(rainYearText(real, rain.figure, rain.where)).toContain("en Santa Cruz de Tenerife");
+    expect(rain.figure.rain).toBe(37.5);
+    expect(rain.caveat).toContain("ni en las cumbres");
+    expect(rain.context).toMatch(/^En el conjunto de Canarias han caído 34 l\/m²/);
+    expect(rain.stations.map((s) => s.name)).toEqual(["Santa Cruz de Tenerife"]);
+  });
+
+  it("La Palma sigue con la media de Canarias y lo dice", () => {
+    const rain = islandRain(real, island("La Palma"))!;
+    expect(rain.figure.rain).toBe(33.9);
+    expect(rain.where).toBe("en Canarias");
+    expect(rain.caveat).toMatch(/^La Palma no tiene estación en el boletín/);
+    expect(rain.context).toBeNull();
+  });
+
+  it("Baleares y las ciudades siguen con su zona", () => {
+    expect(islandRain(real, island("Ceuta"))?.where).toBe("en Ceuta");
+    expect(islandRain(real, island("Islas Baleares"))?.caveat).toBeNull();
   });
 });
