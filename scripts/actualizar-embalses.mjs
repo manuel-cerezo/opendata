@@ -7,6 +7,7 @@ import {
   basinName,
   buildArchive,
   buildSnapshot,
+  findArchiveProblem,
   findProblem,
   reservoirsCsv,
   sameWeekYearsAgo,
@@ -121,9 +122,8 @@ const archive = buildArchive(
   ).map((r) => ({ date: isoDate(r.fecha), basinId: r.ambito_id, water: r.water, capacity: r.capacity })),
   names,
 );
-if (archive.date !== date || archive.dates.length < 2000) {
-  throw new Error(`El histórico por cuencas no cuadra con el boletín del ${date}.`);
-}
+const archiveProblem = findArchiveProblem(archive, snapshot);
+if (archiveProblem) throw new Error(`El histórico no cuadra con el boletín del ${date}: ${archiveProblem}.`);
 await writeIfChanged(ARCHIVE, serializeArchive(archive));
 await writeIfChanged(ARCHIVE_CSV, archiveCsv(archive));
 await writeIfChanged(OUTPUT_CSV, reservoirsCsv(snapshot));

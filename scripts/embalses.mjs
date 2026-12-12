@@ -117,7 +117,7 @@ export function buildSnapshot(current, history, compare, series = []) {
 }
 
 /**
- * Porcentaje de llenado de España y de cada cuenca, semana a semana.
+ * Llenado, agua y capacidad de España y de cada cuenca, semana a semana.
  * @param rows   sumas de Embalses_Total por semana y cuenca, solo de los embalses
  *               que dieron dato: { date, basinId, water, capacity }
  * @param names  nombre actual de cada cuenca por su id
@@ -129,30 +129,59 @@ export function buildArchive(rows, names) {
   const spain = empty();
   const basins = new Map([...names.values()].map((name) => [name, empty()]));
   for (const { date, basinId, water, capacity } of rows) {
+    if (!Number.isFinite(water) || !Number.isFinite(capacity) || water < 0 || capacity <= 0) {
+      throw new Error(`Valores no válidos en el histórico: ${date}, cuenca ${basinId}`);
+    }
     const i = index.get(date);
     spain[i].water += water;
     spain[i].capacity += capacity;
     const name = names.get(basinId);
-    if (!name) continue;
+    if (!name) throw new Error(`Cuenca desconocida en el histórico: ${basinId}`);
     basins.get(name)[i].water += water;
     basins.get(name)[i].capacity += capacity;
   }
   const percents = (weeks) =>
     weeks.map(({ water, capacity }) => (capacity > 0 ? round1((water * 100) / capacity) : null));
+  // Sin dato es null, también en hm³; cero agua sí es un dato válido.
+  const volumes = (key) => {
+    const values = (weeks) => weeks.map((w) => w.capacity > 0 ? w[key] : null);
+    return { spain: values(spain), basins: Object.fromEntries([...basins].map(([name, weeks]) => [name, values(weeks)])) };
+  };
   return {
     date: dates.at(-1),
     dates,
     spain: percents(spain),
     basins: Object.fromEntries([...basins].map(([name, weeks]) => [name, percents(weeks)])),
+    water: volumes("water"),
+    capacity: volumes("capacity"),
   };
 }
 
 /** Una serie por línea. */
 export function serializeArchive(archive) {
-  const basins = Object.entries(archive.basins)
-    .map(([name, values]) => `    ${JSON.stringify(name)}: ${JSON.stringify(values)}`)
+  const basinLines = (basins, indent = "    ") => Object.entries(basins)
+    .map(([name, values]) => `${indent}${JSON.stringify(name)}: ${JSON.stringify(values)}`)
     .join(",\n");
-  return `{\n  "date": ${JSON.stringify(archive.date)},\n  "dates": ${JSON.stringify(archive.dates)},\n  "spain": ${JSON.stringify(archive.spain)},\n  "basins": {\n${basins}\n  }\n}\n`;
+  const volumes = (key) => `  "${key}": {\n    "spain": ${JSON.stringify(archive[key].spain)},\n    "basins": {\n${basinLines(archive[key].basins, "      ")}\n    }\n  }`;
+  return `{\n  "date": ${JSON.stringify(archive.date)},\n  "dates": ${JSON.stringify(archive.dates)},\n  "spain": ${JSON.stringify(archive.spain)},\n  "basins": {\n${basinLines(archive.basins)}\n  },\n${volumes("water")},\n${volumes("capacity")}\n}\n`;
+}
+
+/** No publicar si los dos servicios del Ministerio aún no concuerdan. */
+export function findArchiveProblem(archive, snapshot) {
+  if (archive.date !== snapshot.date || archive.dates.length < 2000) return "fecha o semanas incompletas";
+  for (const key of ["water", "capacity"]) {
+    if (archive[key].spain.at(-1) !== snapshot.totals[key]) return `${key} de España no coincide`;
+    const totals = new Map();
+    for (const r of snapshot.reservoirs) totals.set(r.basin, (totals.get(r.basin) ?? 0) + r[key]);
+    for (const [name, value] of totals) {
+      if (archive[key].basins[name]?.at(-1) !== value) return `${key} de ${name} no coincide`;
+    }
+  }
+  const water = archive.water.spain;
+  if (snapshot.totals.weekChange != null && round1(water.at(-1) - water.at(-2)) !== snapshot.totals.weekChange) {
+    return "el cambio semanal no coincide";
+  }
+  return null;
 }
 
 /** Motivo para NO publicar el dato, o null si es razonable. */
@@ -217,6 +246,14 @@ export function archiveCsv(archive) {
       { header: "Fecha", value: (i) => archive.dates[i] },
       { header: "España (%)", value: (i) => archive.spain[i] },
       ...basins.map(([name, values]) => ({ header: `${name} (%)`, value: (i) => values[i] })),
+      // Se añaden al final: las columnas de porcentajes conservan su posición.
+      ...["water", "capacity"].flatMap((key) => {
+        const label = key === "water" ? "Agua embalsada" : "Capacidad";
+        return [
+          { header: `España — ${label} (hm³)`, value: (i) => archive[key].spain[i] },
+          ...basins.map(([name]) => ({ header: `${name} — ${label} (hm³)`, value: (i) => archive[key].basins[name][i] })),
+        ];
+      }),
     ],
     archive.dates.map((_, i) => i),
   );

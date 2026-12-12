@@ -1,13 +1,16 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   archiveCsv,
   buildArchive,
   buildSnapshot,
+  findArchiveProblem,
   findProblem,
   readableName,
   reservoirsCsv,
   sameWeekYearsAgo,
   slugify,
+  serializeArchive,
 } from "./embalses.mjs";
 
 const YEARS = Array.from({ length: 10 }, (_, i) => `${2025 - i}-12-08`);
@@ -107,7 +110,55 @@ describe("buildArchive", () => {
       dates: ["1988-01-05", "1988-01-12"],
       spain: [20, 30],
       basins: { "Miño-Sil": [20, 30], Duero: [20, null] },
+      water: { spain: [30, 30], basins: { "Miño-Sil": [20, 30], Duero: [10, null] } },
+      capacity: { spain: [150, 100], basins: { "Miño-Sil": [100, 100], Duero: [50, null] } },
     });
+  });
+  it("conserva agua y capacidad aunque cambien los embalses que dan dato", () => {
+    const changed = buildArchive([
+      { date: "1988-01-05", basinId: 1, water: 0, capacity: 100 },
+      { date: "1988-01-12", basinId: 1, water: 40, capacity: 200 },
+    ], names);
+    expect(changed.water.basins["Miño-Sil"]).toEqual([0, 40]);
+    expect(changed.capacity.spain).toEqual([100, 200]);
+    expect(changed.spain).toEqual([0, 20]);
+    expect(JSON.parse(serializeArchive(changed))).toEqual(changed);
+  });
+  it("rechaza volúmenes no válidos y cuencas desconocidas", () => {
+    for (const water of [null, NaN, -1]) {
+      expect(() => buildArchive([{ date: "1988-01-05", basinId: 1, water, capacity: 100 }], names)).toThrow(/no válidos/);
+    }
+    expect(() => buildArchive([{ date: "1988-01-05", basinId: 99, water: 5, capacity: 100 }], names)).toThrow(/desconocida/);
+  });
+});
+
+describe("validación del histórico publicado", () => {
+  const read = (name) => JSON.parse(readFileSync(`public/data/${name}.json`, "utf8"));
+  const archive = read("embalses-historico");
+  const snapshot = read("embalses");
+  it("cuadra con el boletín por España, cada cuenca y el cambio semanal", () => {
+    expect(findArchiveProblem(archive, snapshot)).toBeNull();
+  });
+  it("mantiene los arrays paralelos y el porcentaje de cada semana", () => {
+    for (const name of [null, ...Object.keys(archive.basins)]) {
+      const values = name ? archive.basins[name] : archive.spain;
+      const water = name ? archive.water.basins[name] : archive.water.spain;
+      const capacity = name ? archive.capacity.basins[name] : archive.capacity.spain;
+      expect(water).toHaveLength(archive.dates.length);
+      expect(capacity).toHaveLength(archive.dates.length);
+      expect(values).toEqual(water.map((w, i) => w == null ? null : Math.round(w * 100 / capacity[i] * 10) / 10));
+    }
+  });
+  it("bloquea un histórico incompleto, desfasado o distinto del boletín", () => {
+    expect(findArchiveProblem({ ...archive, date: "1988-01-05" }, snapshot)).toMatch(/fecha/);
+    expect(findArchiveProblem({ ...archive, dates: archive.dates.slice(-5) }, snapshot)).toMatch(/incompletas/);
+    const corrupt = structuredClone(archive);
+    corrupt.water.spain[corrupt.dates.length - 1]++;
+    expect(findArchiveProblem(corrupt, snapshot)).toMatch(/España/);
+    const basin = structuredClone(archive);
+    basin.capacity.basins[snapshot.reservoirs[0].basin][basin.dates.length - 1]++;
+    expect(findArchiveProblem(basin, snapshot)).toMatch(/no coincide/);
+    expect(findArchiveProblem(archive, { ...snapshot, totals: { ...snapshot.totals, weekChange: 999 } })).toMatch(/cambio semanal/);
   });
 });
 
@@ -157,11 +208,13 @@ describe("CSV", () => {
       dates: ["1988-01-05", "1988-01-12"],
       spain: [20, 30.5],
       basins: { "Miño-Sil": [20, 30], Duero: [20, null] },
+      water: { spain: [30, 30.5], basins: { "Miño-Sil": [20, 30], Duero: [10, null] } },
+      capacity: { spain: [150, 100], basins: { "Miño-Sil": [100, 100], Duero: [50, null] } },
     };
     expect(lines(archiveCsv(archive))).toEqual([
-      "Fecha;España (%);Duero (%);Miño-Sil (%)",
-      "1988-01-05;20;20;20",
-      "1988-01-12;30,5;;30",
+      "Fecha;España (%);Duero (%);Miño-Sil (%);España — Agua embalsada (hm³);Duero — Agua embalsada (hm³);Miño-Sil — Agua embalsada (hm³);España — Capacidad (hm³);Duero — Capacidad (hm³);Miño-Sil — Capacidad (hm³)",
+      "1988-01-05;20;20;20;30;10;20;150;50;100",
+      "1988-01-12;30,5;;30;30,5;;30;100;;100",
     ]);
   });
 });

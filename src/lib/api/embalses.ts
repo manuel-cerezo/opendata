@@ -42,6 +42,15 @@ export interface ReservoirArchive {
   spain: (number | null)[];
   /** The same, by basin name (as in `Reservoir.basin`). */
   basins: Record<string, (number | null)[]>;
+  /** Exact source volumes in hm³, parallel to dates; null where there was no report. */
+  water: ArchiveVolumes;
+  /** Capacity of the reporting reservoirs that week, in hm³ (changes over time). */
+  capacity: ArchiveVolumes;
+}
+
+export interface ArchiveVolumes {
+  spain: (number | null)[];
+  basins: Record<string, (number | null)[]>;
 }
 
 export interface WaterPoint {

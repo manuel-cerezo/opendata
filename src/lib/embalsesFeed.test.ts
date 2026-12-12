@@ -21,6 +21,25 @@ const archive: ReservoirArchive = {
     Tajo: [50, 51, 52, 51.5],
     Segura: [20, 20, 20.2, 20.5],
     "Cuenca Mediterránea Andaluza": [40, 40, 43, 40],
+    "Cuencas Internas del País Vasco": [47.6, 52.4, 47.6, 52.4],
+  },
+  water: {
+    spain: [31000, 31947, 32790, 31984],
+    basins: {
+      Tajo: [5000, 5100, 5200, 5150],
+      Segura: [200, 200, 202, 205],
+      "Cuenca Mediterránea Andaluza": [40, 40, 43, 40],
+      "Cuencas Internas del País Vasco": [10, 11, 10, 11],
+    },
+  },
+  capacity: {
+    spain: [55357, 56049, 56049, 56049],
+    basins: {
+      Tajo: [10000, 10000, 10000, 10000],
+      Segura: [1000, 1000, 1000, 1000],
+      "Cuenca Mediterránea Andaluza": [100, 100, 100, 100],
+      "Cuencas Internas del País Vasco": [21, 21, 21, 21],
+    },
   },
 };
 
@@ -39,21 +58,33 @@ describe("feedWeeks", () => {
     expect(feedWeeks(archive, snapshot, 3).map((w) => w.date)).toEqual(["2026-12-08", "2026-12-01", "2026-11-24"]);
   });
 
-  it("uses the Ministry's hm³ for the latest bulletin and works out the rest", () => {
+  it("uses source hm³ for every week, despite rounded percentages or changing capacity", () => {
     const [latest, previous] = feedWeeks(archive, snapshot);
-    expect(latest).toMatchObject({ percent: 57.1, points: -1.4, hm3: -806, exactHm3: true });
-    // 1.5 points of 56,049 hm³.
-    expect(previous).toMatchObject({ points: 1.5, hm3: 840, exactHm3: false });
+    expect(latest).toMatchObject({ percent: 57.1, points: -1.4, hm3: -806 });
+    expect(previous).toMatchObject({ points: 1.5, hm3: 843 });
+    expect(feedWeeks(archive, snapshot)[2].hm3).toBe(947);
   });
 
-  it("finds the basins that rose and fell the most", () => {
+  it("ranks by hm³, ahead of tiny basins with larger percentage swings", () => {
     const [latest] = feedWeeks(archive, snapshot);
-    expect(latest.rising).toEqual({ name: "Segura", points: 0.3 });
-    expect(latest.falling).toEqual({ name: "Cuenca Mediterránea Andaluza", points: -3 });
+    expect(latest.rising).toEqual({ name: "Segura", points: 0.3, hm3: 3 });
+    expect(latest.falling).toEqual({ name: "Tajo", points: -0.5, hm3: -50 });
   });
 
   it("has no change for the first bulletin of the series", () => {
     expect(feedWeeks(archive, snapshot).at(-1)).toMatchObject({ points: null, hm3: null, rising: null, falling: null });
+  });
+  it("does not estimate missing volumes", () => {
+    const missing = structuredClone(archive);
+    missing.water.spain[1] = null;
+    missing.water.basins.Segura[2] = null;
+    const [latest, previous] = feedWeeks(missing, snapshot);
+    expect(previous.hm3).toBeNull();
+    expect(latest.rising?.name).toBe("Cuencas Internas del País Vasco");
+    expect(feedItemText(previous)).toContain("1,5 puntos más que la semana anterior.");
+  });
+  it("rejects mixed bulletins", () => {
+    expect(() => feedWeeks(archive, { ...snapshot, date: "2026-12-01" })).toThrow(/no coincide/);
   });
 });
 
@@ -64,18 +95,19 @@ describe("feed texts", () => {
     expect(feedItemTitle(latest)).toBe("8 de diciembre de 2026: los embalses, al 57,1 % (−1,4 puntos)");
     expect(feedItemText(latest)).toBe(
       "El 8 de diciembre de 2026 los embalses de España estaban al 57,1 % de su capacidad: 1,4 puntos menos que la semana anterior (806 hm³ menos)." +
-        " La cuenca que más subió fue la del Segura (+0,3 puntos) y la que más bajó, la de la Cuenca Mediterránea Andaluza (−3,0 puntos)." +
+        " La cuenca que más subió fue la del Segura (+3 hm³; +0,3 puntos) y la que más bajó, la del Tajo (−50 hm³; −0,5 puntos)." +
         " Datos provisionales del boletín hidrológico semanal del Ministerio para la Transición Ecológica.",
     );
   });
 
-  it("marks the worked-out hm³ as approximate", () => {
-    expect(feedItemText(previous)).toContain("1,5 puntos más que la semana anterior (unos 840 hm³ más)");
+  it("gives the exact source change without 'unos'", () => {
+    expect(feedItemText(previous)).toContain("1,5 puntos más que la semana anterior (843 hm³ más)");
+    expect(feedItemText(previous)).not.toContain("unos");
   });
 
   it("says when nothing rose", () => {
     const text = feedItemText({ ...latest, rising: null });
-    expect(text).toContain("Ninguna cuenca subió; la que más bajó fue la de la Cuenca Mediterránea Andaluza");
+    expect(text).toContain("Ninguna cuenca subió; la que más bajó fue la del Tajo");
   });
 });
 
@@ -127,7 +159,7 @@ describe("embalsesFeed", () => {
   });
 
   it("escapes the names it writes", () => {
-    const odd = { ...archive, basins: { "Ebro & <Segre>": [1, 1, 1, 2] } };
+    const odd = { ...archive, basins: { "Ebro & <Segre>": [1, 1, 1, 2] }, water: { ...archive.water, basins: { "Ebro & <Segre>": [1, 1, 1, 2] } } };
     const out = embalsesFeed(odd, snapshot, { siteUrl: SITE });
     expect(out).toContain("la del Ebro &amp; &lt;Segre&gt;");
     expect(out).not.toContain("<Segre>");

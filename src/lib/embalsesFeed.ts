@@ -1,17 +1,11 @@
 // RSS 2.0 feed with one item per weekly bulletin, written at build time by
 // src/prerender.tsx to /embalses/feed.xml. RSS rather than Atom: every reader,
 // newsletter and automation service reads it, and it's what people look for.
-import type { ReservoirSnapshot } from "./api/embalses";
+import type { ReservoirArchive, ReservoirSnapshot } from "./api/embalses";
 import { formatVolume, ofBasin } from "./embalses";
 import { formatDate } from "./format";
 
-/** public/data/embalses-historico.json: fill, 0–100, of Spain and each basin, week by week. */
-export interface ReservoirArchive {
-  date: string;
-  dates: string[];
-  spain: (number | null)[];
-  basins: Record<string, (number | null)[]>;
-}
+export type { ReservoirArchive } from "./api/embalses";
 
 export const FEED_PATH = "/embalses/feed.xml";
 export const FEED_TITLE = "Embalses de España: el boletín de cada semana";
@@ -21,6 +15,7 @@ export const FEED_WEEKS = 26;
 interface Move {
   name: string;
   points: number;
+  hm3: number;
 }
 
 export interface FeedWeek {
@@ -31,15 +26,13 @@ export interface FeedWeek {
   points: number | null;
   /** Change since the previous bulletin, in hm³; null when unknown. */
   hm3: number | null;
-  /** Whether hm3 is the Ministry's own figure or worked out from the points. */
-  exactHm3: boolean;
   rising: Move | null;
   falling: Move | null;
 }
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
-/** The basins that rose and fell the most since the previous bulletin, in points. */
+/** Rank by hm³, so a small basin cannot win through a large percentage swing. */
 function basinMoves(archive: ReservoirArchive, i: number): { rising: Move | null; falling: Move | null } {
   let rising: Move | null = null;
   let falling: Move | null = null;
@@ -47,19 +40,23 @@ function basinMoves(archive: ReservoirArchive, i: number): { rising: Move | null
     const now = values[i];
     const before = values[i - 1];
     if (now == null || before == null) continue;
+    const water = archive.water.basins[name];
+    const currentWater = water?.[i];
+    const previousWater = water?.[i - 1];
+    if (currentWater == null || previousWater == null) continue;
     const points = round1(now - before);
-    if (points > 0 && (!rising || points > rising.points)) rising = { name, points };
-    if (points < 0 && (!falling || points < falling.points)) falling = { name, points };
+    const hm3 = currentWater - previousWater;
+    if (hm3 > 0 && (!rising || hm3 > rising.hm3)) rising = { name, points, hm3 };
+    if (hm3 < 0 && (!falling || hm3 < falling.hm3)) falling = { name, points, hm3 };
   }
   return { rising, falling };
 }
 
-/**
- * The last bulletins, the newest first. The hm³ of the latest one are the
- * Ministry's; the archive only keeps percentages, so older weeks get the points
- * applied to today's capacity.
- */
+/** The last bulletins, newest first, with changes from the source volumes. */
 export function feedWeeks(archive: ReservoirArchive, snapshot: ReservoirSnapshot, count = FEED_WEEKS): FeedWeek[] {
+  if (archive.date !== snapshot.date || archive.water.spain.at(-1) !== snapshot.totals.water) {
+    throw new Error("El histórico no coincide con el último boletín");
+  }
   const weeks: FeedWeek[] = [];
   for (let i = archive.dates.length - 1; i >= 0 && weeks.length < count; i--) {
     const percent = archive.spain[i];
@@ -67,13 +64,10 @@ export function feedWeeks(archive: ReservoirArchive, snapshot: ReservoirSnapshot
     const date = archive.dates[i];
     const before = i > 0 ? archive.spain[i - 1] : null;
     const points = before == null ? null : round1(percent - before);
-    const exactHm3 = date === snapshot.date && snapshot.totals.weekChange !== null;
-    const hm3 = exactHm3
-      ? snapshot.totals.weekChange
-      : points === null
-        ? null
-        : Math.round((points * snapshot.totals.capacity) / 100 / 10) * 10;
-    weeks.push({ date, percent, points, hm3, exactHm3, ...(i > 0 ? basinMoves(archive, i) : { rising: null, falling: null }) });
+    const water = archive.water.spain[i];
+    const previousWater = i > 0 ? archive.water.spain[i - 1] : null;
+    const hm3 = water == null || previousWater == null ? null : water - previousWater;
+    weeks.push({ date, percent, points, hm3, ...(i > 0 ? basinMoves(archive, i) : { rising: null, falling: null }) });
   }
   return weeks;
 }
@@ -85,22 +79,23 @@ const percentText = (value: number) => `${decimal.format(value)} %`;
 
 /** "+0,3 puntos", "−1,4 puntos". */
 const signedPoints = (points: number) =>
-  `${points > 0 ? "+" : "−"}${decimal.format(Math.abs(points))} ${Math.abs(points) === 1 ? "punto" : "puntos"}`;
+  `${points > 0 ? "+" : points < 0 ? "−" : ""}${decimal.format(Math.abs(points))} ${Math.abs(points) === 1 ? "punto" : "puntos"}`;
 
-function changeText({ points, hm3, exactHm3 }: FeedWeek): string {
+function changeText({ points, hm3 }: FeedWeek): string {
   if (points === null) return "";
   if (points === 0 && (hm3 === null || Math.round(hm3) === 0)) return ", lo mismo que la semana anterior";
   const unit = Math.abs(points) === 1 ? "punto" : "puntos";
   const direction = points > 0 ? "más" : "menos";
   const pointsText = points === 0 ? "casi lo mismo que" : `${decimal.format(Math.abs(points))} ${unit} ${direction} que`;
   if (hm3 === null || Math.round(hm3) === 0) return `: ${pointsText} la semana anterior`;
-  const volume = `${exactHm3 ? "" : "unos "}${formatVolume(Math.abs(hm3))} hm³ ${hm3 > 0 ? "más" : "menos"}`;
+  const volume = `${formatVolume(Math.abs(hm3))} hm³ ${hm3 > 0 ? "más" : "menos"}`;
   return `: ${pointsText} la semana anterior (${volume})`;
 }
 
 function movesText({ rising, falling }: FeedWeek): string {
-  const rise = rising && `${basinOf(rising.name)} (${signedPoints(rising.points)})`;
-  const fall = falling && `${basinOf(falling.name)} (${signedPoints(falling.points)})`;
+  const move = (m: Move) => `${basinOf(m.name)} (${m.hm3 > 0 ? "+" : "−"}${formatVolume(Math.abs(m.hm3))} hm³; ${signedPoints(m.points)})`;
+  const rise = rising && move(rising);
+  const fall = falling && move(falling);
   if (rise && fall) return ` La cuenca que más subió fue ${rise} y la que más bajó, ${fall}.`;
   if (fall) return ` Ninguna cuenca subió; la que más bajó fue ${fall}.`;
   if (rise) return ` Ninguna cuenca bajó; la que más subió fue ${rise}.`;

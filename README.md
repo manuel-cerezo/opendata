@@ -45,14 +45,22 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   De cada embalse con central guarda también la electricidad, en GWh, que podría
   producir con el agua de ahora y con el embalse lleno (`energia_actual` y `energia_total`).
 - **Histórico de España y de cada cuenca desde 1988:** `public/data/embalses-historico.json`,
-  con el porcentaje de llenado de cada semana. Lo genera el mismo script y se carga
-  aparte para no frenar la página. Cada semana cuenta solo los embalses que dieron dato.
+  con el porcentaje de llenado de cada semana y sus hm³ de agua y capacidad. Conserva
+  `dates`, `spain` y `basins` para los gráficos y los récords; añade `water` y `capacity`,
+  cada uno con `spain` y `basins` en arrays paralelos a `dates` (sin dato: `null`). Los
+  volúmenes son los de la fuente, sin deducirlos de porcentajes redondeados. La capacidad
+  cambia: 41.949 hm³ en enero de 1988 frente a 56.049 en diciembre de 2026. El JSON pasa
+  de 192 KB a 505 KB (de 52 KB a 112 KB con gzip). Lo genera el mismo script y se carga
+  aparte para no frenar la página. Cada semana cuenta solo los embalses que dieron dato;
+  antes de publicar, el agua y la capacidad finales deben cuadrar con el boletín tanto
+  en España como en cada cuenca, y también debe coincidir el cambio semanal nacional.
 - **Los mismos datos en CSV, para una hoja de cálculo:** `public/data/embalses.csv` (un
   embalse por fila: cuenca, uso, capacidad, agua, llenado, cambio de la semana, hace un
   año, medias de 5 y 10 años, electricidad, fecha, código y coordenadas) y
   `public/data/embalses-historico.csv` (una fila por semana, con el llenado de España y
   de cada cuenca en columnas, por orden alfabético: el formato ancho es el que Excel
-  convierte en gráfico sin más pasos). Los genera el mismo script, con la lógica en
+  convierte en gráfico sin más pasos). El histórico añade al final las columnas de
+  agua y capacidad en hm³, sin mover las de porcentajes. Los genera el mismo script, con la lógica en
   `scripts/csv.mjs`, para abrirse con doble clic en un Excel en español: UTF-8 con BOM,
   separador `;`, **coma decimal**, sin separador de miles, fechas `AAAA-MM-DD`, saltos de
   línea CRLF (`.gitattributes` evita que git los cambie) y celdas vacías donde falta el dato.
@@ -71,9 +79,10 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   en hm³, y la cuenca que más sube y la que más baja. Lo escribe `npm run build` en
   `dist` a partir de los dos JSON (lógica en `src/lib/embalsesFeed.ts`), así que se
   rehace con cada boletín y no se edita a mano. Es RSS 2.0 y no Atom porque lo leen
-  todos los lectores y servicios. El histórico solo guarda porcentajes: los hm³ del
-  último boletín son los del Ministerio y los de las semanas anteriores se calculan
-  con la capacidad de hoy («unos 840 hm³»). La portada y las páginas de embalses lo anuncian con
+  todos los lectores y servicios. Los cambios en hm³ salen de restar el agua de las dos
+  semanas, sin estimaciones. Las cuencas se ordenan por el cambio en hm³, que se muestra
+  junto a los puntos: así una cuenca pequeña no encabeza el boletín por un vaivén de su
+  porcentaje. La portada y las páginas de embalses lo anuncian con
   `<link rel="alternate">` en el `<head>`, `/embalses` lo enlaza al pie y
   `public/_headers` lo sirve como `application/rss+xml`.
 - **Silueta de cada embalse:** `public/data/siluetas.json`, que genera `npm run siluetas`
