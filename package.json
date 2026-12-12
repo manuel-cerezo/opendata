@@ -21,6 +21,7 @@
     "mapa": "node scripts/generar-mapa.mjs",
     "mapa-teletexto": "node scripts/generar-mapa-teletexto.mjs",
     "miniaturas": "node scripts/generar-miniaturas.mjs",
+    "iconos": "node scripts/generar-iconos.mjs",
     "siluetas": "node scripts/generar-siluetas.mjs",
     "test": "vitest run",
     "test:watch": "vitest"

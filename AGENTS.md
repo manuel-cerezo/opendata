@@ -91,6 +91,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `src/data/spainMap.json` | `npm run mapa` |
   | `src/data/teletextMap.json` | `npm run mapa-teletexto` |
   | `public/og/*.png` | `npm run miniaturas` |
+  | `public/favicon.ico`, `public/favicon-*.png`, `public/apple-touch-icon.png`, `public/site.webmanifest` | `npm run iconos` |
   | `dist/embalses/feed.xml` (no está en Git) | `npm run build` |
 
 - La lógica pura de los scripts va aparte (p. ej. `scripts/embalses.mjs`) y lleva tests.

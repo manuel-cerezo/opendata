@@ -346,6 +346,27 @@ van en el HTML, y el teletexto tampoco. Los datos estructurados están en
 
 Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`.
 
+### Icono y nombre del sitio
+
+Google muestra junto a cada resultado el icono y el nombre del sitio, y los toma
+de la portada:
+
+- **Icono** ([guía de Google](https://developers.google.com/search/docs/appearance/favicon-in-search)):
+  `index.html` enlaza `favicon.ico` (16, 32 y 48 px), `favicon.svg`, los PNG de 48,
+  96 y 192 px, `apple-touch-icon.png` (180 px, sobre el fondo del tema) y
+  `site.webmanifest`, que añade el de 512 px. Todo sale de `public/favicon.svg`
+  con `npm run iconos`, que necesita Chrome; si cambias el SVG, rehazlos con
+  ese script. Las direcciones no deben cambiar.
+- **Nombre** ([guía de Google](https://developers.google.com/search/docs/appearance/site-names)):
+  el JSON-LD `WebSite` de la portada (`src/lib/seo.ts`) dice «OpenData», con la
+  `url` igual a la canónica (`https://opendata.manuelcerezo.com/`). Los nombres
+  alternativos van por orden de preferencia y el último es el dominio en
+  minúsculas, que Google tiene en cuenta si no se fía del nombre. El título de la
+  portada, `og:site_name` y la cabecera dicen lo mismo.
+
+Tras un cambio, en Search Console hay que inspeccionar la portada y solicitar la
+indexación. Google tarda de días a semanas en mostrar el icono y el nombre nuevos.
+
 ## Estadísticas
 
 Las visitas se miden con PostHog (`src/lib/analytics.ts`), en modo sin cookies,
