@@ -244,6 +244,16 @@ se suman a los totales del boletín.
 | BALTEN (Tenerife) | Solo copias privadas ([aviso legal](https://www.balten.es/Home/AvisoLegal)), y no publica las cifras en su web. | No usar hasta que contesten. |
 | Consejos Insulares de Aguas de Lanzarote, Fuerteventura, La Gomera y El Hierro | Lanzarote pide permiso; los demás reservan los derechos o no dicen nada de los datos. | Para el origen del agua, mejor citar el plan hidrológico insular aprobado por decreto, el ISTAC o el INE. |
 
+Las notas de origen del agua de Lanzarote, Fuerteventura, El Hierro, La Gomera, Tenerife,
+La Palma, Ceuta y Melilla citan las memorias de los planes hidrológicos aprobados y sus
+decretos (`src/components/embalses/IslandWaterOrigin.tsx`). Son contenido editorial
+prerenderizado, sin un fichero de datos nuevo: describen el sistema y muestran el año de
+referencia, sin presentarlo como reservas actuales. Separan abastecimiento, riego y usos
+turísticos propios, y no publican porcentajes sin contraste entre documentos independientes.
+En Fuerteventura se advierte de la información parcial del plan; en La Palma, del apoyo
+excepcional de la desalación al riego tras la erupción, en los datos de 2022. Las fuentes
+primarias son los documentos oficiales aprobados, no las webs de los consejos insulares.
+
 ### Reservas de Baleares
 
 | Fichero generado | Script |

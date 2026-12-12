@@ -41,7 +41,7 @@ export const ISLAND_ZONES: IslandZone[] = [
     name: "Lanzarote",
     group: "canarias",
     water:
-      "Llueve muy poco y casi toda el agua que se bebe sale de desaladoras. En Lanzarote empezó a funcionar la primera desaladora de España, en 1964.",
+      "El abastecimiento depende del agua de mar desalada. Para regar también se aprovecha agua depurada y regenerada. Los recursos naturales son escasos: el llenado de un embalse no permite saber cuánta agua puede suministrar la isla.",
     publisher: { name: "Consejo Insular de Aguas de Lanzarote", url: "https://aguaslanzarote.com/wps/" },
     place: { lon: -13.63, lat: 29.04 },
   }),
@@ -49,7 +49,8 @@ export const ISLAND_ZONES: IslandZone[] = [
     code: "122",
     name: "Fuerteventura",
     group: "canarias",
-    water: "Llueve muy poco y casi toda el agua que se bebe sale de desaladoras.",
+    water:
+      "El abastecimiento depende del agua de mar desalada. En la agricultura también se utiliza agua salobre de pozos, que necesita tratamiento para quitarle sales, y agua regenerada. El plan advierte de que la información sobre captaciones y producción privada es incompleta, por lo que no damos un reparto porcentual.",
     publisher: { name: "Consejo Insular de Aguas de Fuerteventura", url: "https://www.aguasfuerteventura.com/" },
     place: { lon: -14.01, lat: 28.4 },
   }),
@@ -67,7 +68,7 @@ export const ISLAND_ZONES: IslandZone[] = [
     name: "Tenerife",
     group: "canarias",
     water:
-      "La mayor parte del agua sale del subsuelo, por galerías y pozos. Se guarda en balsas, y también hay desaladoras.",
+      "Las galerías y los pozos son la base de las captaciones de agua. Las desaladoras de agua de mar y la regeneración de agua depurada completan los recursos. Las balsas pueden guardar agua traída desde esas captaciones: su llenado no representa por sí solo el agua disponible en el subsuelo.",
     publisher: { name: "Consejo Insular de Aguas de Tenerife", url: "https://www.aguastenerife.org/" },
     place: { lon: -16.55, lat: 28.3 },
   }),
@@ -76,7 +77,7 @@ export const ISLAND_ZONES: IslandZone[] = [
     name: "La Gomera",
     group: "canarias",
     water:
-      "El agua sale de pozos, galerías y manantiales, y se guarda en presas y balsas de los barrancos. La niebla que atrapa el bosque de Garajonay ayuda a recargar el acuífero.",
+      "El abastecimiento urbano procede de aguas subterráneas, captadas mediante sondeos y pozos. Para el riego también se aprovechan manantiales, galerías y el agua superficial guardada en presas. El plan recoge desalación para el turismo y el ocio en instalaciones propias; ese uso no describe la red de abastecimiento de los pueblos.",
     publisher: { name: "Consejo Insular de Aguas de La Gomera", url: "https://aguasgomera.es/" },
     place: { lon: -17.22, lat: 28.1 },
   }),
@@ -85,7 +86,7 @@ export const ISLAND_ZONES: IslandZone[] = [
     name: "La Palma",
     group: "canarias",
     water:
-      "Es de las islas canarias con más agua. Sale sobre todo de galerías, pozos y manantiales, y se guarda en balsas, como la de Barlovento.",
+      "El agua procede sobre todo del subsuelo, a través de galerías, pozos y manantiales, y también se captan aguas superficiales. Las balsas ayudan a almacenarla y repartirla. En los datos de 2022, tras la erupción del Tajogaite, el plan recoge además agua desalada de apoyo al riego: es una situación excepcional de ese año.",
     publisher: { name: "Consejo Insular de Aguas de La Palma", url: "https://lapalmaaguas.com/" },
     place: { lon: -17.86, lat: 28.68 },
   }),
@@ -93,7 +94,8 @@ export const ISLAND_ZONES: IslandZone[] = [
     code: "127",
     name: "El Hierro",
     group: "canarias",
-    water: "Casi no hay agua en la superficie: sale de pozos y de desaladoras.",
+    water:
+      "Se combinan captaciones subterráneas, mediante pozos y galerías, con agua de mar desalada. El plan recoge desaladoras en El Cangrejo, El Golfo y La Restinga, que aportan agua para abastecimiento y riego. El aprovechamiento del agua superficial es muy pequeño; las balsas sirven para guardar y distribuir agua de otros orígenes.",
     publisher: { name: "Consejo Insular de Aguas de El Hierro", url: "https://www.aguaselhierro.org/" },
     place: { lon: -17.98, lat: 27.76 },
   }),
@@ -115,7 +117,7 @@ export const ISLAND_ZONES: IslandZone[] = [
     name: "Ceuta",
     group: "ciudad",
     water:
-      "Tiene dos pequeños embalses, el del Infierno y el del Renegado, y una desaladora para cuando no bastan.",
+      "El abastecimiento depende de la desaladora de agua de mar. Los embalses del Infierno y del Renegado aportan recursos naturales como complemento, pero estos no bastan para cubrir la demanda. Por eso el porcentaje de llenado de esas presas no describe por sí solo la seguridad del suministro.",
     publisher: GUADALQUIVIR,
     place: { lon: -5.32, lat: 35.89 },
   }),
@@ -123,7 +125,8 @@ export const ISLAND_ZONES: IslandZone[] = [
     code: "160",
     name: "Melilla",
     group: "ciudad",
-    water: "El agua sale de los acuíferos, por pozos, y de una desaladora.",
+    water:
+      "El abastecimiento combina agua de mar desalada y agua subterránea de pozos. El plan da prioridad a la desalación para reducir las extracciones y recuperar los acuíferos. La balsa de Las Adelfas almacena agua para el sistema de tratamiento y distribución; su llenado no mide lo que pueden aportar la desaladora y los pozos.",
     publisher: GUADALQUIVIR,
     place: { lon: -2.94, lat: 35.29 },
   }),

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { IslandMap } from "@/components/embalses/IslandMap";
+import { IslandWaterOrigin } from "@/components/embalses/IslandWaterOrigin";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { BalearicReserves } from "@/components/embalses/BalearicReserves";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -63,7 +64,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
       </Section>
 
       <Section title="De dónde sale el agua">
-        <p>{zone.water}</p>
+        <IslandWaterOrigin zone={zone} />
         <dl className="mt-5 grid gap-x-8 gap-y-4 border-t border-fg pt-4 sm:grid-cols-3">
           {SOURCES.map(([title, text]) => (
             <div key={title}>
