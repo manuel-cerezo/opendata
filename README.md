@@ -258,6 +258,7 @@ se suman a los totales del boletín.
 | INE | Reutilización citando la fuente ([aviso legal](https://www.ine.es/dyngs/AYU/index.htm?cid=125)). | «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es», con la fecha. |
 | Emaya: Cúber y Gorg Blau | Hace falta su permiso por escrito ([nota legal](https://www.emaya.es/nota-legal/)). | No usar hasta que contesten. |
 | Consejo Insular de Aguas de La Palma | Todos los derechos reservados; uso público solo con permiso escrito ([aviso legal](https://lapalmaaguas.com/aviso-legal/)). | No usar hasta que contesten. |
+| Consejo Insular de Aguas de Tenerife: obras de captación en [datos.tenerife.es](https://datos.tenerife.es/ckan/dataset/obras-de-captacion-de-aguas-subterraneas-de-la-isla-de-tenerife) | Licencia CC BY (`license_id` `cc-by` en el catálogo). | «Fuente: Consejo Insular de Aguas de Tenerife, datos.tenerife.es (CC BY)», con el mes de actualización del inventario. |
 | BALTEN (Tenerife) | Solo copias privadas ([aviso legal](https://www.balten.es/Home/AvisoLegal)), y no publica las cifras en su web. | No usar hasta que contesten. |
 | Consejos Insulares de Aguas de Lanzarote, Fuerteventura, La Gomera y El Hierro | Lanzarote pide permiso; los demás reservan los derechos o no dicen nada de los datos. | Para el origen del agua, mejor citar el plan hidrológico insular aprobado por decreto, el ISTAC o el INE. |
 
@@ -327,6 +328,48 @@ General de Recursos Hídrics, Govern de les Illes Balears (CC BY-SA)», el mes y
 el aviso de que los datos derivados se publican también bajo CC BY-SA. El JSON
 incluye la misma atribución y licencia.
 
+### Galerías, pozos y manantiales de Tenerife
+
+| Fichero generado | Script |
+| --- | --- |
+| `public/data/captaciones-tenerife.json` | `npm run captaciones` |
+
+El inventario «Obras de captación de aguas subterráneas de la isla de Tenerife» del
+Consejo Insular de Aguas está en datos.tenerife.es con licencia CC BY. El script
+`scripts/actualizar-captaciones.mjs` pide el conjunto a la API de CKAN (`package_show`) y
+busca por su nombre el CSV y el diccionario de datos de galerías, pozos y manantiales:
+no fija las URL de los recursos. La lógica pura y sus pruebas están en
+`scripts/captaciones.mjs` y `scripts/captaciones.test.mjs`.
+
+El JSON guarda el caudal total de la isla por año y tipo de obra, cuántas daban agua cada
+año y los puntos del mapa: longitud y latitud con cuatro decimales y el caudal del último
+año (unos 40 KB, 12 KB comprimido). Los manantiales no tienen caudal en el inventario.
+Los CSV traen decimales con coma en unos años y con punto en 2022, y cabeceras con un
+espacio delante (« caudal_aprovechado_2005»); los pozos no tienen columna de 2005, y la
+gráfica lo dice en lugar de rellenarlo. Una celda vacía es un dato que falta, no un cero.
+
+**Unidad.** El caudal va en litros por segundo (l/s): caudal aprovechado en las galerías y,
+en los pozos, caudal medio continuo como si bombearan las 24 horas. Manuel la confirmó el
+12 de diciembre de 2026 como criterio del mantenedor. Además, los diccionarios de datos
+JSON del conjunto ponen «(litros/segundo)» en cada columna de caudal, y el script deja de
+publicar si una columna deja de decirlo. La equivalencia anual se calcula con
+1 l/s ≈ 0,0315 hm³/año.
+
+No publica, y conserva el fichero anterior, si cambia la licencia, falta un recurso o una
+columna, una fila viene cortada, un caudal no es un número, falta alguno de los años de
+1985 a 2022 o uno de los ya publicados, hay menos filas de las esperadas o un 5 % menos que
+la versión anterior, hay códigos repetidos, una obra cae fuera de Tenerife, una obra pasa
+de 1000 l/s, un total anual sale de lo verosímil (galerías 1000–9000 l/s, pozos 500–4000) o
+cambia más de un 20 % respecto a lo publicado. El flujo `.github/workflows/captaciones.yml`
+lo ejecuta el día 9 de cada mes con `continue-on-error` y solo sube algo si los datos
+cambian.
+
+La ficha `/embalses/cuenca/tenerife` muestra, debajo de «De dónde sale el agua», un resumen
+con cifras redondeadas, la gráfica del caudal de galerías y pozos y un mapa con las 1.839
+obras (`src/components/embalses/TenerifeWaterWorks.tsx`, con el texto y los puntos en
+`src/lib/tenerifeWorks.ts`). El texto sale en el HTML prerenderizado; la gráfica y los
+puntos, solo en el navegador. Las demás islas no cambian.
+
 ### Indicadores del INE
 
 La API del INE no envía cabeceras CORS, así que el navegador no puede leerla.
@@ -342,7 +385,7 @@ ese archivo y volver a ejecutar el script.
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro, con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal, y con `?capa=rios`, el caudal de los ríos |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado. Aparte, fuera de los totales, las islas y ciudades autónomas |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/indicadores` | Series del INE |

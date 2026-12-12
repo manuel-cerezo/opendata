@@ -1,5 +1,5 @@
 import type { RainStation } from "./api/pluviometros";
-import { project } from "./spainMap";
+import { CANARY_PROJECTION as CANARY, project } from "./spainMap";
 
 /** How a week compares with the usual rain of those dates. */
 export type RainClass = "less" | "normal" | "more" | "much";
@@ -50,8 +50,6 @@ export function compareRain(station: Pick<RainStation, "rain" | "normal">): stri
   }
 }
 
-/** The Canary inset of the map: see `canary` in scripts/generar-mapa.mjs and CanaryInset. */
-const CANARY = { lon0: -18.3, lat0: 29.5, kx: 22, ky: 28 };
 const isCanary = (lon: number) => lon < -12;
 
 export interface StationDot {

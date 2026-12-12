@@ -14,6 +14,7 @@ import { getRiverFlow } from "./api/rios";
 import { getHydroPower } from "./api/hidraulica";
 import { getGroundwater } from "./api/subterraneas";
 import { getBalearicReserves } from "./api/baleares";
+import { getTenerifeWorks } from "./api/captaciones";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -38,6 +39,7 @@ export const queryKeys = {
   hydroPower: () => ["hydro-power"] as const,
   groundwater: () => ["groundwater"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
+  tenerifeWorks: () => ["tenerife-works"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
   reservoirShapes: () => [RESERVOIR_SHAPES] as const,
@@ -206,6 +208,17 @@ export const balearicReservesQuery = queryOptions({
 
 export function useBalearicReserves() {
   return useQuery(balearicReservesQuery);
+}
+
+/** Galleries, wells and springs of Tenerife (static file refreshed monthly by CI). */
+export const tenerifeWorksQuery = queryOptions({
+  queryKey: queryKeys.tenerifeWorks(),
+  queryFn: ({ signal }) => getTenerifeWorks(signal),
+  staleTime: ONE_DAY,
+});
+
+export function useTenerifeWorks() {
+  return useQuery(tenerifeWorksQuery);
 }
 
 /** Weekly series of one reservoir since 1988, straight from the MITECO service. */

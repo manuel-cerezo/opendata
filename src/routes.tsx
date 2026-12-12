@@ -5,7 +5,7 @@ import { Layout } from "@/components/layout/Layout";
 import { RouteError } from "@/components/RouteError";
 import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
-import { balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery } from "@/lib/queries";
+import { balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery, tenerifeWorksQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -41,8 +41,13 @@ const reservoirsArchiveHydroAndRain = (client: QueryClient) =>
   Promise.all([reservoirsArchiveAndHydro(client), rainYear(client)]);
 const reservoirsArchiveAndRain = (client: QueryClient) => Promise.all([reservoirsAndArchive(client), rainYear(client)]);
 // Keep the Balearic section in place when replacing its prerendered HTML.
+// The works of Tenerife carry some 1,800 points: only for its own page.
 const basinAndIslandData = (client: QueryClient) =>
-  Promise.all([reservoirsArchiveAndRain(client), client.prefetchQuery(balearicReservesQuery)]);
+  Promise.all([
+    reservoirsArchiveAndRain(client),
+    client.prefetchQuery(balearicReservesQuery),
+    window.location.pathname === "/embalses/cuenca/tenerife" && client.prefetchQuery(tenerifeWorksQuery),
+  ]);
 /** And the state of the aquifers. */
 const reservoirsArchiveHydroRainAndAquifers = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery)]);

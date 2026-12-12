@@ -5,6 +5,7 @@ import { IslandWaterOrigin } from "@/components/embalses/IslandWaterOrigin";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { BalearicReserves } from "@/components/embalses/BalearicReserves";
 import { WaterEmergency } from "@/components/embalses/WaterEmergency";
+import { TenerifeWaterWorks } from "@/components/embalses/TenerifeWaterWorks";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { islandSummary, islandTitle, type IslandGroup, type IslandZone } from "@/lib/islands";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -75,6 +76,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
           ))}
         </dl>
       </Section>
+      {zone.slug === "tenerife" && <TenerifeWaterWorks zone={zone} />}
 
       {/* Its own figure, never in the one of the mainland. */}
       <RainSinceOctober island={zone} />

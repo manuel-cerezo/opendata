@@ -58,6 +58,15 @@ export function project({ lon, lat }: { lon: number; lat: number }): { x: number
   return { x: (lon - lon0) * kx, y: (lat0 - lat) * ky };
 }
 
+/** The inset of the Canary Islands, in its own scale (as scripts/generar-mapa.mjs draws it). */
+export const CANARY_PROJECTION = { lon0: -18.3, lat0: 29.5, kx: 22, ky: 28 };
+
+/** A point of the Canary Islands in the coordinates of the shapes with `inset`. */
+export function projectCanary({ lon, lat }: { lon: number; lat: number }): { x: number; y: number } {
+  const { lon0, lat0, kx, ky } = CANARY_PROJECTION;
+  return { x: (lon - lon0) * kx, y: (lat0 - lat) * ky };
+}
+
 export interface ReservoirDot {
   reservoir: Reservoir;
   x: number;

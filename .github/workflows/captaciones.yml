@@ -1,0 +1,47 @@
+name: Actualizar galerías, pozos y manantiales de Tenerife
+
+on:
+  schedule:
+    # El inventario del Consejo Insular de Aguas cambia pocas veces al año: basta una vez al mes.
+    - cron: "29 8 9 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Si datos.tenerife.es falla o trae datos raros, el script conserva el fichero anterior;
+      # y si algo más se rompe, el flujo sigue y no publica nada.
+      - run: npm run captaciones
+        continue-on-error: true
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/captaciones-tenerife.json
+          git diff --cached --quiet && exit 0
+          mes=$(node -p "require('./public/data/captaciones-tenerife.json').updated")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(islas): captaciones de Tenerife, inventario de $mes (OD-40)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main
