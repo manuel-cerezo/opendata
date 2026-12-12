@@ -1,0 +1,44 @@
+name: Actualizar reservas de Baleares
+
+on:
+  schedule:
+    # El mes anterior puede llegar tarde: reintentar durante el mes, sin commits si no cambia.
+    - cron: "43 9 6,13,20,27 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run baleares
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/baleares.json
+          git diff --cached --quiet && exit 0
+          mes=$(node -p "require('./public/data/baleares.json').reserves.month")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(baleares): reservas de $mes (OD-19)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main

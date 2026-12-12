@@ -1,0 +1,33 @@
+{
+  "source": "Direcció General de Recursos Hídrics, Govern de les Illes Balears (CC BY-SA)",
+  "license": "CC BY-SA",
+  "licenseUrl": "https://www.caib.es/webgoib/av%C3%ADs-legal",
+  "reserves": {
+    "month": "2026-10",
+    "total": 37,
+    "islands": [
+      {
+        "name": "Mallorca",
+        "sourceLabel": "MALLORCA Conjunt (mitjana ponderada)",
+        "reserves": 37
+      },
+      {
+        "name": "Menorca",
+        "sourceLabel": "MENORCA Conjunt (mitjana ponderada)",
+        "reserves": 39
+      },
+      {
+        "name": "Eivissa",
+        "sourceLabel": "EIVISSA Conjunt (mitjana ponderada)",
+        "reserves": 33
+      }
+    ],
+    "url": "https://www.caib.es/sites/aigua/es/archivopub.do?ctrl=MCRST259ZI569422&id=569422",
+    "filename": "Reserves_Hidriques_2026_10_com_sempre_editable_es.ods"
+  },
+  "drought": {
+    "month": "2026-11",
+    "index": 0.403,
+    "url": "https://www.caib.es/pidip2front/ficha_convocatoria.xhtml?lang=ca&urlSemantica=les-reserves-hidriques-de-les-illes-balears-pugen-fins-al-41-durant-el-mes-de-novembre"
+  }
+}

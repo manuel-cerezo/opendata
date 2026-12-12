@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { IslandMap } from "@/components/embalses/IslandMap";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
+import { BalearicReserves } from "@/components/embalses/BalearicReserves";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { islandSummary, islandTitle, type IslandGroup, type IslandZone } from "@/lib/islands";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -75,6 +76,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
 
       {/* Its own figure, never in the one of the mainland. */}
       <RainSinceOctober island={zone} />
+      {zone.group === "baleares" && <BalearicReserves />}
 
       <Section title="Sus reservas">
         <p>

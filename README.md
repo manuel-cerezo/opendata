@@ -244,6 +244,52 @@ se suman a los totales del boletín.
 | BALTEN (Tenerife) | Solo copias privadas ([aviso legal](https://www.balten.es/Home/AvisoLegal)), y no publica las cifras en su web. | No usar hasta que contesten. |
 | Consejos Insulares de Aguas de Lanzarote, Fuerteventura, La Gomera y El Hierro | Lanzarote pide permiso; los demás reservan los derechos o no dicen nada de los datos. | Para el origen del agua, mejor citar el plan hidrológico insular aprobado por decreto, el ISTAC o el INE. |
 
+### Reservas de Baleares
+
+| Fichero generado | Script |
+| --- | --- |
+| `public/data/baleares.json` | `npm run baleares` |
+
+El script `scripts/actualizar-baleares.mjs` descubre el ODS enlazado desde el
+[Portal del Agua del Govern](https://www.caib.es/sites/aigua/es/evolucion_de_las_reservas_hidricas_e_indice_de_sequia-22867/)
+y lee los valores numéricos de sus medias ponderadas: Mallorca, Menorca, Eivissa,
+el conjunto de Baleares y, si la hoja lo incluye, Illes Pitiüses. No calcula una
+media simple entre islas ni atribuye a Formentera una cifra que no tiene.
+La lógica pura y sus pruebas están en `scripts/baleares.mjs` y `scripts/baleares.test.mjs`.
+El flujo `.github/workflows/baleares.yml` lo consulta mensualmente con reintentos
+los días 6, 13, 20 y 27, y solo publica cuando cambian los datos.
+
+La hoja disponible el 12 de diciembre de 2026 se llama
+`Reserves_Hidriques_2026_10_com_sempre_editable_es.ods`: todavía es de octubre,
+no de noviembre. Su URL de descarga es
+`https://www.caib.es/sites/aigua/f/569422`; el script descubre el enlace de nuevo
+en cada ejecución, por si el Govern cambia el identificador. Se ha contrastado
+el 37 % de Mallorca y el 39 % de Menorca de octubre con la
+[noticia oficial del 6 de diciembre](https://www.caib.es/pidip2front/ficha_convocatoria.xhtml?lang=ca&urlSemantica=les-reserves-hidriques-de-les-illes-balears-pugen-fins-al-41-durant-el-mes-de-novembre),
+que los cita como el valor previo a noviembre. Esa noticia confirma el 41 % de
+reservas totales en noviembre, pero no enlaza un ODS nuevo: esa cifra no se
+transcribe ni se adelanta en nuestra sección de reservas.
+
+**El índice de sequía no está en ese ODS.** Se lee por separado del
+[índice oficial del Portal del Agua](https://www.caib.es/sites/aigua/es/index_de_sequera/).
+Mientras ese portal se actualiza (aún muestra septiembre de 2026), se consulta
+también la noticia oficial anterior, que publica el índice de noviembre de 2026
+(0,403). Se elige el mes más reciente, conservando el anterior si no hay uno nuevo.
+Cada bloque muestra su propio mes y enlace: no se mezclan las fechas ni se
+confunde el índice, de 0 a 1, con el porcentaje de reservas o con los escenarios
+de sequía de cada unidad de demanda.
+
+Antes de escribir se comprueban el mes del nombre frente a la última columna,
+las tres islas, los rangos, las celdas vacías y la coherencia del total ponderado.
+Si falta la hoja, cambió el formato, una isla desaparece o el dato retrocede,
+el script avisa y conserva íntegro el fichero anterior. No completa huecos con
+cifras del mes anterior. La ficha `/embalses/cuenca/islas-baleares` incorpora
+esta pequeña instantánea en el build, también en su HTML prerenderizado; no
+entra en las cifras peninsulares. Junto a cada bloque figura «Fuente: Direcció
+General de Recursos Hídrics, Govern de les Illes Balears (CC BY-SA)», el mes y
+el aviso de que los datos derivados se publican también bajo CC BY-SA. El JSON
+incluye la misma atribución y licencia.
+
 ### Indicadores del INE
 
 La API del INE no envía cabeceras CORS, así que el navegador no puede leerla.
