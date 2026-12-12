@@ -166,6 +166,27 @@ body {
   pointer-events: none;
 }
 
+/* Neighbours on the location map: a bigger invisible tap area, and the name
+   only when the pointer is over it or it takes the focus. */
+.location-link {
+  cursor: pointer;
+}
+.location-link .location-hit {
+  stroke: transparent;
+  stroke-width: 1.5;
+}
+.location-link:hover .location-hit,
+.location-link:focus-visible .location-hit {
+  stroke: var(--color-accent);
+}
+.location-link .location-name {
+  visibility: hidden;
+}
+.location-link:hover .location-name,
+.location-link:focus-visible .location-name {
+  visibility: visible;
+}
+
 /* A tube television switching on. */
 @keyframes crt-on {
   0%,
