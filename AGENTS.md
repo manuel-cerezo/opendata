@@ -18,7 +18,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   - En el Mac: `~/projects/kanvas/tareas/kanvas.json`.
   - En Woody: `C:\Users\manue\Documents\projects\kanvas\tareas\kanvas.json`. El tablero se ve en http://127.0.0.1:8765/tareas/.
   - El grupo de este proyecto es **OpenData**, con prefijo `OD`.
-- No se usan ni Linear ni GitHub Issues: no crees, actualices ni cierres tareas allí. No recrees un backlog paralelo en Markdown.
+- No gestiones tareas en ningún otro sitio: ni GitHub Issues ni Linear, ni un backlog paralelo en Markdown.
 - Los identificadores son los de Kanvas (p. ej. `OD-12`).
 
 ### Cómo se usa el tablero

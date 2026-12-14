@@ -530,8 +530,7 @@ npm run fuentes  # regenerar las fuentes (src/assets/fonts y src/fonts.css)
 Las tareas pendientes y sus criterios de aceptación se gestionan solo en
 Kanvas, el tablero de Manuel (repo privado `manuel-cerezo/kanvas`, grupo
 `OD`), con su CLI `kanvas.py`. Cómo trabajan con él los agentes está en
-[AGENTS.md](AGENTS.md#tareas). No se usan GitHub Issues ni Linear para
-gestionar tareas.
+[AGENTS.md](AGENTS.md#tareas).
 
 Cada tarea terminada se sube a `main` y se publica sola en Cloudflare Pages
 (ver Despliegue).
