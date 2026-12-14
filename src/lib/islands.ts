@@ -138,6 +138,9 @@ export const islandBySlug = (slug: string | undefined) => ISLAND_ZONES.find((z) 
 
 export const islandTitle = (zone: IslandZone) => `El agua ${zone.of}`;
 
+/** Its title for search engines and link previews: what is searched first. */
+export const islandSeoTitle = (zone: IslandZone) => `Embalses y agua ${zone.of}`;
+
 export const islandSummary = (zone: IslandZone) =>
   `El boletín semanal de embalses del Ministerio solo cubre la península. Aquí está de dónde sale el agua ${zone.of} y quién publica sus reservas.`;
 

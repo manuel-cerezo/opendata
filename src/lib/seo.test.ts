@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SITE_URL, sitemap, structuredData } from "./seo";
 
-const snapshot = JSON.parse(readFileSync("public/data/embalses.json", "utf8"));
+const readJson = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "utf8"));
+const snapshot = readJson("embalses.json");
+const airports = readJson("aeropuertos.json");
+const indicators = readJson("indicadores.json");
+const balearic = readJson("baleares.json");
+const tenerife = readJson("captaciones-tenerife.json");
 
 describe("structuredData", () => {
   it("places a reservoir in its basin", () => {
@@ -65,8 +70,57 @@ describe("structuredData", () => {
     });
   });
 
+  it("describes the passengers of the airports on the home page", () => {
+    const [, dataset] = structuredData("", snapshot, { airports }) as [{}, any];
+    expect(dataset).toMatchObject({
+      "@type": "Dataset",
+      url: `${SITE_URL}/?capa=aeropuertos`,
+      dateModified: airports.updated,
+      temporalCoverage: airports.month,
+      creator: { name: "Eurostat" },
+      distribution: { contentUrl: `${SITE_URL}/data/aeropuertos.json` },
+    });
+  });
+
+  it("describes the series of the INE and those of Eurostat", () => {
+    const [ine] = structuredData("indicadores", snapshot, { ine: indicators }) as any[];
+    expect(ine).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/indicadores`, creator: { name: "Instituto Nacional de Estadística" } });
+    expect(ine.description).toMatch(/^La inflación fue del /);
+    expect(ine.variableMeasured).toContain("Tasa de paro");
+    const [europe] = structuredData("europa", snapshot) as any[];
+    expect(europe).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/europa`, creator: { name: "Eurostat" } });
+  });
+
+  it("describes the reserves of Baleares and the works of Tenerife on their pages", () => {
+    const data = { balearic, tenerife };
+    const [, baleares] = structuredData("embalses/cuenca/islas-baleares", snapshot, data) as any[];
+    expect(baleares).toMatchObject({ "@type": "Dataset", name: "Reservas hídricas de las Islas Baleares", temporalCoverage: balearic.reserves.month });
+    const [, works] = structuredData("embalses/cuenca/tenerife", snapshot, data) as any[];
+    expect(works).toMatchObject({ "@type": "Dataset", temporalCoverage: "1985/2022", distribution: { contentUrl: `${SITE_URL}/data/captaciones-tenerife.json` } });
+    // The other islands have no data of their own.
+    expect(structuredData("embalses/cuenca/la-palma", snapshot, data)).toHaveLength(1);
+  });
+
+  it("meets what Google asks of a Dataset", () => {
+    // https://developers.google.com/search/docs/appearance/structured-data/dataset
+    const data = { airports, ine: indicators, balearic, tenerife };
+    const paths = ["", "embalses", "embalses/cuenca/tajo", "embalses/alcantara", "indicadores", "europa", "embalses/cuenca/islas-baleares", "embalses/cuenca/tenerife"];
+    for (const path of paths) {
+      const items = structuredData(path, snapshot, data) as any[];
+      // What the build writes in the page is valid JSON.
+      expect(JSON.parse(JSON.stringify(items)), path).toEqual(items);
+      for (const item of items.filter((i) => i["@type"] === "Dataset")) {
+        expect(item.name, path).toBeTruthy();
+        expect(item.description.length, path).toBeGreaterThanOrEqual(50);
+        expect(item.description.length, path).toBeLessThanOrEqual(5000);
+        expect(item.url, path).toMatch(new RegExp(`^${SITE_URL}/`));
+      }
+    }
+  });
+
   it("has nothing to say about the rest", () => {
-    expect(structuredData("europa", snapshot)).toEqual([]);
+    expect(structuredData("elecciones", snapshot)).toEqual([]);
+    expect(structuredData("privacidad", snapshot)).toEqual([]);
   });
 });
 
@@ -78,5 +132,12 @@ describe("sitemap", () => {
       `<loc>${SITE_URL}/embalses/teletexto</loc>`,
       `<loc>${SITE_URL}/embalses/teletexto/888</loc>`,
     ]);
+  });
+
+  it("dates the other pages only when the date is known", () => {
+    const xml = sitemap(["", "embalses", "indicadores"], "2026-12-08", { "": "2026-12-10" });
+    expect(xml).toContain(`<loc>${SITE_URL}/</loc><lastmod>2026-12-10</lastmod>`);
+    expect(xml).toContain(`<loc>${SITE_URL}/embalses</loc><lastmod>2026-12-08</lastmod>`);
+    expect(xml).toContain(`<loc>${SITE_URL}/indicadores</loc></url>`);
   });
 });

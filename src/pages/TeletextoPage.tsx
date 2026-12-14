@@ -26,11 +26,13 @@ const pageUrl = (page: number) => `/embalses/teletexto/${page}`;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function TeletextoPage() {
+  const { page } = useParams<{ page: string }>();
   useDocumentMeta(
     "Teletexto de los embalses",
     "Los embalses de España en el teletexto, como en la tele de toda la vida: página 200.",
+    // The front page, with or without its number (src/prerender.tsx).
+    { canonical: page === String(FRONT) ? "/embalses/teletexto" : undefined },
   );
-  const { page } = useParams<{ page: string }>();
   const { data, isError, error, refetch } = useReservoirs();
 
   return (

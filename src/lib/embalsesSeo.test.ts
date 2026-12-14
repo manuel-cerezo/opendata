@@ -42,6 +42,12 @@ describe("titles", () => {
     expect(reservoirDatasetName("Embalse de Val")).toBe("Nivel de Embalse de Val");
   });
 
+  it("drop «hoy» from the longest names, before Google cuts them", () => {
+    const half = { water: 50, capacity: 100 };
+    expect(basinTitle("Cuencas Internas del País Vasco", half)).toBe("Embalses de las Cuencas Internas del País Vasco: al 50 %");
+    expect(basinTitle("Cuencas Internas de Cataluña", half)).toBe("Embalses de las Cuencas Internas de Cataluña hoy: al 50 %");
+  });
+
   it("stay close to the 60 characters that Google shows", () => {
     expect(spainTitle(totals).length).toBeLessThanOrEqual(40);
     for (const basin of groupByBasin(snapshot.reservoirs)) {

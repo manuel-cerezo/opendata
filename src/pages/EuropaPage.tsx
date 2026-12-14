@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Link } from "react-router-dom";
 import { lazyChart } from "@/lib/lazyChart";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -65,8 +66,8 @@ function IndicatorCard({ indicator }: { indicator: EuroIndicator }) {
 
 export default function EuropaPage() {
   useDocumentMeta(
-    "España y la Unión Europea",
-    "Comparativa de España frente a la UE-27 (paro, inflación, PIB) con datos de Eurostat.",
+    "España frente a la UE: paro, inflación y PIB",
+    "Paro, paro juvenil, inflación y PIB de España frente a la media de la Unión Europea, en las series de Eurostat, que se leen al abrir la página.",
   );
 
   return (
@@ -93,7 +94,11 @@ export default function EuropaPage() {
 
       <p className="mt-10 text-xs text-muted">
         Series obtenidas en directo desde la API de difusión de Eurostat (JSON-stat) y cacheadas
-        localmente para acelerar visitas posteriores.
+        localmente para acelerar visitas posteriores. Más series de España, del INE, en{" "}
+        <Link to="/indicadores" className="underline underline-offset-2 hover:text-accent">
+          Indicadores
+        </Link>
+        .
       </p>
     </div>
   );

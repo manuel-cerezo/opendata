@@ -1,9 +1,11 @@
 import { Suspense, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { lazyChart } from "@/lib/lazyChart";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Spinner, ErrorState } from "@/components/ui/States";
 import { useIneSeries } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
+import { indicatorsDescription } from "@/lib/pagesSeo";
 import { formatNumber } from "@/lib/format";
 import type { InePoint } from "@/lib/api/ine";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
@@ -72,10 +74,8 @@ function Indicator({ indicator }: { indicator: IneIndicator }) {
 }
 
 export default function IndicadoresPage() {
-  useDocumentMeta(
-    "Indicadores de España: inflación, paro, PIB y vivienda",
-    "Indicadores estadísticos de España (inflación, PIB, paro, población, vivienda) en series temporales del INE.",
-  );
+  const { data } = useIneSeries();
+  useDocumentMeta("Indicadores de España: inflación, paro y PIB", indicatorsDescription(data));
 
   return (
     <div>
@@ -127,7 +127,11 @@ export default function IndicadoresPage() {
 
       <p className="mt-10 text-xs text-muted">
         Series de la API del INE, que se comprueban cada día laborable. El último dato puede ser un
-        avance y revisarse más adelante.
+        avance y revisarse más adelante. Para compararlas con la media de la Unión Europea, mira{" "}
+        <Link to="/europa" className="underline underline-offset-2 hover:text-accent">
+          España frente a la UE
+        </Link>
+        .
       </p>
     </div>
   );

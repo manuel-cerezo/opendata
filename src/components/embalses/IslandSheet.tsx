@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { IslandMap } from "@/components/embalses/IslandMap";
 import { IslandWaterOrigin } from "@/components/embalses/IslandWaterOrigin";
@@ -7,7 +8,9 @@ import { BalearicReserves } from "@/components/embalses/BalearicReserves";
 import { WaterEmergency } from "@/components/embalses/WaterEmergency";
 import { TenerifeWaterWorks } from "@/components/embalses/TenerifeWaterWorks";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { islandSummary, islandTitle, type IslandGroup, type IslandZone } from "@/lib/islands";
+import { islandDescription } from "@/lib/islandSeo";
+import { islandSeoTitle, islandSummary, islandTitle, type IslandGroup, type IslandZone } from "@/lib/islands";
+import { balearicReservesQuery, tenerifeWorksQuery, useRainYear } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 /** Who runs its water, after "El boletín… solo recoge los embalses de la península." */
@@ -37,7 +40,11 @@ const SOURCES: [title: string, text: string][] = [
 
 /** Page of a river basin district outside the weekly bulletin. */
 export function IslandSheet({ zone }: { zone: IslandZone }) {
-  useDocumentMeta(islandTitle(zone), islandSummary(zone));
+  // Only the data of this island, already loaded for its sections (routes.tsx).
+  const { data: rain } = useRainYear();
+  const { data: balearic } = useQuery({ ...balearicReservesQuery, enabled: zone.group === "baleares" });
+  const { data: tenerife } = useQuery({ ...tenerifeWorksQuery, enabled: zone.slug === "tenerife" });
+  useDocumentMeta(islandSeoTitle(zone), islandDescription(zone, { rain, balearic, tenerife }));
 
   return (
     <div>

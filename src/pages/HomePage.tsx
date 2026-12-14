@@ -52,7 +52,7 @@ const rampColor = (rate: number) => `var(--ramp-${RAMP.filter((from) => rate >= 
 export default function HomePage() {
   useDocumentMeta(
     "",
-    "El mapa de los datos abiertos de España: cuánta agua hay en cada embalse, el paro por provincias, indicadores del INE y elecciones.",
+    "El mapa de los datos abiertos de España: cuánta agua hay en cada embalse, la lluvia, los ríos, el paro por provincias y los pasajeros de los aeropuertos.",
   );
   const [params, setParams] = useSearchParams();
   const capa = params.get("capa");

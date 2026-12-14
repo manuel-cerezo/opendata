@@ -4,8 +4,8 @@ import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 export default function EleccionesPage() {
   useDocumentMeta(
-    "Elecciones generales en España: resultados oficiales",
-    "De dónde salen los datos de las elecciones generales en España: Infoelectoral, Junta Electoral Central, BOE, INE e IGN.",
+    "Resultados oficiales de las elecciones generales",
+    "Dónde están los resultados oficiales de las elecciones generales en España, de 1996 a 2026: Infoelectoral, Junta Electoral Central, BOE, INE e IGN.",
   );
 
   return (

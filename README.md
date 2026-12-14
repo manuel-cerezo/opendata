@@ -467,6 +467,31 @@ espacial (coordenadas en los embalses), el Ministerio como autor y sus ficheros
 en JSON y CSV como `distribution`. La ficha de cada embalse enlaza a los mayores
 de su cuenca («Otros embalses del Tajo») y a los cercanos.
 
+El resto de páginas sigue las mismas reglas (OD-71):
+
+- **Títulos** de menos de 60 caracteres, que es donde Google los corta.
+  `fullTitle` (`src/lib/useDocumentMeta.ts`) añade « | OpenData» solo si cabe, y
+  los títulos de cuencas y embalses pierden el «hoy» si no caben («Embalses de
+  las Cuencas Internas del País Vasco: al 62 %»).
+- **Descripciones** de unos 150 caracteres con un dato y su fecha, si la página lo
+  tiene: `/indicadores` dice la última inflación y el último paro
+  (`src/lib/pagesSeo.ts`). Las islas dicen las reservas de Baleares, el agua de
+  las galerías y pozos de Tenerife o la lluvia desde octubre de su propia
+  estación (`src/lib/islandSeo.ts`). Las islas sin estación no usan la media de
+  Canarias. Sus títulos empiezan por «Embalses y agua de…».
+- **Datos estructurados** (`src/lib/seo.ts`): un `Dataset` por cada serie que se
+  puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
+  los aeropuertos (en la portada), las series del INE (`/indicadores`), las de
+  Eurostat (`/europa`), las reservas de Baleares y las galerías y pozos de
+  Tenerife. Las páginas de una sola sección no llevan migas, y ninguna lleva
+  `WebPage`, porque Google no muestra nada con ellos.
+- **Canónica y `og:url`** en cada página. La página 200 del teletexto apunta a
+  `/embalses/teletexto`, que es la misma.
+- **Sitemap**: `lastmod` solo cuando se sabe la fecha. Es la del boletín en las
+  páginas de embalses, y en la portada, la más reciente entre el boletín y los
+  aeropuertos. Las demás no lo llevan, porque una fecha falsa hace que Google
+  deje de fiarse de todas.
+
 Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`.
 
 ### Fichas del catálogo, sin indexar

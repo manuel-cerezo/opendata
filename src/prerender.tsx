@@ -11,8 +11,8 @@ import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { airportsQuery, balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery, tenerifeWorksQuery } from "@/lib/queries";
-import { SITE_URL, sitemap, structuredData } from "@/lib/seo";
-import { DocumentMetaContext, type DocumentMeta } from "@/lib/useDocumentMeta";
+import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
+import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
 
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
@@ -20,18 +20,26 @@ const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const template = readFileSync("dist/index.html", "utf8");
 const snapshot: ReservoirSnapshot = readJson("public/data/embalses.json");
 
+/** What the structured data of some pages describes. */
+const pageData: PageData = {
+  airports: readJson("public/data/aeropuertos.json"),
+  ine: readJson("public/data/indicadores.json"),
+  balearic: readJson("public/data/baleares.json"),
+  tenerife: readJson("public/data/captaciones-tenerife.json"),
+};
+
 const queryClient = new QueryClient();
 queryClient.setQueryData(reservoirsQuery.queryKey, snapshot);
-queryClient.setQueryData(ineQuery.queryKey, readJson("public/data/indicadores.json"));
+queryClient.setQueryData(ineQuery.queryKey, pageData.ine);
 // For the record of the week; the charts stay out anyway.
 queryClient.setQueryData(reservoirArchiveQuery.queryKey, readJson("public/data/embalses-historico.json"));
 queryClient.setQueryData(hydroQuery.queryKey, readJson("public/data/hidraulica.json"));
 queryClient.setQueryData(rainYearQuery.queryKey, readJson("public/data/lluvia-acumulada.json"));
 queryClient.setQueryData(groundwaterQuery.queryKey, readJson("public/data/subterraneas.json"));
-queryClient.setQueryData(balearicReservesQuery.queryKey, readJson("public/data/baleares.json"));
-queryClient.setQueryData(tenerifeWorksQuery.queryKey, readJson("public/data/captaciones-tenerife.json"));
+queryClient.setQueryData(balearicReservesQuery.queryKey, pageData.balearic);
+queryClient.setQueryData(tenerifeWorksQuery.queryKey, pageData.tenerife);
 // The table of the airports, hidden in the home page.
-queryClient.setQueryData(airportsQuery.queryKey, readJson("public/data/aeropuertos.json"));
+queryClient.setQueryData(airportsQuery.queryKey, pageData.airports);
 
 const handler = createStaticHandler(routes);
 
@@ -69,6 +77,9 @@ const content = (attribute: string) => new RegExp(`(<meta\\s+${attribute}\\s+con
 /** The teletext switches on with an animation, which would be seen twice. */
 const isBlank = (path: string) => path.startsWith("embalses/teletexto");
 
+/** The page 200 of the teletext is its front page: one address for both. */
+const canonicalPath = (path: string) => (path === "embalses/teletexto/200" ? "embalses/teletexto" : path);
+
 /** File of public/data that the page shows, so that it arrives sooner. */
 function dataFile(path: string): string | null {
   if (path === "" || path.startsWith("embalses")) return "embalses";
@@ -78,7 +89,7 @@ function dataFile(path: string): string | null {
 async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview }): Promise<string> {
   const url = `${SITE_URL}/${path}`;
   let html = template;
-  let title = preview?.title;
+  let title = preview && fullTitle(preview.title);
   let description = preview?.description;
   if (!isBlank(path)) {
     const { body, meta } = await render(url);
@@ -94,7 +105,8 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
     html = replace(html, content('property="og:image"'), `${SITE_URL}/og/${preview.image}`);
   }
 
-  const head = [`<link rel="canonical" href="${url}" />`];
+  const canonical = `${SITE_URL}/${canonicalPath(path)}`;
+  const head = [`<link rel="canonical" href="${canonical}" />`, `<meta property="og:url" content="${canonical}" />`];
   const data = dataFile(path);
   if (data) head.push(`<link rel="preload" href="/data/${data}.json" as="fetch" crossorigin />`);
   if (data === "embalses") {
@@ -104,7 +116,7 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   if (path === "embalses" || (path.startsWith("embalses/cuenca/") && !islandBySlug(path.split("/")[2]))) {
     head.push(`<link rel="preload" href="/data/embalses-historico.json" as="fetch" crossorigin />`);
   }
-  for (const item of structuredData(path, snapshot)) {
+  for (const item of structuredData(path, snapshot, pageData)) {
     // The escape keeps the text from closing the script.
     head.push(`<script type="application/ld+json">${JSON.stringify(item).replace(/</g, "\\u003c")}</script>`);
   }
@@ -124,7 +136,9 @@ async function main() {
   for (const preview of previews) write(`${preview.path}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);
   write("shell.html", template);
-  write("sitemap.xml", sitemap(["", ...previews.map((p) => p.path)], snapshot.date));
+  // The home page also draws the passengers of the airports.
+  const home = [snapshot.date, pageData.airports!.updated].sort().at(-1)!;
+  write("sitemap.xml", sitemap(["", ...previews.map((p) => p.path)], snapshot.date, { "": home }));
   write(FEED_PATH.slice(1), embalsesFeed(readJson("public/data/embalses-historico.json"), snapshot, { siteUrl: SITE_URL }));
   console.log(`${previews.length + 1} páginas prerenderizadas`);
   // Queries leave timers behind.

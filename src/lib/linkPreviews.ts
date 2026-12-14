@@ -1,7 +1,7 @@
 import type { ReservoirSnapshot } from "./api/embalses";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
 import { basinDescription, basinTitle, reservoirDescription, reservoirLabel, reservoirTitle, spainDescription, spainTitle } from "./embalsesSeo";
-import { ISLAND_ZONES, islandPath, islandSummary, islandTitle } from "./islands";
+import { ISLAND_ZONES, islandPath, islandSeoTitle, islandSummary } from "./islands";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
 /** What a social network shows when someone shares a link. */
@@ -34,7 +34,7 @@ function reservoirPreviews({ totals, date, reservoirs, missingReservoirs = [] }:
     })),
     ...ISLAND_ZONES.map((zone) => ({
       path: islandPath(zone).slice(1),
-      title: islandTitle(zone),
+      title: islandSeoTitle(zone),
       description: islandSummary(zone),
       image: "embalses.png",
     })),
@@ -81,17 +81,17 @@ function teletextPreviews(snapshot: ReservoirSnapshot): LinkPreview[] {
         `Los embalses de la cuenca están al ${percent(basin)}. Míralos uno a uno en la página ${FIRST_BASIN + i}.`,
       ),
     ),
-    page(BASINS, "Todas las cuencas, en el teletexto", `El agua que guarda cada cuenca de España, en la página ${BASINS}.`),
+    page(BASINS, "Todas las cuencas, en el teletexto", `El agua que guarda cada cuenca de España, en la página ${BASINS} del teletexto, como en la tele de toda la vida.`),
     page(
       FULLEST,
       "Los embalses más llenos, en el teletexto",
-      `Los que mejor van de España, en la página ${FULLEST}.`,
+      `Los embalses de España que mejor van, en la página ${FULLEST} del teletexto, como en la tele de toda la vida.`,
       "teletexto-llenos.png",
     ),
     page(
       EMPTIEST,
       "Los embalses más vacíos, en el teletexto",
-      `Los que peor van de España, en la página ${EMPTIEST}.`,
+      `Los embalses de España que peor van, en la página ${EMPTIEST} del teletexto, como en la tele de toda la vida.`,
       "teletexto-vacios.png",
     ),
     page(
@@ -118,7 +118,7 @@ const SECTIONS: LinkPreview[] = [
   },
   {
     path: "europa",
-    title: "España y la Unión Europea",
+    title: "España frente a la Unión Europea",
     description: "Paro, inflación y PIB de España frente a la media de los Veintisiete, con datos de Eurostat.",
     image: "europa.png",
   },

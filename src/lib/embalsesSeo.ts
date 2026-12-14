@@ -1,6 +1,7 @@
 import type { Reservoir } from "./api/embalses";
 import { compareText, fillPercent, formatVolume, ofBasin } from "./embalses";
 import { formatDate } from "./format";
+import { MAX_TITLE } from "./pagesSeo";
 
 type Volume = Pick<Reservoir, "water" | "capacity">;
 
@@ -30,12 +31,23 @@ export function spainTitle(v: Volume): string {
 
 /** The page title of a basin: what is searched first, then the figure. */
 export function basinTitle(name: string, v: Volume): string {
-  return `Embalses ${ofBasin(name)} hoy: al ${Math.round(fillPercent(v))} %`;
+  return withFigure(`Embalses ${ofBasin(name)}`, v);
 }
 
 /** The page title of a reservoir: what is searched first, then the figure. */
 export function reservoirTitle({ name, water, capacity }: { name: string } & Volume): string {
-  return `${reservoirLabel(name)} hoy: al ${Math.round(fillPercent({ water, capacity }))} %`;
+  return withFigure(reservoirLabel(name), { water, capacity });
+}
+
+/**
+ * «Embalses del Tajo hoy: al 52 %». Without «hoy» when the title would reach
+ * 60 characters, where Google cuts it («Embalses de las Cuencas Internas del
+ * País Vasco: al 62 %»).
+ */
+function withFigure(subject: string, v: Volume): string {
+  const figure = `al ${Math.round(fillPercent(v))} %`;
+  const title = `${subject} hoy: ${figure}`;
+  return title.length < MAX_TITLE ? title : `${subject}: ${figure}`;
 }
 
 /** «370 hm³ menos que la semana anterior» or, without this week's data, against a year ago. */
