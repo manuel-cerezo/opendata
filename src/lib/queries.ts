@@ -15,6 +15,7 @@ import { getHydroPower } from "./api/hidraulica";
 import { getGroundwater } from "./api/subterraneas";
 import { getBalearicReserves } from "./api/baleares";
 import { getTenerifeWorks } from "./api/captaciones";
+import { getAirportPassengers } from "./api/aeropuertos";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -40,6 +41,7 @@ export const queryKeys = {
   groundwater: () => ["groundwater"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
   tenerifeWorks: () => ["tenerife-works"] as const,
+  airports: () => ["airports"] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
   reservoirShapes: () => [RESERVOIR_SHAPES] as const,
@@ -219,6 +221,17 @@ export const tenerifeWorksQuery = queryOptions({
 
 export function useTenerifeWorks() {
   return useQuery(tenerifeWorksQuery);
+}
+
+/** Passengers of each airport in the last complete month at Eurostat (static file refreshed monthly by CI). */
+export const airportsQuery = queryOptions({
+  queryKey: queryKeys.airports(),
+  queryFn: ({ signal }) => getAirportPassengers(signal),
+  staleTime: ONE_DAY,
+});
+
+export function useAirports() {
+  return useQuery(airportsQuery);
 }
 
 /** Weekly series of one reservoir since 1988, straight from the MITECO service. */

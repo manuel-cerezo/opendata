@@ -1,13 +1,16 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { SourceNote } from "@/components/map/AirportLayer";
 import { Waiting } from "@/components/map/MapPanel";
 import { FooterCell, SortableTable, type Column } from "@/components/map/SortableTable";
+import { CHANGE_CLASSES, changeClass, formatChange as formatPercent, formatMonth } from "@/lib/airports";
+import type { Airport } from "@/lib/api/aeropuertos";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { RainStation } from "@/lib/api/pluviometros";
 import type { RiverStation } from "@/lib/api/rios";
 import { basinChanges, basinPath, fillPercent, formatChange, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
-import { formatDate } from "@/lib/format";
-import { useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
+import { formatDate, formatNumber } from "@/lib/format";
+import { useAirports, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
 import { DAM_COLOR, damLabel, diamond, FLOW_CLASSES, flowClass, formatFlow } from "@/lib/riverFlow";
 import { compareRate, formatPoints, formatRate, provinceName } from "@/lib/unemployment";
 import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
@@ -15,16 +18,16 @@ import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
 // The data of each layer of the map in a table, for screen readers, keyboards
 // and whoever prefers figures to circles.
 
-export type MapTableLayer = "agua" | "paro" | "lluvia" | "rios";
+export type MapTableLayer = "agua" | "paro" | "lluvia" | "rios" | "aeropuertos";
 
 export const MAP_TABLE_ID = "tabla-del-mapa";
-const TITLE_ID = "tabla-del-mapa-titulo";
 
 const TITLES: Record<MapTableLayer, string> = {
   agua: "Agua embalsada por cuencas",
   paro: "Tasa de paro por provincias",
   lluvia: "Lluvia de la semana por estaciones",
   rios: "Caudal de los ríos por estaciones",
+  aeropuertos: "Pasajeros por aeropuerto",
 };
 
 const LINK = "underline underline-offset-2 hover:text-accent";
@@ -33,27 +36,30 @@ interface Props {
   layer: MapTableLayer;
   open: boolean;
   onClose: () => void;
+  /** Only for a second table in the same page. */
+  id?: string;
 }
 
 /**
  * Over the map, beside the legend; the whole map on phones. Hidden rather than
  * removed when closed, so that its HTML is prerendered with the page.
  */
-export function MapTable({ layer, open, onClose }: Props) {
+export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID }: Props) {
+  const titleId = `${id}-titulo`;
   const panel = useRef<HTMLElement>(null);
   // Further down in the page than the button that opens it: take the focus there.
   useEffect(() => {
     if (open) panel.current?.focus();
   }, [open]);
 
-  const Body = { agua: WaterTable, paro: UnemploymentTable, lluvia: RainTable, rios: RiverTable }[layer];
+  const Body = { agua: WaterTable, paro: UnemploymentTable, lluvia: RainTable, rios: RiverTable, aeropuertos: AirportTable }[layer];
   return (
     <section
       ref={panel}
-      id={MAP_TABLE_ID}
+      id={id}
       hidden={!open}
       tabIndex={-1}
-      aria-labelledby={TITLE_ID}
+      aria-labelledby={titleId}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.stopPropagation();
@@ -63,7 +69,7 @@ export function MapTable({ layer, open, onClose }: Props) {
       className="absolute inset-0 z-20 flex flex-col bg-bg text-fg md:inset-auto md:top-5 md:right-5 md:bottom-5 md:w-[min(44rem,calc(100%-18.75rem))] md:border md:border-fg"
     >
       <div className="flex items-start justify-between gap-3 px-4 pt-3 pb-1">
-        <h2 id={TITLE_ID} className="text-2xl leading-tight">
+        <h2 id={titleId} className="text-2xl leading-tight">
           {TITLES[layer]}
         </h2>
         <button
@@ -350,5 +356,70 @@ export function RiverTable({ title }: { title: string }) {
       rowKey={(s) => s.id}
       initialSort={{ column: "flow", direction: "descending" }}
     />
+  );
+}
+
+export function AirportTable({ title }: { title: string }) {
+  const { data, isError, error, refetch } = useAirports();
+  if (!data) return <Loading error={isError ? error.message : null} onRetry={() => refetch()} />;
+  const columns: Column<Airport>[] = [
+    { key: "name", label: "Aeropuerto", value: (a) => a.name },
+    {
+      key: "passengers",
+      label: formatMonth(data.month),
+      numeric: true,
+      value: (a) => a.passengers,
+      render: (a) => formatNumber(a.passengers),
+    },
+    {
+      key: "previous",
+      label: formatMonth(data.previousMonth),
+      numeric: true,
+      value: (a) => a.previous,
+      render: (a) => (a.previous === null ? NO_DATA : formatNumber(a.previous)),
+    },
+    {
+      key: "change",
+      label: "Variación",
+      numeric: true,
+      value: (a) => a.change,
+      render: (a) => {
+        const c = CHANGE_CLASSES.find(({ key }) => key === changeClass(a.change));
+        return c && a.change !== null ? (
+          <span className="whitespace-nowrap" title={c.label}>
+            <Dot color={c.color} />
+            {formatPercent(a.change)}
+          </span>
+        ) : (
+          NO_DATA
+        );
+      },
+    },
+  ];
+  const { total } = data;
+  return (
+    <>
+      <SortableTable
+        caption={
+          <Caption title={title}>
+            Pasajeros que llegan y salen en cada aeropuerto, frente al mismo mes del año anterior. Fuente: Eurostat
+            ({data.source.dataset}), {data.source.license}, {formatMonth(data.month)}.
+          </Caption>
+        }
+        columns={columns}
+        rows={data.airports}
+        rowKey={(a) => a.code}
+        initialSort={{ column: "passengers", direction: "descending" }}
+        footer={
+          <tr>
+            <FooterCell first>Total</FooterCell>
+            <FooterCell numeric>{formatNumber(total.passengers)}</FooterCell>
+            <FooterCell numeric>{formatNumber(total.previous)}</FooterCell>
+            <FooterCell numeric>{total.change === null ? NO_DATA : formatPercent(total.change)}</FooterCell>
+          </tr>
+        }
+      />
+      <SourceNote data={data} className="border-t border-border px-4 py-2 text-xs leading-relaxed text-muted" />
+    </>
   );
 }

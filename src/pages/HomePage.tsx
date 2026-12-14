@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { AirportLayer } from "@/components/map/AirportLayer";
 import { IslandZones } from "@/components/map/IslandZones";
 import { CanaryInset, MapBase } from "@/components/map/MapBase";
 import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
@@ -17,12 +18,13 @@ import { BASIN_SHAPES, dotAt, reservoirDots, type ProvinceShape } from "@/lib/sp
 import { compareRate, formatRate, provinceName } from "@/lib/unemployment";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
-/** Each layer, with a shorter label for the four buttons in a row on phones. */
+/** Each layer, with a shorter label for the five buttons in a row on phones. */
 const LAYERS = {
-  agua: ["Agua embalsada", "Embalses"],
+  agua: ["Agua embalsada", "Agua"],
   paro: ["Tasa de paro", "Paro"],
   lluvia: ["Lluvia de la semana", "Lluvia"],
   rios: ["Caudal de los ríos", "Ríos"],
+  aeropuertos: ["Pasajeros de avión", "Aviones"],
 } as const;
 type Layer = keyof typeof LAYERS;
 const isLayer = (key: string | null): key is Layer => key !== null && key !== "agua" && key in LAYERS;
@@ -85,16 +87,20 @@ export default function HomePage() {
     tableButton.current?.focus();
   }
 
-  const Current = { agua: WaterLayer, paro: UnemploymentLayer, lluvia: RainLayer, rios: RiverLayer }[layer];
+  const Current = { agua: WaterLayer, paro: UnemploymentLayer, lluvia: RainLayer, rios: RiverLayer, aeropuertos: AirportLayer }[layer];
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-sea md:block">
       {/* On phones the table covers the map and its legend, but not the buttons. */}
       <div className="relative flex min-h-0 flex-1 flex-col md:contents">
         <Current selected={selected} onSelect={select} />
         <MapTable layer={layer} open={tableOpen} onClose={closeTable} />
+        {/* The airports change once a month: their table goes in the prerendered HTML too, hidden. */}
+        {import.meta.env.SSR && layer !== "aeropuertos" && (
+          <MapTable layer="aeropuertos" open={false} onClose={() => {}} id="tabla-de-aeropuertos" />
+        )}
       </div>
       <div className="flex gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:flex-col md:p-0">
-        <div className="grid flex-1 grid-cols-4 gap-1.5 md:grid-cols-1" role="group" aria-label="Capa del mapa">
+        <div className="grid flex-1 grid-cols-5 gap-1.5 md:grid-cols-1" role="group" aria-label="Capa del mapa">
           {Object.entries(LAYERS).map(([key, [label, short]]) => (
             <button
               key={key}
@@ -118,7 +124,7 @@ export default function HomePage() {
           className="flex w-11 shrink-0 items-center justify-center gap-2 border border-fg bg-bg py-1.5 text-fg transition-colors hover:bg-land aria-expanded:bg-land md:w-auto md:justify-start md:px-3"
         >
           <TableIcon />
-          {/* Only the icon on phones, where the four layers need the room. */}
+          {/* Only the icon on phones, where the five layers need the room. */}
           <span className="sr-only md:not-sr-only">Ver como tabla</span>
         </button>
       </div>

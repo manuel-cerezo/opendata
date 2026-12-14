@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+import type { AirportPassengers } from "@/lib/api/aeropuertos";
 import type { Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
 import type { UnemploymentMap } from "@/lib/api/paro";
 import type { WeeklyRain } from "@/lib/api/pluviometros";
@@ -42,12 +43,26 @@ const rivers: RiverFlow = {
   ],
 };
 
+const airports: AirportPassengers = {
+  month: "2026-06",
+  previousMonth: "2025-06",
+  updated: "2026-12-03",
+  source: { name: "Eurostat", dataset: "avia_paoa", measure: "PAS_BRD", license: "CC BY 4.0", url: "https://ec.europa.eu/eurostat/databrowser/view/avia_paoa/default/table" },
+  total: { passengers: 6_087_242, previous: 5_823_528, change: 4.53 },
+  airports: [
+    { code: "LEMD", name: "Madrid-Barajas", lon: -3.57, lat: 40.49, passengers: 6_078_216, previous: 5_820_426, change: 4.43 },
+    { code: "LEVD", name: "Valladolid", lon: -4.85, lat: 41.71, passengers: 9026, previous: 3102, change: 190.97 },
+    { code: "LEZZ", name: "Nuevo", lon: null, lat: null, passengers: 500, previous: null, change: null },
+  ],
+};
+
 function client() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   queryClient.setQueryData(queryKeys.reservoirs(), reservoirs);
   queryClient.setQueryData(queryKeys.unemploymentMap(), unemployment);
   queryClient.setQueryData(queryKeys.weeklyRain(), rain);
   queryClient.setQueryData(queryKeys.riverFlow(), rivers);
+  queryClient.setQueryData(queryKeys.airports(), airports);
   return queryClient;
 }
 
@@ -109,6 +124,21 @@ describe("MapTable", () => {
     fireEvent.click(within(table).getByRole("button", { name: /Frente a lo normal/ }));
     const rows = within(table).getAllByRole("row");
     expect(rows.map((r) => cellsOf(r)[0]).slice(1)).toEqual(["Zaragoza", "Cedillo", "Aranjuez"]);
+  });
+
+  it("shows the passengers of every airport against a year earlier, with the source", () => {
+    const table = renderTable("aeropuertos");
+    expect(screen.getByRole("region", { name: "Pasajeros por aeropuerto" })).toHaveFocus();
+    expect(within(table).getByText(/Fuente: Eurostat \(avia_paoa\), CC BY 4.0, junio de 2026/)).toBeInTheDocument();
+    const rows = within(table).getAllByRole("row");
+    expect(cellsOf(rows[0]).map((c) => c?.replace(/[^\p{L}\d ]/gu, ""))).toEqual(["Aeropuerto", "junio de 2026", "junio de 2025", "Variación"]);
+    expect(cellsOf(rows[1])).toEqual(["Madrid-Barajas", "6.078.216", "5.820.426", "+4,4 %"]);
+    expect(cellsOf(rows[2])).toEqual(["Valladolid", "9026", "3102", "+191 %"]);
+    expect(cellsOf(rows[3])).toEqual(["Nuevo", "500", "sin dato", "sin dato"]);
+    expect(cellsOf(rows[4])).toEqual(["Total", "6.087.242", "5.823.528", "+4,5 %"]);
+    fireEvent.click(within(table).getByRole("button", { name: /Variación/ }));
+    expect(within(table).getAllByRole("row")[1]).toHaveTextContent("Valladolid");
+    expect(screen.getByText(/solo incluye los aeropuertos principales: 3 de los 46 de la red de Aena/)).toBeInTheDocument();
   });
 
   it("closes with Escape and with its button", () => {

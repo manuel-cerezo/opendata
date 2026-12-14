@@ -14,7 +14,7 @@ export function Legend({ children }: { children: ReactNode }) {
   return (
     <div
       aria-live="polite"
-      className="min-h-44 border-y border-fg bg-bg p-4 leading-snug md:absolute md:left-5 md:top-5 md:z-10 md:max-h-[calc(100%-14rem)] md:min-h-60 md:w-60 md:overflow-y-auto md:border"
+      className="max-h-[40dvh] min-h-44 overflow-y-auto border-y border-fg bg-bg p-4 leading-snug md:absolute md:left-5 md:top-5 md:z-10 md:max-h-[calc(100%-19rem)] md:min-h-60 md:w-60 md:border"
     >
       {children}
     </div>

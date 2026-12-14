@@ -2,7 +2,7 @@
 
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
-Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, de la lluvia y de los ríos,
+Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, de la lluvia, de los ríos y de los aeropuertos,
 los **indicadores** del INE, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
@@ -188,6 +188,50 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   (`scripts/rios.mjs`). El mapa las pinta como rombos grises, sin compararlas con lo normal como
   si fuera una crecida; la tabla lo dice en «Frente a lo normal».
 
+### Aeropuertos
+
+- **Pasajeros por aeropuerto:** `public/data/aeropuertos.json`, que genera `npm run aeropuertos`
+  (`scripts/actualizar-aeropuertos.mjs`, con la lógica pura y sus tests en `scripts/aeropuertos.mjs`
+  y `scripts/aeropuertos.test.mjs`). Fuente: [Eurostat, `avia_paoa`](https://ec.europa.eu/eurostat/databrowser/view/avia_paoa/default/table),
+  [CC BY 4.0](https://ec.europa.eu/eurostat/about-us/policies/copyright). Guarda el último mes completo,
+  los pasajeros de cada aeropuerto, el mismo mes del año anterior, la variación, los totales y la
+  fecha de actualización del conjunto en Eurostat. No mezcla meses. Eurostat publica con varios
+  meses de retraso: el 14 de diciembre de 2026 el último mes completo es junio de 2026, con 34
+  aeropuertos y 31.542.258 pasajeros. Solo cubre los aeropuertos principales, no los 46 de la red de
+  Aena; el total es el de los aeropuertos incluidos, no el de toda esa red.
+- **Definición:** frecuencia mensual (`freq=M`), pasajeros (`unit=PAS`), todos los vuelos
+  (`schedule=TOTAL`, `tra_cov=TOTAL`) y «pasajeros a bordo» (`tra_meas=PAS_BRD`): los que llegan y
+  los que salen, incluyendo el tránsito directo. Se elige frente a `PAS_CRD`, que excluye ese
+  tránsito. El cotejo con la [nota de prensa de Aena de junio de 2026](https://www.aena.es/doc/detalleprensa/260714-aena-estadisticas-junio.pdf) da cifras próximas, sin
+  convertirlas en equivalentes exactas: Eurostat registra 6.078.216 pasajeros en Madrid-Barajas,
+  un 4,43 % más que un año antes; Aena registra 6.087.384 y un crecimiento del 4,5 %. La diferencia
+  de pasajeros es del 0,15 % (`PAS_CRD`: 6.073.108, un 0,23 % menos). En los ocho aeropuertos
+  que detalla esa nota, `PAS_BRD` difiere menos del 0,5 % y se acerca más que `PAS_CRD`, o igual
+  en Valencia. No se usa el
+  total de Aena para completar los aeropuertos ausentes. Si falta el dato de un aeropuerto hace
+  un año, se indica «sin dato» y la variación del total compara solo los que tienen ambos meses.
+- **Regla de publicación:** deben estar Madrid y Barcelona y todos los aeropuertos con dato el
+  mes anterior o el mismo mes del año anterior. Además exige al menos 30 aeropuertos y no permite
+  perder más de dos frente al fichero publicado. Rechaza cifras no enteras, pasajeros actuales
+  nulos o negativos, más de 10 millones en un aeropuerto, totales fuera de 10–50 millones o una
+  variación total superior al 30 %. Revisa también los saltos interanuales de cada aeropuerto:
+  entre la mitad y 1,6 veces si tenía al menos 100.000 pasajeros, y entre 0,1 y 10 veces si tenía
+  al menos 1000. Si falla la descarga o una comprobación, avisa y conserva el fichero anterior.
+  `.github/workflows/aeropuertos.yml` reintenta los días 5, 12, 19 y 26 de cada mes; solo hace
+  commit si cambian los datos, no por una nueva fecha global de Eurostat. Si la consulta completa
+  devuelve 413 o una respuesta asíncrona, el script descarga mes a mes, con reintentos de red.
+- **Mapa:** la capa `/?capa=aeropuertos` dibuja un círculo por aeropuerto, con área proporcional
+  a los pasajeros y color según la variación interanual. Un toque o el ratón muestran su cifra;
+  Canarias va en el recuadro. «Ver como tabla» incluye todos los aeropuertos, con las dos cifras
+  mensuales y su variación, ordenables; la tabla también sale en el HTML prerenderizado de `/`.
+  Los nombres y coordenadas se mantienen en `AIRPORTS`, de [OurAirports](https://ourairports.com/data/)
+  (dominio público), con cuatro decimales. Un código nuevo conserva el dato en la tabla, sin
+  colocarlo en el mapa, y el script avisa para revisar sus coordenadas.
+- **Por qué Eurostat:** el [aviso legal de Aena, apartado 8](https://www.aena.es/es/aviso-legal.html)
+  exige permiso escrito para reproducir los informes mensuales. Se usa la fuente abierta de
+  Eurostat mientras Manuel solicita ese permiso. Un posible cambio de fuente se gestiona aparte
+  en OD-68; las notas de prensa solo sirven para cotejar la definición, no para generar el JSON.
+
 ### Aguas subterráneas
 
 - **Estado de los acuíferos:** `public/data/subterraneas.json`, que genera `npm run subterraneas`
@@ -227,19 +271,21 @@ dos dedos, y desplazarse arrastrando. `src/components/map/MapViewport.tsx` separ
 los gestos de los enlaces: un toque abre la ficha, pero un arrastre no navega.
 Los controles permiten restablecer la vista; con el mapa enfocado, también
 funcionan las flechas, +, − e Inicio. La misma interacción se aplica a las capas del paro,
-de la lluvia y de los ríos. La de la lluvia está en `src/components/map/RainLayer.tsx` y la de los
+de la lluvia, de los ríos y de los aeropuertos (`src/components/map/AirportLayer.tsx`). La de la lluvia está en `src/components/map/RainLayer.tsx` y la de los
 ríos, en `src/components/map/RiverLayer.tsx`; las piezas
 que comparten las capas (leyenda, mapa con zoom), en `src/components/map/MapPanel.tsx`.
 
 Junto a los botones de capa, «Ver como tabla» abre los datos de la capa activa en una tabla
 (`src/components/map/MapTable.tsx`) para quien usa un lector de pantalla o el teclado, o prefiere
 las cifras: los embalses por cuenca, con el total de la península aparte; el paro por provincia,
-frente a la media de España; y la lluvia y el caudal de cada estación frente a lo normal. Las
+frente a la media de España; la lluvia y el caudal de cada estación frente a lo normal; y los
+pasajeros de cada aeropuerto frente al mismo mes del año anterior. Las
 estaciones de aforo sin dato salen como «sin dato», y las que están bajo una presa, como «Bajo la
 presa de…». Cada columna se ordena con el botón de su
 cabecera (`src/components/map/SortableTable.tsx`, con la lógica en `src/lib/sortTable.ts`) y el
 título de la tabla lleva la fuente y la fecha. Se cierra con Escape. La tabla está siempre en el
-HTML, oculta, así que la de los embalses sale también prerenderizada. Al cambiar de capa, un
+HTML, oculta, así que la de los embalses sale también prerenderizada. El prerender añade además
+la tabla de aeropuertos, aunque la capa inicial sea la de embalses. Al cambiar de capa, un
 aviso para lectores de pantalla dice cuál se muestra.
 
 ### Fuentes de las islas
@@ -383,7 +429,7 @@ ese archivo y volver a ejecutar el script.
 
 | Ruta | Descripción |
 | --- | --- |
-| `/` | Mapa de los embalses; con `?capa=paro`, el del paro, con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal, y con `?capa=rios`, el caudal de los ríos |
+| `/` | Mapa de los embalses; con `?capa=paro`, el del paro; con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; y con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado. Aparte, fuera de los totales, las islas y ciudades autónomas |
 | `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |

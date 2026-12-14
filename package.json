@@ -19,6 +19,7 @@
     "hidraulica": "node scripts/actualizar-hidraulica.mjs",
     "subterraneas": "node scripts/actualizar-subterraneas.mjs",
     "indicadores": "node scripts/actualizar-indicadores.mjs",
+    "aeropuertos": "node scripts/actualizar-aeropuertos.mjs",
     "mapa": "node scripts/generar-mapa.mjs",
     "mapa-teletexto": "node scripts/generar-mapa-teletexto.mjs",
     "miniaturas": "node scripts/generar-miniaturas.mjs",
