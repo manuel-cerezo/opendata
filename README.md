@@ -525,6 +525,17 @@ npm run lint     # comprobación de tipos (tsc --noEmit)
 npm run fuentes  # regenerar las fuentes (src/assets/fonts y src/fonts.css)
 ```
 
+## Tareas
+
+Las tareas pendientes y sus criterios de aceptación se gestionan solo en
+Kanvas, el tablero de Manuel (repo privado `manuel-cerezo/kanvas`, grupo
+`OD`), con su CLI `kanvas.py`. Cómo trabajan con él los agentes está en
+[AGENTS.md](AGENTS.md#tareas). No se usan GitHub Issues ni Linear para
+gestionar tareas.
+
+Cada tarea terminada se sube a `main` y se publica sola en Cloudflare Pages
+(ver Despliegue).
+
 ## Despliegue (Cloudflare Pages)
 
 La app es estática y se sirve en **opendata.manuelcerezo.com** vía Cloudflare Pages,

@@ -15,54 +15,38 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 ### Dónde viven
 
 - Las tareas de este proyecto viven **solo en Kanvas**, en el tablero único de Manuel: `tareas/kanvas.json` del repo privado [manuel-cerezo/kanvas](https://github.com/manuel-cerezo/kanvas).
-  - En el Mac está en `~/projects/kanvas/tareas/kanvas.json`.
-  - En Woody está en `C:\Users\manue\Documents\projects\kanvas\tareas\kanvas.json`. El tablero se ve en http://127.0.0.1:8765/tareas/.
+  - En el Mac: `~/projects/kanvas/tareas/kanvas.json`.
+  - En Woody: `C:\Users\manue\Documents\projects\kanvas\tareas\kanvas.json`. El tablero se ve en http://127.0.0.1:8765/tareas/.
   - El grupo de este proyecto es **OpenData**, con prefijo `OD`.
 - No se usan ni Linear ni GitHub Issues: no crees, actualices ni cierres tareas allí. No recrees un backlog paralelo en Markdown.
-- Los identificadores son los de Kanvas (p. ej. `OD-3`).
-- Preferencia expresa de Manuel: cada nueva petición de trabajo va en su propio hilo top level independiente, con su worktree. No se sustituye por subagentes.
+- Los identificadores son los de Kanvas (p. ej. `OD-12`).
 
 ### Cómo se usa el tablero
 
-- Usa siempre la CLI; nunca edites el JSON a mano: `python3 ~/projects/kanvas/kanvas.py --board ~/projects/kanvas/tareas/kanvas.json <comando> --as claude-code`.
-  - Con otra herramienta, cambia el nombre: `--as codex`, etc.
-  - En Woody, usa las rutas de Windows equivalentes.
-  - También puedes definir `KANVAS_BOARD` con la ruta del tablero.
-- Comandos:
-  - `status`, `ready`, `show ID`
-  - `start ID -m "Plan: ..."`, `note ID "..."`
-  - `finish ID -m "resumen"`, `pause ID`, `ask ID "pregunta"`
-  - `propose OpenData "título" "descripción" --deps ID`
-- El flujo completo está en `skill/SKILL.md` del repo kanvas.
+- Usa siempre la CLI; nunca edites el JSON a mano: `python3 ~/projects/kanvas/kanvas.py --board ~/projects/kanvas/tareas/kanvas.json <comando> --as claude-code` (o `--as codex`, etc.). En Woody, `python` y las rutas de Windows equivalentes. También puedes definir `KANVAS_BOARD` con la ruta del tablero.
+- Comandos: `status`, `ready`, `show ID`, `start ID -m "Plan: ..."`, `note ID "..."`, `finish ID -m "resumen"`, `pause ID`, `ask ID "pregunta"`, `propose OD "título" "descripción" --deps ID -p 2`, `priority ID 1` (1 urgente … 4 baja). El flujo completo está en `skill/SKILL.md` del repo kanvas.
 
 ### Flujo de una tarea
 
-- El flujo es proposed → todo → doing → review → done.
-  - Tú propones, empiezas tareas en todo que no estén bloqueadas y las terminas con un resumen; entonces pasan a review.
-  - Solo Manuel aprueba las propuestas y marca las tareas como hechas.
-  - Solo aprueba tú una propuesta, con `approve ID --human-approved`, si Manuel te lo pide expresamente para esa tarea.
-- Antes de implementar una tarea, lee con `show ID` su descripción, notas, dependencias y enlaces. Usa sus criterios de aceptación para delimitar y validar el trabajo. Al empezar, ejecuta `start ID`.
+- El flujo es proposed → todo → doing → review → done. Tú propones, empiezas tareas en todo que no estén bloqueadas y las terminas con un resumen (pasan a review). Solo Manuel aprueba las propuestas y marca las tareas como hechas. Las tareas con `"backlog": true` son propuestas antiguas que esperan su aprobación.
+- Solo apruebas tú una propuesta, con `approve ID --human-approved`, si Manuel te lo pide expresamente para esa tarea.
+- Antes de implementar, lee con `show ID` su descripción, notas, dependencias y enlaces, y usa sus criterios de aceptación para delimitar y validar el trabajo. Al empezar, `start ID`.
 
 ### Publicar los cambios
 
-- Trabajar en una tarea del tablero autoriza a completar sus cambios, validarlos, hacer commit y subirlos directamente a `origin/main`, sin pedir otra confirmación a Manuel.
-  - Al terminar cada tarea, publica sus cambios. Esto vale también en sesiones iterativas.
-  - Solo retén los cambios si Manuel lo pide expresamente.
-  - La subida incluye el despliegue automático de Cloudflare Pages.
-  - Cualquier operación destructiva fuera del alcance de la tarea requiere autorización específica.
-- Usa commits centrados en la tarea, con formato Conventional Commits y su id de Kanvas (p. ej. `feat(embalses): histórico desde 1988 (OD-3)`).
-  - Incluye solo los cambios de la tarea.
-  - Conserva el trabajo local ajeno y nunca hagas force-push.
-- Tras validar y confirmar la subida, ejecuta `finish ID -m "..."` con:
-  - un resumen de lo que ha cambiado para quien visita la web;
-  - las comprobaciones realizadas;
-  - qué debe mirar Manuel;
-  - el commit publicado.
-- Si hay un bloqueo, documéntalo con `note` o `pause` y no des la tarea por terminada.
-- Sube el tablero una sola vez por tarea.
-  - Al hacer `finish`, `pause` o `ask`, haz un único commit y push del repo kanvas: `git -C ~/projects/kanvas add tareas/kanvas.json`, commit y push.
-  - No hagas push tras un `start`, `note` o `propose` sueltos. Esos cambios se suben con el siguiente cierre, o al final de la sesión si quedan pendientes.
+- Trabajar en una tarea del tablero autoriza a completar sus cambios, validarlos, hacer commit y subirlos directamente a `origin/main`, sin pedir otra confirmación a Manuel. Esto vale también en sesiones iterativas. Solo retén los cambios si Manuel lo pide expresamente.
+  - La subida incluye el despliegue automático del repo (Cloudflare Pages, en cada push a `main`). Un despliegue manual o una operación destructiva fuera del alcance de la tarea requiere autorización específica.
+- Commits centrados en la tarea, con formato Conventional Commits y su id de Kanvas (p. ej. `(OD-12)`). Incluye solo sus cambios; conserva el trabajo local ajeno y nunca hagas force-push.
+- Tras validar y confirmar la subida, `finish ID -m "..."` con un resumen, las comprobaciones realizadas y el commit publicado. Si hay un bloqueo, documéntalo con `note` o `pause` y no la des por terminada.
+- Sube el tablero una sola vez por tarea: al hacer `finish`, `pause` o `ask`, un único commit y push del repo kanvas (`git -C <ruta de kanvas> add tareas/kanvas.json`, commit y push). No hagas push tras un `start`, `note` o `propose` sueltos: esos cambios se suben con el siguiente cierre, o al final de la sesión si quedan pendientes.
 - Si la sesión no corre en una máquina de Manuel, clona manuel-cerezo/kanvas y usa su `kanvas.py` sobre `tareas/kanvas.json`, con el mismo único commit y push por tarea.
+
+### Propio de este proyecto
+
+- Cada push a `main` publica la web en opendata.manuelcerezo.com en pocos minutos: al terminar cada tarea, sube sus cambios, pero solo después de pasar las comprobaciones de «Convenciones y validación».
+- En los commits, el ámbito es la parte de la web que cambia, p. ej. `feat(embalses): histórico desde 1988 (OD-3)`.
+- El resumen del `finish` se escribe para quien visita la web: qué ha cambiado para esa persona. Añade también qué debe mirar Manuel.
+- Preferencia expresa de Manuel: cada nueva petición de trabajo va en su propio hilo top level independiente, con su worktree. No se sustituye por subagentes.
 
 ## Convenciones y validación
 
