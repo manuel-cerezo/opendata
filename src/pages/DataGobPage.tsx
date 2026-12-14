@@ -3,7 +3,8 @@ import { lazyChart } from "@/lib/lazyChart";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { Spinner, ErrorState } from "@/components/ui/States";
+import { ErrorState } from "@/components/ui/States";
+import { Loading, SKELETON_WIDTHS, SkeletonBox, SkeletonCard, SkeletonChart, SkeletonLine, SkeletonPill } from "@/components/ui/Skeleton";
 import { DatasetCard } from "@/components/DatasetCard";
 import { useCatalogStats, useDatasets, usePublisherNames } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -34,10 +35,15 @@ const ANCHORS = [
   { id: "recientes", label: "Recientes" },
 ];
 
-function Stat({ label, value }: { label: string; value: string }) {
+/** Without a value yet, a placeholder as tall as the figure. */
+function Stat({ label, value }: { label: string; value?: string }) {
   return (
     <Card className="text-center">
-      <p className="font-heading text-3xl text-accent md:text-4xl">{value}</p>
+      {value ? (
+        <p className="font-heading text-3xl text-accent md:text-4xl">{value}</p>
+      ) : (
+        <SkeletonLine width="55%" className="justify-center font-heading text-3xl md:text-4xl" />
+      )}
       <p className="mt-1 text-sm text-muted">{label}</p>
     </Card>
   );
@@ -52,13 +58,19 @@ function Section({ id, children }: { id: string; children: ReactNode }) {
 }
 
 const CURRENT_YEAR = new Date().getFullYear();
+/** Newest datasets shown at the end. */
+const RECENT = 6;
+/** Datasets in the sample (useCatalogStats: 10 pages of 50). */
+const SAMPLE = 500;
+/** As PublisherBars draws it. */
+const PUBLISHER_CHART_HEIGHT = 420;
 
 export default function DataGobPage() {
   useDocumentMeta(
     "datos.gob.es, en gráficos",
     "Panorámica del catálogo de datos.gob.es: sectores, formatos, organismos publicadores y evolución, con gráficos interactivos.",
   );
-  const { data: stats, isLoading, isError, error, refetch } = useCatalogStats();
+  const { data: stats, isError, error, refetch } = useCatalogStats();
   const names = usePublisherNames(stats?.byPublisher.map((p) => p.key) ?? []);
 
   // Newest datasets (a few extra are fetched so future-dated outliers can be
@@ -66,7 +78,7 @@ export default function DataGobPage() {
   const recentQuery = useDatasets({ pageSize: 10, sort: "-issued" });
   const recent = (recentQuery.data?.items ?? [])
     .filter((d) => d.year == null || d.year <= CURRENT_YEAR)
-    .slice(0, 6);
+    .slice(0, RECENT);
   const recentNames = usePublisherNames(
     recent.map((d) => d.publisherCode).filter((c): c is string => !!c),
   );
@@ -89,11 +101,16 @@ export default function DataGobPage() {
         </div>
       </PageHeader>
 
-      {isLoading && <Spinner label="Analizando el catálogo…" />}
       {isError && <ErrorState message={(error as Error)?.message} onRetry={() => refetch()} />}
 
-      {stats && (
-        <>
+      {!isError && (
+        // Until the sample arrives, every block keeps its place with a placeholder.
+        <div aria-busy={!stats}>
+          {!stats && (
+            <span role="status" className="sr-only">
+              Analizando el catálogo…
+            </span>
+          )}
           {/* In-page navigation */}
           <nav
             aria-label="Secciones de la página"
@@ -114,10 +131,10 @@ export default function DataGobPage() {
             <Section id="resumen">
               <h2 className="mb-4 text-2xl text-fg">Resumen</h2>
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <Stat label="Conjuntos en la muestra" value={formatNumber(stats.sampleSize)} />
-                <Stat label="Distribuciones" value={formatNumber(stats.totalDistributions)} />
-                <Stat label="Organismos distintos" value={formatNumber(stats.uniquePublishers)} />
-                <Stat label="Formatos distintos" value={formatNumber(stats.uniqueFormats)} />
+                <Stat label="Conjuntos en la muestra" value={stats && formatNumber(stats.sampleSize)} />
+                <Stat label="Distribuciones" value={stats && formatNumber(stats.totalDistributions)} />
+                <Stat label="Organismos distintos" value={stats && formatNumber(stats.uniquePublishers)} />
+                <Stat label="Formatos distintos" value={stats && formatNumber(stats.uniqueFormats)} />
               </div>
             </Section>
 
@@ -130,11 +147,15 @@ export default function DataGobPage() {
                     title="Reparto por sector"
                     subtitle="Clasificación NTI de los conjuntos de la muestra"
                   />
-                  <Suspense fallback={<Spinner />}>
-                    <SectorDonut data={stats.bySector} />
-                  </Suspense>
+                  {stats ? (
+                    <Suspense fallback={<SkeletonChart />}>
+                      <SectorDonut data={stats.bySector} />
+                    </Suspense>
+                  ) : (
+                    <SkeletonChart />
+                  )}
                 </Card>
-                <SectorGrid stats={stats} />
+                {stats ? <SectorGrid stats={stats} /> : <SectorGridSkeleton />}
               </div>
             </Section>
 
@@ -145,9 +166,13 @@ export default function DataGobPage() {
                   title="Formatos de distribución"
                   subtitle="Formatos más frecuentes en la muestra"
                 />
-                <Suspense fallback={<Spinner />}>
-                  <FormatBars data={stats.byFormat} />
-                </Suspense>
+                {stats ? (
+                  <Suspense fallback={<SkeletonChart />}>
+                    <FormatBars data={stats.byFormat} />
+                  </Suspense>
+                ) : (
+                  <SkeletonChart />
+                )}
               </Card>
             </Section>
 
@@ -159,11 +184,19 @@ export default function DataGobPage() {
                     title="Quién publica más"
                     subtitle="Organismos con más conjuntos en la muestra"
                   />
-                  <Suspense fallback={<Spinner />}>
-                    <PublisherBars data={namedPublishers(stats, names.data)} />
-                  </Suspense>
+                  {stats ? (
+                    <Suspense fallback={<SkeletonChart height={PUBLISHER_CHART_HEIGHT} />}>
+                      <PublisherBars data={namedPublishers(stats, names.data)} />
+                    </Suspense>
+                  ) : (
+                    <SkeletonChart height={PUBLISHER_CHART_HEIGHT} />
+                  )}
                 </Card>
-                <PublisherRanking stats={stats} names={names.data} loading={names.isLoading} />
+                {stats ? (
+                  <PublisherRanking stats={stats} names={names.data} loading={names.isPending} />
+                ) : (
+                  <PublisherRankingSkeleton />
+                )}
               </div>
             </Section>
 
@@ -174,9 +207,13 @@ export default function DataGobPage() {
                   title="Publicación por año"
                   subtitle="Año de alta de los conjuntos de la muestra"
                 />
-                <Suspense fallback={<Spinner />}>
-                  <YearLine data={stats.byYear} />
-                </Suspense>
+                {stats ? (
+                  <Suspense fallback={<SkeletonChart />}>
+                    <YearLine data={stats.byYear} />
+                  </Suspense>
+                ) : (
+                  <SkeletonChart />
+                )}
               </Card>
             </Section>
 
@@ -190,8 +227,12 @@ export default function DataGobPage() {
                   Ver todos
                 </Link>
               </div>
-              {recentQuery.isLoading ? (
-                <Spinner label="Cargando conjuntos recientes…" />
+              {!recentQuery.data && !recentQuery.isError ? (
+                <Loading label="Cargando conjuntos recientes…" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {Array.from({ length: RECENT }, (_, i) => (
+                    <SkeletonCard key={i} index={i} />
+                  ))}
+                </Loading>
               ) : recent.length === 0 ? (
                 <p className="text-sm text-muted">No se pudieron cargar los conjuntos recientes.</p>
               ) : (
@@ -210,13 +251,14 @@ export default function DataGobPage() {
             </Section>
           </div>
 
-          <p className="mt-10 text-xs text-muted">
-            Las cifras se calculan sobre una muestra de {formatNumber(stats.sampleSize)} conjuntos
+          {/* While loading, the same note keeps its room without showing a made-up figure. */}
+          <p className={`mt-10 text-xs text-muted ${stats ? "" : "invisible"}`}>
+            Las cifras se calculan sobre una muestra de {formatNumber(stats?.sampleSize ?? SAMPLE)} conjuntos
             obtenida en directo desde la API de datos.gob.es; reflejan tendencias, no el total exacto
             del catálogo. Los nombres de los organismos se resuelven vía el endpoint SPARQL de
             datos.gob.es.
           </p>
-        </>
+        </div>
       )}
     </div>
   );
@@ -332,10 +374,17 @@ function PublisherRanking({
                 {i + 1}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-sm font-medium text-fg group-hover:text-accent">
-                  {name ?? (loading ? "Resolviendo nombre…" : pub.key)}
-                </span>
-                {name && <span className="block text-xs text-muted">{pub.key}</span>}
+                {/* The code stays below the name, and below its placeholder too. */}
+                {name || loading ? (
+                  <>
+                    <span className="block truncate text-sm font-medium text-fg group-hover:text-accent">
+                      {name ?? <SkeletonLine width={SKELETON_WIDTHS[i % SKELETON_WIDTHS.length]} className="w-48 max-w-full" />}
+                    </span>
+                    <span className="block text-xs text-muted">{pub.key}</span>
+                  </>
+                ) : (
+                  <span className="block truncate text-sm font-medium text-fg group-hover:text-accent">{pub.key}</span>
+                )}
               </span>
             </span>
             <span className="shrink-0 text-sm text-muted">
@@ -344,6 +393,58 @@ function PublisherRanking({
           </Link>
         );
       })}
+    </div>
+  );
+}
+
+/** The search box, ten sectors and the button to see more, with their final size. */
+function SectorGridSkeleton() {
+  return (
+    <div>
+      <div className="mb-3">
+        <input
+          type="search"
+          disabled
+          aria-hidden="true"
+          tabIndex={-1}
+          placeholder="Buscar sector…"
+          className="w-full rounded-lg border border-border bg-surface px-4 py-2 text-sm text-fg placeholder:text-muted"
+        />
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {Array.from({ length: SECTOR_PREVIEW }, (_, i) => (
+          <div key={i} className="rounded-xl border border-border bg-surface p-4">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <SkeletonLine width={SKELETON_WIDTHS[i % SKELETON_WIDTHS.length]} className="w-1/2" />
+              <SkeletonLine width="2.5rem" />
+            </div>
+            <SkeletonBox className="mt-2 h-1.5 w-full rounded-full" style={{ width: `${100 - i * 8}%` }} />
+          </div>
+        ))}
+      </div>
+      <SkeletonPill className="mt-4 block w-full border border-transparent px-4 py-2 text-sm font-medium">
+        Mostrar más
+      </SkeletonPill>
+    </div>
+  );
+}
+
+/** Twelve rows like the ranking: position, name, code and count. */
+function PublisherRankingSkeleton() {
+  return (
+    <div className="space-y-2">
+      {Array.from({ length: 12 }, (_, i) => (
+        <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+          <span className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="font-heading text-lg text-muted">{i + 1}</span>
+            <span className="min-w-0 flex-1">
+              <SkeletonLine width={SKELETON_WIDTHS[i % SKELETON_WIDTHS.length]} className="w-60 max-w-full text-sm" />
+              <SkeletonLine width="5rem" className="text-xs" />
+            </span>
+          </span>
+          <SkeletonLine width="6rem" className="shrink-0 text-sm" />
+        </div>
+      ))}
     </div>
   );
 }

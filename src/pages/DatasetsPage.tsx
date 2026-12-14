@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Spinner, ErrorState, EmptyState } from "@/components/ui/States";
+import { ErrorState, EmptyState } from "@/components/ui/States";
+import { Loading, SkeletonCard } from "@/components/ui/Skeleton";
 import { DatasetCard } from "@/components/DatasetCard";
 import { useDatasets, usePublisherNames } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -26,7 +27,7 @@ export default function DatasetsPage() {
   const [searchInput, setSearchInput] = useState(query);
   useEffect(() => setSearchInput(query), [query]);
 
-  const { data, isLoading, isError, error, isPlaceholderData, refetch } = useDatasets({
+  const { data, isError, error, isPlaceholderData, refetch } = useDatasets({
     query: query || undefined,
     sector: sector || undefined,
     format: format || undefined,
@@ -123,12 +124,18 @@ export default function DatasetsPage() {
         </p>
       )}
 
-      {isLoading && <Spinner label="Buscando conjuntos…" />}
       {isError && <ErrorState message={(error as Error)?.message} onRetry={() => refetch()} />}
 
-      {data && (
+      {(data || !isError) && (
         <>
-          {data.items.length === 0 ? (
+          {!data ? (
+            // As many cards as a page of results, so the buttons below don't move.
+            <Loading label="Buscando conjuntos…" className="space-y-3">
+              {Array.from({ length: PAGE_SIZE }, (_, i) => (
+                <SkeletonCard key={i} index={i} />
+              ))}
+            </Loading>
+          ) : data.items.length === 0 ? (
             <EmptyState title="Sin resultados">
               Prueba con otro término de búsqueda o cambia los filtros.
             </EmptyState>
@@ -155,7 +162,7 @@ export default function DatasetsPage() {
             <span className="text-sm text-muted">Página {page + 1}</span>
             <button
               onClick={() => update({ page: String(page + 1) }, false)}
-              disabled={!data.hasNext}
+              disabled={!data?.hasNext}
               className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-40"
             >
               Siguiente

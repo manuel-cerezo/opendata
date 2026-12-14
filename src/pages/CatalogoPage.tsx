@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Spinner } from "@/components/ui/States";
+import { Loading, SKELETON_WIDTHS, SkeletonLine } from "@/components/ui/Skeleton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SECTORS } from "@/constants/sectors";
 import { RESOURCES, type Resource } from "@/data/resources";
@@ -92,17 +92,47 @@ function Latest() {
   const names = usePublisherNames(items.map((d) => d.publisherCode).filter((code) => code !== null));
 
   if (isError) return <p className="mt-3 text-muted">Ahora mismo datos.gob.es no responde.</p>;
-  if (!data) return <Spinner label="Buscando lo último…" />;
+  if (!data) return <LatestSkeleton />;
   return (
     <ul className="mt-3 border-t border-fg">
       {items.map((d) => (
         <li key={d.id} className="border-b border-border">
-          <Link to={`/datasets/${d.id}`} className="grid gap-x-6 py-2.5 leading-snug hover:text-accent sm:grid-cols-[1fr_15rem]">
+          <Link to={`/datasets/${d.id}`} className={ROW}>
             <span className="font-medium">{d.title}</span>
-            <span className="text-sm text-muted sm:text-right">{d.publisherCode && names.data?.[d.publisherCode]}</span>
+            {d.publisherCode && (
+              <span className="text-sm text-muted sm:text-right">
+                {names.data?.[d.publisherCode] ??
+                  (names.isPending ? <SkeletonLine width="9rem" className="sm:justify-end" /> : null)}
+              </span>
+            )}
           </Link>
         </li>
       ))}
     </ul>
+  );
+}
+
+const ROW = "grid gap-x-6 py-2.5 leading-snug hover:text-accent sm:grid-cols-[1fr_15rem]";
+
+/** Six rows like the ones on their way: on phones a long title takes two lines. */
+function LatestSkeleton() {
+  return (
+    <Loading label="Buscando lo último…">
+      <ul className="mt-3 border-t border-fg">
+        {SKELETON_WIDTHS.map((width, i) => (
+          <li key={i} className="border-b border-border">
+            <div className={ROW}>
+              <span className="font-medium">
+                <SkeletonLine width={width} />
+                {i === 0 && <SkeletonLine width="45%" className="sm:hidden" />}
+              </span>
+              <span className="text-sm">
+                <SkeletonLine width="9rem" className="sm:justify-end" />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Loading>
   );
 }

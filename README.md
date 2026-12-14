@@ -558,6 +558,16 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
   texto no salte al cargar. Vite pone un hash a cada woff2, así que se sirven desde
   `/assets/` con caché inmutable. `index.html` precarga solo las dos del primer
   pintado: Barlow 400 y Newsreader 500.
+- Esqueletos en vez de spinners en lo que llega en directo de datos.gob.es
+  (OD-70): «Lo último» de `/catalogo`, `/datasets` y `/datos-gob-es`. Las piezas
+  están en `src/components/ui/Skeleton.tsx` (`Loading`, `SkeletonLine`,
+  `SkeletonCard`, `SkeletonChart`…) y tienen el tamaño de lo que sustituyen: la
+  misma caja que `DatasetCard`, una línea de la altura del texto (`1lh`) y la
+  altura final de cada gráfico. Así, al llegar los datos, la página no salta.
+  Salen ya en el HTML prerenderizado, pulsan solo si el visitante no pide menos
+  movimiento y `Loading` marca el bloque con `aria-busy` y un texto para lectores
+  de pantalla. En `/datos-gob-es` los títulos y las secciones se pintan desde el
+  principio y solo esperan las cifras.
 
 ## Scripts
 
