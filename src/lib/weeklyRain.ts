@@ -1,5 +1,5 @@
 import type { RainStation } from "./api/pluviometros";
-import { CANARY_PROJECTION as CANARY, project } from "./spainMap";
+import { CANARY_PROJECTION as CANARY, project, roundDot } from "./spainMap";
 
 /** How a week compares with the usual rain of those dates. */
 export type RainClass = "less" | "normal" | "more" | "much";
@@ -70,7 +70,7 @@ export function stationDots(stations: RainStation[], inset: { x: number; y: numb
       const at = isCanary(lon)
         ? { x: inset.x + (lon - CANARY.lon0) * CANARY.kx, y: inset.y + (CANARY.lat0 - lat) * CANARY.ky }
         : project(station);
-      return { station, ...at, radius: 2 + Math.sqrt(station.rain) * 0.9 };
+      return roundDot({ station, ...at, radius: 2 + Math.sqrt(station.rain) * 0.9 });
     })
     .sort((a, b) => b.radius - a.radius);
 }

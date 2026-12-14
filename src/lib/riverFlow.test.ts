@@ -72,7 +72,9 @@ describe("riverDots", () => {
 
   it("puts the largest first, where the reservoirs are", () => {
     expect(dots[0].station.flow).toBe(925);
-    expect(dots.find((d) => d.station.flow === 2)).toMatchObject(project({ lon: -0.88, lat: 41.66 }));
+    // To the hundredth of a unit, for the prerendered HTML.
+    const { x, y } = project({ lon: -0.88, lat: 41.66 });
+    expect(dots.find((d) => d.station.flow === 2)).toMatchObject({ x: expect.closeTo(x, 2), y: expect.closeTo(y, 2) });
   });
 
   it("keeps the stations without data, with a small circle", () => {

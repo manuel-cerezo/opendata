@@ -38,6 +38,15 @@ describe("LocationMap", () => {
     expect(screen.getByRole("group", { name: "Situación de Actual en el mapa" })).toBeInTheDocument();
   });
 
+  it("draws only the land and the circles of its frame, so that it can go in the prerendered page", () => {
+    const { container } = render(<LocationMap reservoir={current} reservoirs={[current, near, far]} />);
+    // The current reservoir (2), its neighbour's water and tap area (2); nothing of the far one.
+    expect(container.querySelectorAll("circle")).toHaveLength(4);
+    const land = [...container.querySelectorAll("path")].map((p) => p.getAttribute("d") ?? "").join("").length;
+    expect(land).toBeGreaterThan(0);
+    expect(land).toBeLessThan(40_000);
+  });
+
   it("gives every neighbour a tap area larger than its water", () => {
     render(<LocationMap reservoir={current} reservoirs={[current, near]} />);
     const link = screen.getByRole("link", { name: "Ir al embalse de Vecino" });

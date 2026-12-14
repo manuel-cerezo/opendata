@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { MapBase } from "@/components/map/MapBase";
+import { clipShapes, MapBase } from "@/components/map/MapBase";
 import type { IslandZone } from "@/lib/islands";
-import { ISLAND_SHAPES, PROVINCE_SHAPES, pathBox } from "@/lib/spainMap";
+import { grow, ISLAND_SHAPES, PROVINCE_SHAPES, pathBox } from "@/lib/spainMap";
 
 /** Shape of the map, as wide as the box of the place allows. */
 const RATIO = 270 / 110;
@@ -30,6 +30,8 @@ export function IslandMap({ zone, ratio = RATIO, tight = false, label, children 
   else height = width / ratio;
   const x = box.x + box.width / 2 - width / 2;
   const y = box.y + box.height / 2 - height / 2;
+  // Only the land of the frame (and a bit more, to hide the cut), so that it can go in the prerendered page.
+  const frame = grow({ x, y, width, height }, Math.max(width, height) * 0.05);
 
   return (
     <svg
@@ -39,17 +41,15 @@ export function IslandMap({ zone, ratio = RATIO, tight = false, label, children 
       role="img"
       aria-label={label ?? `Mapa de la demarcación hidrográfica ${zone.of}`}
     >
-      {/* Too heavy for the prerendered HTML. */}
-      {!import.meta.env.SSR &&
-        (shape.inset ? (
-          <g strokeWidth={0.7} strokeLinejoin="round">
-            {PROVINCE_SHAPES.filter((s) => s.inset).map((s) => (
-              <path key={s.code} d={s.d} className="fill-land stroke-land-line" />
-            ))}
-          </g>
-        ) : (
-          <MapBase />
-        ))}
+      {shape.inset ? (
+        <g strokeWidth={0.7} strokeLinejoin="round">
+          {clipShapes(PROVINCE_SHAPES.filter((s) => s.inset), frame).map((s) => (
+            <path key={s.code} d={s.d} className="fill-land stroke-land-line" />
+          ))}
+        </g>
+      ) : (
+        <MapBase box={frame} />
+      )}
       <path
         d={shape.d}
         className="fill-none stroke-water-line"

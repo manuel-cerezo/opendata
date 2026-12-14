@@ -9,12 +9,15 @@ export interface LayerProps {
   onSelect: (id: string | null) => void;
 }
 
-/** Under the map on phones; otherwise, over the ocean, scrolling rather than covering the layer buttons. */
+/**
+ * Under the map on phones, always as tall, so that the map keeps its size from one
+ * layer to another; otherwise, over the ocean, scrolling rather than covering the layer buttons.
+ */
 export function Legend({ children }: { children: ReactNode }) {
   return (
     <div
       aria-live="polite"
-      className="max-h-[40dvh] min-h-44 overflow-y-auto border-y border-fg bg-bg p-4 leading-snug md:absolute md:left-5 md:top-5 md:z-10 md:max-h-[calc(100%-19rem)] md:min-h-60 md:w-60 md:border"
+      className="h-[40dvh] min-h-44 overflow-y-auto border-y border-fg bg-bg p-4 leading-snug md:absolute md:left-5 md:top-5 md:z-10 md:h-auto md:max-h-[calc(100%-19rem)] md:min-h-60 md:w-60 md:border"
     >
       {children}
     </div>
@@ -36,8 +39,7 @@ export function BackToSpain({ onClick }: { onClick: () => void }) {
 export function SpainMap({ label, children, onInteractionStart, ...events }: SVGProps<SVGSVGElement> & { label: string; onInteractionStart: () => void }) {
   return (
     <MapViewport label={label} onInteractionStart={onInteractionStart} {...events}>
-      {/* Too heavy for the prerendered HTML. */}
-      {!import.meta.env.SSR && children}
+      {children}
       <Graticule />
     </MapViewport>
   );

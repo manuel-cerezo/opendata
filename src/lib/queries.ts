@@ -103,12 +103,14 @@ export function useIneSeries() {
 }
 
 /** Latest unemployment rate of every province (static file refreshed by CI). */
+export const unemploymentMapQuery = queryOptions({
+  queryKey: queryKeys.unemploymentMap(),
+  queryFn: ({ signal }) => getUnemploymentMap(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
 export function useUnemploymentMap() {
-  return useQuery({
-    queryKey: queryKeys.unemploymentMap(),
-    queryFn: ({ signal }) => getUnemploymentMap(signal),
-    staleTime: THIRTY_MINUTES,
-  });
+  return useQuery(unemploymentMapQuery);
 }
 
 /** Fetch a Eurostat indicator for every geo (España + UE-27) in parallel. */
@@ -151,12 +153,14 @@ export function useRainForecast() {
 }
 
 /** Rain measured last week at the gauges of the MITECO (static file refreshed by CI). */
+export const weeklyRainQuery = queryOptions({
+  queryKey: queryKeys.weeklyRain(),
+  queryFn: ({ signal }) => getWeeklyRain(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
 export function useWeeklyRain() {
-  return useQuery({
-    queryKey: queryKeys.weeklyRain(),
-    queryFn: ({ signal }) => getWeeklyRain(signal),
-    staleTime: THIRTY_MINUTES,
-  });
+  return useQuery(weeklyRainQuery);
 }
 
 /** Rain since 1 October at the gauges of the MITECO (static file refreshed by CI). */
@@ -171,12 +175,14 @@ export function useRainYear() {
 }
 
 /** Flow of the rivers in the last bulletin of the MITECO (static file refreshed by CI). */
+export const riverFlowQuery = queryOptions({
+  queryKey: queryKeys.riverFlow(),
+  queryFn: ({ signal }) => getRiverFlow(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
 export function useRiverFlow() {
-  return useQuery({
-    queryKey: queryKeys.riverFlow(),
-    queryFn: ({ signal }) => getRiverFlow(signal),
-    staleTime: THIRTY_MINUTES,
-  });
+  return useQuery(riverFlowQuery);
 }
 
 /** Electricity from hydro power plants, from Red Eléctrica (static file refreshed by CI). */
@@ -255,10 +261,12 @@ export function useReservoirArchive() {
 }
 
 /** Outline of every reservoir, from the MITECO inventory (static file, see scripts/generar-siluetas.mjs). */
+export const reservoirShapesQuery = queryOptions({
+  queryKey: queryKeys.reservoirShapes(),
+  queryFn: ({ signal }) => getReservoirShapes(signal),
+  staleTime: ONE_DAY,
+});
+
 export function useReservoirShapes() {
-  return useQuery({
-    queryKey: queryKeys.reservoirShapes(),
-    queryFn: ({ signal }) => getReservoirShapes(signal),
-    staleTime: ONE_DAY,
-  });
+  return useQuery(reservoirShapesQuery);
 }

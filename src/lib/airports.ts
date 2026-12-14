@@ -1,5 +1,5 @@
 import type { Airport } from "./api/aeropuertos";
-import { CANARY_PROJECTION as CANARY, project } from "./spainMap";
+import { CANARY_PROJECTION as CANARY, project, roundDot } from "./spainMap";
 
 /** How the passengers of a month compare with the same month a year earlier. */
 export type ChangeClass = "much" | "more" | "same" | "less" | "muchLess";
@@ -92,7 +92,7 @@ export function airportDots(airports: Airport[], inset: { x: number; y: number }
       const at = isCanary(lon)
         ? { x: inset.x + (lon - CANARY.lon0) * CANARY.kx, y: inset.y + (CANARY.lat0 - lat) * CANARY.ky }
         : project({ lon, lat });
-      return [{ airport, ...at, radius: airportRadius(airport.passengers) }];
+      return [roundDot({ airport, ...at, radius: airportRadius(airport.passengers) })];
     })
     .sort((a, b) => b.radius - a.radius);
 }

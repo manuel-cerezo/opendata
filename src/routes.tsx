@@ -5,7 +5,8 @@ import { Layout } from "@/components/layout/Layout";
 import { RouteError } from "@/components/RouteError";
 import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
-import { balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery, tenerifeWorksQuery } from "@/lib/queries";
+import { layerOf, prefetchLayer } from "@/lib/mapLayers";
+import { balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, tenerifeWorksQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -28,6 +29,11 @@ function page(factory: () => Promise<{ default: ComponentType }>, loadData?: Pag
 }
 
 const reservoirs = (client: QueryClient) => client.prefetchQuery(reservoirsQuery);
+// The map of the prerendered page, with the layer of ?capa= in place: the app draws it with its file.
+const homeData = (client: QueryClient) =>
+  Promise.all([reservoirs(client), prefetchLayer[layerOf(new URLSearchParams(window.location.search).get("capa"))](client)]);
+// The outline of the reservoir is in the prerendered page too (see ReservoirOutline).
+const reservoirAndShapes = (client: QueryClient) => Promise.all([reservoirs(client), client.prefetchQuery(reservoirShapesQuery)]);
 // The record of the week (see WaterHistory) is in the prerendered HTML: keep it until it can be drawn again.
 const reservoirsAndArchive = (client: QueryClient) =>
   Promise.all([reservoirs(client), client.prefetchQuery(reservoirArchiveQuery)]);
@@ -57,10 +63,10 @@ export const routes: RouteObject[] = [
     element: <Layout />,
     errorElement: <RouteError />,
     children: [
-      { index: true, ...page(() => import("@/pages/HomePage"), reservoirs) },
+      { index: true, ...page(() => import("@/pages/HomePage"), homeData) },
       { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsArchiveHydroRainAndAquifers) },
       { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), basinAndIslandData) },
-      { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirs) },
+      { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirAndShapes) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },

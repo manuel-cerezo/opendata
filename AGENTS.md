@@ -66,7 +66,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/embalses.csv` | `npm run embalses` |
   | `public/data/embalses-historico.csv` | `npm run embalses` |
   | `public/data/captaciones-tenerife.json` | `npm run captaciones` |
-| `public/data/lluvia.json` | `npm run lluvia` |
+  | `public/data/lluvia.json` | `npm run lluvia` |
   | `public/data/lluvia-acumulada.json` | `npm run lluvia-acumulada` |
   | `public/data/rios.json` | `npm run rios` |
   | `public/data/aeropuertos.json` | `npm run aeropuertos` |
@@ -91,7 +91,11 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 
 ### Páginas y diseño
 
-- Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`. Su contenido debe salir en el HTML prerenderizado. Los gráficos y mapas pueden quedar fuera.
+- Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`. Su contenido debe salir en el HTML prerenderizado. Los gráficos pueden quedar fuera.
+- Los mapas sí van en el HTML prerenderizado, dibujados con los datos del build, para que no salten al cargar:
+  - la app los sustituye cuando ya puede pintar lo mismo, así que su `loadData` en `src/routes.tsx` espera los mismos ficheros que el mapa dibuja;
+  - cada capa nueva de la portada va también en `src/lib/mapLayers.ts`, con su fichero en `src/prerender.tsx`;
+  - los mapas pequeños llevan solo la tierra de su recuadro (`MapBase` con `box`), y mide el peso del HTML antes y después.
 - Mantén el diseño:
   - colores y tipografías de `src/index.css`;
   - gráficos con `src/components/charts/options.ts` y `chartTheme()`;

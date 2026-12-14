@@ -288,6 +288,36 @@ HTML, oculta, así que la de los embalses sale también prerenderizada. El prere
 la tabla de aeropuertos, aunque la capa inicial sea la de embalses. Al cambiar de capa, un
 aviso para lectores de pantalla dice cuál se muestra.
 
+#### El mapa, dibujado desde el HTML
+
+Los mapas llegan dibujados en el HTML prerenderizado, con los datos del build, para que nada
+salte mientras carga la app (OD-69):
+
+- **Portada.** La capa de los embalses va dibujada con sus círculos, cuencas y leyenda. Las otras
+  cuatro van en `<template>` con sus datos. Cloudflare sirve el mismo HTML para cualquier `?capa=`,
+  así que dos scripts en línea muy cortos (`HomePage.tsx`) eligen la capa mientras el navegador lee
+  la página: el primero esconde la de los embalses y el segundo pone la de `?capa=` y marca su
+  botón. Sin JavaScript se queda la de los embalses. Lo que no se ve (las plantillas y las tablas
+  ocultas) va al final del HTML, para que un pintado a medias no mueva los botones. Se descartó un esqueleto neutro, porque la capa
+  aparecería después igualmente, y también pedir el fichero de la capa antes de pintar, que
+  retrasaría todo el primer pintado.
+- **Peso.** La tierra (provincias y países vecinos) va una sola vez, sin estilo, y cada capa la
+  reutiliza con `<use>` y sus colores (`LandDefs` en `MapBase.tsx`). De los vecinos va lo que se ve
+  sin acercar, y las coordenadas de los círculos van redondeadas a la centésima, muy por debajo
+  de un píxel (`roundDot` en `spainMap.ts`). El HTML de la portada pasa de 7 KB a unos 59 KB con
+  compresión (de 56 a 328 KB sin ella).
+- **Mapas pequeños.** Llevan solo la tierra de su recuadro, recortada en el build (`clipPath` y
+  `MapBase` con `box`). Son el de la ficha de cada embalse, con sus vecinos enlazados, y el de cada
+  isla, Ceuta y Melilla. El de Tenerife lleva también sus 1.839 galerías, pozos y manantiales.
+- **La app.** Sustituye ese HTML cuando puede pintar lo mismo, así que espera también el fichero de
+  la capa de `?capa=` y, en las fichas, las siluetas (`siluetas.json`, que el HTML precarga), que
+  también van prerenderizadas. En cuanto se abre la portada, pide los ficheros de las demás capas:
+  son pequeños, y así cada botón pinta su capa al momento.
+- **Leyenda.** En el móvil la leyenda tiene siempre la misma altura (el 40 % de la pantalla), así
+  que el mapa no cambia de tamaño al cambiar de capa ni al tocar un sitio.
+
+El teletexto sigue sin prerenderizar: se enciende con una animación, que se vería dos veces.
+
 ### Fuentes de las islas
 
 Antes de publicar datos de las islas, Ceuta y Melilla hay que mirar qué deja hacer cada
@@ -413,8 +443,8 @@ cambian.
 La ficha `/embalses/cuenca/tenerife` muestra, debajo de «De dónde sale el agua», un resumen
 con cifras redondeadas, la gráfica del caudal de galerías y pozos y un mapa con las 1.839
 obras (`src/components/embalses/TenerifeWaterWorks.tsx`, con el texto y los puntos en
-`src/lib/tenerifeWorks.ts`). El texto sale en el HTML prerenderizado; la gráfica y los
-puntos, solo en el navegador. Las demás islas no cambian.
+`src/lib/tenerifeWorks.ts`). El texto y el mapa con sus puntos salen en el HTML
+prerenderizado; la gráfica, solo en el navegador. Las demás islas no cambian.
 
 ### Indicadores del INE
 
@@ -456,10 +486,11 @@ rehace con cada boletín.
 cada página con su contenido, su título y su descripción, el `sitemap.xml` y el
 feed RSS de los embalses (`embalses/feed.xml`).
 Así los buscadores no tienen que ejecutar la app. Al cargar, la app sustituye ese
-HTML cuando ya puede pintar lo mismo (`src/main.tsx`). Los mapas y los gráficos no
-van en el HTML, y el teletexto tampoco. Los datos estructurados están en
-`src/lib/seo.ts` y los títulos y descripciones de los embalses, compartidos con
-las miniaturas de `linkPreviews.ts`, en `src/lib/embalsesSeo.ts`: empiezan por lo
+HTML cuando ya puede pintar lo mismo (`src/main.tsx`). Los mapas van dibujados en el
+HTML (ver «El mapa, dibujado desde el HTML»); los gráficos no van, y el teletexto
+tampoco. Los datos estructurados están en `src/lib/seo.ts` y los títulos y
+descripciones de los embalses, compartidos con las miniaturas de `linkPreviews.ts`,
+en `src/lib/embalsesSeo.ts`: empiezan por lo
 que se busca («Embalse de Alcántara hoy: al 45 %») y la descripción lleva la
 cifra, la fecha del boletín y el cambio de la semana. Cada cuenca y cada embalse
 llevan, además de sus migas de pan, un `Dataset` con su fecha, su cobertura

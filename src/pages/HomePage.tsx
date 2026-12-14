@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AirportLayer } from "@/components/map/AirportLayer";
 import { IslandZones } from "@/components/map/IslandZones";
-import { CanaryInset, MapBase } from "@/components/map/MapBase";
+import { CanaryInset, LandDefs, MapBase } from "@/components/map/MapBase";
 import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
 import { MAP_TABLE_ID, MapTable } from "@/components/map/MapTable";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
@@ -13,21 +14,12 @@ import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
 import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
 import { islandByCode, islandBySlug, islandPath, type IslandZone } from "@/lib/islands";
+import { DEFAULT_LAYER, LAYERS, layerOf, MAP_READY_ID, OTHER_LAYERS, prefetchLayer, type Layer } from "@/lib/mapLayers";
 import { useReservoirs, useUnemploymentMap } from "@/lib/queries";
 import { BASIN_SHAPES, dotAt, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
 import { compareRate, formatRate, provinceName } from "@/lib/unemployment";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
-/** Each layer, with a shorter label for the five buttons in a row on phones. */
-const LAYERS = {
-  agua: ["Agua embalsada", "Agua"],
-  paro: ["Tasa de paro", "Paro"],
-  lluvia: ["Lluvia de la semana", "Lluvia"],
-  rios: ["Caudal de los ríos", "Ríos"],
-  aeropuertos: ["Pasajeros de avión", "Aviones"],
-} as const;
-type Layer = keyof typeof LAYERS;
-const isLayer = (key: string | null): key is Layer => key !== null && key !== "agua" && key in LAYERS;
 
 /** Reservoirs named on the map, with where their label goes (in map units). */
 const LABELS: Record<string, [dx: number, dy: number, anchor: "start" | "end"]> = {
@@ -55,8 +47,7 @@ export default function HomePage() {
     "El mapa de los datos abiertos de España: cuánta agua hay en cada embalse, la lluvia, los ríos, el paro por provincias y los pasajeros de los aeropuertos.",
   );
   const [params, setParams] = useSearchParams();
-  const capa = params.get("capa");
-  const layer: Layer = isLayer(capa) ? capa : "agua";
+  const layer = layerOf(params.get("capa"));
   // A reservoir, a basin or a province, depending on the layer.
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -74,8 +65,14 @@ export default function HomePage() {
     track("map_layer_changed", { layer: next });
     setSelected(null);
     setAnnouncement(`Capa del mapa: ${LAYERS[next][0].toLowerCase()}.${tableOpen ? " La tabla muestra ahora sus datos." : ""}`);
-    setParams(next === "agua" ? {} : { capa: next }, { replace: true, preventScrollReset: true });
+    setParams(next === DEFAULT_LAYER ? {} : { capa: next }, { replace: true, preventScrollReset: true });
   }
+
+  // The files of the other layers are small: with them at hand, a button draws its layer at once.
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    for (const key of Object.keys(LAYERS) as Layer[]) void prefetchLayer[key](queryClient);
+  }, [queryClient]);
 
   function toggleTable() {
     if (!tableOpen) track("map_table_opened", { layer });
@@ -87,17 +84,17 @@ export default function HomePage() {
     tableButton.current?.focus();
   }
 
-  const Current = { agua: WaterLayer, paro: UnemploymentLayer, lluvia: RainLayer, rios: RiverLayer, aeropuertos: AirportLayer }[layer];
-  return (
+  const Current = PANELS[layer];
+  const page = (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-sea md:block">
       {/* On phones the table covers the map and its legend, but not the buttons. */}
       <div className="relative flex min-h-0 flex-1 flex-col md:contents">
-        <Current selected={selected} onSelect={select} />
-        <MapTable layer={layer} open={tableOpen} onClose={closeTable} />
-        {/* The airports change once a month: their table goes in the prerendered HTML too, hidden. */}
-        {import.meta.env.SSR && layer !== "aeropuertos" && (
-          <MapTable layer="aeropuertos" open={false} onClose={() => {}} id="tabla-de-aeropuertos" />
-        )}
+        {import.meta.env.SSR && <script dangerouslySetInnerHTML={{ __html: PICK_LAYER }} />}
+        <LayerPanel layer={layer}>
+          <Current selected={selected} onSelect={select} />
+        </LayerPanel>
+        {/* In the prerendered page it goes at the end, with everything hidden (see below). */}
+        {!import.meta.env.SSR && <MapTable layer={layer} open={tableOpen} onClose={closeTable} />}
       </div>
       <div className="flex gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:flex-col md:p-0">
         <div className="grid flex-1 grid-cols-5 gap-1.5 md:grid-cols-1" role="group" aria-label="Capa del mapa">
@@ -105,6 +102,7 @@ export default function HomePage() {
             <button
               key={key}
               type="button"
+              data-layer={key}
               onClick={() => show(key as Layer)}
               aria-pressed={layer === key}
               className="border border-fg bg-bg px-1 py-1.5 text-center text-fg transition-colors hover:bg-land aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light md:px-3 md:text-left dark:aria-pressed:text-dark"
@@ -131,7 +129,66 @@ export default function HomePage() {
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
+      {/* What the prerendered page doesn't show goes last, so that what it shows is whole
+          in the first paint, even if the browser paints the page before it has all of it. */}
+      {import.meta.env.SSR && (
+        <>
+          <PrerenderedLayers />
+          {/* The first paint waits for this (MAP_READY_ID, see prerender.tsx). */}
+          <i id={MAP_READY_ID} hidden />
+          <MapTable layer={layer} open={false} onClose={() => {}} />
+          {/* The airports change once a month: their table goes in the prerendered HTML too, hidden. */}
+          <MapTable layer="aeropuertos" open={false} onClose={() => {}} id="tabla-de-aeropuertos" />
+        </>
+      )}
     </div>
+  );
+  // In the prerendered page every layer draws the same land: it goes once.
+  return import.meta.env.SSR ? <LandDefs>{page}</LandDefs> : page;
+}
+
+const PANELS: Record<Layer, (props: LayerProps) => ReactNode> = {
+  agua: WaterLayer,
+  paro: UnemploymentLayer,
+  lluvia: RainLayer,
+  rios: RiverLayer,
+  aeropuertos: AirportLayer,
+};
+
+/** The map and the legend of a layer. Its box doesn't count in the layout. */
+function LayerPanel({ layer, children }: { layer: Layer; children: ReactNode }) {
+  return (
+    <div className="contents" data-capa-panel={layer}>
+      {children}
+    </div>
+  );
+}
+
+// Cloudflare serves the same HTML for every ?capa=. The prerendered page carries
+// the other layers, drawn with the data of the build, in <template>s, and two small
+// scripts put the right one in place while the page is read, before the app: the
+// first marks the layer of ?capa=, which hides the default one and leaves its button
+// unpressed (index.css), and the second, after the buttons, swaps the layer and
+// presses its button. The app then draws the same thing (routes.tsx waits for the
+// file of the layer). Without scripts, the default layer stays.
+const PICK_LAYER = `(function(){var c=new URLSearchParams(location.search).get("capa");if(${JSON.stringify(OTHER_LAYERS)}.indexOf(c)>=0)document.getElementById("root").setAttribute("data-capa",c)})()`;
+const SWAP_LAYER = `(function(){var r=document.getElementById("root"),c=r.getAttribute("data-capa"),t=c&&r.querySelector('template[data-capa="'+c+'"]'),p=r.querySelector("[data-capa-panel]");if(!c)return;if(t&&p){p.replaceWith(t.content);r.querySelectorAll("[data-layer]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-layer")===c))})}r.removeAttribute("data-capa")})()`;
+
+function PrerenderedLayers() {
+  return (
+    <>
+      {OTHER_LAYERS.map((key) => {
+        const Panel = PANELS[key];
+        return (
+          <template key={key} data-capa={key}>
+            <LayerPanel layer={key}>
+              <Panel selected={null} onSelect={() => {}} />
+            </LayerPanel>
+          </template>
+        );
+      })}
+      <script dangerouslySetInnerHTML={{ __html: SWAP_LAYER }} />
+    </>
   );
 }
 

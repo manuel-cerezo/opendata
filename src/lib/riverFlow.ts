@@ -1,5 +1,5 @@
 import type { RiverStation } from "./api/rios";
-import { project } from "./spainMap";
+import { project, roundDot, roundTo } from "./spainMap";
 
 /** How the flow of a river compares with the usual of those dates. */
 export type FlowClass = "muchLess" | "less" | "normal" | "more" | "much";
@@ -94,7 +94,8 @@ export function compareFlow(station: Compared): string {
  */
 export function diamond(x: number, y: number, radius: number): string {
   const d = radius * 1.25;
-  return `M${x} ${y - d}L${x + d} ${y}L${x} ${y + d}L${x - d} ${y}Z`;
+  const [top, right, bottom, left] = [y - d, x + d, y + d, x - d].map((n) => roundTo(n));
+  return `M${x} ${top}L${right} ${y}L${x} ${bottom}L${left} ${y}Z`;
 }
 
 export interface RiverDot {
@@ -111,10 +112,12 @@ export interface RiverDot {
  */
 export function riverDots(stations: RiverStation[]): RiverDot[] {
   return stations
-    .map((station) => ({
-      station,
-      ...project(station),
-      radius: station.flow === null ? 3 : 2.5 + Math.log10(1 + station.flow) * 1.6,
-    }))
+    .map((station) =>
+      roundDot({
+        station,
+        ...project(station),
+        radius: station.flow === null ? 3 : 2.5 + Math.log10(1 + station.flow) * 1.6,
+      }),
+    )
     .sort((a, b) => b.radius - a.radius);
 }

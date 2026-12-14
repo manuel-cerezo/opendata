@@ -116,20 +116,17 @@ function WorksMap({ zone, works }: { zone: IslandZone; works: TenerifeWorks }) {
       tight
       label={`Mapa de Tenerife con ${formatNumber(works.counts.galerias)} galerías, ${formatNumber(works.counts.pozos)} pozos y ${formatNumber(works.counts.manantiales)} manantiales`}
     >
-      {/* Thousands of dots: only in the browser, like the land under them. */}
-      {!import.meta.env.SSR && (
-        <g>
-          {dots.map((d, i) => (
-            <circle
-              key={i}
-              cx={d.x}
-              cy={d.y}
-              r={d.radius}
-              className={d.flowing || d.kind === "manantial" ? `${DOT_CLASS[d.kind]} opacity-85` : "fill-muted opacity-50"}
-            />
-          ))}
-        </g>
-      )}
+      <g>
+        {dots.map((d, i) => (
+          <circle
+            key={i}
+            cx={d.x}
+            cy={d.y}
+            r={d.radius}
+            className={d.flowing || d.kind === "manantial" ? `${DOT_CLASS[d.kind]} opacity-85` : "fill-muted opacity-50"}
+          />
+        ))}
+      </g>
     </IslandMap>
   );
 }

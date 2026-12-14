@@ -168,6 +168,12 @@ body {
   pointer-events: none;
 }
 
+/* Smaller names on the location map of each reservoir. */
+.location-label {
+  font-size: 9px;
+  stroke-width: 2px;
+}
+
 /* Neighbours on the location map: a bigger invisible tap area, and the name
    only when the pointer is over it or it takes the focus. */
 .location-link {
@@ -187,6 +193,18 @@ body {
 .location-link:hover .location-name,
 .location-link:focus-visible .location-name {
   visibility: visible;
+}
+
+/* The prerendered home page with ?capa=: its default layer stays hidden, and its
+   button unpressed, until a script swaps in the right one (see PrerenderedLayers
+   in HomePage). */
+#root[data-prerendered][data-capa] [data-capa-panel="agua"] {
+  visibility: hidden;
+}
+#root[data-prerendered][data-capa] [data-layer="agua"] {
+  border-color: var(--color-fg);
+  background: var(--color-bg);
+  color: var(--color-fg);
 }
 
 /* A tube television switching on. */

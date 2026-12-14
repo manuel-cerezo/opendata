@@ -10,7 +10,8 @@ import type { ReservoirSnapshot } from "@/lib/api/embalses";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
-import { airportsQuery, balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirsQuery, tenerifeWorksQuery } from "@/lib/queries";
+import { MAP_READY_ID } from "@/lib/mapLayers";
+import { airportsQuery, balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -38,8 +39,13 @@ queryClient.setQueryData(rainYearQuery.queryKey, readJson("public/data/lluvia-ac
 queryClient.setQueryData(groundwaterQuery.queryKey, readJson("public/data/subterraneas.json"));
 queryClient.setQueryData(balearicReservesQuery.queryKey, pageData.balearic);
 queryClient.setQueryData(tenerifeWorksQuery.queryKey, pageData.tenerife);
-// The table of the airports, hidden in the home page.
+// The layers of the map in the home page, and the table of the airports, hidden there.
 queryClient.setQueryData(airportsQuery.queryKey, pageData.airports);
+queryClient.setQueryData(unemploymentMapQuery.queryKey, readJson("public/data/paro-provincias.json"));
+queryClient.setQueryData(weeklyRainQuery.queryKey, readJson("public/data/lluvia.json"));
+queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.json"));
+// The outline of each reservoir, in its page.
+queryClient.setQueryData(reservoirShapesQuery.queryKey, readJson("public/data/siluetas.json"));
 
 const handler = createStaticHandler(routes);
 
@@ -107,6 +113,8 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
 
   const canonical = `${SITE_URL}/${canonicalPath(path)}`;
   const head = [`<link rel="canonical" href="${canonical}" />`, `<meta property="og:url" content="${canonical}" />`];
+  // The HTML of the map is long and arrives in pieces: no paint with half of it (see HomePage).
+  if (path === "") head.push(`<link rel="expect" href="#${MAP_READY_ID}" blocking="render" />`);
   const data = dataFile(path);
   if (data) head.push(`<link rel="preload" href="/data/${data}.json" as="fetch" crossorigin />`);
   if (data === "embalses") {
@@ -115,6 +123,10 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   // The record of the week needs the archive too (see routes.tsx).
   if (path === "embalses" || (path.startsWith("embalses/cuenca/") && !islandBySlug(path.split("/")[2]))) {
     head.push(`<link rel="preload" href="/data/embalses-historico.json" as="fetch" crossorigin />`);
+  }
+  // The page of a reservoir waits for its outline before the app replaces it (see routes.tsx).
+  if (/^embalses\/[^/]+$/.test(path) && !isBlank(path)) {
+    head.push(`<link rel="preload" href="/data/siluetas.json" as="fetch" crossorigin />`);
   }
   for (const item of structuredData(path, snapshot, pageData)) {
     // The escape keeps the text from closing the script.

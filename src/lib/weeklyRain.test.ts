@@ -45,7 +45,9 @@ describe("stationDots", () => {
 
   it("puts the largest first and Madrid where the reservoirs are", () => {
     expect(dots[0].station.rain).toBe(64.8);
-    expect(dots.find((d) => d.station.rain === 0)).toMatchObject(project({ lon: -3.7, lat: 40.4 }));
+    // To the hundredth of a unit, for the prerendered HTML.
+    const { x, y } = project({ lon: -3.7, lat: 40.4 });
+    expect(dots.find((d) => d.station.rain === 0)).toMatchObject({ x: expect.closeTo(x, 2), y: expect.closeTo(y, 2) });
   });
 
   it("puts the Canary Islands inside their inset", () => {

@@ -1,6 +1,6 @@
 import type { TenerifeWorks, WorksTotal } from "./api/captaciones";
 import { formatNumber } from "./format";
-import { projectCanary } from "./spainMap";
+import { projectCanary, roundDot } from "./spainMap";
 
 /** Litres per second kept up for a whole year, in cubic hectometres. */
 export const HM3_PER_YEAR = (365 * 24 * 3600) / 1e9;
@@ -60,11 +60,11 @@ export interface WorkDot {
 export function workDots(works: TenerifeWorks): WorkDot[] {
   const flowDot = (kind: WorkKind) => ([lon, lat, flow]: [number, number, number | null]): WorkDot => {
     const flowing = (flow ?? 0) > 0;
-    return { kind, ...projectCanary({ lon, lat }), flowing, radius: flowing ? 0.05 + Math.sqrt(flow!) * 0.016 : 0.035 };
+    return roundDot({ kind, ...projectCanary({ lon, lat }), flowing, radius: flowing ? 0.05 + Math.sqrt(flow!) * 0.016 : 0.035 }, 3);
   };
   return [
     ...works.points.galerias.map(flowDot("galeria")),
     ...works.points.pozos.map(flowDot("pozo")),
-    ...works.points.manantiales.map(([lon, lat]): WorkDot => ({ kind: "manantial", ...projectCanary({ lon, lat }), flowing: false, radius: 0.045 })),
+    ...works.points.manantiales.map(([lon, lat]): WorkDot => roundDot({ kind: "manantial", ...projectCanary({ lon, lat }), flowing: false, radius: 0.045 }, 3)),
   ].sort((a, b) => b.radius - a.radius);
 }
