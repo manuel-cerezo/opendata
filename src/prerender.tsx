@@ -11,7 +11,7 @@ import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { airportsQuery, balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { airportsQuery, balearicReservesQuery, earthquakesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -24,6 +24,7 @@ const snapshot: ReservoirSnapshot = readJson("public/data/embalses.json");
 /** What the structured data of some pages describes. */
 const pageData: PageData = {
   airports: readJson("public/data/aeropuertos.json"),
+  earthquakes: readJson("public/data/terremotos.json"),
   ine: readJson("public/data/indicadores.json"),
   balearic: readJson("public/data/baleares.json"),
   tenerife: readJson("public/data/captaciones-tenerife.json"),
@@ -44,6 +45,8 @@ queryClient.setQueryData(airportsQuery.queryKey, pageData.airports);
 queryClient.setQueryData(unemploymentMapQuery.queryKey, readJson("public/data/paro-provincias.json"));
 queryClient.setQueryData(weeklyRainQuery.queryKey, readJson("public/data/lluvia.json"));
 queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.json"));
+// Los terremotos cambian cada pocos minutos: el HTML lleva la última instantánea y la app los pide en directo.
+queryClient.setQueryData(earthquakesQuery.queryKey, readJson("public/data/terremotos.json"));
 // The outline of each reservoir, in its page.
 queryClient.setQueryData(reservoirShapesQuery.queryKey, readJson("public/data/siluetas.json"));
 
@@ -148,8 +151,8 @@ async function main() {
   for (const preview of previews) write(`${preview.path}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);
   write("shell.html", template);
-  // The home page also draws the passengers of the airports.
-  const home = [snapshot.date, pageData.airports!.updated].sort().at(-1)!;
+  // The home page also draws the passengers of the airports and the recent earthquakes.
+  const home = [snapshot.date, pageData.airports!.updated, pageData.earthquakes!.updated.slice(0, 10)].sort().at(-1)!;
   write("sitemap.xml", sitemap(["", ...previews.map((p) => p.path)], snapshot.date, { "": home }));
   write(FEED_PATH.slice(1), embalsesFeed(readJson("public/data/embalses-historico.json"), snapshot, { siteUrl: SITE_URL }));
   console.log(`${previews.length + 1} páginas prerenderizadas`);

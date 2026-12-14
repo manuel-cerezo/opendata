@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { SourceNote } from "@/components/map/AirportLayer";
+import { QuakeNotices, QuakeSourceNote, QuakeWindowPicker } from "@/components/map/EarthquakeLayer";
 import { Waiting } from "@/components/map/MapPanel";
 import { FooterCell, SortableTable, type Column } from "@/components/map/SortableTable";
 import { CHANGE_CLASSES, changeClass, formatChange as formatPercent, formatMonth } from "@/lib/airports";
@@ -8,9 +9,19 @@ import type { Airport } from "@/lib/api/aeropuertos";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { RainStation } from "@/lib/api/pluviometros";
 import type { RiverStation } from "@/lib/api/rios";
+import type { Earthquake, EarthquakeWindow, EarthquakeWindowDays } from "@/lib/api/terremotos";
 import { basinChanges, basinPath, fillPercent, formatChange, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
+import {
+  formatDepth,
+  formatMagnitude,
+  formatQuakeTime,
+  quakeColor,
+  resolveWindow,
+  updatedLabel,
+  windowOf,
+} from "@/lib/earthquakes";
 import { formatDate, formatNumber } from "@/lib/format";
-import { useAirports, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
+import { useAirports, useEarthquakes, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
 import { DAM_COLOR, damLabel, diamond, FLOW_CLASSES, flowClass, formatFlow } from "@/lib/riverFlow";
 import { compareRate, formatPoints, formatRate, provinceName } from "@/lib/unemployment";
 import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
@@ -18,7 +29,8 @@ import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
 // The data of each layer of the map in a table, for screen readers, keyboards
 // and whoever prefers figures to circles.
 
-export type MapTableLayer = "agua" | "paro" | "lluvia" | "rios" | "aeropuertos";
+export type MapTableLayer = "agua" | "paro" | "lluvia" | "rios" | "aeropuertos" | "terremotos";
+type OtherTableLayer = Exclude<MapTableLayer, "terremotos">;
 
 export const MAP_TABLE_ID = "tabla-del-mapa";
 
@@ -28,6 +40,7 @@ const TITLES: Record<MapTableLayer, string> = {
   lluvia: "Lluvia de la semana por estaciones",
   rios: "Caudal de los ríos por estaciones",
   aeropuertos: "Pasajeros por aeropuerto",
+  terremotos: "Terremotos de los últimos días",
 };
 
 const LINK = "underline underline-offset-2 hover:text-accent";
@@ -38,13 +51,16 @@ interface Props {
   onClose: () => void;
   /** Only for a second table in the same page. */
   id?: string;
+  /** Periodo de la capa de terremotos, compartido con su mapa. */
+  quakeDays?: EarthquakeWindowDays;
+  onQuakeDaysChange?: (days: EarthquakeWindowDays) => void;
 }
 
 /**
  * Over the map, beside the legend; the whole map on phones. Hidden rather than
  * removed when closed, so that its HTML is prerendered with the page.
  */
-export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID }: Props) {
+export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID, quakeDays = 3, onQuakeDaysChange }: Props) {
   const titleId = `${id}-titulo`;
   const panel = useRef<HTMLElement>(null);
   // Further down in the page than the button that opens it: take the focus there.
@@ -52,7 +68,9 @@ export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID }: Props) {
     if (open) panel.current?.focus();
   }, [open]);
 
-  const Body = { agua: WaterTable, paro: UnemploymentTable, lluvia: RainTable, rios: RiverTable, aeropuertos: AirportTable }[layer];
+  const Body = { agua: WaterTable, paro: UnemploymentTable, lluvia: RainTable, rios: RiverTable, aeropuertos: AirportTable }[
+    layer as OtherTableLayer
+  ];
   return (
     <section
       ref={panel}
@@ -81,7 +99,11 @@ export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID }: Props) {
           Cerrar
         </button>
       </div>
-      <Body title={TITLES[layer]} />
+      {layer === "terremotos" ? (
+        <EarthquakeTable title={TITLES[layer]} days={quakeDays} onDaysChange={onQuakeDaysChange} />
+      ) : (
+        <Body title={TITLES[layer]} />
+      )}
     </section>
   );
 }
@@ -356,6 +378,86 @@ export function RiverTable({ title }: { title: string }) {
       rowKey={(s) => s.id}
       initialSort={{ column: "flow", direction: "descending" }}
     />
+  );
+}
+
+const QUAKE_COLUMNS: Column<Earthquake>[] = [
+  {
+    key: "time",
+    label: "Fecha y hora (UTC)",
+    value: (q) => q.timestamp,
+    render: (q) => <span className="whitespace-nowrap">{formatQuakeTime(q.time)}</span>,
+  },
+  {
+    key: "magnitude",
+    label: "Magnitud",
+    numeric: true,
+    value: (q) => q.magnitude,
+    render: (q) => (
+      <span className="whitespace-nowrap">
+        <Dot color={quakeColor(q.magnitude)} />
+        {formatMagnitude(q.magnitude)}
+      </span>
+    ),
+  },
+  {
+    key: "depth",
+    label: "Profundidad",
+    numeric: true,
+    value: (q) => q.depthKm,
+    render: (q) => formatDepth(q.depthKm),
+  },
+  { key: "place", label: "Lugar", value: (q) => q.place },
+];
+
+function quakeEmptyMessage(window: EarthquakeWindow | null, days: EarthquakeWindowDays | null): string {
+  if (!window) return `La fuente del IGN no incluye la ventana de ${days ?? "—"} días.`;
+  if (window.counts.source === 0) {
+    return "El IGN no devuelve ahora mismo datos de terremotos para este periodo. Eso no significa que no haya habido terremotos: puede tratarse de un fallo de la fuente.";
+  }
+  return `En los datos del IGN de este periodo no figura ningún sismo con fecha y coordenadas válidas dentro de España y su entorno. Eso no permite asegurar que no haya habido terremotos.`;
+}
+
+export function EarthquakeTable({
+  title,
+  days,
+  onDaysChange,
+}: {
+  title: string;
+  days: EarthquakeWindowDays;
+  onDaysChange?: (days: EarthquakeWindowDays) => void;
+}) {
+  const { data, isError, error, refetch } = useEarthquakes();
+  if (!data) return <Loading error={isError ? error.message : null} onRetry={() => refetch()} />;
+  const shownDays = resolveWindow(data.windows, days);
+  const window = windowOf(data, shownDays);
+  const earthquakes = window?.earthquakes ?? [];
+  return (
+    <>
+      <div className="px-4 pb-2">
+        <QuakeWindowPicker windows={data.windows} days={shownDays ?? days} onChange={onDaysChange} />
+        <QuakeNotices data={data} days={shownDays} requestedDays={days} />
+      </div>
+      {!earthquakes.length && (
+        <p role="status" className="px-4 pb-2 text-sm text-muted">
+          {quakeEmptyMessage(window, shownDays)}
+        </p>
+      )}
+      <SortableTable
+        caption={
+          <Caption title={title}>
+            Sismos de los últimos {shownDays ?? days} días en España y su entorno, con fecha y hora en UTC. Fuente:{" "}
+            {data.source.name}, {data.source.license} ({data.source.licenseNote}). {updatedLabel(data)}. Datos
+            provisionales sujetos a revisión.
+          </Caption>
+        }
+        columns={QUAKE_COLUMNS}
+        rows={earthquakes}
+        rowKey={(q) => q.id}
+        initialSort={{ column: "time", direction: "descending" }}
+      />
+      <QuakeSourceNote data={data} className="border-t border-border px-4 py-2 text-xs leading-relaxed text-muted" />
+    </>
   );
 }
 

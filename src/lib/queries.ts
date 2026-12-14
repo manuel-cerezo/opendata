@@ -16,10 +16,13 @@ import { getGroundwater } from "./api/subterraneas";
 import { getBalearicReserves } from "./api/baleares";
 import { getTenerifeWorks } from "./api/captaciones";
 import { getAirportPassengers } from "./api/aeropuertos";
+import { getEarthquakes } from "./api/terremotos";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
 export const RESERVOIR_HISTORY = "reservoir-history";
+/** Los terremotos se consultan en directo: no se guardan en localStorage para no mostrar datos viejos. */
+export const EARTHQUAKES = "earthquakes";
 /** The outlines are a few hundred KB: the browser cache keeps them, not localStorage. */
 export const RESERVOIR_SHAPES = "reservoir-shapes";
 
@@ -42,11 +45,13 @@ export const queryKeys = {
   balearicReserves: () => ["balearic-reserves"] as const,
   tenerifeWorks: () => ["tenerife-works"] as const,
   airports: () => ["airports"] as const,
+  earthquakes: () => [EARTHQUAKES] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
   reservoirShapes: () => [RESERVOIR_SHAPES] as const,
 };
 
+const TWO_MINUTES = 1000 * 60 * 2;
 const THIRTY_MINUTES = 1000 * 60 * 30;
 const ONE_HOUR = 1000 * 60 * 60;
 const ONE_DAY = 1000 * 60 * 60 * 24;
@@ -238,6 +243,18 @@ export const airportsQuery = queryOptions({
 
 export function useAirports() {
   return useQuery(airportsQuery);
+}
+
+/** Terremotos recientes del IGN, en directo y con respaldo guardado si falla la conexión. */
+export const earthquakesQuery = queryOptions({
+  queryKey: queryKeys.earthquakes(),
+  queryFn: ({ signal }) => getEarthquakes(signal),
+  staleTime: TWO_MINUTES,
+  refetchInterval: TWO_MINUTES,
+});
+
+export function useEarthquakes() {
+  return useQuery(earthquakesQuery);
 }
 
 /** Weekly series of one reservoir since 1988, straight from the MITECO service. */

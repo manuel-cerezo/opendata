@@ -2,6 +2,7 @@ import { EURO_INDICATORS } from "@/constants/euroIndicators";
 import { INE_INDICATORS } from "@/constants/ineIndicators";
 import type { AirportPassengers } from "./api/aeropuertos";
 import type { ReservoirSnapshot } from "./api/embalses";
+import type { EarthquakeData } from "./api/terremotos";
 import type { IneSeries } from "./api/ine";
 import { basinChanges, basinPath, groupByBasin, ofBasin, type Basin } from "./embalses";
 import { basinDescription, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
@@ -23,6 +24,7 @@ const CREATOR = {
 
 const INE = { "@type": "Organization", name: "Instituto Nacional de Estadística", url: "https://www.ine.es/" };
 const EUROSTAT = { "@type": "Organization", name: "Eurostat", url: "https://ec.europa.eu/eurostat" };
+const IGN = { "@type": "Organization", name: "Instituto Geográfico Nacional", url: "https://www.ign.es/" };
 const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
 
 const download = (file: string) => ({
@@ -134,6 +136,26 @@ const airportsDataset = ({ month, updated, source }: AirportPassengers) => ({
   distribution: download("aeropuertos.json"),
 });
 
+/** Terremotos recientes del IGN, una capa del mapa de la portada. */
+const earthquakesDataset = ({ updated, source }: EarthquakeData) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Terremotos recientes en España y su entorno",
+  description:
+    "Terremotos de los últimos 3, 10 y 30 días en España y su entorno, con magnitud, profundidad, lugar y hora UTC. Los publica el Instituto Geográfico Nacional y se consultan en directo en el mapa.",
+  url: `${SITE_URL}/?capa=terremotos`,
+  keywords: ["terremotos", "sismos", "IGN", "magnitud", "España"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: CC_BY,
+  dateModified: updated,
+  temporalCoverage: `${new Date(Date.parse(updated) - 30 * 86_400_000).toISOString().slice(0, 10)}/${updated.slice(0, 10)}`,
+  spatialCoverage: { "@type": "Place", name: "España y su entorno" },
+  creator: IGN,
+  isBasedOn: source.url,
+  distribution: download("terremotos.json"),
+});
+
 /** The series of the INE in /indicadores. */
 const indicatorsDataset = (series: IneSeries) => ({
   "@context": "https://schema.org",
@@ -216,6 +238,7 @@ const tenerifeDataset = (path: string, data: NonNullable<IslandData["tenerife"]>
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   airports?: AirportPassengers;
+  earthquakes?: EarthquakeData;
   ine?: IneSeries;
 }
 
@@ -232,6 +255,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
         inLanguage: "es",
       },
       ...(data.airports ? [airportsDataset(data.airports)] : []),
+      ...(data.earthquakes ? [earthquakesDataset(data.earthquakes)] : []),
     ];
   }
   if (path === "embalses") return [dataset(snapshot)];

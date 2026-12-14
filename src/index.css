@@ -70,6 +70,12 @@
   --series-blue: #1f78ae;
   --series-ochre: #b8841a;
 
+  /* Magnitude of earthquakes, from light to strong. */
+  --quake-1: #f0c45a;
+  --quake-2: #e58d3c;
+  --quake-3: #cf5a32;
+  --quake-4: #982b2b;
+
   /* Tints of the choropleth, from low to high. */
   --ramp-1: #f6edc9;
   --ramp-2: #ecd596;
@@ -103,6 +109,11 @@
   --series-rust: #e8795a;
   --series-blue: #5fb0e0;
   --series-ochre: #dcb04f;
+
+  --quake-1: #b99b4a;
+  --quake-2: #dc8b3f;
+  --quake-3: #ef6d45;
+  --quake-4: #ff5a52;
 
   --ramp-1: #38342a;
   --ramp-2: #5c4a2c;

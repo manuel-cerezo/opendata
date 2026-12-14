@@ -2,8 +2,8 @@
 
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
-Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, de la lluvia, de los ríos y de los aeropuertos,
-los **indicadores** del INE, las fuentes de las **elecciones** y un explorador
+Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, de la lluvia, de los ríos, de los aeropuertos
+y de los **terremotos recientes**, los **indicadores** del INE, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -232,6 +232,68 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   Eurostat mientras Manuel solicita ese permiso. Un posible cambio de fuente se gestiona aparte
   en OD-68; las notas de prensa solo sirven para cotejar la definición, no para generar el JSON.
 
+### Terremotos
+
+- **Terremotos de los últimos 3, 10 y 30 días en España y su entorno:** la capa
+  `/?capa=terremotos` consulta en directo el recurso web del IGN
+  [`https://www.ign.es/web/resources/sismologia/tproximos/terremotos.js`](https://www.ign.es/web/resources/sismologia/tproximos/terremotos.js),
+  citado por la tarea OD-48. **No es un GeoJSON puro ni está documentado:** es un
+  JavaScript con tres variables (`var dias3`, `var dias10`, `var dias30`), cada una
+  con un `FeatureCollection` de puntos y propiedades `evid`, `mag`, `magtype`,
+  `depth`, `fecha`, `fechalocal`, `loc`, `intensidad`, `typeplot` y `tipoint`.
+  El 14 de diciembre de 2026 respondía con `Content-Type: application/javascript`,
+  `Access-Control-Allow-Origin: *`, `Cache-Control: s-maxage=120, public` y
+  `Last-Modified` que cambiaba cada pocos minutos; los datos más recientes tenían
+  unos minutos de retraso. Se comprobaron las ventanas: los 3, 10 y 30 días traían
+  eventos hasta 2,98, 9,99 y 29,92 días de antigüedad, y un test sobre la instantánea
+  publicada falla si alguna ventana deja de cubrir su periodo. La página oficial de
+  [últimos terremotos](https://www.ign.es/web/ign/portal/ultimos-terremotos) y sus
+  vistas `get10dias`, `get30dias` y `getAnio` devuelven HTML de solo 10 y 30 días
+  (y un año), sin 3 días ni GeoJSON; el
+  [GeoRSS del IGN](https://www.ign.es/ign/RssTools/sismologia.xml) solo cubre 10
+  días; `todos_visualizadores.js` sirve 30 días próximos y 90 de Canarias, sin
+  ventana de 3 días; el antiguo intento FDSN (`/fdsnws/event/1/query`) responde 404.
+- **Arquitectura y respaldo:** como el recurso tiene CORS, el navegador lo pide en
+  directo (TanStack Query, sin guardarlo en `localStorage`, con `cache: "no-store"`
+  y actualización cada dos minutos mientras la capa está abierta). La hora que se
+  muestra como «Actualizado por el IGN» es su cabecera `Last-Modified`; si falta o
+  no es válida se muestra la hora de descarga y se dice. `public/data/terremotos.json`
+  es una instantánea normalizada que genera `npm run terremotos`
+  (`scripts/actualizar-terremotos.mjs`, con la lógica pura y sus tests en
+  `scripts/terremotos.mjs` y `scripts/terremotos.test.mjs`); se usa para dibujar la
+  capa en el HTML prerenderizado (que luego sustituye la consulta en directo) y como
+  respaldo si el IGN falla, siempre avisando de que son los últimos datos guardados
+  y de su fecha. El script no tiene flujo periódico: si se ejecuta y el IGN falla o
+  devuelve algo incompleto, conserva el fichero anterior; conviene ejecutarlo de vez
+  en cuando para que el prerender y el respaldo no sean muy antiguos. El endpoint no
+  tiene garantía de estabilidad: si cambia de formato, desaparece, tarda más de 10
+  segundos o no incluye alguna variable, se avisa, se desactivan las ventanas que
+  falten y, si es posible, se recurre al respaldo; si tampoco se puede, se muestra el
+  error con opción de reintentar. Una fuente vacía se presenta como ausencia de datos
+  del IGN, no como ausencia de terremotos. Si la hora de actualización tiene más de
+  20 minutos se avisa de que pueden faltar sismos recientes.
+- **Datos y filtros:** `fecha` se interpreta como UTC explícito (no se usa
+  `fechalocal`, que en el IGN llega a traer fechas imposibles como `1999-01-01`). Cada
+  ventana se filtra con su variable (`dias3`, `dias10`, `dias30`) y la hora de
+  actualización, en UTC. Se descartan fechas o coordenadas inválidas, fechas futuras
+  y duplicados por `evid`; una magnitud no numérica queda como «sin dato». La zona es
+  la que define el pie de la página oficial del IGN para los terremotos próximos:
+  península, Baleares, Ceuta y Melilla entre 20 ºO y 6 ºE y 32 ºN y 45 ºN, y Canarias
+  entre 19 ºO y 13 ºO y 27 ºN y 30 ºN; incluye el entorno próximo (Portugal, Francia,
+  norte de África y Atlántico cercano) y deja fuera lo que publica el IGN fuera de
+  esas cajas. La fuente es el Instituto Geográfico Nacional, **CC BY 4.0** según la
+  Orden FOM/2807/2015 de su [aviso legal](https://www.ign.es/web/ign/portal/info-aviso-legal),
+  con la fecha de actualización y el aviso de datos provisionales en el mapa y en la
+  tabla. El detalle de cada círculo o fila lleva lugar, magnitud y tipo, profundidad,
+  intensidad si la hay y hora UTC.
+- **Mapa y tabla:** los círculos crecen y cambian de color con la magnitud (cuatro
+  tramos y un gris para magnitud sin dato); Canarias va en su recuadro. Un selector de
+  3, 10 o 30 días comparte estado entre el mapa y la tabla; un botón se desactiva si
+  el IGN no envía esa ventana. «Ver como tabla» da fecha y hora UTC, magnitud,
+  profundidad y lugar, ordenables, con la misma fuente, licencia y hora de
+  actualización. La tabla de terremotos de la instantánea del build va también en el
+  HTML prerenderizado, oculta, como la de aeropuertos.
+
 ### Aguas subterráneas
 
 - **Estado de los acuíferos:** `public/data/subterraneas.json`, que genera `npm run subterraneas`
@@ -271,22 +333,23 @@ dos dedos, y desplazarse arrastrando. `src/components/map/MapViewport.tsx` separ
 los gestos de los enlaces: un toque abre la ficha, pero un arrastre no navega.
 Los controles permiten restablecer la vista; con el mapa enfocado, también
 funcionan las flechas, +, − e Inicio. La misma interacción se aplica a las capas del paro,
-de la lluvia, de los ríos y de los aeropuertos (`src/components/map/AirportLayer.tsx`). La de la lluvia está en `src/components/map/RainLayer.tsx` y la de los
-ríos, en `src/components/map/RiverLayer.tsx`; las piezas
-que comparten las capas (leyenda, mapa con zoom), en `src/components/map/MapPanel.tsx`.
+de la lluvia, de los ríos, de los aeropuertos (`src/components/map/AirportLayer.tsx`) y de
+los terremotos (`src/components/map/EarthquakeLayer.tsx`). La de la lluvia está en
+`src/components/map/RainLayer.tsx` y la de los ríos, en `src/components/map/RiverLayer.tsx`;
+las piezas que comparten las capas (leyenda, mapa con zoom), en `src/components/map/MapPanel.tsx`.
 
 Junto a los botones de capa, «Ver como tabla» abre los datos de la capa activa en una tabla
 (`src/components/map/MapTable.tsx`) para quien usa un lector de pantalla o el teclado, o prefiere
 las cifras: los embalses por cuenca, con el total de la península aparte; el paro por provincia,
-frente a la media de España; la lluvia y el caudal de cada estación frente a lo normal; y los
-pasajeros de cada aeropuerto frente al mismo mes del año anterior. Las
-estaciones de aforo sin dato salen como «sin dato», y las que están bajo una presa, como «Bajo la
-presa de…». Cada columna se ordena con el botón de su
+frente a la media de España; la lluvia y el caudal de cada estación frente a lo normal; los
+pasajeros de cada aeropuerto frente al mismo mes del año anterior; y los terremotos recientes
+de los últimos 3, 10 o 30 días. Las estaciones de aforo sin dato salen como «sin dato», y las
+que están bajo una presa, como «Bajo la presa de…». Cada columna se ordena con el botón de su
 cabecera (`src/components/map/SortableTable.tsx`, con la lógica en `src/lib/sortTable.ts`) y el
 título de la tabla lleva la fuente y la fecha. Se cierra con Escape. La tabla está siempre en el
 HTML, oculta, así que la de los embalses sale también prerenderizada. El prerender añade además
-la tabla de aeropuertos, aunque la capa inicial sea la de embalses. Al cambiar de capa, un
-aviso para lectores de pantalla dice cuál se muestra.
+las tablas de aeropuertos y de terremotos, aunque la capa inicial sea la de embalses. Al cambiar
+de capa, un aviso para lectores de pantalla dice cuál se muestra.
 
 #### El mapa, dibujado desde el HTML
 
@@ -294,7 +357,8 @@ Los mapas llegan dibujados en el HTML prerenderizado, con los datos del build, p
 salte mientras carga la app (OD-69):
 
 - **Portada.** La capa de los embalses va dibujada con sus círculos, cuencas y leyenda. Las otras
-  cuatro van en `<template>` con sus datos. Cloudflare sirve el mismo HTML para cualquier `?capa=`,
+  cinco van en `<template>` con sus datos (la de terremotos, con la última instantánea del build y
+  la de los 3 días por defecto). Cloudflare sirve el mismo HTML para cualquier `?capa=`,
   así que dos scripts en línea muy cortos (`HomePage.tsx`) eligen la capa mientras el navegador lee
   la página: el primero esconde la de los embalses y el segundo pone la de `?capa=` y marca su
   botón. Sin JavaScript se queda la de los embalses. Lo que no se ve (las plantillas y las tablas
@@ -310,9 +374,11 @@ salte mientras carga la app (OD-69):
   `MapBase` con `box`). Son el de la ficha de cada embalse, con sus vecinos enlazados, y el de cada
   isla, Ceuta y Melilla. El de Tenerife lleva también sus 1.839 galerías, pozos y manantiales.
 - **La app.** Sustituye ese HTML cuando puede pintar lo mismo, así que espera también el fichero de
-  la capa de `?capa=` y, en las fichas, las siluetas (`siluetas.json`, que el HTML precarga), que
-  también van prerenderizadas. En cuanto se abre la portada, pide los ficheros de las demás capas:
-  son pequeños, y así cada botón pinta su capa al momento.
+  la capa de `?capa=` (en terremotos, la consulta en directo al IGN con su respaldo) y, en las
+  fichas, las siluetas (`siluetas.json`, que el HTML precarga), que también van prerenderizadas. En
+  cuanto se abre la portada, pide los ficheros de las demás capas: son pequeños, y así cada botón
+  pinta su capa al momento. Los terremotos no se precargan porque el recurso del IGN pesa bastante
+  más y solo se pide al abrir su capa.
 - **Leyenda.** En el móvil la leyenda tiene siempre la misma altura (el 40 % de la pantalla), así
   que el mapa no cambia de tamaño al cambiar de capa ni al tocar un sitio.
 
@@ -459,7 +525,7 @@ ese archivo y volver a ejecutar el script.
 
 | Ruta | Descripción |
 | --- | --- |
-| `/` | Mapa de los embalses; con `?capa=paro`, el del paro; con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; y con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual |
+| `/` | Mapa de los embalses; con `?capa=paro`, el del paro; con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado. Aparte, fuera de los totales, las islas y ciudades autónomas |
 | `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
@@ -512,16 +578,16 @@ El resto de páginas sigue las mismas reglas (OD-71):
   Canarias. Sus títulos empiezan por «Embalses y agua de…».
 - **Datos estructurados** (`src/lib/seo.ts`): un `Dataset` por cada serie que se
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
-  los aeropuertos (en la portada), las series del INE (`/indicadores`), las de
-  Eurostat (`/europa`), las reservas de Baleares y las galerías y pozos de
-  Tenerife. Las páginas de una sola sección no llevan migas, y ninguna lleva
-  `WebPage`, porque Google no muestra nada con ellos.
+  los aeropuertos y los terremotos recientes (en la portada), las series del INE
+  (`/indicadores`), las de Eurostat (`/europa`), las reservas de Baleares y las
+  galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
+  ninguna lleva `WebPage`, porque Google no muestra nada con ellos.
 - **Canónica y `og:url`** en cada página. La página 200 del teletexto apunta a
   `/embalses/teletexto`, que es la misma.
 - **Sitemap**: `lastmod` solo cuando se sabe la fecha. Es la del boletín en las
-  páginas de embalses, y en la portada, la más reciente entre el boletín y los
-  aeropuertos. Las demás no lo llevan, porque una fecha falsa hace que Google
-  deje de fiarse de todas.
+  páginas de embalses, y en la portada, la más reciente entre el boletín, los
+  aeropuertos y la instantánea de terremotos. Las demás no lo llevan, porque una
+  fecha falsa hace que Google deje de fiarse de todas.
 
 Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`.
 
@@ -585,6 +651,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | Evento | Cuándo |
 | --- | --- |
 | `map_place_selected`, `map_layer_changed` | Se toca un sitio o se cambia la capa del mapa |
+| `map_quake_window_changed` | Se cambia el periodo de 3, 10 o 30 días de la capa de terremotos |
 | `map_table_opened` | Se abre la tabla del mapa, con la capa que muestra |
 | `teletext_tuned` | Se cambia de página en el teletexto |
 | `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |

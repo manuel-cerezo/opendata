@@ -5,6 +5,7 @@ import { SITE_URL, sitemap, structuredData } from "./seo";
 const readJson = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "utf8"));
 const snapshot = readJson("embalses.json");
 const airports = readJson("aeropuertos.json");
+const earthquakes = readJson("terremotos.json");
 const indicators = readJson("indicadores.json");
 const balearic = readJson("baleares.json");
 const tenerife = readJson("captaciones-tenerife.json");
@@ -79,6 +80,18 @@ describe("structuredData", () => {
       temporalCoverage: airports.month,
       creator: { name: "Eurostat" },
       distribution: { contentUrl: `${SITE_URL}/data/aeropuertos.json` },
+    });
+  });
+
+  it("describes the recent earthquakes of the IGN on the home page", () => {
+    const [, , dataset] = structuredData("", snapshot, { airports, earthquakes }) as [{}, {}, any];
+    expect(dataset).toMatchObject({
+      "@type": "Dataset",
+      url: `${SITE_URL}/?capa=terremotos`,
+      dateModified: earthquakes.updated,
+      creator: { name: "Instituto Geográfico Nacional" },
+      isBasedOn: earthquakes.source.url,
+      distribution: { contentUrl: `${SITE_URL}/data/terremotos.json` },
     });
   });
 

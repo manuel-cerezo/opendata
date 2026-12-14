@@ -70,6 +70,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/lluvia-acumulada.json` | `npm run lluvia-acumulada` |
   | `public/data/rios.json` | `npm run rios` |
   | `public/data/aeropuertos.json` | `npm run aeropuertos` |
+  | `public/data/terremotos.json` | `npm run terremotos` |
   | `public/data/hidraulica.json` | `npm run hidraulica` |
   | `public/data/subterraneas.json` | `npm run subterraneas` |
   | `public/data/indicadores.json` | `npm run indicadores` |

@@ -1,13 +1,14 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { airportsQuery, reservoirsQuery, riverFlowQuery, unemploymentMapQuery, weeklyRainQuery } from "./queries";
+import { airportsQuery, earthquakesQuery, reservoirsQuery, riverFlowQuery, unemploymentMapQuery, weeklyRainQuery } from "./queries";
 
-/** Each layer of the map on the home page, with a shorter label for the five buttons in a row on phones. */
+/** Each layer of the map on the home page, with a shorter label for the buttons on phones. */
 export const LAYERS = {
   agua: ["Agua embalsada", "Agua"],
   paro: ["Tasa de paro", "Paro"],
   lluvia: ["Lluvia de la semana", "Lluvia"],
   rios: ["Caudal de los ríos", "Ríos"],
   aeropuertos: ["Pasajeros de avión", "Aviones"],
+  terremotos: ["Terremotos recientes", "Sismos"],
 } as const;
 
 export type Layer = keyof typeof LAYERS;
@@ -36,4 +37,5 @@ export const prefetchLayer: Record<Layer, (client: QueryClient) => Promise<void>
   lluvia: (client) => client.prefetchQuery(weeklyRainQuery),
   rios: (client) => client.prefetchQuery(riverFlowQuery),
   aeropuertos: (client) => client.prefetchQuery(airportsQuery),
+  terremotos: (client) => client.prefetchQuery(earthquakesQuery),
 };

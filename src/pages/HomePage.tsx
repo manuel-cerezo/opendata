@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode }
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AirportLayer } from "@/components/map/AirportLayer";
+import { EarthquakeLayer } from "@/components/map/EarthquakeLayer";
 import { IslandZones } from "@/components/map/IslandZones";
 import { CanaryInset, LandDefs, MapBase } from "@/components/map/MapBase";
 import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
@@ -12,6 +13,7 @@ import { RiverLayer } from "@/components/map/RiverLayer";
 import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
+import type { EarthquakeWindowDays } from "@/lib/api/terremotos";
 import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
 import { islandByCode, islandBySlug, islandPath, type IslandZone } from "@/lib/islands";
 import { DEFAULT_LAYER, LAYERS, layerOf, MAP_READY_ID, OTHER_LAYERS, prefetchLayer, type Layer } from "@/lib/mapLayers";
@@ -44,16 +46,24 @@ const rampColor = (rate: number) => `var(--ramp-${RAMP.filter((from) => rate >= 
 export default function HomePage() {
   useDocumentMeta(
     "",
-    "El mapa de los datos abiertos de España: cuánta agua hay en cada embalse, la lluvia, los ríos, el paro por provincias y los pasajeros de los aeropuertos.",
+    "El mapa de los datos abiertos de España: cuánta agua hay en cada embalse, la lluvia, los ríos, el paro por provincias, los pasajeros de los aeropuertos y los terremotos recientes.",
   );
   const [params, setParams] = useSearchParams();
   const layer = layerOf(params.get("capa"));
   // A reservoir, a basin or a province, depending on the layer.
   const [selected, setSelected] = useState<string | null>(null);
+  const [quakeDays, setQuakeDays] = useState<EarthquakeWindowDays>(3);
 
   function select(id: string | null) {
     setSelected(id);
     if (id) track("map_place_selected", { layer, place: id });
+  }
+
+  function changeQuakeDays(days: EarthquakeWindowDays) {
+    if (days === quakeDays) return;
+    setQuakeDays(days);
+    setSelected(null);
+    track("map_quake_window_changed", { layer: "terremotos", days });
   }
 
   // The same data in a table, and what screen readers hear when the layer changes.
@@ -69,9 +79,12 @@ export default function HomePage() {
   }
 
   // The files of the other layers are small: with them at hand, a button draws its layer at once.
+  // Earthquakes come live from the IGN and weigh more: they are only requested when that layer is opened.
   const queryClient = useQueryClient();
   useEffect(() => {
-    for (const key of Object.keys(LAYERS) as Layer[]) void prefetchLayer[key](queryClient);
+    for (const key of Object.keys(LAYERS) as Layer[]) {
+      if (key !== "terremotos") void prefetchLayer[key](queryClient);
+    }
   }, [queryClient]);
 
   function toggleTable() {
@@ -91,13 +104,25 @@ export default function HomePage() {
       <div className="relative flex min-h-0 flex-1 flex-col md:contents">
         {import.meta.env.SSR && <script dangerouslySetInnerHTML={{ __html: PICK_LAYER }} />}
         <LayerPanel layer={layer}>
-          <Current selected={selected} onSelect={select} />
+          {layer === "terremotos" ? (
+            <EarthquakeLayer selected={selected} onSelect={select} days={quakeDays} onDaysChange={changeQuakeDays} />
+          ) : (
+            <Current selected={selected} onSelect={select} />
+          )}
         </LayerPanel>
         {/* In the prerendered page it goes at the end, with everything hidden (see below). */}
-        {!import.meta.env.SSR && <MapTable layer={layer} open={tableOpen} onClose={closeTable} />}
+        {!import.meta.env.SSR && (
+          <MapTable
+            layer={layer}
+            open={tableOpen}
+            onClose={closeTable}
+            quakeDays={quakeDays}
+            onQuakeDaysChange={changeQuakeDays}
+          />
+        )}
       </div>
       <div className="flex gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:flex-col md:p-0">
-        <div className="grid flex-1 grid-cols-5 gap-1.5 md:grid-cols-1" role="group" aria-label="Capa del mapa">
+        <div className="grid flex-1 grid-cols-3 gap-1.5 md:grid-cols-1" role="group" aria-label="Capa del mapa">
           {Object.entries(LAYERS).map(([key, [label, short]]) => (
             <button
               key={key}
@@ -122,7 +147,7 @@ export default function HomePage() {
           className="flex w-11 shrink-0 items-center justify-center gap-2 border border-fg bg-bg py-1.5 text-fg transition-colors hover:bg-land aria-expanded:bg-land md:w-auto md:justify-start md:px-3"
         >
           <TableIcon />
-          {/* Only the icon on phones, where the five layers need the room. */}
+          {/* Only the icon on phones, where the six layers need the room. */}
           <span className="sr-only md:not-sr-only">Ver como tabla</span>
         </button>
       </div>
@@ -136,9 +161,24 @@ export default function HomePage() {
           <PrerenderedLayers />
           {/* The first paint waits for this (MAP_READY_ID, see prerender.tsx). */}
           <i id={MAP_READY_ID} hidden />
-          <MapTable layer={layer} open={false} onClose={() => {}} />
+          <MapTable
+            layer={layer}
+            open={false}
+            onClose={() => {}}
+            quakeDays={quakeDays}
+            onQuakeDaysChange={changeQuakeDays}
+          />
           {/* The airports change once a month: their table goes in the prerendered HTML too, hidden. */}
           <MapTable layer="aeropuertos" open={false} onClose={() => {}} id="tabla-de-aeropuertos" />
+          {/* Y la de terremotos, con la última instantánea del build. */}
+          <MapTable
+            layer="terremotos"
+            open={false}
+            onClose={() => {}}
+            id="tabla-de-terremotos"
+            quakeDays={quakeDays}
+            onQuakeDaysChange={changeQuakeDays}
+          />
         </>
       )}
     </div>
@@ -153,6 +193,7 @@ const PANELS: Record<Layer, (props: LayerProps) => ReactNode> = {
   lluvia: RainLayer,
   rios: RiverLayer,
   aeropuertos: AirportLayer,
+  terremotos: EarthquakeLayer,
 };
 
 /** The map and the legend of a layer. Its box doesn't count in the layout. */

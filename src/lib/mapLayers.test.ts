@@ -5,6 +5,7 @@ describe("layerOf", () => {
   it("reads the layer of ?capa=", () => {
     expect(layerOf("lluvia")).toBe("lluvia");
     expect(layerOf("aeropuertos")).toBe("aeropuertos");
+    expect(layerOf("terremotos")).toBe("terremotos");
   });
 
   it("falls back to the default layer for anything else, also the names of an object's methods", () => {
@@ -14,6 +15,6 @@ describe("layerOf", () => {
 
 describe("OTHER_LAYERS", () => {
   it("are the layers that the prerendered home page carries apart, without the default one", () => {
-    expect(OTHER_LAYERS).toEqual(["paro", "lluvia", "rios", "aeropuertos"]);
+    expect(OTHER_LAYERS).toEqual(["paro", "lluvia", "rios", "aeropuertos", "terremotos"]);
   });
 });
