@@ -110,6 +110,13 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   script guarda cuánto hay que alejarse de ella para cubrir cada 5 % de la superficie. Si
   no hay silueta, la ficha muestra el círculo. Es un dato estático: solo hay que repetirlo
   si cambian los embalses del boletín.
+- **Provincia de cada embalse:** `src/data/provinciasEmbalses.json`, que genera
+  `npm run provincias-embalses` (`scripts/generar-provincias-embalses.mjs`, con la lógica en
+  `scripts/provincias-embalses.mjs`) del mismo inventario: la provincia del contorno que casó
+  la silueta (una o varias, si el embalse ocupa más de una) y, si no tiene, la de la presa
+  del inventario más cercana, a 3 km como mucho (los «Sistema…» y las obras de Santolea; el
+  script los lista al final). Va dentro de la app (unos 12 KB), porque la ficha la escribe en
+  el HTML. Se repite después de `npm run siluetas`.
 
 ### Electricidad hidráulica
 
@@ -556,20 +563,49 @@ HTML cuando ya puede pintar lo mismo (`src/main.tsx`). Los mapas van dibujados e
 HTML (ver «El mapa, dibujado desde el HTML»); los gráficos no van, y el teletexto
 tampoco. Los datos estructurados están en `src/lib/seo.ts` y los títulos y
 descripciones de los embalses, compartidos con las miniaturas de `linkPreviews.ts`,
-en `src/lib/embalsesSeo.ts`: empiezan por lo
-que se busca («Embalse de Alcántara hoy: al 45 %») y la descripción lleva la
-cifra, la fecha del boletín y el cambio de la semana. Cada cuenca y cada embalse
-llevan, además de sus migas de pan, un `Dataset` con su fecha, su cobertura
-espacial (coordenadas en los embalses), el Ministerio como autor y sus ficheros
-en JSON y CSV como `distribution`. La ficha de cada embalse enlaza a los mayores
-de su cuenca («Otros embalses del Tajo») y a los cercanos.
+en `src/lib/embalsesSeo.ts`. Están pensados para lo que se busca en Google
+(Search Console, OD-72): «nivel pantano X», «X hoy», «embalse de X», «pantano de
+X», «cuenca del Ebro».
+
+- **Títulos**: «Embalse de Charco Redondo: nivel del pantano hoy, al 55 %»,
+  «Cuenca del Ebro: nivel de los embalses hoy, al 48 %» y «Embalses y pantanos de
+  España: nivel hoy, al 57 %». Si no caben en 60 caracteres, pierden primero «del
+  pantano» y luego «nivel» u «hoy». Los «Sistema…» y Guadalhorce-Guadalteba van
+  sin «Embalse de» («…: nivel de los embalses hoy»).
+- **Descripciones** de 160 caracteres como mucho, con el %, la fecha del boletín,
+  los hm³ y el cambio de la semana: «El pantano de Mequinenza (Mar de Aragón, en
+  Huesca y Zaragoza) estaba al 42 % el 8 de diciembre de 2026: 583 de 1.373 hm³…».
+  Si no cabe, se quitan por este orden el final, los otros nombres y la provincia.
+- **Texto de la ficha**, en el HTML prerenderizado: migas visibles (Todos los
+  embalses › cuenca), la frase con los hm³ y la fecha del boletín, «También se le
+  llama pantano de X» con sus otros nombres, y la provincia.
+- **Otros nombres** (`src/lib/reservoirNames.ts`): una lista corta, cada uno con su
+  fuente (el inventario del MITECO, Wikipedia o Search Console). Escribe enteros
+  los nombres que el boletín abrevia o invierte («Loteta (La)» → «La Loteta»,
+  «Sta Uxia» → «Santa Uxía», «Embalse del Ebro»), y añade los que la gente usa
+  («Mar de Aragón», «Las Cogotas», «Sant Antoni»). Los slugs no cambian: unos pocos
+  alias llevan con una 301 a la ficha (`/embalses/las-cogotas`, `pedrezuela`,
+  `porma` y `la-loteta`, en `public/_redirects`), y un test comprueba que
+  `_redirects` y la lista dicen lo mismo y que ningún alias pisa un embalse.
+- **Datos estructurados**: cada cuenca y cada embalse llevan sus migas de pan
+  (Embalses de España › Embalses de la cuenca › Embalse de X, las mismas que se
+  ven) y un `Dataset` con su fecha, lo que mide (`variableMeasured`), su cobertura
+  espacial (coordenadas y provincia en los embalses), el Ministerio como autor y
+  sus ficheros. El de España y los de las cuencas apuntan a los JSON y CSV del
+  boletín y del histórico, que empieza en 1988 (`temporalCoverage`). Los de los
+  embalses, a los ficheros del boletín y a la serie de ese embalse en el servicio
+  del Ministerio, que es la que dibuja la ficha; no llevan `temporalCoverage`,
+  porque cada serie empieza cuando la tiene el Ministerio (1988 en la mayoría),
+  y tienen como `alternateName` «Nivel del pantano de X».
+- **Enlaces**: cada cuenca enlaza todos sus embalses en la tabla, y cada ficha,
+  su cuenca (en las migas y en el texto), los cercanos y los mayores de su cuenca.
 
 El resto de páginas sigue las mismas reglas (OD-71):
 
 - **Títulos** de menos de 60 caracteres, que es donde Google los corta.
   `fullTitle` (`src/lib/useDocumentMeta.ts`) añade « | OpenData» solo si cabe, y
-  los títulos de cuencas y embalses pierden el «hoy» si no caben («Embalses de
-  las Cuencas Internas del País Vasco: al 62 %»).
+  los títulos de cuencas y embalses se acortan si no caben («Cuencas Internas del
+  País Vasco: embalses hoy, al 62 %»).
 - **Descripciones** de unos 150 caracteres con un dato y su fecha, si la página lo
   tiene: `/indicadores` dice la última inflación y el último paro
   (`src/lib/pagesSeo.ts`). Las islas dicen las reservas de Baleares, el agua de
@@ -587,7 +623,10 @@ El resto de páginas sigue las mismas reglas (OD-71):
 - **Sitemap**: `lastmod` solo cuando se sabe la fecha. Es la del boletín en las
   páginas de embalses, y en la portada, la más reciente entre el boletín, los
   aeropuertos y la instantánea de terremotos. Las demás no lo llevan, porque una
-  fecha falsa hace que Google deje de fiarse de todas.
+  fecha falsa hace que Google deje de fiarse de todas. Están todas las fichas de
+  embalse y de cuenca, y los alias no, porque redirigen. Como el sitemap sale del
+  build, cada boletín nuevo (el flujo `embalses.yml` sube a `main` y Cloudflare
+  Pages vuelve a construir) lo rehace con la fecha nueva.
 
 Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`.
 

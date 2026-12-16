@@ -5,10 +5,11 @@ import type { ReservoirSnapshot } from "./api/embalses";
 import type { EarthquakeData } from "./api/terremotos";
 import type { IneSeries } from "./api/ine";
 import { basinChanges, basinPath, groupByBasin, ofBasin, type Basin } from "./embalses";
-import { basinDescription, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
+import { basinDescription, pantanoNames, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandTitle } from "./islands";
 import type { IslandData } from "./islandSeo";
 import { indicatorsDescription } from "./pagesSeo";
+import { otherNames, reservoirProvinces } from "./reservoirNames";
 
 export const SITE_URL = "https://opendata.manuelcerezo.com";
 
@@ -33,9 +34,20 @@ const download = (file: string) => ({
   contentUrl: `${SITE_URL}/data/${file}`,
 });
 
-/** The bulletin's files in JSON and CSV, plus the series since 1988. */
+/** The bulletin's files in JSON and CSV, plus the series since 1988 of Spain and each basin. */
 const distributions = () =>
   ["embalses.json", "embalses.csv", "embalses-historico.json", "embalses-historico.csv"].map(download);
+
+/** The service of the Ministry with the weekly series of each reservoir, which its page draws. */
+const RESERVOIR_SERIES =
+  "https://services-eu1.arcgis.com/RvnYk1PBUJ9rrAuT/arcgis/rest/services/Embalses_Total/FeatureServer/0/query";
+
+/** What the Datasets of the reservoirs measure. */
+const VARIABLES = ["Agua embalsada (hm³)", "Capacidad (hm³)", "Porcentaje de llenado", "Variación semanal (hm³)"];
+
+/** Since when the weekly series go (embalses-historico.json), or the last ten years of embalses.json. */
+const coverage = ({ date, history }: ReservoirSnapshot, archiveStart?: string) =>
+  `${archiveStart ?? history[0][0]}/${date}`;
 
 interface Crumb {
   name: string;
@@ -54,7 +66,7 @@ const breadcrumb = (crumbs: Crumb[]) => ({
   })),
 });
 
-const dataset = ({ date, history }: ReservoirSnapshot) => ({
+const dataset = (snapshot: ReservoirSnapshot, archiveStart?: string) => ({
   "@context": "https://schema.org",
   "@type": "Dataset",
   name: "Nivel de los embalses de España",
@@ -62,59 +74,80 @@ const dataset = ({ date, history }: ReservoirSnapshot) => ({
     "Agua embalsada y capacidad, en hm³, de cada embalse peninsular de más de 5 hm³, con su variación semanal, el dato de hace un año y la media de los últimos diez. Se actualiza cada semana con el boletín hidrológico del Ministerio.",
   url: `${SITE_URL}/embalses`,
   keywords: ["embalses", "pantanos", "agua embalsada", "sequía", "cuencas hidrográficas", "España"],
+  variableMeasured: VARIABLES,
   inLanguage: "es",
   isAccessibleForFree: true,
-  dateModified: date,
-  temporalCoverage: `${history[0][0]}/${date}`,
+  dateModified: snapshot.date,
+  temporalCoverage: coverage(snapshot, archiveStart),
   spatialCoverage: { "@type": "Place", name: "España" },
   creator: CREATOR,
   isBasedOn: BOLETIN,
-  distribution: {
-    "@type": "DataDownload",
-    encodingFormat: "application/json",
-    contentUrl: `${SITE_URL}/data/embalses.json`,
-  },
+  distribution: distributions(),
 });
 
 /** The Dataset of a basin page, next to its breadcrumbs. */
-const basinDataset = (basin: Basin, { date, history }: ReservoirSnapshot) => ({
+const basinDataset = (basin: Basin, snapshot: ReservoirSnapshot, archiveStart?: string) => ({
   "@context": "https://schema.org",
   "@type": "Dataset",
   name: `Nivel de los embalses ${ofBasin(basin.name)}`,
-  description: basinDescription({ ...basin, ...basinChanges(basin), date }),
+  description: basinDescription({ ...basin, ...basinChanges(basin), date: snapshot.date }),
   url: `${SITE_URL}${basinPath(basin.name)}`,
   keywords: ["embalses", "pantanos", "agua embalsada", "reserva hídrica", basin.name, "España"],
+  variableMeasured: VARIABLES,
   inLanguage: "es",
   isAccessibleForFree: true,
-  dateModified: date,
-  temporalCoverage: `${history[0][0]}/${date}`,
+  dateModified: snapshot.date,
+  temporalCoverage: coverage(snapshot, archiveStart),
   spatialCoverage: { "@type": "Place", name: basin.name },
   creator: CREATOR,
   isBasedOn: BOLETIN,
   distribution: distributions(),
 });
 
-/** The Dataset of a reservoir page, with where it is, next to its breadcrumbs. */
-const reservoirDataset = (r: ReservoirSnapshot["reservoirs"][number], { date, history }: ReservoirSnapshot) => ({
-  "@context": "https://schema.org",
-  "@type": "Dataset",
-  name: reservoirDatasetName(r.name),
-  description: reservoirDescription(r, date),
-  url: `${SITE_URL}/embalses/${r.slug}`,
-  keywords: ["embalse", "pantano", "nivel del agua", r.name, r.basin, "España"],
-  inLanguage: "es",
-  isAccessibleForFree: true,
-  dateModified: date,
-  temporalCoverage: `${history[0][0]}/${date}`,
-  spatialCoverage: {
-    "@type": "Place",
-    name: reservoirLabel(r.name),
-    geo: { "@type": "GeoCoordinates", latitude: r.lat, longitude: r.lon },
-  },
-  creator: CREATOR,
-  isBasedOn: BOLETIN,
-  distribution: distributions(),
-});
+/**
+ * The Dataset of a reservoir page, with where it is, next to its breadcrumbs.
+ * Without temporalCoverage: the series of each reservoir starts when the
+ * Ministry has it, 1988 for most but not all.
+ */
+const reservoirDataset = (r: ReservoirSnapshot["reservoirs"][number], { date }: ReservoirSnapshot) => {
+  const pantano = pantanoNames(r);
+  const provinces = reservoirProvinces(r.slug);
+  const series = new URL(RESERVOIR_SERIES);
+  series.search = new URLSearchParams({
+    where: `EMBALSE_ID=${r.id} AND agua_actual IS NOT NULL`,
+    outFields: "fecha,agua_actual",
+    orderByFields: "fecha",
+    f: "json",
+  }).toString();
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: reservoirDatasetName(r),
+    ...(pantano && { alternateName: `Nivel del ${pantano}` }),
+    description: reservoirDescription(r, date),
+    url: `${SITE_URL}/embalses/${r.slug}`,
+    keywords: ["embalse", "pantano", "nivel del agua", r.name, ...otherNames(r.slug), r.basin, ...provinces, "España"],
+    variableMeasured: VARIABLES,
+    inLanguage: "es",
+    isAccessibleForFree: true,
+    dateModified: date,
+    spatialCoverage: {
+      "@type": "Place",
+      name: reservoirLabel(r),
+      geo: { "@type": "GeoCoordinates", latitude: r.lat, longitude: r.lon },
+      ...(provinces.length && {
+        containedInPlace: provinces.map((name) => ({ "@type": "AdministrativeArea", name: `Provincia de ${name}` })),
+      }),
+    },
+    creator: CREATOR,
+    isBasedOn: BOLETIN,
+    distribution: [
+      download("embalses.json"),
+      download("embalses.csv"),
+      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: series.toString() },
+    ],
+  };
+};
 
 /** The passengers of the airports, a layer of the map of the home page. */
 const airportsDataset = ({ month, updated, source }: AirportPassengers) => ({
@@ -237,6 +270,8 @@ const tenerifeDataset = (path: string, data: NonNullable<IslandData["tenerife"]>
 
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
+  /** First week of embalses-historico.json. */
+  archiveStart?: string;
   airports?: AirportPassengers;
   earthquakes?: EarthquakeData;
   ine?: IneSeries;
@@ -258,7 +293,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
       ...(data.earthquakes ? [earthquakesDataset(data.earthquakes)] : []),
     ];
   }
-  if (path === "embalses") return [dataset(snapshot)];
+  if (path === "embalses") return [dataset(snapshot, data.archiveStart)];
   if (path === "indicadores") return data.ine ? [indicatorsDataset(data.ine)] : [];
   if (path === "europa") return [europeDataset()];
 
@@ -268,7 +303,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
     path: basinPath(name).slice(1),
   });
   const basin = groupByBasin(snapshot.reservoirs).find((b) => basinPath(b.name) === `/${path}`);
-  if (basin) return [breadcrumb([home, basinCrumb(basin.name)]), basinDataset(basin, snapshot)];
+  if (basin) return [breadcrumb([home, basinCrumb(basin.name)]), basinDataset(basin, snapshot, data.archiveStart)];
   const island = ISLAND_ZONES.find((zone) => islandPath(zone) === `/${path}`);
   if (island) {
     const own =
@@ -282,7 +317,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   const reservoir = snapshot.reservoirs.find((r) => `embalses/${r.slug}` === path);
   if (reservoir) {
     return [
-      breadcrumb([home, basinCrumb(reservoir.basin), { name: reservoir.name, path }]),
+      breadcrumb([home, basinCrumb(reservoir.basin), { name: reservoirLabel(reservoir), path }]),
       reservoirDataset(reservoir, snapshot),
     ];
   }

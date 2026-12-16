@@ -6,7 +6,7 @@ import { dirname } from "node:path";
 import { prerender } from "react-dom/static";
 import { StaticRouterProvider, createStaticHandler, createStaticRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReservoirSnapshot } from "@/lib/api/embalses";
+import type { ReservoirArchive, ReservoirSnapshot } from "@/lib/api/embalses";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
@@ -22,7 +22,9 @@ const template = readFileSync("dist/index.html", "utf8");
 const snapshot: ReservoirSnapshot = readJson("public/data/embalses.json");
 
 /** What the structured data of some pages describes. */
+const archive: ReservoirArchive = readJson("public/data/embalses-historico.json");
 const pageData: PageData = {
+  archiveStart: archive.dates[0],
   airports: readJson("public/data/aeropuertos.json"),
   earthquakes: readJson("public/data/terremotos.json"),
   ine: readJson("public/data/indicadores.json"),
@@ -34,7 +36,7 @@ const queryClient = new QueryClient();
 queryClient.setQueryData(reservoirsQuery.queryKey, snapshot);
 queryClient.setQueryData(ineQuery.queryKey, pageData.ine);
 // For the record of the week; the charts stay out anyway.
-queryClient.setQueryData(reservoirArchiveQuery.queryKey, readJson("public/data/embalses-historico.json"));
+queryClient.setQueryData(reservoirArchiveQuery.queryKey, archive);
 queryClient.setQueryData(hydroQuery.queryKey, readJson("public/data/hidraulica.json"));
 queryClient.setQueryData(rainYearQuery.queryKey, readJson("public/data/lluvia-acumulada.json"));
 queryClient.setQueryData(groundwaterQuery.queryKey, readJson("public/data/subterraneas.json"));
@@ -154,7 +156,7 @@ async function main() {
   // The home page also draws the passengers of the airports and the recent earthquakes.
   const home = [snapshot.date, pageData.airports!.updated, pageData.earthquakes!.updated.slice(0, 10)].sort().at(-1)!;
   write("sitemap.xml", sitemap(["", ...previews.map((p) => p.path)], snapshot.date, { "": home }));
-  write(FEED_PATH.slice(1), embalsesFeed(readJson("public/data/embalses-historico.json"), snapshot, { siteUrl: SITE_URL }));
+  write(FEED_PATH.slice(1), embalsesFeed(archive, snapshot, { siteUrl: SITE_URL }));
   console.log(`${previews.length + 1} páginas prerenderizadas`);
   // Queries leave timers behind.
   process.exit();

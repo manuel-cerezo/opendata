@@ -52,7 +52,7 @@ function reservoirPreviews({ totals, date, reservoirs, missingReservoirs = [] }:
     })),
     ...missingReservoirs.map((r) => ({
       path: `embalses/${r.slug}`,
-      title: `${reservoirLabel(r.name)}: sin dato esta semana`,
+      title: `${reservoirLabel(r)}: sin dato esta semana`,
       description: "No aparece una lectura de este embalse en los datos del boletín de esta semana. Consulta su historia y su cuenca.",
       image: "embalses.png",
     })),

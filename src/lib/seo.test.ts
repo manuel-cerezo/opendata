@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { basinPath, groupByBasin } from "./embalses";
+import { linkPreviews } from "./linkPreviews";
 import { SITE_URL, sitemap, structuredData } from "./seo";
 
 const readJson = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "utf8"));
@@ -17,7 +19,7 @@ describe("structuredData", () => {
       itemListElement: [
         { name: "Embalses de España" },
         { name: "Embalses del Tajo", item: `${SITE_URL}/embalses/cuenca/tajo` },
-        { name: "Alcántara" },
+        { name: "Embalse de Alcántara", item: `${SITE_URL}/embalses/alcantara` },
       ],
     });
   });
@@ -38,8 +40,16 @@ describe("structuredData", () => {
   });
 
   it("keeps the Dataset of Spain only for /embalses", () => {
-    const [dataset] = structuredData("embalses", snapshot);
+    const [dataset] = structuredData("embalses", snapshot) as any[];
     expect(dataset).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/embalses` });
+    expect(dataset.distribution).toHaveLength(4);
+  });
+
+  it("covers the series since 1988 when it knows them", () => {
+    const [spain] = structuredData("embalses", snapshot, { archiveStart: "1988-01-05" }) as any[];
+    const [, basin] = structuredData("embalses/cuenca/tajo", snapshot, { archiveStart: "1988-01-05" }) as any[];
+    expect(spain.temporalCoverage).toBe(`1988-01-05/${snapshot.date}`);
+    expect(basin.temporalCoverage).toBe(`1988-01-05/${snapshot.date}`);
   });
 
   it("describes the Dataset of a basin", () => {
@@ -68,7 +78,25 @@ describe("structuredData", () => {
       "@type": "Place",
       name: "Embalse de Alcántara",
       geo: { "@type": "GeoCoordinates", latitude: 39.7301, longitude: -6.8848 },
+      containedInPlace: [{ "@type": "AdministrativeArea", name: "Provincia de Cáceres" }],
     });
+  });
+
+  it("names the Dataset of a reservoir as people search it", () => {
+    const [, dataset] = structuredData("embalses/castro-de-las-cogotas", snapshot) as [{}, any];
+    expect(dataset.name).toBe("Nivel del embalse de Castro de las Cogotas");
+    expect(dataset.alternateName).toBe("Nivel del pantano de Castro de las Cogotas o Las Cogotas");
+    expect(dataset.keywords).toEqual(expect.arrayContaining(["pantano", "Las Cogotas", "Ávila"]));
+  });
+
+  it("points the Dataset of a reservoir to its own series, not to those of the basins", () => {
+    const [, dataset] = structuredData("embalses/alcantara", snapshot) as [{}, any];
+    const urls = dataset.distribution.map((d: any) => d.contentUrl);
+    expect(urls).toContain(`${SITE_URL}/data/embalses.csv`);
+    expect(urls.some((url: string) => url.includes("historico"))).toBe(false);
+    expect(urls.at(-1)).toContain(`EMBALSE_ID%3D${snapshot.reservoirs.find((r: any) => r.slug === "alcantara").id}`);
+    // Each reservoir starts when the Ministry has it: no made-up coverage.
+    expect(dataset.temporalCoverage).toBeUndefined();
   });
 
   it("describes the passengers of the airports on the home page", () => {
@@ -145,6 +173,18 @@ describe("sitemap", () => {
       `<loc>${SITE_URL}/embalses/teletexto</loc>`,
       `<loc>${SITE_URL}/embalses/teletexto/888</loc>`,
     ]);
+  });
+
+  it("lists every reservoir and basin, dated with the bulletin", () => {
+    const xml = sitemap(linkPreviews(snapshot).map((p) => p.path), snapshot.date);
+    for (const r of snapshot.reservoirs) {
+      expect(xml, r.slug).toContain(`<loc>${SITE_URL}/embalses/${r.slug}</loc><lastmod>${snapshot.date}</lastmod>`);
+    }
+    for (const basin of groupByBasin(snapshot.reservoirs)) {
+      expect(xml, basin.name).toContain(`<loc>${SITE_URL}${basinPath(basin.name)}</loc><lastmod>${snapshot.date}</lastmod>`);
+    }
+    // The aliases redirect: they aren't pages.
+    expect(xml).not.toContain("/embalses/las-cogotas<");
   });
 
   it("dates the other pages only when the date is known", () => {

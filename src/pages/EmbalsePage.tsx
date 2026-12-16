@@ -9,7 +9,8 @@ import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { MissingReservoir, Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
 import { basinPath, fillPercent, formatChange, formatVolume, nearestReservoirs, ofBasin, selectReservoirs } from "@/lib/embalses";
 import { formatDate } from "@/lib/format";
-import { reservoirDescription, reservoirLabel, reservoirTitle } from "@/lib/embalsesSeo";
+import { pantanoNames, provinceText, reservoirDescription, reservoirLabel, reservoirSubject, reservoirTitle } from "@/lib/embalsesSeo";
+import { displayName } from "@/lib/reservoirNames";
 import { useReservoirHistory, useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
@@ -23,12 +24,12 @@ export default function EmbalsePage() {
 
   useDocumentMeta(
     missing
-      ? `${reservoirLabel(missing.name)}: sin dato esta semana`
+      ? `${reservoirLabel(missing)}: sin dato esta semana`
       : reservoir
         ? reservoirTitle(reservoir)
         : "Embalse",
     missing && data
-      ? `El embalse de ${missing.name} no tiene lectura en los datos del Ministerio del ${formatDate(data.date)}. No significa que esté vacío.`
+      ? `${reservoirSubject(missing)} no tiene lectura en los datos del Ministerio del ${formatDate(data.date)}. No significa que esté vacío.`
       : data && reservoir
         ? reservoirDescription(reservoir, data.date)
         : undefined,
@@ -82,15 +83,23 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
     { sort: "capacity" },
   ).slice(0, 5);
 
+  const pantano = pantanoNames(r);
+  const province = provinceText(r.slug);
+
   return (
     <div>
-      <Link to="/embalses" className="font-semibold text-accent underline underline-offset-3">
-        Todos los embalses
-      </Link>
+      <Breadcrumbs basin={r.basin} />
 
       <h1 className="mt-4 text-4xl leading-[1.05] text-fg md:text-5xl">
-        El embalse de {r.name} está al {Math.round(fillPercent(r))}&nbsp;%
+        {reservoirSubject(r)} está al {Math.round(fillPercent(r))}&nbsp;%
       </h1>
+      {/* What Google shows when someone searches «nivel pantano X» or «X hoy»: the figure, its date, other names and where it is. */}
+      <p className="mt-3 max-w-2xl text-lg text-fg">
+        Guarda {formatVolume(r.water)} de los {formatVolume(r.capacity)}&nbsp;hm³ que caben, según el boletín hidrológico
+        del {formatDate(snapshot.date)}.
+        {pantano && <> También se le llama {pantano}.</>}
+        {province && <> {province}.</>}
+      </p>
       <p className="mt-2 text-[17px] text-muted">
         Cuenca:{" "}
         <Link
@@ -145,7 +154,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
                   to={`/embalses/${mate.slug}`}
                   className="font-medium text-fg underline-offset-2 hover:text-accent hover:underline"
                 >
-                  {mate.name}
+                  {displayName(mate.slug, mate.name)}
                 </Link>{" "}
                 <span className="text-sm tabular-nums text-muted">al {Math.round(fillPercent(mate))} %</span>
               </li>
@@ -162,8 +171,8 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
 function MissingSheet({ reservoir: r, date }: { reservoir: MissingReservoir; date: string }) {
   return (
     <div>
-      <Link to="/embalses" className="font-semibold text-accent underline underline-offset-3">Todos los embalses</Link>
-      <h1 className="mt-4 text-4xl leading-[1.05] text-fg md:text-5xl">El embalse de {r.name}: sin dato esta semana</h1>
+      <Breadcrumbs basin={r.basin} />
+      <h1 className="mt-4 text-4xl leading-[1.05] text-fg md:text-5xl">{reservoirSubject(r)}: sin dato esta semana</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">
         No aparece una lectura de este embalse en los datos del Ministerio del {formatDate(date)}.
         No significa que esté vacío. Su última lectura publicada en esta web es del {formatDate(r.lastReported)}.
@@ -179,6 +188,21 @@ function MissingSheet({ reservoir: r, date }: { reservoir: MissingReservoir; dat
       </section>
       <Source date={date} />
     </div>
+  );
+}
+
+/** The same path as the BreadcrumbList of the page (see seo.ts): all the reservoirs, then its basin. */
+function Breadcrumbs({ basin }: { basin: string }) {
+  return (
+    <nav aria-label="Migas de pan" className="font-semibold">
+      <Link to="/embalses" className="text-accent underline underline-offset-3">
+        Todos los embalses
+      </Link>
+      <span aria-hidden className="mx-2 text-muted">›</span>
+      <Link to={basinPath(basin)} className="text-accent underline underline-offset-3">
+        {basin}
+      </Link>
+    </nav>
   );
 }
 

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FillBar } from "@/components/embalses/FillBar";
 import type { Reservoir } from "@/lib/api/embalses";
 import { fillPercent, formatChange, formatVolume } from "@/lib/embalses";
+import { displayName } from "@/lib/reservoirNames";
 
 interface ReservoirTableProps {
   reservoirs: Reservoir[];
@@ -28,7 +29,7 @@ export function ReservoirTable({ reservoirs, showBasin = false }: ReservoirTable
                 to={`/embalses/${r.slug}`}
                 className="font-medium text-fg underline-offset-2 hover:text-accent hover:underline"
               >
-                {r.name}
+                {displayName(r.slug, r.name)}
               </Link>
               {showBasin && <span className="block text-sm text-muted">{r.basin}</span>}
             </td>

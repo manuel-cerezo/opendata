@@ -26,6 +26,7 @@
     "miniaturas": "node scripts/generar-miniaturas.mjs",
     "iconos": "node scripts/generar-iconos.mjs",
     "siluetas": "node scripts/generar-siluetas.mjs",
+    "provincias-embalses": "node scripts/generar-provincias-embalses.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "fuentes": "node scripts/generar-fuentes.mjs"

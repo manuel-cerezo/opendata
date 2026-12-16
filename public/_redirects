@@ -6,3 +6,10 @@
 # The only pages that aren't prerendered. Any other address without a file gets
 # 404.html, which is the app too.
 /datasets/:id  /shell         200
+
+# Other names of some reservoirs, to their page (RESERVOIR_NAMES in
+# src/lib/reservoirNames.ts; a test checks that both say the same).
+/embalses/las-cogotas  /embalses/castro-de-las-cogotas  301
+/embalses/pedrezuela  /embalses/vellon-el-pedrezuela  301
+/embalses/porma  /embalses/porma-juan-benet  301
+/embalses/la-loteta  /embalses/loteta-la  301
