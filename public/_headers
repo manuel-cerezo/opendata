@@ -17,6 +17,10 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 /shell
   X-Robots-Tag: noindex
+# Salvo la de los anuncios del CIPAJ, que tiene contenido propio (OD-77). La
+# regla va después: «!» solo quita lo que han puesto las anteriores.
+/datasets/l01502973-anuncios-para-jovenes-del-cipaj
+  ! X-Robots-Tag
 
 # The HTML entry must always be revalidated so new deploys (with new chunk
 # hashes) are picked up immediately instead of loading stale references.

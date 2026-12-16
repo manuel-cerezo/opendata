@@ -3,6 +3,11 @@
 /sectores      /datos-gob-es  301
 /organismos    /datos-gob-es  301
 
+# The record of the catalogue with a page of its own (OD-77): prerendered in
+# anuncios-cipaj.html (src/lib/cipaj.ts). Before the rest, because the first
+# rule that matches wins, even if a file has the address.
+/datasets/l01502973-anuncios-para-jovenes-del-cipaj  /anuncios-cipaj  200
+
 # The only pages that aren't prerendered. Any other address without a file gets
 # 404.html, which is the app too.
 /datasets/:id  /shell         200

@@ -5,8 +5,9 @@ import { Layout } from "@/components/layout/Layout";
 import { RouteError } from "@/components/RouteError";
 import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
+import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { balearicReservesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, tenerifeWorksQuery } from "@/lib/queries";
+import { balearicReservesQuery, cipajQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, tenerifeWorksQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -41,6 +42,8 @@ const reservoirsAndArchive = (client: QueryClient) =>
 const reservoirsArchiveAndHydro = (client: QueryClient) =>
   Promise.all([reservoirsAndArchive(client), client.prefetchQuery(hydroQuery)]);
 const ine = (client: QueryClient) => client.prefetchQuery(ineQuery);
+/** The ads of the CIPAJ, in the prerendered HTML of their page. */
+const cipaj = (client: QueryClient) => client.prefetchQuery(cipajQuery);
 /** The rain since October (see RainSinceOctober) is in the prerendered HTML too. */
 const rainYear = (client: QueryClient) => client.prefetchQuery(rainYearQuery);
 const reservoirsArchiveHydroAndRain = (client: QueryClient) =>
@@ -75,6 +78,10 @@ export const routes: RouteObject[] = [
       { path: "indicadores", ...page(() => import("@/pages/IndicadoresPage"), ine) },
       { path: "europa", ...page(() => import("@/pages/EuropaPage")) },
       { path: "datasets", ...page(() => import("@/pages/DatasetsPage")) },
+      // The only record of the catalogue with a page of its own (OD-77), before the rest.
+      // CIPAJ_FILE is the address public/_redirects serves it from: the same page.
+      { path: CIPAJ_PATH, ...page(() => import("@/pages/CipajPage"), cipaj) },
+      { path: CIPAJ_FILE, ...page(() => import("@/pages/CipajPage"), cipaj) },
       { path: "datasets/:id", ...page(() => import("@/pages/DatasetDetailPage")) },
       { path: "*", ...page(() => import("@/pages/NotFoundPage")) },
     ],

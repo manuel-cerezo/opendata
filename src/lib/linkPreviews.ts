@@ -2,6 +2,7 @@ import type { ReservoirSnapshot } from "./api/embalses";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
 import { basinDescription, basinTitle, provinceDescription, provinceTitle, reservoirDescription, reservoirLabel, reservoirTitle, spainDescription, spainTitle } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandSeoTitle, islandSummary } from "./islands";
+import { CIPAJ_PATH } from "./cipaj";
 import { groupByProvince, provincePath } from "./provincias";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
@@ -150,6 +151,13 @@ const SECTIONS: LinkPreview[] = [
     path: "datasets",
     title: "Busca un conjunto de datos",
     description: "Los 90.000 conjuntos de datos públicos de datos.gob.es, por sector y formato.",
+    image: "catalogo.png",
+  },
+  {
+    // The only record of the catalogue that is prerendered and indexed (OD-77).
+    path: CIPAJ_PATH,
+    title: "Anuncios del CIPAJ de Zaragoza",
+    description: "Los anuncios para jóvenes del CIPAJ (Info Joven), desde los datos abiertos del Ayuntamiento de Zaragoza, y dónde buscarlos.",
     image: "catalogo.png",
   },
   {

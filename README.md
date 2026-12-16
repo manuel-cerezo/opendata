@@ -536,6 +536,38 @@ tres veces cada día laborable. El mismo script guarda en
 `public/data/paro-provincias.json` la tasa de paro de cada provincia. Para añadir un indicador basta con declararlo en
 ese archivo y volver a ejecutar el script.
 
+### Anuncios del CIPAJ
+
+La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
+catálogo con página propia (OD-77), porque es la que llega desde Google
+(«cipaj anuncios», «cipaj empleo», «cipaj clases particulares»). Muestra arriba
+los anuncios para jóvenes del CIPAJ (hoy Info Joven) por tipo y con su fecha, y
+debajo la ficha técnica de datos.gob.es, que se pide en directo.
+
+- **Fuente:** el servicio de datos abiertos del Ayuntamiento de Zaragoza,
+  [`/sede/servicio/anuncio-juventud`](https://www.zaragoza.es/sede/servicio/anuncio-juventud.json)
+  y sus tipos (`/tipo.json`). `npm run cipaj` (`scripts/actualizar-cipaj.mjs`, con
+  la lógica en `scripts/cipaj.mjs`) escribe `public/data/cipaj.json`. Lo ejecuta
+  cada mañana la acción `cipaj.yml`, que solo sube un commit si cambian los
+  anuncios o si la última comprobación tiene ya una semana (la página dice su
+  fecha).
+- **Estado el 17/12/2026:** el servicio responde, pero con 0 anuncios; los tipos
+  sí (15: empleo, clases particulares, alojamiento, prácticas, compraventa,
+  voluntariado… en oferta y demanda). El RSS que enlaza la ficha da 404, y las
+  antiguas páginas de anuncios del CIPAJ llevan a la portada de Info Joven, donde
+  el bloque de anuncios está comentado. La página lo dice, con la fecha, y enlaza
+  las páginas oficiales de Info Joven. Si vuelven los anuncios, salen solos.
+- **Privacidad:** solo se piden al servicio el id, el título, el texto, la fecha y
+  el tipo (`fl=`), no el contacto, el teléfono ni el correo; y del texto se quitan
+  teléfonos, correos y enlaces. Quien quiera responder va a Info Joven.
+- **Indexable:** la página se prerenderiza en `anuncios-cipaj.html`, y
+  `public/_redirects` sirve esa página en la dirección de la ficha antes de la
+  regla de `/datasets/:id` (en Cloudflare manda la primera regla, aunque exista
+  el fichero). `public/_headers` le quita el `noindex` de las demás fichas con
+  `! X-Robots-Tag`, después de ponerlo. Su canónica es la dirección de la ficha,
+  también en `/anuncios-cipaj`. Está en el sitemap, con la fecha de la última
+  comprobación, y lleva un `Dataset` en los datos estructurados.
+
 ## Páginas
 
 | Ruta | Descripción |
@@ -550,6 +582,7 @@ ese archivo y volver a ejecutar el script.
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/datasets` | Explorador con búsqueda por título y filtros por sector/formato |
 | `/datasets/:id` | Ficha de un conjunto con sus distribuciones |
+| `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` | Los anuncios para jóvenes del CIPAJ de Zaragoza (o dónde buscarlos si no hay) y, debajo, la ficha del conjunto |
 | `/datos-gob-es` | Análisis del catálogo: sectores, formatos y organismos |
 | `/europa` | España frente a la UE, con datos de Eurostat |
 
@@ -658,7 +691,8 @@ Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`.
 
 ### Fichas del catálogo, sin indexar
 
-Las fichas `/datasets/:id` no se prerenderizan (`public/_redirects` sirve
+Salvo la de los anuncios del CIPAJ (ver «Anuncios del CIPAJ»), las fichas
+`/datasets/:id` no se prerenderizan (`public/_redirects` sirve
 `shell.html`) y copian lo que publica datos.gob.es, así que no deben salir en los
 buscadores: `public/_headers` les pone `X-Robots-Tag: noindex`, y la página
 añade además `<meta name="robots" content="noindex">` al cargar. No están en el

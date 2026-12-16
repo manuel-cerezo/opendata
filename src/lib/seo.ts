@@ -4,6 +4,7 @@ import type { AirportPassengers } from "./api/aeropuertos";
 import type { ReservoirSnapshot } from "./api/embalses";
 import type { EarthquakeData } from "./api/terremotos";
 import type { IneSeries } from "./api/ine";
+import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { basinChanges, basinPath, groupByBasin, ofBasin, type Basin } from "./embalses";
 import { basinDescription, pantanoNames, provinceDescription, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandTitle } from "./islands";
@@ -294,6 +295,29 @@ const tenerifeDataset = (path: string, data: NonNullable<IslandData["tenerife"]>
   };
 };
 
+/** Los anuncios del CIPAJ, la única ficha del catálogo con página propia (OD-77). */
+const cipajDataset = ({ checked, source }: CipajData) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Anuncios para jóvenes del CIPAJ de Zaragoza",
+  alternateName: "Anuncios de Info Joven Zaragoza",
+  description: `Anuncios gratuitos para jóvenes de 14 a 30 años de Zaragoza: ${CIPAJ_TOPICS}, en oferta y en demanda. Los publica el Ayuntamiento de Zaragoza (CIPAJ, hoy Info Joven) en sus datos abiertos.`,
+  url: `${SITE_URL}/${CIPAJ_PATH}`,
+  sameAs: CIPAJ_CATALOG_URL,
+  keywords: ["CIPAJ", "Info Joven", "anuncios", "empleo", "clases particulares", "jóvenes", "Zaragoza"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: CIPAJ_LICENSE_URL,
+  dateModified: checked,
+  spatialCoverage: { "@type": "Place", name: "Zaragoza" },
+  creator: { "@type": "Organization", name: "Ayuntamiento de Zaragoza", url: "https://www.zaragoza.es/" },
+  isBasedOn: `${source.url}.json`,
+  distribution: [
+    { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${source.url}.json` },
+    download("cipaj.json"),
+  ],
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -301,6 +325,7 @@ export interface PageData extends IslandData {
   airports?: AirportPassengers;
   earthquakes?: EarthquakeData;
   ine?: IneSeries;
+  cipaj?: CipajData;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -322,6 +347,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   if (path === "embalses") return [dataset(snapshot, data.archiveStart)];
   if (path === "indicadores") return data.ine ? [indicatorsDataset(data.ine)] : [];
   if (path === "europa") return [europeDataset()];
+  if (path === CIPAJ_PATH) return data.cipaj ? [cipajDataset(data.cipaj)] : [];
 
   const home: Crumb = { name: "Embalses de España", path: "embalses" };
   const basinCrumb = (name: string): Crumb => ({

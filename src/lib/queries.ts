@@ -17,6 +17,7 @@ import { getBalearicReserves } from "./api/baleares";
 import { getTenerifeWorks } from "./api/captaciones";
 import { getAirportPassengers } from "./api/aeropuertos";
 import { getEarthquakes } from "./api/terremotos";
+import { getCipajAds } from "./api/cipaj";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -45,6 +46,7 @@ export const queryKeys = {
   balearicReserves: () => ["balearic-reserves"] as const,
   tenerifeWorks: () => ["tenerife-works"] as const,
   airports: () => ["airports"] as const,
+  cipaj: () => ["cipaj"] as const,
   earthquakes: () => [EARTHQUAKES] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
@@ -244,6 +246,13 @@ export const airportsQuery = queryOptions({
 export function useAirports() {
   return useQuery(airportsQuery);
 }
+
+/** Anuncios del CIPAJ de Zaragoza (static file refreshed by CI, see scripts/actualizar-cipaj.mjs). */
+export const cipajQuery = queryOptions({
+  queryKey: queryKeys.cipaj(),
+  queryFn: ({ signal }) => getCipajAds(signal),
+  staleTime: ONE_DAY,
+});
 
 /** Terremotos recientes del IGN, en directo y con respaldo guardado si falla la conexión. */
 export const earthquakesQuery = queryOptions({

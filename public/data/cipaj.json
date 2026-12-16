@@ -1,0 +1,71 @@
+{
+  "checked": "2026-12-17",
+  "source": {
+    "name": "Ayuntamiento de Zaragoza",
+    "url": "https://www.zaragoza.es/sede/servicio/anuncio-juventud"
+  },
+  "total": 0,
+  "types": [
+    {
+      "id": 1,
+      "title": "Alojamientos (demanda)"
+    },
+    {
+      "id": 2,
+      "title": "Alojamientos (oferta)"
+    },
+    {
+      "id": 3,
+      "title": "Clases Particulares (demanda)"
+    },
+    {
+      "id": 4,
+      "title": "Clases Particulares (oferta)"
+    },
+    {
+      "id": 5,
+      "title": "Compra-Venta (demanda)"
+    },
+    {
+      "id": 6,
+      "title": "Compra-Venta (oferta)"
+    },
+    {
+      "id": 7,
+      "title": "Empleo (demanda)"
+    },
+    {
+      "id": 8,
+      "title": "Empleo (oferta)"
+    },
+    {
+      "id": 9,
+      "title": "Gente"
+    },
+    {
+      "id": 10,
+      "title": "Intercambios - compartimos"
+    },
+    {
+      "id": 11,
+      "title": "Prácticas en Empresas (demanda)"
+    },
+    {
+      "id": 12,
+      "title": "Prácticas en Empresas (oferta)"
+    },
+    {
+      "id": 13,
+      "title": "Varios"
+    },
+    {
+      "id": 14,
+      "title": "Voluntariado (demanda)"
+    },
+    {
+      "id": 15,
+      "title": "Voluntariado (oferta)"
+    }
+  ],
+  "ads": []
+}

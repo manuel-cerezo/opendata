@@ -7,11 +7,12 @@ import { prerender } from "react-dom/static";
 import { StaticRouterProvider, createStaticHandler, createStaticRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReservoirArchive, ReservoirSnapshot } from "@/lib/api/embalses";
+import { CIPAJ_FILE, CIPAJ_PATH, type CipajData } from "@/lib/cipaj";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { airportsQuery, balearicReservesQuery, earthquakesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { airportsQuery, balearicReservesQuery, cipajQuery, earthquakesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -30,6 +31,7 @@ const pageData: PageData = {
   ine: readJson("public/data/indicadores.json"),
   balearic: readJson("public/data/baleares.json"),
   tenerife: readJson("public/data/captaciones-tenerife.json"),
+  cipaj: readJson("public/data/cipaj.json") as CipajData,
 };
 
 const queryClient = new QueryClient();
@@ -49,6 +51,8 @@ queryClient.setQueryData(weeklyRainQuery.queryKey, readJson("public/data/lluvia.
 queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.json"));
 // Los terremotos cambian cada pocos minutos: el HTML lleva la última instantánea y la app los pide en directo.
 queryClient.setQueryData(earthquakesQuery.queryKey, readJson("public/data/terremotos.json"));
+// The ads of the CIPAJ, in the only record of the catalogue with a page of its own.
+queryClient.setQueryData(cipajQuery.queryKey, pageData.cipaj);
 // The outline of each reservoir, in its page.
 queryClient.setQueryData(reservoirShapesQuery.queryKey, readJson("public/data/siluetas.json"));
 
@@ -94,6 +98,7 @@ const canonicalPath = (path: string) => (path === "embalses/teletexto/200" ? "em
 /** File of public/data that the page shows, so that it arrives sooner. */
 function dataFile(path: string): string | null {
   if (path === "" || path.startsWith("embalses")) return "embalses";
+  if (path === CIPAJ_PATH) return "cipaj";
   return path === "indicadores" ? "indicadores" : null;
 }
 
@@ -140,6 +145,13 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   return html.replace("</head>", () => `  ${head.join("\n    ")}\n  </head>`);
 }
 
+/**
+ * Where the HTML of a page goes. The records of the catalogue are served with
+ * shell.html (public/_redirects), so the one of the CIPAJ goes elsewhere and
+ * _redirects serves it before them.
+ */
+const fileOf = (path: string) => (path === CIPAJ_PATH ? CIPAJ_FILE : path);
+
 function write(file: string, text: string) {
   mkdirSync(dirname(`dist/${file}`), { recursive: true });
   writeFileSync(`dist/${file}`, text);
@@ -150,12 +162,12 @@ function write(file: string, text: string) {
 async function main() {
   const previews = linkPreviews(snapshot);
   write("index.html", await pageHtml({ path: "" }));
-  for (const preview of previews) write(`${preview.path}.html`, await pageHtml({ path: preview.path, preview }));
+  for (const preview of previews) write(`${fileOf(preview.path)}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);
   write("shell.html", template);
   // The home page also draws the passengers of the airports and the recent earthquakes.
   const home = [snapshot.date, pageData.airports!.updated, pageData.earthquakes!.updated.slice(0, 10)].sort().at(-1)!;
-  write("sitemap.xml", sitemap(["", ...previews.map((p) => p.path)], snapshot.date, { "": home }));
+  write("sitemap.xml", sitemap(["", ...previews.map((p) => p.path)], snapshot.date, { "": home, [CIPAJ_PATH]: pageData.cipaj!.checked }));
   write(FEED_PATH.slice(1), embalsesFeed(archive, snapshot, { siteUrl: SITE_URL }));
   console.log(`${previews.length + 1} páginas prerenderizadas`);
   // Queries leave timers behind.

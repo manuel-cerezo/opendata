@@ -1,0 +1,39 @@
+name: Actualizar anuncios del CIPAJ
+
+# Los anuncios para jóvenes del CIPAJ (hoy Info Joven) salen del servicio de datos
+# abiertos del Ayuntamiento de Zaragoza (scripts/actualizar-cipaj.mjs). Se mira cada
+# mañana; solo hay commit (y despliegue) si cambian los anuncios o si la última
+# comprobación, que la página dice, tiene ya una semana. Horas en UTC.
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/actualizar-cipaj.mjs
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/cipaj.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: anuncios del CIPAJ del $(date +%F)"
+          git push origin HEAD:main
