@@ -50,6 +50,104 @@ function fullMean(past, years) {
  */
 export { basinName };
 
+/**
+ * Una fila por embalse y fecha. El Ministerio a veces carga una semana dos veces (el
+ * 8/12/2026 repitió sus 375 embalses) y las sumas por fecha salían dobladas. Se queda
+ * la última copia que cargó, la de `order` (su OBJECTID) más alto: es la que corrige
+ * a las anteriores.
+ * @param rows    { id, date, order, ...valores }
+ * @param fields  valores que deberían coincidir entre las copias
+ * @returns { rows, dropped: copias descartadas, conflicts: [{ id, date, field, kept, dropped }] }
+ */
+export function dedupeReservoirRows(rows, fields = []) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = `${row.id}|${row.date}`;
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  const kept = new Set();
+  const conflicts = [];
+  let dropped = 0;
+  for (const copies of groups.values()) {
+    const keep = copies.reduce((a, b) => (b.order > a.order ? b : a));
+    kept.add(keep);
+    for (const copy of copies) {
+      if (copy === keep) continue;
+      dropped++;
+      for (const field of fields) {
+        if (!Object.is(copy[field], keep[field])) {
+          conflicts.push({ id: keep.id, date: keep.date, field, kept: keep[field], dropped: copy[field] });
+        }
+      }
+    }
+  }
+  return { rows: rows.filter((r) => kept.has(r)), dropped, conflicts };
+}
+
+/**
+ * Motivo para no publicar si las copias de una semana dan cifras distintas, o null.
+ * Se tolera hasta un 0,1 % de la capacidad de esa semana (unos 56 hm³ en toda España),
+ * lo que mueve como mucho una décima el porcentaje de llenado.
+ */
+export function findDuplicateProblem({ rows, conflicts }) {
+  const capacity = new Map();
+  for (const r of rows) capacity.set(r.date, (capacity.get(r.date) ?? 0) + (r.capacity ?? 0));
+  const doubt = new Map();
+  for (const c of conflicts) {
+    if (c.field !== "water" && c.field !== "capacity") continue;
+    doubt.set(c.date, (doubt.get(c.date) ?? 0) + Math.abs((c.kept ?? 0) - (c.dropped ?? 0)));
+  }
+  for (const [date, hm3] of doubt) {
+    if (!(hm3 <= (capacity.get(date) ?? 0) * 0.001)) {
+      return `las copias del ${date} difieren en ${round1(hm3)} hm³`;
+    }
+  }
+  return null;
+}
+
+/** Líneas para el log de la acción cuando se descartan copias. */
+export function describeDuplicates(service, { rows, dropped, conflicts }) {
+  if (dropped === 0) return [];
+  const dates = [...new Set(rows.map((r) => r.date))].sort();
+  return [
+    `::warning title=Embalses duplicados::${service} repite ${dropped} filas (${dates.join(", ")}). ` +
+      "Se cuenta un solo dato por embalse y fecha: el último que cargó el Ministerio.",
+    ...conflicts.map((c) => `  ${c.date}, embalse ${c.id}: ${c.field} ${c.dropped} → ${c.kept}`),
+  ];
+}
+
+/** Suma agua y capacidad por grupo como ArcGIS: SUM ignora los nulos y da null si no hay ninguno. */
+export function sumReservoirs(rows, keys) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = JSON.stringify(keys.map((k) => row[k]));
+    const sum = groups.get(key) ?? { ...Object.fromEntries(keys.map((k) => [k, row[k]])), water: null, capacity: null };
+    for (const field of ["water", "capacity"]) {
+      if (row[field] != null) sum[field] = (sum[field] ?? 0) + row[field];
+    }
+    groups.set(key, sum);
+  }
+  return [...groups.values()];
+}
+
+/**
+ * Cambia las sumas del servicio de las fechas con copias por las de sus filas limpias.
+ * @param sums   sumas de ArcGIS agrupadas por `keys`, que empiezan por date
+ * @param rows   filas limpias de esas fechas, con el mismo filtro que la consulta de las sumas
+ * @param dates  fechas que tenían copias
+ */
+export function replaceSums(sums, rows, dates, keys) {
+  const repeated = new Set(dates);
+  const compare = (a, b) => {
+    for (const k of keys) if (a[k] !== b[k]) return a[k] < b[k] ? -1 : 1;
+    return 0;
+  };
+  return [
+    ...sums.filter((s) => !repeated.has(s.date)),
+    ...sumReservoirs(rows.filter((r) => repeated.has(r.date)), keys),
+  ].sort(compare);
+}
+
 /** Conserva la identidad de los embalses omitidos, nunca su lectura anterior. */
 export function missingReservoirs(current, published) {
   if (!published) return [];

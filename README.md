@@ -53,6 +53,14 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   en esta web, no todo el inventario de presas. Los valores nulos o inválidos siguen
   bloqueando la actualización, al igual que una ausencia de más del 1 % de la capacidad
   conocida. Se mantienen los controles de `findProblem` y el cotejo con el histórico.
+  Si el Ministerio carga dos veces una semana (el 8/12/2026 repitió sus 375 embalses en
+  `Embalses_Total` y los totales salían doblados), el script cuenta un solo dato por
+  embalse y fecha. Una consulta agrupada con `having` localiza las fechas con copias;
+  solo de esas baja las filas y rehace sus sumas, por España y por cuenca, y también limpia
+  las lecturas por embalse y `Embalses_Mapa`. Se queda la última carga (el OBJECTID más
+  alto), que es la que corrige a las anteriores, y lo avisa en el log de la acción con un
+  `::warning`. Si las copias difieren en agua o capacidad más del 0,1 % de la capacidad
+  de esa semana, no publica.
 - **Histórico de España y de cada cuenca desde 1988:** `public/data/embalses-historico.json`,
   con el porcentaje de llenado de cada semana y sus hm³ de agua y capacidad. Conserva
   `dates`, `spain` y `basins` para los gráficos y los récords; añade `water` y `capacity`,

@@ -21,7 +21,6 @@ const snapshot: ReservoirSnapshot = JSON.parse(readFileSync("public/data/embalse
 const { date, totals } = snapshot;
 const bySlug = (slug: string) => snapshot.reservoirs.find((r) => r.slug === slug)!;
 const alcantara = bySlug("alcantara");
-const tajo = groupByBasin(snapshot.reservoirs).find((b) => b.name === "Tajo")!;
 /** A made-up reservoir, for the cases that the bulletin may not have today. */
 const fake = (name: string, slug = "inventado", water = 50, capacity = 100): Reservoir => ({
   ...alcantara,
@@ -30,12 +29,15 @@ const fake = (name: string, slug = "inventado", water = 50, capacity = 100): Res
   water,
   capacity,
 });
+/** Fixed figures, so that the exact texts don't change with each weekly bulletin. */
+const DATE = "2026-12-08";
+const fixedAlcantara: Reservoir = { ...alcantara, water: 1418, capacity: 3160, weekChange: -370, yearAgo: 1789 };
 
 describe("titles", () => {
   it("start with what is searched: embalse, nivel, pantano, hoy and the figure", () => {
-    expect(spainTitle(totals)).toBe("Embalses y pantanos de España: nivel hoy, al 57 %");
-    expect(basinTitle("Tajo", tajo)).toBe("Cuenca del Tajo: nivel de los embalses hoy, al 52 %");
-    expect(reservoirTitle(alcantara)).toBe("Embalse de Alcántara: nivel del pantano hoy, al 45 %");
+    expect(spainTitle({ water: 31984, capacity: 56049 })).toBe("Embalses y pantanos de España: nivel hoy, al 57 %");
+    expect(basinTitle("Tajo", { water: 5776, capacity: 11056 })).toBe("Cuenca del Tajo: nivel de los embalses hoy, al 52 %");
+    expect(reservoirTitle(fixedAlcantara)).toBe("Embalse de Alcántara: nivel del pantano hoy, al 45 %");
     expect(reservoirTitle(fake("Charco Redondo", "charco-redondo", 45, 82))).toBe(
       "Embalse de Charco Redondo: nivel del pantano hoy, al 55 %",
     );
@@ -100,13 +102,14 @@ describe("basinSubject", () => {
 
 describe("descriptions", () => {
   it("say the figure in %, the date of the bulletin and the week's change", () => {
-    expect(spainDescription({ date, totals })).toBe(
+    const fixedTotals = { water: 31984, capacity: 56049, weekChange: -806, yearAgo: 30572 };
+    expect(spainDescription({ date: DATE, totals: fixedTotals })).toBe(
       "Embalses y pantanos de España al 57 %: guardaban 31.984 de 56.049 hm³ el 8 de diciembre de 2026, 806 hm³ menos que la semana anterior.",
     );
-    expect(reservoirDescription(alcantara, date)).toBe(
+    expect(reservoirDescription(fixedAlcantara, DATE)).toBe(
       "El pantano de Alcántara (José María de Oriol, en Cáceres) estaba al 45 % el 8 de diciembre de 2026: 1.418 de 3.160 hm³, 370 hm³ menos que la semana anterior.",
     );
-    expect(basinDescription({ ...tajo, ...basinChanges(tajo), date })).toBe(
+    expect(basinDescription({ name: "Tajo", water: 5776, capacity: 11056, week: -472, year: null, date: DATE })).toBe(
       "Los embalses y pantanos de la cuenca del Tajo estaban al 52 % el 8 de diciembre de 2026: 5.776 de 11.056 hm³, 472 hm³ menos que la semana anterior.",
     );
   });
@@ -117,18 +120,19 @@ describe("descriptions", () => {
   });
 
   it("fall back to last year when the week has no data", () => {
-    const withoutWeek = { ...alcantara, weekChange: null };
-    expect(reservoirDescription(withoutWeek, date)).toContain("371 hm³ menos que hace un año");
+    const withoutWeek = { ...fixedAlcantara, weekChange: null };
+    expect(reservoirDescription(withoutWeek, DATE)).toContain("371 hm³ menos que hace un año");
   });
 
   it("survive a basin without comparable data", () => {
-    const empty = { name: "Tajo", water: 100, capacity: 200, week: null, year: null, date };
+    const empty = { name: "Tajo", water: 100, capacity: 200, week: null, year: null, date: DATE };
     expect(basinDescription(empty)).toBe(
       "Los embalses y pantanos de la cuenca del Tajo estaban al 50 % el 8 de diciembre de 2026: 100 de 200 hm³. Nivel de cada embalse.",
     );
   });
 
   it("stay within the 160 characters that Google shows", () => {
+    const day = Number(date.slice(8));
     expect(spainDescription({ date, totals }).length).toBeLessThanOrEqual(160);
     for (const basin of groupByBasin(snapshot.reservoirs)) {
       const description = basinDescription({ ...basin, ...basinChanges(basin), date });
@@ -138,7 +142,7 @@ describe("descriptions", () => {
     for (const reservoir of snapshot.reservoirs) {
       const description = reservoirDescription(reservoir, date);
       expect(description.length, reservoir.name).toBeLessThanOrEqual(160);
-      expect(description, reservoir.name).toContain("8 de diciembre de 2026");
+      expect(description, reservoir.name).toMatch(new RegExp(` ${day} de \\p{L}+ de ${date.slice(0, 4)}`, "u"));
       expect(description, reservoir.name).toContain(" %");
     }
   });

@@ -4,10 +4,14 @@ import {
   archiveCsv,
   buildArchive,
   buildSnapshot,
+  dedupeReservoirRows,
+  describeDuplicates,
   findArchiveProblem,
+  findDuplicateProblem,
   findProblem,
   missingReservoirs,
   readableName,
+  replaceSums,
   reservoirsCsv,
   sameWeekYearsAgo,
   slugify,
@@ -263,5 +267,88 @@ describe("CSV", () => {
       "1988-01-05;20;20;20;30;10;20;150;50;100",
       "1988-01-12;30,5;;30;30,5;;30;100;;100",
     ]);
+  });
+});
+
+describe("embalses que el Ministerio carga dos veces", () => {
+  // Una semana normal de tres embalses en dos cuencas; `order` es el OBJECTID.
+  const week = (date, order = 0) => [
+    { id: 1, date, order: order + 1, basinId: 1, water: 60, capacity: 100 },
+    { id: 2, date, order: order + 2, basinId: 1, water: 30, capacity: 50 },
+    { id: 3, date, order: order + 3, basinId: 2, water: 500, capacity: 1000 },
+  ];
+
+  it("no toca nada si no hay copias", () => {
+    const rows = [...week("2026-12-01"), ...week("2026-12-08", 10)];
+    const result = dedupeReservoirRows(rows, ["water", "capacity"]);
+    expect(result).toEqual({ rows, dropped: 0, conflicts: [] });
+    expect(findDuplicateProblem(result)).toBeNull();
+    expect(describeDuplicates("Embalses_Total", result)).toEqual([]);
+  });
+
+  it("cuenta una vez los embalses repetidos con los mismos datos", () => {
+    const result = dedupeReservoirRows([...week("2026-12-08"), ...week("2026-12-08", 10)], ["water", "capacity"]);
+    expect(result.rows.map((r) => r.order)).toEqual([11, 12, 13]);
+    expect(result.dropped).toBe(3);
+    expect(result.conflicts).toEqual([]);
+    expect(findDuplicateProblem(result)).toBeNull();
+    const log = describeDuplicates("Embalses_Total", result);
+    expect(log).toHaveLength(1);
+    expect(log[0]).toMatch(/^::warning .*repite 3 filas \(2026-12-08\)/);
+  });
+
+  it("con copias distintas se queda con la última carga y avisa", () => {
+    const fixed = week("2026-12-08", 10);
+    fixed[0].water = 61;
+    // La corrección llega antes en la respuesta, pero con un OBJECTID mayor.
+    const result = dedupeReservoirRows([...fixed, ...week("2026-12-08")], ["water", "capacity"]);
+    expect(result.rows.find((r) => r.id === 1).water).toBe(61);
+    expect(result.conflicts).toEqual([{ id: 1, date: "2026-12-08", field: "water", kept: 61, dropped: 60 }]);
+    expect(findDuplicateProblem(result)).toBeNull();
+    expect(describeDuplicates("Embalses_Total", result)[1]).toBe("  2026-12-08, embalse 1: water 60 → 61");
+  });
+
+  it("no publica si las copias difieren en más del 0,1 % de la capacidad", () => {
+    const other = week("2026-12-08", 10);
+    other[2].water = 300;
+    const result = dedupeReservoirRows([...week("2026-12-08"), ...other], ["water", "capacity"]);
+    expect(findDuplicateProblem(result)).toMatch(/2026-12-08 difieren en 200 hm³/);
+    const empty = week("2026-12-08", 10);
+    empty[1].water = null;
+    expect(findDuplicateProblem(dedupeReservoirRows([...week("2026-12-08"), ...empty], ["water"]))).toMatch(/30 hm³/);
+  });
+
+  it("rehace solo las sumas de las fechas con copias, como las haría ArcGIS", () => {
+    const doubled = [
+      { date: "2026-12-01", basinId: 1, water: 90, capacity: 150 },
+      { date: "2026-12-01", basinId: 2, water: 500, capacity: 1000 },
+      { date: "2026-12-08", basinId: 1, water: 180, capacity: 300 },
+      { date: "2026-12-08", basinId: 2, water: 1000, capacity: 2000 },
+    ];
+    const rows = week("2026-12-08");
+    rows[1].water = null;
+    expect(replaceSums(doubled, rows, ["2026-12-08"], ["date", "basinId"])).toEqual([
+      doubled[0],
+      doubled[1],
+      { date: "2026-12-08", basinId: 1, water: 60, capacity: 150 },
+      { date: "2026-12-08", basinId: 2, water: 500, capacity: 1000 },
+    ]);
+    expect(replaceSums(doubled.slice(0, 2), [], [], ["date", "basinId"])).toEqual(doubled.slice(0, 2));
+    expect(replaceSums([{ date: "2026-12-08", water: 1180, capacity: 2300 }], week("2026-12-08"), ["2026-12-08"], ["date"])).toEqual([
+      { date: "2026-12-08", water: 590, capacity: 1150 },
+    ]);
+  });
+
+  it("el total de la semana anterior ya no se dobla en el boletín", () => {
+    const current = [row(1, "Uno", 50), row(2, "Dos", 30)];
+    const history = dedupeReservoirRows([
+      { id: 1, date: "2026-12-01", order: 1, water: 55 },
+      { id: 2, date: "2026-12-01", order: 2, water: 35 },
+      { id: 1, date: "2026-12-01", order: 3, water: 55 },
+      { id: 2, date: "2026-12-01", order: 4, water: 35 },
+    ]).rows;
+    const snapshot = buildSnapshot(current, history, { ...compare, years: [] });
+    expect(snapshot.totals.weekChange).toBe(-10);
+    expect(snapshot.reservoirs.map((r) => r.weekChange)).toEqual([-5, -5]);
   });
 });
