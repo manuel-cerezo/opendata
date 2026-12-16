@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { basinPath, groupByBasin } from "./embalses";
 import { linkPreviews } from "./linkPreviews";
+import { groupByProvince, provincePath } from "./provincias";
 import { SITE_URL, sitemap, structuredData } from "./seo";
 
 const readJson = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "utf8"));
@@ -21,6 +22,23 @@ describe("structuredData", () => {
         { name: "Embalses del Tajo", item: `${SITE_URL}/embalses/cuenca/tajo` },
         { name: "Embalse de Alcántara", item: `${SITE_URL}/embalses/alcantara` },
       ],
+    });
+  });
+
+  it("places a province under the reservoirs of Spain, with its Dataset", () => {
+    const [breadcrumb, dataset] = structuredData("embalses/provincia/cadiz", snapshot) as any[];
+    expect(breadcrumb).toMatchObject({
+      itemListElement: [
+        { name: "Embalses de España", item: `${SITE_URL}/embalses` },
+        { name: "Embalses de Cádiz", item: `${SITE_URL}/embalses/provincia/cadiz` },
+      ],
+    });
+    expect(dataset).toMatchObject({
+      "@type": "Dataset",
+      name: "Nivel de los embalses de Cádiz",
+      url: `${SITE_URL}/embalses/provincia/cadiz`,
+      dateModified: snapshot.date,
+      spatialCoverage: { "@type": "AdministrativeArea", name: "Provincia de Cádiz" },
     });
   });
 
@@ -145,7 +163,7 @@ describe("structuredData", () => {
   it("meets what Google asks of a Dataset", () => {
     // https://developers.google.com/search/docs/appearance/structured-data/dataset
     const data = { airports, ine: indicators, balearic, tenerife };
-    const paths = ["", "embalses", "embalses/cuenca/tajo", "embalses/alcantara", "indicadores", "europa", "embalses/cuenca/islas-baleares", "embalses/cuenca/tenerife"];
+    const paths = ["", "embalses", "embalses/cuenca/tajo", "embalses/provincia/cadiz", "embalses/alcantara", "indicadores", "europa", "embalses/cuenca/islas-baleares", "embalses/cuenca/tenerife"];
     for (const path of paths) {
       const items = structuredData(path, snapshot, data) as any[];
       // What the build writes in the page is valid JSON.
@@ -175,13 +193,16 @@ describe("sitemap", () => {
     ]);
   });
 
-  it("lists every reservoir and basin, dated with the bulletin", () => {
+  it("lists every reservoir, basin and province, dated with the bulletin", () => {
     const xml = sitemap(linkPreviews(snapshot).map((p) => p.path), snapshot.date);
     for (const r of snapshot.reservoirs) {
       expect(xml, r.slug).toContain(`<loc>${SITE_URL}/embalses/${r.slug}</loc><lastmod>${snapshot.date}</lastmod>`);
     }
     for (const basin of groupByBasin(snapshot.reservoirs)) {
       expect(xml, basin.name).toContain(`<loc>${SITE_URL}${basinPath(basin.name)}</loc><lastmod>${snapshot.date}</lastmod>`);
+    }
+    for (const province of groupByProvince(snapshot.reservoirs)) {
+      expect(xml, province.name).toContain(`<loc>${SITE_URL}${provincePath(province.name)}</loc><lastmod>${snapshot.date}</lastmod>`);
     }
     // The aliases redirect: they aren't pages.
     expect(xml).not.toContain("/embalses/las-cogotas<");

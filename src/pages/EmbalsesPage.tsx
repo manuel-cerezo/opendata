@@ -2,6 +2,7 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { FeedLink } from "@/components/embalses/FeedLink";
 import { MissingReadings } from "@/components/embalses/MissingReadings";
 import { FillBar } from "@/components/embalses/FillBar";
+import { ProvinceList } from "@/components/embalses/ProvinceList";
 import { Groundwater } from "@/components/embalses/Groundwater";
 import { HydroPower } from "@/components/embalses/HydroPower";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
@@ -26,6 +27,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { spainDescription, spainTitle } from "@/lib/embalsesSeo";
 import { ISLAND_GROUPS, ISLAND_ZONES, islandPath } from "@/lib/islands";
+import { groupByProvince } from "@/lib/provincias";
 import { useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import { useTrackSearch } from "@/lib/useTrackSearch";
@@ -109,6 +111,15 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
           />
         </div>
         {text.trim() ? <Results snapshot={snapshot} basins={basins} text={text} /> : <BasinList basins={basins} />}
+      </section>
+
+      <section id="provincias" className="mt-10 scroll-mt-4">
+        <h2 className="text-2xl text-fg">Por provincias</h2>
+        <p className="mb-4 mt-1 max-w-2xl text-muted">
+          Los embalses que están entre dos provincias cuentan en las dos, así que estas cifras no suman lo mismo que
+          las cuencas.
+        </p>
+        <ProvinceList provinces={groupByProvince(reservoirs)} />
       </section>
 
       <Groundwater />

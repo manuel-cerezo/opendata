@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { lazyChart } from "@/lib/lazyChart";
 import { Link, useParams } from "react-router-dom";
 import { LocationMap } from "@/components/embalses/LocationMap";
@@ -9,8 +9,9 @@ import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { MissingReservoir, Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
 import { basinPath, fillPercent, formatChange, formatVolume, nearestReservoirs, ofBasin, selectReservoirs } from "@/lib/embalses";
 import { formatDate } from "@/lib/format";
-import { pantanoNames, provinceText, reservoirDescription, reservoirLabel, reservoirSubject, reservoirTitle } from "@/lib/embalsesSeo";
-import { displayName } from "@/lib/reservoirNames";
+import { pantanoNames, reservoirDescription, reservoirLabel, reservoirSubject, reservoirTitle } from "@/lib/embalsesSeo";
+import { provincePath } from "@/lib/provincias";
+import { conjunction, displayName, reservoirProvinces } from "@/lib/reservoirNames";
 import { useReservoirHistory, useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
@@ -84,7 +85,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
   ).slice(0, 5);
 
   const pantano = pantanoNames(r);
-  const province = provinceText(r.slug);
+  const provinces = reservoirProvinces(r.slug);
 
   return (
     <div>
@@ -98,7 +99,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
         Guarda {formatVolume(r.water)} de los {formatVolume(r.capacity)}&nbsp;hm³ que caben, según el boletín hidrológico
         del {formatDate(snapshot.date)}.
         {pantano && <> También se le llama {pantano}.</>}
-        {province && <> {province}.</>}
+        {provinces.length > 0 && <> <ProvinceLinks provinces={provinces} />.</>}
       </p>
       <p className="mt-2 text-[17px] text-muted">
         Cuenca:{" "}
@@ -188,6 +189,27 @@ function MissingSheet({ reservoir: r, date }: { reservoir: MissingReservoir; dat
       </section>
       <Source date={date} />
     </div>
+  );
+}
+
+/** «Está en la provincia de Cádiz», «Está entre las provincias de Huesca y Zaragoza», each to its page. */
+function ProvinceLinks({ provinces }: { provinces: string[] }) {
+  const link = (name: string) => (
+    <Link key={name} to={provincePath(name)} className="text-accent underline underline-offset-2">
+      {name}
+    </Link>
+  );
+  if (provinces.length === 1) return <>Está en la provincia de {link(provinces[0])}</>;
+  return (
+    <>
+      Está entre las provincias de{" "}
+      {provinces.map((name, i) => (
+        <Fragment key={name}>
+          {i > 0 && (i === provinces.length - 1 ? ` ${conjunction(name)} ` : ", ")}
+          {link(name)}
+        </Fragment>
+      ))}
+    </>
   );
 }
 

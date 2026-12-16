@@ -90,11 +90,14 @@ export function reservoirProvinces(slug: string): string[] {
   return (provinces.provinces as Record<string, string[]>)[slug] ?? [];
 }
 
+/** «y» or «o» before the last of a list: «Huesca e Ibiza», «Talarn u Ordino». */
+export function conjunction(last: string, and: "y" | "o" = "y"): string {
+  return and === "y" ? (/^h?i[^aeiouáéíóú]/i.test(last) ? "e" : "y") : /^h?[oó]/i.test(last) ? "u" : "o";
+}
+
 /** «Cádiz», «Huesca y Zaragoza», «Badajoz, Cáceres, Ciudad Real y Toledo». */
 export function listText(items: string[], and: "y" | "o" = "y"): string {
   if (items.length < 2) return items.join("");
   const last = items.at(-1)!;
-  // «Huesca e Ibiza», «Talarn u Ordino».
-  const word = and === "y" ? (/^h?i[^aeiouáéíóú]/i.test(last) ? "e" : "y") : /^h?[oó]/i.test(last) ? "u" : "o";
-  return `${items.slice(0, -1).join(", ")} ${word} ${last}`;
+  return `${items.slice(0, -1).join(", ")} ${conjunction(last, and)} ${last}`;
 }

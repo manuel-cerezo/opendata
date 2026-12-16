@@ -177,11 +177,33 @@ export function reservoirDescription(r: Reservoir, date: string): string {
   ]);
 }
 
-/** «Está en la provincia de Cádiz», «Está entre las provincias de Huesca y Zaragoza», or null. */
-export function provinceText(slug: string): string | null {
-  const provinces = reservoirProvinces(slug);
-  if (!provinces.length) return null;
-  return provinces.length === 1
-    ? `Está en la provincia de ${provinces[0]}`
-    : `Está entre las provincias de ${listText(provinces)}`;
+/**
+ * The page title of a province, for «pantanos de Cádiz», «embalses de Cádiz» and
+ * «nivel pantanos Cádiz»: «Embalses de Cádiz: nivel de los pantanos hoy, al 45 %».
+ */
+export function provinceTitle(name: string, v: Volume): string {
+  return firstShort([
+    `Embalses de ${name}: nivel de los pantanos hoy, al ${percent(v)}`,
+    `Embalses de ${name}: nivel hoy, al ${percent(v)}`,
+    `Embalses de ${name}: al ${percent(v)}`,
+  ]);
+}
+
+export interface ProvinceMeta extends BasinMeta {
+  /** How many reservoirs of the bulletin are in it. */
+  count: number;
+}
+
+/** The description of a province page: figure, date of the bulletin, the week's change and how many reservoirs. */
+export function provinceDescription(province: ProvinceMeta): string {
+  const change = changeText(province.week, province.year);
+  const figures = `${formatVolume(province.water)} de ${formatVolume(province.capacity)} hm³`;
+  const start = `Los embalses y pantanos de ${province.name} estaban al ${percent(province)} el ${formatDate(province.date)}`;
+  const tail = province.count === 1 ? "Nivel de su embalse." : `Nivel de sus ${province.count} embalses.`;
+  return firstFitting([
+    `${start}: ${figures}${change ? `, ${change}` : ""}. ${tail}`,
+    `${start}: ${figures}. ${tail}`,
+    `${start}: ${figures}${change ? `, ${change}` : ""}.`,
+    `${start}: ${figures}.`,
+  ]);
 }

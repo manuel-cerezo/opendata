@@ -2,12 +2,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Reservoir, ReservoirSnapshot } from "./api/embalses";
 import { basinChanges, groupByBasin } from "./embalses";
+import { groupByProvince } from "./provincias";
 import {
   basinDescription,
   basinSubject,
   basinTitle,
   pantanoNames,
-  provinceText,
+  provinceDescription,
+  provinceTitle,
   reservoirDatasetName,
   reservoirDescription,
   reservoirLabel,
@@ -91,6 +93,30 @@ describe("titles", () => {
   });
 });
 
+describe("provinces", () => {
+  it("are titled as people search them: «embalses de», «pantanos», «hoy» and the figure", () => {
+    expect(provinceTitle("Cádiz", { water: 900, capacity: 2000 })).toBe("Embalses de Cádiz: nivel de los pantanos hoy, al 45 %");
+    expect(provinceTitle("Ciudad Real", { water: 100, capacity: 100 })).toBe("Embalses de Ciudad Real: nivel hoy, al 100 %");
+    for (const province of groupByProvince(snapshot.reservoirs)) {
+      expect(provinceTitle(province.name, province).length, province.name).toBeLessThan(60);
+    }
+  });
+
+  it("are described with the figure, the date, the week and how many reservoirs", () => {
+    const base = { name: "Cádiz", water: 900, capacity: 2000, week: -12, year: 100, date: DATE };
+    expect(provinceDescription({ ...base, count: 10 })).toBe(
+      "Los embalses y pantanos de Cádiz estaban al 45 % el 8 de diciembre de 2026: 900 de 2.000 hm³, 12 hm³ menos que la semana anterior. Nivel de sus 10 embalses.",
+    );
+    expect(provinceDescription({ ...base, week: null, year: null, count: 1 })).toBe(
+      "Los embalses y pantanos de Cádiz estaban al 45 % el 8 de diciembre de 2026: 900 de 2.000 hm³. Nivel de su embalse.",
+    );
+    for (const p of groupByProvince(snapshot.reservoirs)) {
+      const text = provinceDescription({ ...p, ...basinChanges(p), count: p.reservoirs.length, date });
+      expect(text.length, p.name).toBeLessThanOrEqual(160);
+    }
+  });
+});
+
 describe("basinSubject", () => {
   it("says «cuenca» once", () => {
     expect(basinSubject("Ebro")).toBe("Cuenca del Ebro");
@@ -166,11 +192,5 @@ describe("the text of the page", () => {
     expect(pantanoNames(bySlug("castro-de-las-cogotas"))).toBe("pantano de Castro de las Cogotas o Las Cogotas");
     expect(pantanoNames(bySlug("tremp-o-talarn"))).toBe("pantano de Talarn, Sant Antoni o Tremp");
     expect(pantanoNames(fake("Sistema Capdella", "sistema-capdella"))).toBeNull();
-  });
-
-  it("says in which province it is", () => {
-    expect(provinceText("charco-redondo")).toBe("Está en la provincia de Cádiz");
-    expect(provinceText("mequinenza")).toBe("Está entre las provincias de Huesca y Zaragoza");
-    expect(provinceText("inventado")).toBeNull();
   });
 });

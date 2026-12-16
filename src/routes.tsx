@@ -66,6 +66,7 @@ export const routes: RouteObject[] = [
       { index: true, ...page(() => import("@/pages/HomePage"), homeData) },
       { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsArchiveHydroRainAndAquifers) },
       { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), basinAndIslandData) },
+      { path: "embalses/provincia/:slug", ...page(() => import("@/pages/ProvinciaPage"), reservoirs) },
       { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirAndShapes) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },

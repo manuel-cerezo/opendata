@@ -5,10 +5,11 @@ import type { ReservoirSnapshot } from "./api/embalses";
 import type { EarthquakeData } from "./api/terremotos";
 import type { IneSeries } from "./api/ine";
 import { basinChanges, basinPath, groupByBasin, ofBasin, type Basin } from "./embalses";
-import { basinDescription, pantanoNames, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
+import { basinDescription, pantanoNames, provinceDescription, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandTitle } from "./islands";
 import type { IslandData } from "./islandSeo";
 import { indicatorsDescription } from "./pagesSeo";
+import { groupByProvince, provincePath, type Province } from "./provincias";
 import { otherNames, reservoirProvinces } from "./reservoirNames";
 
 export const SITE_URL = "https://opendata.manuelcerezo.com";
@@ -99,6 +100,31 @@ const basinDataset = (basin: Basin, snapshot: ReservoirSnapshot, archiveStart?: 
   dateModified: snapshot.date,
   temporalCoverage: coverage(snapshot, archiveStart),
   spatialCoverage: { "@type": "Place", name: basin.name },
+  creator: CREATOR,
+  isBasedOn: BOLETIN,
+  distribution: distributions(),
+});
+
+/** The Dataset of a province page, next to its breadcrumbs. */
+const provinceDataset = (province: Province, snapshot: ReservoirSnapshot, archiveStart?: string) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: `Nivel de los embalses de ${province.name}`,
+  alternateName: `Nivel de los pantanos de ${province.name}`,
+  description: provinceDescription({
+    ...province,
+    ...basinChanges(province),
+    count: province.reservoirs.length,
+    date: snapshot.date,
+  }),
+  url: `${SITE_URL}${provincePath(province.name)}`,
+  keywords: ["embalses", "pantanos", "agua embalsada", "nivel del agua", province.name, "España"],
+  variableMeasured: VARIABLES,
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  dateModified: snapshot.date,
+  temporalCoverage: coverage(snapshot, archiveStart),
+  spatialCoverage: { "@type": "AdministrativeArea", name: `Provincia de ${province.name}` },
   creator: CREATOR,
   isBasedOn: BOLETIN,
   distribution: distributions(),
@@ -304,6 +330,13 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   });
   const basin = groupByBasin(snapshot.reservoirs).find((b) => basinPath(b.name) === `/${path}`);
   if (basin) return [breadcrumb([home, basinCrumb(basin.name)]), basinDataset(basin, snapshot, data.archiveStart)];
+  const province = groupByProvince(snapshot.reservoirs).find((p) => provincePath(p.name) === `/${path}`);
+  if (province) {
+    return [
+      breadcrumb([home, { name: `Embalses de ${province.name}`, path }]),
+      provinceDataset(province, snapshot, data.archiveStart),
+    ];
+  }
   const island = ISLAND_ZONES.find((zone) => islandPath(zone) === `/${path}`);
   if (island) {
     const own =

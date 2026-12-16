@@ -605,8 +605,19 @@ X», «cuenca del Ebro».
   del Ministerio, que es la que dibuja la ficha; no llevan `temporalCoverage`,
   porque cada serie empieza cuando la tiene el Ministerio (1988 en la mayoría),
   y tienen como `alternateName` «Nivel del pantano de X».
+- **Provincias** (OD-73): `/embalses/provincia/:slug` para cada provincia con
+  embalses en el boletín (47), según `src/data/provinciasEmbalses.json`
+  (`src/lib/provincias.ts`). Título «Embalses de Cádiz: nivel de los pantanos hoy,
+  al 73 %», el total con su %, la tabla de sus embalses con el % y los hm³ de cada
+  uno, sus cuencas y las demás provincias, todo en el HTML prerenderizado. Llevan
+  migas (Embalses de España › Embalses de Cádiz) y un `Dataset` con la provincia
+  como `AdministrativeArea`. Un embalse entre dos provincias cuenta entero en las
+  dos, porque el inventario no reparte su agua: por eso las provincias no suman
+  lo mismo que las cuencas ni que España, y la página lo dice.
 - **Enlaces**: cada cuenca enlaza todos sus embalses en la tabla, y cada ficha,
-  su cuenca (en las migas y en el texto), los cercanos y los mayores de su cuenca.
+  su cuenca (en las migas y en el texto), su provincia, los cercanos y los
+  mayores de su cuenca. `/embalses` enlaza todas las provincias («Por
+  provincias», con ancla `#provincias`).
 
 El resto de páginas sigue las mismas reglas (OD-71):
 
@@ -632,7 +643,7 @@ El resto de páginas sigue las mismas reglas (OD-71):
   páginas de embalses, y en la portada, la más reciente entre el boletín, los
   aeropuertos y la instantánea de terremotos. Las demás no lo llevan, porque una
   fecha falsa hace que Google deje de fiarse de todas. Están todas las fichas de
-  embalse y de cuenca, y los alias no, porque redirigen. Como el sitemap sale del
+  embalse, de cuenca y de provincia, y los alias no, porque redirigen. Como el sitemap sale del
   build, cada boletín nuevo (el flujo `embalses.yml` sube a `main` y Cloudflare
   Pages vuelve a construir) lo rehace con la fecha nueva.
 

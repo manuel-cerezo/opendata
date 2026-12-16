@@ -1,7 +1,8 @@
 import type { ReservoirSnapshot } from "./api/embalses";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
-import { basinDescription, basinTitle, reservoirDescription, reservoirLabel, reservoirTitle, spainDescription, spainTitle } from "./embalsesSeo";
+import { basinDescription, basinTitle, provinceDescription, provinceTitle, reservoirDescription, reservoirLabel, reservoirTitle, spainDescription, spainTitle } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandSeoTitle, islandSummary } from "./islands";
+import { groupByProvince, provincePath } from "./provincias";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
 /** What a social network shows when someone shares a link. */
@@ -30,6 +31,17 @@ function reservoirPreviews({ totals, date, reservoirs, missingReservoirs = [] }:
       path: basinPath(basin.name).slice(1),
       title: basinTitle(basin.name, basin),
       description: basinDescription({ ...basin, ...basinChanges(basin), date }),
+      image: "embalses.png",
+    })),
+    ...groupByProvince(reservoirs).map((province) => ({
+      path: provincePath(province.name).slice(1),
+      title: provinceTitle(province.name, province),
+      description: provinceDescription({
+        ...province,
+        ...basinChanges(province),
+        count: province.reservoirs.length,
+        date,
+      }),
       image: "embalses.png",
     })),
     ...ISLAND_ZONES.map((zone) => ({
