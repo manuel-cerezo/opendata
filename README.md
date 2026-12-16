@@ -561,6 +561,13 @@ Las imágenes están en `public/og` y son capturas de la propia web: `npm run bu
 y luego `npm run miniaturas`, que necesita Chrome. El flujo de los embalses las
 rehace con cada boletín.
 
+Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
+con sus embalses, que la leyenda quepa y que no se vean los botones; que el
+teletexto y las tarjetas tengan su contenido; y que ninguna pese tan poco como una
+captura vacía. Si alguna falla, no guarda ninguna y termina con error, así que el
+boletín se publica con las miniaturas de antes. Si cambia la portada, revisa los
+selectores de `scripts/generar-miniaturas.mjs`.
+
 ## Buscadores
 
 `npm run build` termina con `src/prerender.tsx`, que escribe en `dist` el HTML de
