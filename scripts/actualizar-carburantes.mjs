@@ -38,7 +38,10 @@ async function getJson(url) {
       if (!res.ok) throw new Error(`HTTP ${res.status} en ${url}`);
       return await res.json();
     } catch (error) {
-      if (attempt === 3) throw error;
+      // «fetch failed» no dice nada: la causa (ETIMEDOUT, ECONNRESET…) va en `cause`.
+      const cause = error.cause ? ` (${error.cause.code ?? error.cause.message})` : "";
+      console.warn(`Intento ${attempt} fallido: ${error.message}${cause} en ${url}`);
+      if (attempt === 3) throw new Error(`${error.message}${cause}`, { cause: error });
       await wait(10_000 * attempt);
     }
   }
