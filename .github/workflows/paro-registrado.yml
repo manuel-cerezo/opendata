@@ -3,9 +3,8 @@ name: Actualizar el paro registrado
 # El SEPE da el paro registrado de cada mes a primeros del siguiente, y su fichero de
 # datos abiertos por municipios lo pone al día una semana más tarde. Se mira cada día
 # laborable y solo hay commit (y despliegue) si llega un mes nuevo o cambia uno. Horas en UTC.
-# Ojo: en diciembre de 2026 sede.sepe.gob.es no respondía a los runners de GitHub
-# (timeout de conexión, como el Ministerio en carburantes): el script entonces avisa y
-# conserva el fichero anterior.
+# sede.sepe.gob.es a veces no acepta la conexión (timeout): el script reintenta y, si
+# sigue sin responder, avisa y conserva el fichero anterior; al día siguiente lo vuelve a probar.
 on:
   schedule:
     - cron: "41 8 * * 1-5"

@@ -626,9 +626,9 @@ sigue a un clic.
   6 millones, un cambio de menos del 15 % frente al mes anterior y ningún mes más antiguo que el ya
   publicado. Si falla la descarga o una comprobación, avisa y conserva el fichero anterior.
 - **Acción:** `.github/workflows/paro-registrado.yml` lo ejecuta cada día laborable a las 8:41 UTC y
-  solo sube algo si cambia. Antes de subir pasa lint, tests y build. En diciembre de 2026,
-  `sede.sepe.gob.es` no respondía desde los runners de GitHub (timeout de conexión), igual que el
-  Ministerio en los carburantes; desde España sí responde.
+  solo sube algo si cambia. Antes de subir pasa lint, tests y build. `sede.sepe.gob.es` a veces no
+  acepta la conexión (timeout), desde GitHub y desde España: el script reintenta tres veces y, si no,
+  conserva el fichero y lo vuelve a probar al día siguiente.
 
 ### Carburantes
 
