@@ -1,10 +1,12 @@
 import { EURO_INDICATORS } from "@/constants/euroIndicators";
 import { INE_INDICATORS } from "@/constants/ineIndicators";
 import type { AirportPassengers } from "./api/aeropuertos";
+import type { FuelPrices } from "./api/carburantes";
 import type { ReservoirSnapshot } from "./api/embalses";
 import type { EarthquakeData } from "./api/terremotos";
 import type { IneSeries } from "./api/ine";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
+import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
 import { basinChanges, basinPath, groupByBasin, ofBasin, type Basin } from "./embalses";
 import { basinDescription, pantanoNames, provinceDescription, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandTitle } from "./islands";
@@ -318,6 +320,34 @@ const cipajDataset = ({ checked, source }: CipajData) => ({
   ],
 });
 
+/** The service of the Ministry with the prices of every station, and our files. */
+const FUEL_API = "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/help";
+const FUEL_FILES = ["carburantes.json", "carburantes-historico.json", "carburantes-gasolineras.json"];
+const FUEL_VARIABLES = ["Precio medio de la gasolina 95 E5 (€/l)", "Precio medio del gasóleo A (€/l)"];
+
+/** The prices of petrol and diesel: of Spain and its provinces, or of one province. */
+const fuelDataset = (fuel: FuelPrices, province?: FuelProvince) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: province ? `Precio de la gasolina y el diésel en ${province.name}` : "Precio de la gasolina y el diésel por provincias",
+  description: province
+    ? fuelProvinceDescription(province.name, province.prices, fuel.date)
+    : `${fuelSpainDescription(fuel)} Media de los precios de todas las gasolineras, cada día.`,
+  url: `${SITE_URL}${province ? fuelProvincePath(province.name) : FUEL_PATH}`,
+  keywords: ["precio gasolina", "precio diésel", "gasóleo", "carburantes", "gasolineras", province?.name ?? "provincias", "España"],
+  variableMeasured: FUEL_VARIABLES,
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: CC_BY,
+  dateModified: fuel.date,
+  spatialCoverage: province
+    ? { "@type": "AdministrativeArea", name: `Provincia de ${province.name}` }
+    : { "@type": "Place", name: "España" },
+  creator: CREATOR,
+  isBasedOn: FUEL_API,
+  distribution: FUEL_FILES.map(download),
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -326,6 +356,7 @@ export interface PageData extends IslandData {
   earthquakes?: EarthquakeData;
   ine?: IneSeries;
   cipaj?: CipajData;
+  fuel?: FuelPrices;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -348,6 +379,18 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   if (path === "indicadores") return data.ine ? [indicatorsDataset(data.ine)] : [];
   if (path === "europa") return [europeDataset()];
   if (path === CIPAJ_PATH) return data.cipaj ? [cipajDataset(data.cipaj)] : [];
+  if (path === FUEL_PATH.slice(1)) return data.fuel ? [fuelDataset(data.fuel)] : [];
+  if (path.startsWith(`${FUEL_PATH.slice(1)}/`)) {
+    const province = data.fuel && fuelProvinces(data.fuel).find((p) => fuelProvincePath(p.name) === `/${path}`);
+    if (!data.fuel || !province) return [];
+    return [
+      breadcrumb([
+        { name: "Precio de la gasolina y el diésel", path: FUEL_PATH.slice(1) },
+        { name: `Gasolina y diésel en ${province.name}`, path },
+      ]),
+      fuelDataset(data.fuel, province),
+    ];
+  }
 
   const home: Crumb = { name: "Embalses de España", path: "embalses" };
   const basinCrumb = (name: string): Crumb => ({

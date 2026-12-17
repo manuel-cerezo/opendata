@@ -5,6 +5,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const NAV = [
   { to: "/", label: "Mapa" },
   { to: "/embalses", label: "Embalses" },
+  { to: "/carburantes", label: "Carburantes" },
   { to: "/indicadores", label: "Indicadores" },
   { to: "/elecciones", label: "Elecciones" },
   { to: "/catalogo", label: "Catálogo" },

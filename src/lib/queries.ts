@@ -19,6 +19,7 @@ import { getTenerifeWorks } from "./api/captaciones";
 import { getAirportPassengers } from "./api/aeropuertos";
 import { getEarthquakes } from "./api/terremotos";
 import { getCipajAds } from "./api/cipaj";
+import { getCheapestStations, getFuelHistory, getFuelPrices } from "./api/carburantes";
 import { EURO_GEOS, type EuroIndicator } from "@/constants/euroIndicators";
 
 /** Key prefix of the long series that are not worth persisting (see main.tsx). */
@@ -27,6 +28,8 @@ export const RESERVOIR_HISTORY = "reservoir-history";
 export const EARTHQUAKES = "earthquakes";
 /** The outlines are a few hundred KB: the browser cache keeps them, not localStorage. */
 export const RESERVOIR_SHAPES = "reservoir-shapes";
+/** A price a day for every province: a few hundred KB, also left to the browser cache. */
+export const FUEL_HISTORY = "fuel-history";
 
 /** Centralised query keys for cache consistency. */
 export const queryKeys = {
@@ -49,6 +52,9 @@ export const queryKeys = {
   tenerifeWorks: () => ["tenerife-works"] as const,
   airports: () => ["airports"] as const,
   cipaj: () => ["cipaj"] as const,
+  fuelPrices: () => ["fuel-prices"] as const,
+  cheapestStations: () => ["cheapest-stations"] as const,
+  fuelHistory: () => [FUEL_HISTORY] as const,
   earthquakes: () => [EARTHQUAKES] as const,
   reservoirHistory: (id: number) => [RESERVOIR_HISTORY, id] as const,
   reservoirArchive: () => [RESERVOIR_HISTORY, "all"] as const,
@@ -308,4 +314,37 @@ export const reservoirShapesQuery = queryOptions({
 
 export function useReservoirShapes() {
   return useQuery(reservoirShapesQuery);
+}
+
+/** Average price of petrol and diesel by province today (static file refreshed daily by CI). */
+export const fuelPricesQuery = queryOptions({
+  queryKey: queryKeys.fuelPrices(),
+  queryFn: ({ signal }) => getFuelPrices(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useFuelPrices() {
+  return useQuery(fuelPricesQuery);
+}
+
+/** The cheapest stations of each province today, for the page of each province. */
+export const cheapestStationsQuery = queryOptions({
+  queryKey: queryKeys.cheapestStations(),
+  queryFn: ({ signal }) => getCheapestStations(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useCheapestStations() {
+  return useQuery(cheapestStationsQuery);
+}
+
+/** One average a day for Spain and every province, for the charts. */
+export const fuelHistoryQuery = queryOptions({
+  queryKey: queryKeys.fuelHistory(),
+  queryFn: ({ signal }) => getFuelHistory(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useFuelHistory() {
+  return useQuery(fuelHistoryQuery);
 }

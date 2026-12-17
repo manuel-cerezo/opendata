@@ -16,7 +16,8 @@ export interface Province {
   reservoirs: Reservoir[];
 }
 
-const provinceSlug = (name: string) =>
+/** «A Coruña» → «a-coruna»: the same in the pages of the reservoirs and of the fuels. */
+export const provinceSlug = (name: string) =>
   normalize(name)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");

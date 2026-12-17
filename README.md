@@ -2,8 +2,8 @@
 
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
-Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, de la lluvia, de los ríos, de los aeropuertos
-y de los **terremotos recientes**, los **indicadores** del INE, las fuentes de las **elecciones** y un explorador
+Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de la lluvia,
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -377,7 +377,7 @@ dos dedos, y desplazarse arrastrando. `src/components/map/MapViewport.tsx` separ
 los gestos de los enlaces: un toque abre la ficha, pero un arrastre no navega.
 Los controles permiten restablecer la vista; con el mapa enfocado, también
 funcionan las flechas, +, − e Inicio. La misma interacción se aplica a las capas del paro,
-de la lluvia, de los ríos, de los aeropuertos (`src/components/map/AirportLayer.tsx`) y de
+del precio de la gasolina y el diésel (`src/components/map/FuelLayer.tsx`), de la lluvia, de los ríos, de los aeropuertos (`src/components/map/AirportLayer.tsx`) y de
 los terremotos (`src/components/map/EarthquakeLayer.tsx`). La de la lluvia está en
 `src/components/map/RainLayer.tsx` y la de los ríos, en `src/components/map/RiverLayer.tsx`;
 las piezas que comparten las capas (leyenda, mapa con zoom), en `src/components/map/MapPanel.tsx`.
@@ -385,7 +385,8 @@ las piezas que comparten las capas (leyenda, mapa con zoom), en `src/components/
 Junto a los botones de capa, «Ver como tabla» abre los datos de la capa activa en una tabla
 (`src/components/map/MapTable.tsx`) para quien usa un lector de pantalla o el teclado, o prefiere
 las cifras: los embalses por cuenca, con el total de la península aparte; el paro por provincia,
-frente a la media de España; la lluvia y el caudal de cada estación frente a lo normal; los
+frente a la media de España; el precio de la gasolina y el diésel por provincia, en céntimos frente
+a la media; la lluvia y el caudal de cada estación frente a lo normal; los
 pasajeros de cada aeropuerto frente al mismo mes del año anterior; y los terremotos recientes
 de los últimos 3, 10 o 30 días. Las estaciones de aforo sin dato salen como «sin dato», y las
 que están bajo una presa, como «Bajo la presa de…». Cada columna se ordena con el botón de su
@@ -565,6 +566,41 @@ tres veces cada día laborable. El mismo script guarda en
 `public/data/paro-provincias.json` la tasa de paro de cada provincia. Para añadir un indicador basta con declararlo en
 ese archivo y volver a ejecutar el script.
 
+### Carburantes
+
+El precio medio de la gasolina 95 (E5) y del diésel (gasóleo A) de cada provincia, cada día (OD-53).
+
+- **Fuente:** el servicio REST de precios de carburantes del Ministerio para la Transición
+  Ecológica, el que alimenta el [Geoportal de Gasolineras](https://geoportalgasolineras.es/). Se
+  mudó a [`energia.serviciosmin.gob.es/ServiciosRESTCarburantes`](https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/help):
+  la dirección antigua (`sedeaplicaciones.minetur.gob.es`) da 503 desde diciembre de 2026, y la
+  nueva es la que da el propio Geoportal (`/geoportal/rest/properties/urlSedeAplicaciones`).
+  `EstacionesTerrestres/` trae los precios en vigor de unas 11.500 gasolineras (se actualizan cada
+  media hora) y `EstacionesTerrestresHist/dd-mm-aaaa`, los de un día pasado (el de hoy da 400).
+  Licencia **CC BY 4.0**, según los metadatos del Geoportal en la IDEE («No se aplican condiciones
+  de acceso y uso. MITERD CC BY 4.0»): las páginas citan al Ministerio, la licencia y la fecha y la
+  hora de los precios (`src/components/carburantes/FuelSource.tsx`).
+- **Ficheros:** `npm run carburantes` (`scripts/actualizar-carburantes.mjs`, con la lógica pura y
+  sus tests en `scripts/carburantes.mjs` y `scripts/carburantes.test.mjs`) escribe
+  `public/data/carburantes.json` (las medias de hoy de España y de cada provincia, con cuántas
+  gasolineras cuentan y la media de hace una semana), `public/data/carburantes-gasolineras.json`
+  (las cinco gasolineras más baratas de cada provincia y carburante) y
+  `public/data/carburantes-historico.json` (una media por día, desde el 17 de diciembre de 2025).
+  Cada ejecución rellena los días que falten de la última semana con el histórico del Ministerio;
+  para ir más atrás, `npm run carburantes -- --desde 2025-12-17`.
+- **Cómo se calcula:** la media simple de los precios de las gasolineras abiertas al público de la
+  provincia (sin las de venta restringida). Cada gasolinera cuenta igual, venda lo que venda: es el
+  precio que se ve en los postes, no el que se paga de media por litro vendido. Los precios fuera de
+  0,5–4 €/l se descartan. España incluye Canarias, Ceuta y Melilla, que tienen otros impuestos; es la
+  media de todas las gasolineras, con la misma fuente y la misma hora que las provincias.
+- **Regla de publicación:** al menos 9.000 gasolineras con precio de cada carburante, las 52
+  provincias, una media de España entre 0,80 y 3 €/l y un cambio de menos del 15 % frente al día
+  anterior. Si falla la descarga o una comprobación, avisa y conserva los ficheros anteriores. Un día
+  pasado que no pasa las comprobaciones no se guarda en el histórico.
+- **Acción:** `.github/workflows/carburantes.yml` la ejecuta cada día a las 6:17 UTC, con los
+  precios de primera hora, y a las 11:17 UTC solo si la primera no pudo. Antes de subir pasa lint,
+  tests y build.
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -601,11 +637,13 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 
 | Ruta | Descripción |
 | --- | --- |
-| `/` | Mapa de los embalses; con `?capa=paro`, el del paro; con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
+| `/` | Mapa de los embalses; con `?capa=paro`, el del paro; con `?capa=carburantes`, el precio de la gasolina o del diésel de cada provincia frente a la media de España (cuanto más intenso el color, más caro); con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado, y el escenario de escasez de cada unidad territorial del último informe de sequía, por demarcación. Aparte, fuera de los totales, las islas y ciudades autónomas |
 | `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
+| `/carburantes` | Precio medio de la gasolina 95 y del diésel hoy en España y en cada provincia (tabla ordenable), su evolución diaria y cómo se calcula |
+| `/carburantes/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que `/embalses/provincia/:slug`): sus precios frente a la media de España y a la semana anterior, sus cinco gasolineras más baratas de cada carburante, su evolución diaria y las demás provincias. Título: «Precio de la gasolina en Cádiz hoy (17/12): 1,419 €/l» |
 | `/indicadores` | Series del INE |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
@@ -621,7 +659,8 @@ Las redes sociales no ejecutan la aplicación, así que al compilar se escribe u
 copia de `index.html` por página con su título y su imagen (`src/lib/linkPreviews.ts`).
 Las imágenes están en `public/og` y son capturas de la propia web: `npm run build`
 y luego `npm run miniaturas`, que necesita Chrome. El flujo de los embalses las
-rehace con cada boletín.
+rehace con cada boletín. La de los carburantes (`carburantes.png`) lleva la gráfica de
+la evolución en España y un texto sin precios, porque no se rehace cada día.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
 con sus embalses, que la leyenda quepa y que no se vean los botones; que el
@@ -703,14 +742,16 @@ El resto de páginas sigue las mismas reglas (OD-71):
 - **Datos estructurados** (`src/lib/seo.ts`): un `Dataset` por cada serie que se
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
   los aeropuertos y los terremotos recientes (en la portada), las series del INE
-  (`/indicadores`), las de Eurostat (`/europa`), las reservas de Baleares y las
+  (`/indicadores`), las de Eurostat (`/europa`), los precios de los carburantes
+  (`/carburantes` y cada provincia, con sus migas), las reservas de Baleares y las
   galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
   ninguna lleva `WebPage`, porque Google no muestra nada con ellos.
 - **Canónica y `og:url`** en cada página. La página 200 del teletexto apunta a
   `/embalses/teletexto`, que es la misma.
 - **Sitemap**: `lastmod` solo cuando se sabe la fecha. Es la del boletín en las
-  páginas de embalses, y en la portada, la más reciente entre el boletín, los
-  aeropuertos y la instantánea de terremotos. Las demás no lo llevan, porque una
+  páginas de embalses, la de los precios en las de carburantes, y en la portada, la
+  más reciente entre el boletín, los aeropuertos, la instantánea de terremotos y los
+  precios de los carburantes. Las demás no lo llevan, porque una
   fecha falsa hace que Google deje de fiarse de todas. Están todas las fichas de
   embalse, de cuenca y de provincia, y los alias no, porque redirigen. Como el sitemap sale del
   build, cada boletín nuevo (el flujo `embalses.yml` sube a `main` y Cloudflare
@@ -780,6 +821,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | --- | --- |
 | `map_place_selected`, `map_layer_changed` | Se toca un sitio o se cambia la capa del mapa |
 | `map_quake_window_changed` | Se cambia el periodo de 3, 10 o 30 días de la capa de terremotos |
+| `map_fuel_changed` | Se cambia entre gasolina y diésel en la capa de carburantes |
 | `map_table_opened` | Se abre la tabla del mapa, con la capa que muestra |
 | `teletext_tuned` | Se cambia de página en el teletexto |
 | `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |

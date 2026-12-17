@@ -37,6 +37,7 @@ describe("the page of a province", () => {
     expect(markup).toContain("no suman lo mismo que las cuencas");
     expect(markup).toContain('href="/embalses/cuenca/ebro"');
     expect(markup).toContain('href="/embalses/provincia/zaragoza"');
+    expect(markup).toContain('href="/carburantes/huesca"');
   });
 
   it("says when there is no such province", () => {

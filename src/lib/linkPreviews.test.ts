@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { linkPreviews } from "./linkPreviews";
 
-const previews = linkPreviews(JSON.parse(readFileSync("public/data/embalses.json", "utf8")));
+const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "utf8"));
+const previews = linkPreviews(read("embalses.json"), read("carburantes.json"));
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -19,5 +20,11 @@ describe("linkPreviews", () => {
     expect(paths).toEqual(
       expect.arrayContaining(["embalses", "embalses/alcantara", "embalses/cuenca/tajo", "embalses/provincia/cadiz", "embalses/cuenca/gran-canaria", "embalses/cuenca/ceuta", "embalses/teletexto/888"]),
     );
+  });
+
+  it("covers the fuel prices of Spain and of every province", () => {
+    const paths = previews.map((p) => p.path);
+    expect(paths).toEqual(expect.arrayContaining(["carburantes", "carburantes/cadiz", "carburantes/santa-cruz-de-tenerife", "carburantes/ceuta"]));
+    expect(paths.filter((p) => p.startsWith("carburantes/"))).toHaveLength(52);
   });
 });

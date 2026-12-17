@@ -1,4 +1,6 @@
+import type { FuelPrices } from "./api/carburantes";
 import type { ReservoirSnapshot } from "./api/embalses";
+import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelProvinceTitle, fuelSpainDescription, fuelSpainTitle } from "./carburantes";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
 import { basinDescription, basinTitle, provinceDescription, provinceTitle, reservoirDescription, reservoirLabel, reservoirTitle, spainDescription, spainTitle } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandSeoTitle, islandSummary } from "./islands";
@@ -168,7 +170,25 @@ const SECTIONS: LinkPreview[] = [
   },
 ];
 
+/** The prices of petrol and diesel, in Spain and in each province (OD-53). */
+function fuelPreviews(fuel: FuelPrices): LinkPreview[] {
+  return [
+    {
+      path: FUEL_PATH.slice(1),
+      title: fuelSpainTitle(fuel.date),
+      description: fuelSpainDescription(fuel),
+      image: "carburantes.png",
+    },
+    ...fuelProvinces(fuel).map((p) => ({
+      path: fuelProvincePath(p.name).slice(1),
+      title: fuelProvinceTitle(p.name, p.prices, fuel.date),
+      description: fuelProvinceDescription(p.name, p.prices, fuel.date),
+      image: "carburantes.png",
+    })),
+  ];
+}
+
 /** The pages whose preview isn't the one in index.html. */
-export function linkPreviews(snapshot: ReservoirSnapshot): LinkPreview[] {
-  return [...reservoirPreviews(snapshot), ...teletextPreviews(snapshot), ...SECTIONS];
+export function linkPreviews(snapshot: ReservoirSnapshot, fuel?: FuelPrices): LinkPreview[] {
+  return [...reservoirPreviews(snapshot), ...teletextPreviews(snapshot), ...(fuel ? fuelPreviews(fuel) : []), ...SECTIONS];
 }

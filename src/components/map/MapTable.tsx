@@ -21,7 +21,9 @@ import {
   windowOf,
 } from "@/lib/earthquakes";
 import { formatDate, formatNumber } from "@/lib/format";
-import { useAirports, useEarthquakes, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
+import { fuelColumns } from "@/components/carburantes/fuelColumns";
+import { formatPrice, fuelProvinces, pricesWhen } from "@/lib/carburantes";
+import { useAirports, useEarthquakes, useFuelPrices, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
 import { DAM_COLOR, damLabel, diamond, FLOW_CLASSES, flowClass, formatFlow } from "@/lib/riverFlow";
 import { compareRate, formatPoints, formatRate, provinceName } from "@/lib/unemployment";
 import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
@@ -29,7 +31,7 @@ import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
 // The data of each layer of the map in a table, for screen readers, keyboards
 // and whoever prefers figures to circles.
 
-export type MapTableLayer = "agua" | "paro" | "lluvia" | "rios" | "aeropuertos" | "terremotos";
+export type MapTableLayer = "agua" | "paro" | "carburantes" | "lluvia" | "rios" | "aeropuertos" | "terremotos";
 type OtherTableLayer = Exclude<MapTableLayer, "terremotos">;
 
 export const MAP_TABLE_ID = "tabla-del-mapa";
@@ -37,6 +39,7 @@ export const MAP_TABLE_ID = "tabla-del-mapa";
 const TITLES: Record<MapTableLayer, string> = {
   agua: "Agua embalsada por cuencas",
   paro: "Tasa de paro por provincias",
+  carburantes: "Precio de la gasolina y el diésel por provincias",
   lluvia: "Lluvia de la semana por estaciones",
   rios: "Caudal de los ríos por estaciones",
   aeropuertos: "Pasajeros por aeropuerto",
@@ -68,7 +71,7 @@ export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID, quakeDays = 
     if (open) panel.current?.focus();
   }, [open]);
 
-  const Body = { agua: WaterTable, paro: UnemploymentTable, lluvia: RainTable, rios: RiverTable, aeropuertos: AirportTable }[
+  const Body = { agua: WaterTable, paro: UnemploymentTable, carburantes: FuelTable, lluvia: RainTable, rios: RiverTable, aeropuertos: AirportTable }[
     layer as OtherTableLayer
   ];
   return (
@@ -249,6 +252,35 @@ export function UnemploymentTable({ title }: { title: string }) {
         <tr>
           <FooterCell first>España</FooterCell>
           <FooterCell numeric>{formatRate(data.spain)} %</FooterCell>
+          <FooterCell />
+        </tr>
+      }
+    />
+  );
+}
+
+export function FuelTable({ title }: { title: string }) {
+  const { data, isError, error, refetch } = useFuelPrices();
+  if (!data) return <Loading error={isError ? error.message : null} onRetry={() => refetch()} />;
+  const { spain } = data;
+  return (
+    <SortableTable
+      caption={
+        <Caption title={title}>
+          Precio medio por litro el {pricesWhen(data.date, data.time)}. «Frente a España» son los céntimos de más o de
+          menos que la media. Fuente: Ministerio para la Transición Ecológica, {data.source.license}.
+        </Caption>
+      }
+      columns={fuelColumns(spain)}
+      rows={fuelProvinces(data)}
+      rowKey={(p) => p.code}
+      initialSort={{ column: "name", direction: "ascending" }}
+      footer={
+        <tr>
+          <FooterCell first>España</FooterCell>
+          <FooterCell numeric>{spain.g95 === null ? NO_DATA : `${formatPrice(spain.g95)} €`}</FooterCell>
+          <FooterCell />
+          <FooterCell numeric>{spain.goa === null ? NO_DATA : `${formatPrice(spain.goa)} €`}</FooterCell>
           <FooterCell />
         </tr>
       }

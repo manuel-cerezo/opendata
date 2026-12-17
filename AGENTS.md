@@ -78,6 +78,9 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/paro-provincias.json` | `npm run indicadores` |
   | `public/data/siluetas.json` | `npm run siluetas` |
   | `public/data/cipaj.json` | `npm run cipaj` |
+  | `public/data/carburantes.json` | `npm run carburantes` |
+  | `public/data/carburantes-gasolineras.json` | `npm run carburantes` |
+  | `public/data/carburantes-historico.json` | `npm run carburantes` |
   | `src/data/provinciasEmbalses.json` | `npm run provincias-embalses` |
   | `src/data/spainMap.json` | `npm run mapa` |
   | `src/data/teletextMap.json` | `npm run mapa-teletexto` |

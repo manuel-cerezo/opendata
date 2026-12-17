@@ -12,6 +12,7 @@ const earthquakes = readJson("terremotos.json");
 const indicators = readJson("indicadores.json");
 const balearic = readJson("baleares.json");
 const tenerife = readJson("captaciones-tenerife.json");
+const fuel = readJson("carburantes.json");
 
 describe("structuredData", () => {
   it("places a reservoir in its basin", () => {
@@ -40,6 +41,25 @@ describe("structuredData", () => {
       dateModified: snapshot.date,
       spatialCoverage: { "@type": "AdministrativeArea", name: "Provincia de Cádiz" },
     });
+  });
+
+  it("describes the fuel prices of Spain and places each province under them", () => {
+    const [spain] = structuredData("carburantes", snapshot, { fuel }) as any[];
+    expect(spain).toMatchObject({
+      "@type": "Dataset",
+      url: `${SITE_URL}/carburantes`,
+      dateModified: fuel.date,
+      license: "https://creativecommons.org/licenses/by/4.0/",
+    });
+    const [breadcrumb, dataset] = structuredData("carburantes/cadiz", snapshot, { fuel }) as any[];
+    expect(breadcrumb).toMatchObject({
+      itemListElement: [
+        { item: `${SITE_URL}/carburantes` },
+        { name: "Gasolina y diésel en Cádiz", item: `${SITE_URL}/carburantes/cadiz` },
+      ],
+    });
+    expect(dataset).toMatchObject({ name: "Precio de la gasolina y el diésel en Cádiz", spatialCoverage: { name: "Provincia de Cádiz" } });
+    expect(structuredData("carburantes/atlantida", snapshot, { fuel })).toEqual([]);
   });
 
   it("places an island under the reservoirs of Spain", () => {

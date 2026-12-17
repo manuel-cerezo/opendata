@@ -6,13 +6,15 @@ import { dirname } from "node:path";
 import { prerender } from "react-dom/static";
 import { StaticRouterProvider, createStaticHandler, createStaticRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { FuelPrices } from "@/lib/api/carburantes";
 import type { ReservoirArchive, ReservoirSnapshot } from "@/lib/api/embalses";
+import { FUEL_PATH } from "@/lib/carburantes";
 import { CIPAJ_FILE, CIPAJ_PATH, type CipajData } from "@/lib/cipaj";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { airportsQuery, balearicReservesQuery, cipajQuery, earthquakesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cipajQuery, earthquakesQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -32,6 +34,7 @@ const pageData: PageData = {
   balearic: readJson("public/data/baleares.json"),
   tenerife: readJson("public/data/captaciones-tenerife.json"),
   cipaj: readJson("public/data/cipaj.json") as CipajData,
+  fuel: readJson("public/data/carburantes.json") as FuelPrices,
 };
 
 const queryClient = new QueryClient();
@@ -54,6 +57,9 @@ queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.jso
 queryClient.setQueryData(earthquakesQuery.queryKey, readJson("public/data/terremotos.json"));
 // The ads of the CIPAJ, in the only record of the catalogue with a page of its own.
 queryClient.setQueryData(cipajQuery.queryKey, pageData.cipaj);
+// The prices of petrol and diesel, with the cheapest stations of each province, in their pages and on the map.
+queryClient.setQueryData(fuelPricesQuery.queryKey, pageData.fuel);
+queryClient.setQueryData(cheapestStationsQuery.queryKey, readJson("public/data/carburantes-gasolineras.json"));
 // The outline of each reservoir, in its page.
 queryClient.setQueryData(reservoirShapesQuery.queryKey, readJson("public/data/siluetas.json"));
 
@@ -100,6 +106,7 @@ const canonicalPath = (path: string) => (path === "embalses/teletexto/200" ? "em
 function dataFile(path: string): string | null {
   if (path === "" || path.startsWith("embalses")) return "embalses";
   if (path === CIPAJ_PATH) return "cipaj";
+  if (path === FUEL_PATH.slice(1) || path.startsWith(`${FUEL_PATH.slice(1)}/`)) return "carburantes";
   return path === "indicadores" ? "indicadores" : null;
 }
 
@@ -139,6 +146,10 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   if (path === "embalses" || path.startsWith("embalses/cuenca/")) {
     head.push(`<link rel="preload" href="/data/escasez.json" as="fetch" crossorigin />`);
   }
+  // The page of a province waits for its cheapest stations too (see routes.tsx).
+  if (path.startsWith(`${FUEL_PATH.slice(1)}/`)) {
+    head.push(`<link rel="preload" href="/data/carburantes-gasolineras.json" as="fetch" crossorigin />`);
+  }
   // The page of a reservoir waits for its outline before the app replaces it (see routes.tsx).
   if (/^embalses\/[^/]+$/.test(path) && !isBlank(path)) {
     head.push(`<link rel="preload" href="/data/siluetas.json" as="fetch" crossorigin />`);
@@ -165,14 +176,23 @@ function write(file: string, text: string) {
 // Not at the top level: the chunks of the pages import this file, so they would
 // wait for it while it waits for them.
 async function main() {
-  const previews = linkPreviews(snapshot);
+  const previews = linkPreviews(snapshot, pageData.fuel);
   write("index.html", await pageHtml({ path: "" }));
   for (const preview of previews) write(`${fileOf(preview.path)}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);
   write("shell.html", template);
-  // The home page also draws the passengers of the airports and the recent earthquakes.
-  const home = [snapshot.date, pageData.airports!.updated, pageData.earthquakes!.updated.slice(0, 10)].sort().at(-1)!;
-  write("sitemap.xml", sitemap(["", ...previews.map((p) => p.path)], snapshot.date, { "": home, [CIPAJ_PATH]: pageData.cipaj!.checked }));
+  // The home page also draws the passengers of the airports, the recent earthquakes and the fuel prices.
+  const home = [snapshot.date, pageData.airports!.updated, pageData.earthquakes!.updated.slice(0, 10), pageData.fuel!.date]
+    .sort()
+    .at(-1)!;
+  // The prices of petrol and diesel change every day.
+  const fuelDates = Object.fromEntries(
+    previews.filter((p) => p.path === FUEL_PATH.slice(1) || p.path.startsWith(`${FUEL_PATH.slice(1)}/`)).map((p) => [p.path, pageData.fuel!.date]),
+  );
+  write(
+    "sitemap.xml",
+    sitemap(["", ...previews.map((p) => p.path)], snapshot.date, { ...fuelDates, "": home, [CIPAJ_PATH]: pageData.cipaj!.checked }),
+  );
   write(FEED_PATH.slice(1), embalsesFeed(archive, snapshot, { siteUrl: SITE_URL }));
   console.log(`${previews.length + 1} páginas prerenderizadas`);
   // Queries leave timers behind.

@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { balearicReservesQuery, cipajQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery } from "@/lib/queries";
+import { balearicReservesQuery, cheapestStationsQuery, cipajQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -60,6 +60,9 @@ const basinAndIslandData = (client: QueryClient) =>
     client.prefetchQuery(balearicReservesQuery),
     window.location.pathname === "/embalses/cuenca/tenerife" && client.prefetchQuery(tenerifeWorksQuery),
   ]);
+/** The prices of the day, in the prerendered HTML of the fuel pages; and the cheapest stations, in a province. */
+const fuelPrices = (client: QueryClient) => client.prefetchQuery(fuelPricesQuery);
+const fuelProvince = (client: QueryClient) => Promise.all([fuelPrices(client), client.prefetchQuery(cheapestStationsQuery)]);
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client)]);
@@ -74,6 +77,8 @@ export const routes: RouteObject[] = [
       { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), basinAndIslandData) },
       { path: "embalses/provincia/:slug", ...page(() => import("@/pages/ProvinciaPage"), reservoirs) },
       { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirAndShapes) },
+      { path: "carburantes", ...page(() => import("@/pages/CarburantesPage"), fuelPrices) },
+      { path: "carburantes/:slug", ...page(() => import("@/pages/CarburantesProvinciaPage"), fuelProvince) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },

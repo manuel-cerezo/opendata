@@ -23,6 +23,7 @@
     "aeropuertos": "node scripts/actualizar-aeropuertos.mjs",
     "terremotos": "node scripts/actualizar-terremotos.mjs",
     "cipaj": "node scripts/actualizar-cipaj.mjs",
+    "carburantes": "node scripts/actualizar-carburantes.mjs",
     "mapa": "node scripts/generar-mapa.mjs",
     "mapa-teletexto": "node scripts/generar-mapa-teletexto.mjs",
     "miniaturas": "node scripts/generar-miniaturas.mjs",

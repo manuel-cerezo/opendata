@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AirportLayer } from "@/components/map/AirportLayer";
 import { EarthquakeLayer } from "@/components/map/EarthquakeLayer";
+import { FuelLayer } from "@/components/map/FuelLayer";
 import { IslandZones } from "@/components/map/IslandZones";
 import { CanaryInset, LandDefs, MapBase } from "@/components/map/MapBase";
 import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
@@ -46,7 +47,7 @@ const rampColor = (rate: number) => `var(--ramp-${RAMP.filter((from) => rate >= 
 export default function HomePage() {
   useDocumentMeta(
     "",
-    "El mapa de los datos abiertos de España: cuánta agua hay en cada embalse, la lluvia, los ríos, el paro por provincias, los pasajeros de los aeropuertos y los terremotos recientes.",
+    "El mapa de los datos abiertos de España: el agua de cada embalse, la lluvia, los ríos, el paro, el precio de la gasolina, los aeropuertos y los terremotos.",
   );
   const [params, setParams] = useSearchParams();
   const layer = layerOf(params.get("capa"));
@@ -122,7 +123,7 @@ export default function HomePage() {
         )}
       </div>
       <div className="flex gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:flex-col md:p-0">
-        <div className="grid flex-1 grid-cols-3 gap-1.5 md:grid-cols-1" role="group" aria-label="Capa del mapa">
+        <div className="grid flex-1 grid-cols-4 gap-1.5 md:grid-cols-1" role="group" aria-label="Capa del mapa">
           {Object.entries(LAYERS).map(([key, [label, short]]) => (
             <button
               key={key}
@@ -147,7 +148,7 @@ export default function HomePage() {
           className="flex w-11 shrink-0 items-center justify-center gap-2 border border-fg bg-bg py-1.5 text-fg transition-colors hover:bg-land aria-expanded:bg-land md:w-auto md:justify-start md:px-3"
         >
           <TableIcon />
-          {/* Only the icon on phones, where the six layers need the room. */}
+          {/* Only the icon on phones, where the seven layers need the room. */}
           <span className="sr-only md:not-sr-only">Ver como tabla</span>
         </button>
       </div>
@@ -190,6 +191,7 @@ export default function HomePage() {
 const PANELS: Record<Layer, (props: LayerProps) => ReactNode> = {
   agua: WaterLayer,
   paro: UnemploymentLayer,
+  carburantes: FuelLayer,
   lluvia: RainLayer,
   rios: RiverLayer,
   aeropuertos: AirportLayer,

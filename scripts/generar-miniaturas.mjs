@@ -213,6 +213,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin precios en el texto: la miniatura solo se rehace con cada boletín de embalses.
+    file: "carburantes",
+    path: "/carburantes",
+    steps: [makeCard],
+    title: "Gasolina y diésel",
+    text: "Lo que cuesta hoy en cada provincia y cómo ha cambiado, día a día.",
+    caption: "Precio medio en España",
+    selector: '[aria-label^="Precio medio de la gasolina 95 y del diésel en España"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],

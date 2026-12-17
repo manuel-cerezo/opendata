@@ -1,0 +1,57 @@
+name: Actualizar precios de los carburantes
+
+# El Ministerio actualiza los precios cada media hora: se toman los de primera hora,
+# una vez al día. La segunda hora solo actúa si la primera no pudo (el servicio del
+# Ministerio falla a veces). Horas en UTC.
+on:
+  schedule:
+    - cron: "17 6,11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: ¿Están ya los precios de hoy?
+        id: hoy
+        run: |
+          fecha=$(node -p "require('./public/data/carburantes.json').date")
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$fecha" = "$(TZ=Europe/Madrid date +%F)" ]; then
+            echo "Ya están los precios del $fecha."
+            echo "listos=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.hoy.outputs.listos != '1'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.hoy.outputs.listos != '1'
+        run: npm run carburantes
+      - name: Publicar si hay cambios
+        if: steps.hoy.outputs.listos != '1'
+        run: |
+          git add public/data/carburantes.json public/data/carburantes-gasolineras.json public/data/carburantes-historico.json
+          git diff --cached --quiet && exit 0
+          fecha=$(node -p "require('./public/data/carburantes.json').date")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(carburantes): precios del $fecha (OD-53)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main
