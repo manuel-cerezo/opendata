@@ -86,6 +86,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/carburantes-gasolineras.json` | `npm run carburantes` |
   | `public/data/carburantes-historico.json` | `npm run carburantes` |
   | `public/data/ceuta-melilla.json` | `npm run ceuta-melilla` |
+  | `public/data/presas-gran-canaria.json` | `npm run presas-gran-canaria` |
   | `src/data/provinciasEmbalses.json` | `npm run provincias-embalses` |
   | `src/data/spainMap.json` | `npm run mapa` |
   | `src/data/teletextMap.json` | `npm run mapa-teletexto` |

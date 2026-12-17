@@ -29,9 +29,11 @@ import { formatDate } from "@/lib/format";
 import { spainDescription, spainTitle } from "@/lib/embalsesSeo";
 import type { CityReservoirs } from "@/lib/api/ceutaMelilla";
 import { cityPercent, cityReservoirs } from "@/lib/ceutaMelilla";
+import type { GranCanariaDams } from "@/lib/api/presasGranCanaria";
+import { damsPercent } from "@/lib/granCanaria";
 import { ISLAND_GROUPS, ISLAND_ZONES, islandPath, type IslandZone } from "@/lib/islands";
 import { groupByProvince } from "@/lib/provincias";
-import { useCityReservoirs, useReservoirs } from "@/lib/queries";
+import { useCityReservoirs, useGranCanariaDams, useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import { useTrackSearch } from "@/lib/useTrackSearch";
 
@@ -184,6 +186,7 @@ function BasinList({ basins }: { basins: Basin[] }) {
 /** Apart from the totals: the weekly bulletin doesn't cover them. */
 function IslandList() {
   const { data: cities } = useCityReservoirs();
+  const { data: granCanaria } = useGranCanariaDams();
   return (
     <section className="mt-10">
       <h2 className="text-2xl text-fg">Islas y ciudades autónomas</h2>
@@ -200,7 +203,7 @@ function IslandList() {
             >
               <span className="font-heading text-lg font-medium italic leading-tight text-water-line">{zone.name}</span>
               <span className="text-sm text-muted">
-                <CityFill zone={zone} data={cities} />
+                <IslandFill zone={zone} cities={cities} granCanaria={granCanaria} />
                 {ISLAND_GROUPS[zone.group]}
               </span>
             </Link>
@@ -211,10 +214,21 @@ function IslandList() {
   );
 }
 
-/** «Embalses al 47 % · », for Ceuta and Melilla, read every day (see CityReservoirs). */
-function CityFill({ zone, data }: { zone: IslandZone; data: CityReservoirs | undefined }) {
-  const percent = cityPercent(cityReservoirs(data, zone));
-  return percent === null ? null : <span className="tabular-nums">Embalses al {Math.round(percent)} % · </span>;
+interface IslandFillProps {
+  zone: IslandZone;
+  cities: CityReservoirs | undefined;
+  granCanaria: GranCanariaDams | undefined;
+}
+
+/**
+ * «Embalses al 47 % · », for Ceuta and Melilla, read every day (see CityReservoirs);
+ * «Presas al 58 % · », for Gran Canaria, at the end of each month (see GranCanariaDams).
+ */
+function IslandFill({ zone, cities, granCanaria }: IslandFillProps) {
+  const city = cityPercent(cityReservoirs(cities, zone));
+  const dams = damsPercent(granCanaria, zone);
+  const [label, percent] = city !== null ? ["Embalses", city] : ["Presas", dams];
+  return percent === null ? null : <span className="tabular-nums">{label} al {Math.round(percent)} % · </span>;
 }
 
 const STRIPES = ["bg-tt-red", "bg-tt-green", "bg-tt-yellow", "bg-tt-cyan"];

@@ -1,0 +1,236 @@
+{
+  "source": "Consejo Insular de Aguas de Gran Canaria",
+  "url": "https://www.aguasgrancanaria.com/presas/volumenes.php",
+  "file": "https://www.aguasgrancanaria.com/pdfs/Presas/Volumenes/2026.xlsx",
+  "legalUrl": "https://www.aguasgrancanaria.com/el_consejo/avisos.php",
+  "month": "2026-11",
+  "reservoirs": [
+    {
+      "name": "Chira",
+      "capacity": 5640766,
+      "volume": 2325728,
+      "height": 22.34,
+      "maxHeight": 32
+    },
+    {
+      "name": "Ayagaures",
+      "capacity": 1849055,
+      "volume": 1176966,
+      "height": 33.96,
+      "maxHeight": 40
+    },
+    {
+      "name": "Gambuesa",
+      "capacity": 1348707,
+      "volume": 1348707,
+      "height": 42,
+      "maxHeight": 42
+    },
+    {
+      "name": "El Mulato",
+      "capacity": 759685,
+      "volume": 759685,
+      "height": 35,
+      "maxHeight": 35
+    },
+    {
+      "name": "Candelaria",
+      "capacity": 396884,
+      "volume": 132627,
+      "height": 17.6,
+      "maxHeight": 25
+    },
+    {
+      "name": "Fataga",
+      "capacity": 327894,
+      "volume": 189952,
+      "height": 26.3,
+      "maxHeight": 32
+    },
+    {
+      "name": "Vaquero",
+      "capacity": 267041,
+      "volume": 202743,
+      "height": 31.82,
+      "maxHeight": 35
+    }
+  ],
+  "soria": {
+    "capacity": 13014589,
+    "volume": 0,
+    "zeroSince": "2024-01",
+    "firstMonth": "2024-01"
+  },
+  "months": [
+    {
+      "month": "2024-01",
+      "volume": 1443918,
+      "percent": 13.6
+    },
+    {
+      "month": "2024-02",
+      "volume": 1383020,
+      "percent": 13.1
+    },
+    {
+      "month": "2024-03",
+      "volume": 1338543,
+      "percent": 12.6
+    },
+    {
+      "month": "2024-04",
+      "volume": 1262501,
+      "percent": 11.9
+    },
+    {
+      "month": "2024-05",
+      "volume": 1133788,
+      "percent": 10.7
+    },
+    {
+      "month": "2024-06",
+      "volume": 1069119,
+      "percent": 10.1
+    },
+    {
+      "month": "2024-07",
+      "volume": 977373,
+      "percent": 9.2
+    },
+    {
+      "month": "2024-08",
+      "volume": 889444,
+      "percent": 8.4
+    },
+    {
+      "month": "2024-09",
+      "volume": 815148,
+      "percent": 7.7
+    },
+    {
+      "month": "2024-10",
+      "volume": 766978,
+      "percent": 7.2
+    },
+    {
+      "month": "2024-11",
+      "volume": 735242,
+      "percent": 6.9
+    },
+    {
+      "month": "2024-12",
+      "volume": 710014,
+      "percent": 6.7
+    },
+    {
+      "month": "2025-02",
+      "volume": 641355.000001,
+      "percent": 6.1
+    },
+    {
+      "month": "2025-03",
+      "volume": 618284,
+      "percent": 5.8
+    },
+    {
+      "month": "2025-04",
+      "volume": 657416,
+      "percent": 6.2
+    },
+    {
+      "month": "2025-05",
+      "volume": 625108,
+      "percent": 5.9
+    },
+    {
+      "month": "2025-06",
+      "volume": 590546,
+      "percent": 5.6
+    },
+    {
+      "month": "2025-07",
+      "volume": 544699,
+      "percent": 5.1
+    },
+    {
+      "month": "2025-08",
+      "volume": 486504,
+      "percent": 4.6
+    },
+    {
+      "month": "2025-09",
+      "volume": 446107,
+      "percent": 4.2
+    },
+    {
+      "month": "2025-10",
+      "volume": 413094,
+      "percent": 3.9
+    },
+    {
+      "month": "2025-11",
+      "volume": 506550,
+      "percent": 4.8
+    },
+    {
+      "month": "2025-12",
+      "volume": 1268224,
+      "percent": 12
+    },
+    {
+      "month": "2026-01",
+      "volume": 1976363,
+      "percent": 18.7
+    },
+    {
+      "month": "2026-02",
+      "volume": 1858211,
+      "percent": 17.5
+    },
+    {
+      "month": "2026-03",
+      "volume": 7920821,
+      "percent": 74.8
+    },
+    {
+      "month": "2026-04",
+      "volume": 7615555,
+      "percent": 71.9
+    },
+    {
+      "month": "2026-05",
+      "volume": 7305462,
+      "percent": 69
+    },
+    {
+      "month": "2026-06",
+      "volume": 7009664,
+      "percent": 66.2
+    },
+    {
+      "month": "2026-07",
+      "volume": 6690544,
+      "percent": 63.2
+    },
+    {
+      "month": "2026-08",
+      "volume": 6271736,
+      "percent": 59.2
+    },
+    {
+      "month": "2026-09",
+      "volume": 6028660,
+      "percent": 56.9
+    },
+    {
+      "month": "2026-10",
+      "volume": 5750238,
+      "percent": 54.3
+    },
+    {
+      "month": "2026-11",
+      "volume": 6136408,
+      "percent": 57.9
+    }
+  ]
+}

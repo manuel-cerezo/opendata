@@ -17,6 +17,7 @@ import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
 import { basinChanges, basinPath, groupByBasin, ofBasin, type Basin } from "./embalses";
 import { basinDescription, pantanoNames, provinceDescription, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
+import { GRAN_CANARIA } from "./granCanaria";
 import { ISLAND_ZONES, islandPath, islandTitle, type IslandZone } from "./islands";
 import type { IslandData } from "./islandSeo";
 import { indicatorsDescription } from "./pagesSeo";
@@ -326,6 +327,26 @@ const cityDataset = (path: string, zone: IslandZone, data: NonNullable<IslandDat
   };
 };
 
+/** The dams of the Consejo Insular de Aguas de Gran Canaria, at the end of each month. */
+const granCanariaDataset = (path: string, data: NonNullable<IslandData["granCanaria"]>) => {
+  const names = data.reservoirs.map((r) => r.name);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Presas de Gran Canaria",
+    description: `Agua embalsada a fin de cada mes en las presas de ${listText(names)}, en metros cúbicos y en porcentaje de su capacidad, según el Consejo Insular de Aguas de Gran Canaria.`,
+    url: `${SITE_URL}/${path}`,
+    keywords: ["presas", "embalses", ...names, "Gran Canaria"],
+    inLanguage: "es",
+    isAccessibleForFree: true,
+    temporalCoverage: `${data.months[0]?.month ?? data.month}/${data.month}`,
+    spatialCoverage: { "@type": "Place", name: "Gran Canaria" },
+    creator: { "@type": "Organization", name: "Consejo Insular de Aguas de Gran Canaria", url: "https://www.aguasgrancanaria.com/" },
+    isBasedOn: data.file,
+    distribution: download("presas-gran-canaria.json"),
+  };
+};
+
 /** The galleries, wells and springs of Tenerife, on its page. */
 const tenerifeDataset = (path: string, data: NonNullable<IslandData["tenerife"]>) => {
   const years = data.totals.galerias.map((t) => t.year);
@@ -546,7 +567,9 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
           ? [tenerifeDataset(path, data.tenerife)]
           : island.group === "ciudad" && data.cities
             ? [cityDataset(path, island, data.cities)]
-            : [];
+            : island.slug === GRAN_CANARIA && data.granCanaria
+              ? [granCanariaDataset(path, data.granCanaria)]
+              : [];
     return [breadcrumb([home, { name: islandTitle(island), path }]), ...own];
   }
   const reservoir = snapshot.reservoirs.find((r) => `embalses/${r.slug}` === path);

@@ -6,7 +6,7 @@ import { MAX_DESCRIPTION } from "./pagesSeo";
 
 const readJson = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "utf8"));
 const data = { rain: readJson("lluvia-acumulada.json"), balearic: readJson("baleares.json"), tenerife: readJson("captaciones-tenerife.json") };
-const withCities = { ...data, cities: readJson("ceuta-melilla.json") };
+const withCities = { ...data, cities: readJson("ceuta-melilla.json"), granCanaria: readJson("presas-gran-canaria.json") };
 const zone = (slug: string) => islandBySlug(slug)!;
 
 describe("islandSeoTitle", () => {
@@ -40,6 +40,22 @@ describe("islandDescription", () => {
       "Los embalses de Ceuta estaban al 47 % el 17 de diciembre de 2026. De dónde sale su agua y quién publica sus reservas.",
     );
     expect(islandDescription(zone("melilla"), { ...data, cities })).toMatch(/^El embalse de Melilla, Las Adelfas, estaba al 43 % el 17 de diciembre de 2026\./);
+  });
+
+  it("gives the dams of Gran Canaria at the end of the last month", () => {
+    const granCanaria = readJson("presas-gran-canaria.json");
+    const dam = (name: string, capacity: number, volume: number) => ({ name, capacity, volume, height: null, maxHeight: null });
+    const november = {
+      ...granCanaria,
+      month: "2026-11",
+      // Chira and Ayagaures, as at the end of November 2026: together at 47 %.
+      reservoirs: [dam("Chira", 5640766, 2325728), dam("Ayagaures", 1849055, 1176966)],
+    };
+    expect(islandDescription(zone("gran-canaria"), { ...data, granCanaria: november })).toBe(
+      "Las 2 presas del Consejo Insular de Aguas de Gran Canaria estaban al 47 % a finales de noviembre de 2026. De dónde sale su agua y quién publica sus reservas.",
+    );
+    // Only in its own page.
+    expect(islandDescription(zone("tenerife"), { ...data, granCanaria })).not.toContain("presas");
   });
 
   it("gives the rain of the gauge of the island, or of the city", () => {

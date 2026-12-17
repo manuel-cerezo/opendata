@@ -572,6 +572,47 @@ y en la leyenda y el tooltip de Ceuta y Melilla del mapa de la portada. No entra
 de España. El porcentaje de cada ciudad es el volumen de sus embalses entre su capacidad; son
 cifras del mismo momento y la misma fuente.
 
+### Presas de Gran Canaria
+
+| Fichero generado | Script |
+| --- | --- |
+| `public/data/presas-gran-canaria.json` | `npm run presas-gran-canaria` |
+
+El Consejo Insular de Aguas de Gran Canaria publica en
+[su página de volúmenes](https://www.aguasgrancanaria.com/presas/volumenes.php) un Excel por año
+(`/pdfs/Presas/Volumenes/2026.xlsx`) con la altura y el volumen de sus siete presas (Chira,
+Ayagaures, Gambuesa, El Mulato, Candelaria, Fataga y Vaquero) a fin de cada mes; cada libro trae
+también las hojas de los dos años anteriores. El script `scripts/actualizar-presas-gran-canaria.mjs`
+busca en esa página el Excel más reciente, lo lee y guarda, de cada presa, la capacidad, el volumen
+(en m³), la altura y la altura máxima del último mes con las siete leídas, y el total de las siete
+a fin de cada mes del libro. Un mes en el que falta alguna presa no entra en la serie (en enero de
+2025 no se leyó El Mulato). Si la hoja del año nuevo aún no tiene meses, toma el último de la hoja
+anterior. El flujo `.github/workflows/presas-gran-canaria.yml` lo mira los días 2, 7, 12, 17, 22
+y 27 de cada mes y solo hace commit si cambia. La lógica pura y sus pruebas están en
+`scripts/presas-gran-canaria.mjs` y `scripts/presas-gran-canaria.test.mjs`, con el Excel real en
+`scripts/fixtures/`.
+
+Antes de escribir se comprueba que están las siete presas, que el volumen no pasa de la capacidad,
+que la capacidad no cambia, que el mes no es anterior al publicado ni futuro, que ninguna pierde
+más de la mitad de su capacidad en un mes (una tormenta puede llenarlas, pero no vaciarlas tan
+deprisa) y que la serie cuadra con las presas. Si algo falla, o el Consejo no responde, el script
+avisa y conserva el mes anterior. La página y el Excel responden desde GitHub Actions (comprobado
+el 18/12/2026).
+
+**Soria va aparte.** Es la mayor presa de la isla, pero no es del Consejo, sino de la Comunidad de
+Aguas La Lumbre (en la que participa el Cabildo), y la hoja la da a cero todos los meses desde al
+menos enero de 2024 sin explicar si está vacía o si falta la lectura. Además, la hoja la mide
+frente a su máximo histórico (13,0 hm³), no frente a su capacidad (32,0 hm³). Por eso el
+porcentaje de la isla es el de las siete presas del Consejo, el mismo «%EMBALSADO TOTAL» de su
+hoja, y Soria se cuenta en un texto aparte.
+
+El [aviso legal del Consejo](https://www.aguasgrancanaria.com/el_consejo/avisos.php) autoriza la
+reproducción citando el origen: junto a las cifras figuran «Fuente: Consejo Insular de Aguas de Gran
+Canaria», el mes de la lectura y los enlaces a la página y al Excel. Salen en la ficha
+`/embalses/cuenca/gran-canaria` (HTML prerenderizado, con una barra por mes), en la lista de islas
+de `/embalses` y en la leyenda y el tooltip de Gran Canaria del mapa de la portada. No entran en los
+totales de España.
+
 ### Galerías, pozos y manantiales de Tenerife
 
 | Fichero generado | Script |
@@ -804,7 +845,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el paro registrado del último mes de cada provincia, coloreado por su cambio en un año, o la tasa de paro de la EPA; con `?capa=carburantes`, el precio de la gasolina o del diésel de cada provincia frente a la media de España (cuanto más intenso el color, más caro); con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado, y el escenario de escasez de cada unidad territorial del último informe de sequía, por demarcación. Aparte, fuera de los totales, las islas y ciudades autónomas |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. Gran Canaria, el agua de sus siete presas a fin de cada mes, del Consejo Insular de Aguas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/carburantes` | Precio medio de la gasolina 95 y del diésel hoy en España y en cada provincia (tabla ordenable), su evolución diaria y cómo se calcula |

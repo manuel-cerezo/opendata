@@ -19,7 +19,7 @@ import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { affiliatesQuery, airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { affiliatesQuery, airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -40,6 +40,7 @@ const pageData: PageData = {
   balearic: readJson("public/data/baleares.json"),
   tenerife: readJson("public/data/captaciones-tenerife.json"),
   cities: readJson("public/data/ceuta-melilla.json"),
+  granCanaria: readJson("public/data/presas-gran-canaria.json"),
   cipaj: readJson("public/data/cipaj.json") as CipajData,
   fuel: readJson("public/data/carburantes.json") as FuelPrices,
   electricity: readJson("public/data/electricidad.json") as Electricity,
@@ -63,6 +64,7 @@ queryClient.setQueryData(scarcityQuery.queryKey, readJson("public/data/escasez.j
 queryClient.setQueryData(balearicReservesQuery.queryKey, pageData.balearic);
 queryClient.setQueryData(tenerifeWorksQuery.queryKey, pageData.tenerife);
 queryClient.setQueryData(cityReservoirsQuery.queryKey, pageData.cities);
+queryClient.setQueryData(granCanariaDamsQuery.queryKey, pageData.granCanaria);
 // The layers of the map in the home page, and the table of the airports, hidden there.
 queryClient.setQueryData(airportsQuery.queryKey, pageData.airports);
 queryClient.setQueryData(unemploymentMapQuery.queryKey, pageData.unemployment!.rates);
@@ -174,6 +176,10 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   // And the reservoirs of Ceuta and Melilla (see routes.tsx).
   if (path === "embalses" || path === "embalses/cuenca/ceuta" || path === "embalses/cuenca/melilla") {
     head.push(`<link rel="preload" href="/data/ceuta-melilla.json" as="fetch" crossorigin />`);
+  }
+  // And the dams of Gran Canaria.
+  if (path === "embalses" || path === "embalses/cuenca/gran-canaria") {
+    head.push(`<link rel="preload" href="/data/presas-gran-canaria.json" as="fetch" crossorigin />`);
   }
   // The Indicators wait for the mortgages too (see routes.tsx).
   if (path === "indicadores") head.push(`<link rel="preload" href="/data/hipotecas.json" as="fetch" crossorigin />`);

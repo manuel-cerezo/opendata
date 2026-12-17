@@ -18,9 +18,11 @@ import type { EarthquakeWindowDays } from "@/lib/api/terremotos";
 import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
 import type { CityReservoirs } from "@/lib/api/ceutaMelilla";
 import { cityPercent, cityReservoirs, readingTime } from "@/lib/ceutaMelilla";
+import type { GranCanariaDams } from "@/lib/api/presasGranCanaria";
+import { damsPercent, GRAN_CANARIA, monthText } from "@/lib/granCanaria";
 import { islandByCode, islandBySlug, islandPath, type IslandZone } from "@/lib/islands";
 import { DEFAULT_LAYER, LAYERS, layerOf, MAP_READY_ID, OTHER_LAYERS, prefetchLayer, type Layer } from "@/lib/mapLayers";
-import { useCityReservoirs, useReservoirs } from "@/lib/queries";
+import { useCityReservoirs, useGranCanariaDams, useReservoirs } from "@/lib/queries";
 import { BASIN_SHAPES, dotAt, reservoirDots } from "@/lib/spainMap";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
@@ -263,6 +265,8 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
   const island = islandBySlug(selected ?? undefined);
   // Ceuta and Melilla have the reading of the day of their reservoirs: only when one of them is shown.
   const { data: cities } = useCityReservoirs(island?.group === "ciudad" || hover?.item.island?.group === "ciudad");
+  // And Gran Canaria, the monthly levels of its dams.
+  const { data: granCanaria } = useGranCanariaDams(island?.slug === GRAN_CANARIA || hover?.item.island?.slug === GRAN_CANARIA);
 
   function placeAt(e: MouseEvent<SVGSVGElement>): Place | null {
     const matrix = e.currentTarget.getScreenCTM()?.inverse();
@@ -380,7 +384,10 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
             <LegendTitle>{island.name}</LegendTitle>
             <p>No sale en el boletín semanal de embalses, que solo cubre la península.</p>
             <CityFillText zone={island} data={cities} />
-            <LegendLink to={islandPath(island)}>{island.group === "ciudad" ? "Sus embalses y de dónde sale su agua" : "De dónde sale su agua"}</LegendLink>
+            <DamsFillText zone={island} data={granCanaria} />
+            <LegendLink to={islandPath(island)}>
+              {island.group === "ciudad" ? "Sus embalses y de dónde sale su agua" : island.slug === GRAN_CANARIA ? "Sus presas y de dónde sale su agua" : "De dónde sale su agua"}
+            </LegendLink>
             <BackToSpain onClick={() => onSelect(null)} />
           </>
         ) : data ? (
@@ -422,6 +429,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
           {hover.item.island ? (
             <>
               <CityFillText zone={hover.item.island} data={cities} short />
+              <DamsFillText zone={hover.item.island} data={granCanaria} short />
               <p className="text-muted">Fuera del boletín semanal</p>
             </>
           ) : (
@@ -445,6 +453,18 @@ function CityFillText({ zone, data, short = false }: { zone: IslandZone; data: C
   return (
     <p className="mt-2">
       {subject} al {Math.round(percent)} %, según el SAIH Guadalquivir ({readingTime(data.updated)}; datos no contrastados).
+    </p>
+  );
+}
+
+/** «Las presas del Consejo Insular de Aguas estaban al 58 %…», for Gran Canaria (see GranCanariaDams). */
+function DamsFillText({ zone, data, short = false }: { zone: IslandZone; data: GranCanariaDams | undefined; short?: boolean }) {
+  const percent = damsPercent(data, zone);
+  if (!data || percent === null) return null;
+  if (short) return <p>Sus presas, al {Math.round(percent)} % a fin de {monthText(data.month)}</p>;
+  return (
+    <p className="mt-2">
+      Las presas del Consejo Insular de Aguas estaban al {Math.round(percent)} % a finales de {monthText(data.month)}.
     </p>
   );
 }

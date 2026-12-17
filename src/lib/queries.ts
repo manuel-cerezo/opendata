@@ -19,6 +19,7 @@ import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
 import { getTenerifeWorks } from "./api/captaciones";
 import { getCityReservoirs } from "./api/ceutaMelilla";
+import { getGranCanariaDams } from "./api/presasGranCanaria";
 import { getAirportPassengers } from "./api/aeropuertos";
 import { getEarthquakes } from "./api/terremotos";
 import { getCipajAds } from "./api/cipaj";
@@ -58,6 +59,7 @@ export const queryKeys = {
   balearicReserves: () => ["balearic-reserves"] as const,
   tenerifeWorks: () => ["tenerife-works"] as const,
   cityReservoirs: () => ["city-reservoirs"] as const,
+  granCanariaDams: () => ["gran-canaria-dams"] as const,
   airports: () => ["airports"] as const,
   cipaj: () => ["cipaj"] as const,
   fuelPrices: () => ["fuel-prices"] as const,
@@ -305,6 +307,17 @@ export const cityReservoirsQuery = queryOptions({
 
 export function useCityReservoirs(enabled = true) {
   return useQuery({ ...cityReservoirsQuery, enabled });
+}
+
+/** The dams of the Consejo Insular de Aguas de Gran Canaria, at the end of each month (static file refreshed by CI). */
+export const granCanariaDamsQuery = queryOptions({
+  queryKey: queryKeys.granCanariaDams(),
+  queryFn: ({ signal }) => getGranCanariaDams(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useGranCanariaDams(enabled = true) {
+  return useQuery({ ...granCanariaDamsQuery, enabled });
 }
 
 /** Galleries, wells and springs of Tenerife (static file refreshed monthly by CI). */

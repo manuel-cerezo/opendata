@@ -6,13 +6,15 @@ import { IslandWaterOrigin } from "@/components/embalses/IslandWaterOrigin";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { BalearicReserves } from "@/components/embalses/BalearicReserves";
 import { CityReservoirs } from "@/components/embalses/CityReservoirs";
+import { GranCanariaDams } from "@/components/embalses/GranCanariaDams";
 import { WaterScarcity } from "@/components/embalses/WaterScarcity";
 import { WaterEmergency } from "@/components/embalses/WaterEmergency";
 import { TenerifeWaterWorks } from "@/components/embalses/TenerifeWaterWorks";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { islandDescription } from "@/lib/islandSeo";
 import { islandSeoTitle, islandSummary, islandTitle, type IslandGroup, type IslandZone } from "@/lib/islands";
-import { balearicReservesQuery, tenerifeWorksQuery, useCityReservoirs, useRainYear } from "@/lib/queries";
+import { GRAN_CANARIA } from "@/lib/granCanaria";
+import { balearicReservesQuery, tenerifeWorksQuery, useCityReservoirs, useGranCanariaDams, useRainYear } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 /** Who runs its water, after "El boletín… solo recoge los embalses de la península." */
@@ -47,7 +49,8 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
   const { data: balearic } = useQuery({ ...balearicReservesQuery, enabled: zone.group === "baleares" });
   const { data: tenerife } = useQuery({ ...tenerifeWorksQuery, enabled: zone.slug === "tenerife" });
   const { data: cities } = useCityReservoirs(zone.group === "ciudad");
-  useDocumentMeta(islandSeoTitle(zone), islandDescription(zone, { rain, balearic, tenerife, cities }));
+  const { data: granCanaria } = useGranCanariaDams(zone.slug === GRAN_CANARIA);
+  useDocumentMeta(islandSeoTitle(zone), islandDescription(zone, { rain, balearic, tenerife, cities, granCanaria }));
 
   return (
     <div>
@@ -71,6 +74,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
         </p>
       </Section>
       {zone.group === "ciudad" && <CityReservoirs zone={zone} />}
+      {zone.slug === GRAN_CANARIA && <GranCanariaDams zone={zone} />}
 
       <Section title="Sin ríos permanentes">
         <p>{RIVERS[zone.group]}</p>

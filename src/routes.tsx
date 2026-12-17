@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery } from "@/lib/queries";
+import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -56,6 +56,8 @@ const reservoirsArchiveRainAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsAndArchive(client), rainYear(client), scarcity(client)]);
 /** The reservoirs of Ceuta and Melilla (see CityReservoirs), in their pages and in the list of islands. */
 const cityReservoirs = (client: QueryClient) => client.prefetchQuery(cityReservoirsQuery);
+/** The dams of Gran Canaria (see GranCanariaDams), in its page and in the list of islands. */
+const granCanariaDams = (client: QueryClient) => client.prefetchQuery(granCanariaDamsQuery);
 // Keep the Balearic section in place when replacing its prerendered HTML.
 // The works of Tenerife carry some 1,800 points: only for its own page.
 const basinAndIslandData = (client: QueryClient) =>
@@ -64,6 +66,7 @@ const basinAndIslandData = (client: QueryClient) =>
     client.prefetchQuery(balearicReservesQuery),
     window.location.pathname === "/embalses/cuenca/tenerife" && client.prefetchQuery(tenerifeWorksQuery),
     /^\/embalses\/cuenca\/(ceuta|melilla)$/.test(window.location.pathname) && cityReservoirs(client),
+    window.location.pathname === "/embalses/cuenca/gran-canaria" && granCanariaDams(client),
   ]);
 /** The prices of the day, in the prerendered HTML of the fuel pages; and the cheapest stations, in a province. */
 const fuelPrices = (client: QueryClient) => client.prefetchQuery(fuelPricesQuery);
@@ -78,7 +81,7 @@ const unemployment = (client: QueryClient) =>
   Promise.all([client.prefetchQuery(registeredUnemploymentQuery), client.prefetchQuery(unemploymentMapQuery), client.prefetchQuery(affiliatesQuery)]);
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
-  Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client)]);
+  Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client), granCanariaDams(client)]);
 
 export const routes: RouteObject[] = [
   {

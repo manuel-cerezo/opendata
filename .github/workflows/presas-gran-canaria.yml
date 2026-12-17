@@ -1,0 +1,44 @@
+name: Actualizar presas de Gran Canaria
+
+on:
+  schedule:
+    # El Consejo Insular de Aguas publica el nivel a fin de mes unos días después: mirar cada cinco días, sin commits si no cambia.
+    - cron: "23 8 2,7,12,17,22,27 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run presas-gran-canaria
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/presas-gran-canaria.json
+          git diff --cached --quiet && exit 0
+          mes=$(node -p "require('./public/data/presas-gran-canaria.json').month")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(embalses): presas de Gran Canaria a fin de $mes (OD-17)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main
