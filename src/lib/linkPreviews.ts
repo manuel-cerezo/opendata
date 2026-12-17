@@ -1,7 +1,9 @@
 import type { FuelPrices } from "./api/carburantes";
 import type { MortgageSeries } from "./api/hipotecas";
+import type { Electricity } from "./api/electricidad";
 import type { ReservoirSnapshot } from "./api/embalses";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelProvinceTitle, fuelSpainDescription, fuelSpainTitle } from "./carburantes";
+import { ELECTRICITY_PATH, electricityDescription, electricityTitle } from "./electricidad";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
 import { basinDescription, basinTitle, provinceDescription, provinceTitle, reservoirDescription, reservoirLabel, reservoirTitle, spainDescription, spainTitle } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandSeoTitle, islandSummary } from "./islands";
@@ -198,13 +200,27 @@ const euriborPreview = (mortgage: MortgageSeries): LinkPreview => ({
   image: "euribor.png",
 });
 
+/** Where the electricity comes from, week by week (OD-47). */
+const electricityPreview = (data: Electricity): LinkPreview => ({
+  path: ELECTRICITY_PATH.slice(1),
+  title: electricityTitle(data),
+  description: electricityDescription(data),
+  image: "electricidad.png",
+});
+
 /** The pages whose preview isn't the one in index.html. */
-export function linkPreviews(snapshot: ReservoirSnapshot, fuel?: FuelPrices, mortgage?: MortgageSeries): LinkPreview[] {
+export function linkPreviews(
+  snapshot: ReservoirSnapshot,
+  fuel?: FuelPrices,
+  mortgage?: MortgageSeries,
+  electricity?: Electricity,
+): LinkPreview[] {
   return [
     ...reservoirPreviews(snapshot),
     ...teletextPreviews(snapshot),
     ...(fuel ? fuelPreviews(fuel) : []),
     ...(mortgage ? [euriborPreview(mortgage)] : []),
+    ...(electricity ? [electricityPreview(electricity)] : []),
     ...SECTIONS,
   ];
 }

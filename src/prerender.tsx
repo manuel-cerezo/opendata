@@ -7,15 +7,17 @@ import { prerender } from "react-dom/static";
 import { StaticRouterProvider, createStaticHandler, createStaticRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { FuelPrices } from "@/lib/api/carburantes";
+import type { Electricity } from "@/lib/api/electricidad";
 import type { ReservoirArchive, ReservoirSnapshot } from "@/lib/api/embalses";
 import { FUEL_PATH } from "@/lib/carburantes";
+import { ELECTRICITY_PATH } from "@/lib/electricidad";
 import { EURIBOR_PATH } from "@/lib/hipotecas";
 import { CIPAJ_FILE, CIPAJ_PATH, type CipajData } from "@/lib/cipaj";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -38,6 +40,7 @@ const pageData: PageData = {
   cities: readJson("public/data/ceuta-melilla.json"),
   cipaj: readJson("public/data/cipaj.json") as CipajData,
   fuel: readJson("public/data/carburantes.json") as FuelPrices,
+  electricity: readJson("public/data/electricidad.json") as Electricity,
 };
 
 const queryClient = new QueryClient();
@@ -66,6 +69,8 @@ queryClient.setQueryData(cipajQuery.queryKey, pageData.cipaj);
 // The prices of petrol and diesel, with the cheapest stations of each province, in their pages and on the map.
 queryClient.setQueryData(fuelPricesQuery.queryKey, pageData.fuel);
 queryClient.setQueryData(cheapestStationsQuery.queryKey, readJson("public/data/carburantes-gasolineras.json"));
+// The electricity of each source and the demand, week by week (OD-47).
+queryClient.setQueryData(electricityQuery.queryKey, pageData.electricity);
 // The outline of each reservoir, in its page.
 queryClient.setQueryData(reservoirShapesQuery.queryKey, readJson("public/data/siluetas.json"));
 
@@ -114,6 +119,7 @@ function dataFile(path: string): string | null {
   if (path === CIPAJ_PATH) return "cipaj";
   if (path === EURIBOR_PATH.slice(1)) return "hipotecas";
   if (path === FUEL_PATH.slice(1) || path.startsWith(`${FUEL_PATH.slice(1)}/`)) return "carburantes";
+  if (path === ELECTRICITY_PATH.slice(1)) return "electricidad";
   return path === "indicadores" ? "indicadores" : null;
 }
 
@@ -189,7 +195,7 @@ function write(file: string, text: string) {
 // Not at the top level: the chunks of the pages import this file, so they would
 // wait for it while it waits for them.
 async function main() {
-  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage);
+  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage, pageData.electricity);
   write("index.html", await pageHtml({ path: "" }));
   for (const preview of previews) write(`${fileOf(preview.path)}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);
@@ -204,7 +210,12 @@ async function main() {
   );
   write(
     "sitemap.xml",
-    sitemap(["", ...previews.map((p) => p.path)], snapshot.date, { ...fuelDates, "": home, [CIPAJ_PATH]: pageData.cipaj!.checked }),
+    sitemap(["", ...previews.map((p) => p.path)], snapshot.date, {
+      ...fuelDates,
+      "": home,
+      [CIPAJ_PATH]: pageData.cipaj!.checked,
+      [ELECTRICITY_PATH.slice(1)]: pageData.electricity!.updated,
+    }),
   );
   write(FEED_PATH.slice(1), embalsesFeed(archive, snapshot, { siteUrl: SITE_URL }));
   console.log(`${previews.length + 1} páginas prerenderizadas`);

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Link } from "react-router-dom";
 import { lazyChart } from "@/lib/lazyChart";
 import type { Reservoir } from "@/lib/api/embalses";
 import type { HydroPower as HydroData } from "@/lib/api/hidraulica";
@@ -34,7 +35,11 @@ function Content({ data, reservoirs }: { data: HydroData; reservoirs: Reservoir[
     <section className="mt-10">
       <h2 className="text-2xl text-fg">La electricidad que producen</h2>
       <p className="mb-4 mt-1 max-w-2xl text-muted">
-        Lo que han producido de verdad las centrales hidráulicas de España, con o sin embalse.
+        Lo que han producido de verdad las centrales hidráulicas de España, con o sin embalse.{" "}
+        <Link to="/electricidad" className="underline underline-offset-2 hover:text-accent">
+          Toda la electricidad, fuente a fuente
+        </Link>
+        .
       </p>
 
       <dl className="grid gap-x-8 gap-y-6 border-t border-fg pt-4 sm:grid-cols-3">

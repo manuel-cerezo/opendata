@@ -90,6 +90,16 @@
   --ramp-5: #86451f;
   --ramp-line: #7c6a43;
 
+  /* The sources of electricity (see electricidad.ts): renewables cool, the rest warm and grey. */
+  --source-wind: #3f8f7f;
+  --source-solar: #e2b13c;
+  --source-hydro: #2a86bd;
+  --source-other-renewable: #9dbf72;
+  --source-nuclear: #7d64a3;
+  --source-gas: #c04a2b;
+  --source-cogeneration: #94663f;
+  --source-other: #9a9a8c;
+
   color-scheme: light;
 }
 
@@ -132,6 +142,15 @@
   --ramp-4: #bd8238;
   --ramp-5: #f0b25a;
   --ramp-line: #101b20;
+
+  --source-wind: #5fb3a1;
+  --source-solar: #e8c060;
+  --source-hydro: #4fa6dc;
+  --source-other-renewable: #a9c97f;
+  --source-nuclear: #a58fd0;
+  --source-gas: #e8795a;
+  --source-cogeneration: #c08e5f;
+  --source-other: #8d958f;
 
   color-scheme: dark;
 }

@@ -3,12 +3,14 @@ import { EURIBOR, MORTGAGE_INDICATORS } from "@/constants/ineIndicators";
 import { INE_INDICATORS } from "@/constants/ineIndicators";
 import type { AirportPassengers } from "./api/aeropuertos";
 import type { FuelPrices } from "./api/carburantes";
+import type { Electricity } from "./api/electricidad";
 import type { ReservoirSnapshot } from "./api/embalses";
 import type { EarthquakeData } from "./api/terremotos";
 import type { IneSeries } from "./api/ine";
 import type { MortgageSeries } from "./api/hipotecas";
 import { EURIBOR_PATH, euriborDescription, latestReading } from "./hipotecas";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
+import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
 import { basinChanges, basinPath, groupByBasin, ofBasin, type Basin } from "./embalses";
 import { basinDescription, pantanoNames, provinceDescription, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
@@ -394,6 +396,24 @@ const fuelDataset = (fuel: FuelPrices, province?: FuelProvince) => ({
   distribution: FUEL_FILES.map(download),
 });
 
+/** Where the electricity comes from, week by week, from Red Eléctrica (OD-47). */
+const electricityDataset = (data: Electricity) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Electricidad de España por fuente y demanda, semana a semana",
+  description: `${electricityDescription(data)} Las 52 últimas semanas, con la demanda y el porcentaje renovable.`,
+  url: `${SITE_URL}${ELECTRICITY_PATH}`,
+  keywords: ["electricidad", "renovables", "mix eléctrico", "demanda eléctrica", "eólica", "solar", "Red Eléctrica", "España"],
+  variableMeasured: ["Electricidad producida por fuente (GWh)", "Demanda de electricidad (GWh)", "Electricidad renovable (%)"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  dateModified: data.updated,
+  spatialCoverage: { "@type": "Place", name: "España" },
+  creator: { "@type": "Organization", name: "Red Eléctrica", url: "https://www.ree.es/" },
+  creditText: `Fuente: Red Eléctrica (REData). Última actualización de los datos: ${data.updated}.`,
+  isBasedOn: "https://www.ree.es/es/datos/apidatos",
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -404,6 +424,7 @@ export interface PageData extends IslandData {
   mortgage?: MortgageSeries;
   cipaj?: CipajData;
   fuel?: FuelPrices;
+  electricity?: Electricity;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -428,6 +449,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   if (path === EURIBOR_PATH.slice(1)) return data.mortgage ? [mortgageDataset(data.mortgage)] : [];
   if (path === CIPAJ_PATH) return data.cipaj ? [cipajDataset(data.cipaj)] : [];
   if (path === FUEL_PATH.slice(1)) return data.fuel ? [fuelDataset(data.fuel)] : [];
+  if (path === ELECTRICITY_PATH.slice(1)) return data.electricity ? [electricityDataset(data.electricity)] : [];
   if (path.startsWith(`${FUEL_PATH.slice(1)}/`)) {
     const province = data.fuel && fuelProvinces(data.fuel).find((p) => fuelProvincePath(p.name) === `/${path}`);
     if (!data.fuel || !province) return [];

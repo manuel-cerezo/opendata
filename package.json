@@ -17,6 +17,7 @@
     "captaciones": "node scripts/actualizar-captaciones.mjs",
     "rios": "node scripts/actualizar-rios.mjs",
     "hidraulica": "node scripts/actualizar-hidraulica.mjs",
+    "electricidad": "node scripts/actualizar-electricidad.mjs",
     "subterraneas": "node scripts/actualizar-subterraneas.mjs",
     "escasez": "node scripts/actualizar-escasez.mjs",
     "indicadores": "node scripts/actualizar-indicadores.mjs",

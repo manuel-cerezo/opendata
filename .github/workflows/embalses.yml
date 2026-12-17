@@ -19,7 +19,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +41,10 @@ jobs:
       - run: node scripts/actualizar-hidraulica.mjs
         continue-on-error: true
         timeout-minutes: 6
+      # Y la electricidad de cada fuente y la demanda, igual. Unos dos minutos y medio.
+      - run: node scripts/actualizar-electricidad.mjs
+        continue-on-error: true
+        timeout-minutes: 8
       # Las aguas subterráneas cambian una vez al mes: casi siempre no hay nada nuevo.
       - run: node scripts/actualizar-subterraneas.mjs
         continue-on-error: true
@@ -58,7 +62,7 @@ jobs:
           npm run miniaturas
       - name: Publicar si hay cambios
         run: |
-          git add public/data/embalses.json public/data/embalses-historico.json public/data/embalses.csv public/data/embalses-historico.csv public/data/lluvia.json public/data/lluvia-acumulada.json public/data/rios.json public/data/hidraulica.json public/data/subterraneas.json public/og
+          git add public/data/embalses.json public/data/embalses-historico.json public/data/embalses.csv public/data/embalses-historico.csv public/data/lluvia.json public/data/lluvia-acumulada.json public/data/rios.json public/data/hidraulica.json public/data/electricidad.json public/data/subterraneas.json public/og
           git diff --cached --quiet && exit 0
           fecha=$(node -p "require('./public/data/embalses.json').date")
           git config user.name "github-actions[bot]"

@@ -13,6 +13,7 @@ import { getWeeklyRain } from "./api/pluviometros";
 import { getRainYear } from "./api/rainYear";
 import { getRiverFlow } from "./api/rios";
 import { getHydroPower } from "./api/hidraulica";
+import { getElectricity } from "./api/electricidad";
 import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
@@ -50,6 +51,7 @@ export const queryKeys = {
   rainYear: () => ["rain-year"] as const,
   riverFlow: () => ["river-flow"] as const,
   hydroPower: () => ["hydro-power"] as const,
+  electricity: () => ["electricity"] as const,
   groundwater: () => ["groundwater"] as const,
   scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
@@ -236,6 +238,17 @@ export const hydroQuery = queryOptions({
 
 export function useHydroPower() {
   return useQuery(hydroQuery);
+}
+
+/** Electricity of each source and demand, from Red Eléctrica (static file refreshed by CI). */
+export const electricityQuery = queryOptions({
+  queryKey: queryKeys.electricity(),
+  queryFn: ({ signal }) => getElectricity(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useElectricity() {
+  return useQuery(electricityQuery);
 }
 
 /** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */

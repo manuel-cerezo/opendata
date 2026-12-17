@@ -72,6 +72,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/aeropuertos.json` | `npm run aeropuertos` |
   | `public/data/terremotos.json` | `npm run terremotos` |
   | `public/data/hidraulica.json` | `npm run hidraulica` |
+  | `public/data/electricidad.json` | `npm run electricidad` |
   | `public/data/subterraneas.json` | `npm run subterraneas` |
 | `public/data/escasez.json` | `npm run escasez` |
   | `public/data/indicadores.json` | `npm run indicadores` |

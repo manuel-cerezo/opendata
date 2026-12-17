@@ -143,6 +143,31 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   Eléctrica como fuente y la fecha de la última actualización, sin alterar su sentido ni usar sus
   logotipos. Lo hace `src/components/embalses/HydroPower.tsx`.
 
+### Electricidad por fuente y demanda
+
+- **De dónde sale la electricidad:** `public/data/electricidad.json`, que genera
+  `npm run electricidad` (`scripts/actualizar-electricidad.mjs`, con la lógica en
+  `scripts/electricidad.mjs`). Sale de REData, como la hidráulica: la generación diaria de toda
+  España por tecnología (`generacion/estructura-generacion`) y la demanda
+  (`demanda/evolucion`). Las quince tecnologías de Red Eléctrica se juntan en ocho fuentes: eólica
+  (con la hidroeólica), solar (fotovoltaica y térmica), hidráulica, otras renovables, nuclear, ciclo
+  combinado, cogeneración y «carbón y otras». Lo que Red Eléctrica añada cae en «otras», renovable
+  o no según su tipo. El porcentaje renovable es el de la generación, como el que publica Red Eléctrica.
+- Guarda las 52 últimas semanas completas (de lunes a domingo), cada una con la demanda y el
+  porcentaje renovable de la misma semana 52 semanas antes. Para la última semana, además, la de
+  hace un año fuente a fuente y lo normal: la media de los cinco años anteriores, no diez, porque la
+  mezcla cambia deprisa. Pide unos dos años seguidos y sueltas las semanas de lo normal: tarda unos
+  dos minutos y medio.
+- Lo ejecuta el mismo flujo que los embalses, después de la hidráulica; si falla, los embalses se
+  publican igual. No publica semanas a medias, cifras inverosímiles ni fuentes que no sumen el total
+  (`findProblem`). Si solo cambia la fecha de actualización, no reescribe el fichero.
+- Las mismas condiciones que la hidráulica (aviso legal de Red Eléctrica, §5.1): fines informativos
+  y no comerciales, Red Eléctrica citada de forma clara como fuente de la información y de los datos,
+  sin alterar su sentido, con la fecha de la última actualización y sin sus logotipos. La página lo
+  pone bajo la tabla, bajo los gráficos y al final, donde aclara qué cálculos son nuestros y que no es
+  de Red Eléctrica; también el pie de la web y el `creditText` de su Dataset. Como el aviso no habla
+  de redistribuir datos derivados, la página no ofrece el fichero para descargar.
+
 ### Lluvia
 
 - **Lluvia de la última semana:** `public/data/lluvia.json`, que genera `npm run lluvia`
@@ -731,6 +756,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/carburantes` | Precio medio de la gasolina 95 y del diésel hoy en España y en cada provincia (tabla ordenable), su evolución diaria y cómo se calcula |
 | `/carburantes/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que `/embalses/provincia/:slug`): sus precios frente a la media de España y a la semana anterior, sus cinco gasolineras más baratas de cada carburante, su evolución diaria y las demás provincias. Título: «Precio de la gasolina en Cádiz hoy (17/12): 1,419 €/l» |
+| `/electricidad` | De dónde sale la electricidad de España: la última semana fuente a fuente frente a hace un año y a lo normal, el porcentaje renovable y la demanda, y las 52 últimas semanas en gráficos, con datos de Red Eléctrica |
 | `/indicadores` | Series del INE y, en «Hipotecas», el Euríbor y el tipo medio de las hipotecas del Banco de España |
 | `/euribor` | El último Euríbor a un año y el último tipo medio de las hipotecas, con su cambio en un mes y en un año, la gráfica desde 1999, el de cada mes de los dos últimos años y la media de cada año. Título: «Euríbor hoy: 3,314 % en noviembre de 2026» |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
@@ -748,7 +774,8 @@ copia de `index.html` por página con su título y su imagen (`src/lib/linkPrevi
 Las imágenes están en `public/og` y son capturas de la propia web: `npm run build`
 y luego `npm run miniaturas`, que necesita Chrome. El flujo de los embalses las
 rehace con cada boletín. La de los carburantes (`carburantes.png`) lleva la gráfica de
-la evolución en España y un texto sin precios, porque no se rehace cada día.
+la evolución en España y un texto sin precios, porque no se rehace cada día. La de la
+electricidad (`electricidad.png`), igual: la gráfica semana a semana y un texto sin cifras.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
 con sus embalses, que la leyenda quepa y que no se vean los botones; que el

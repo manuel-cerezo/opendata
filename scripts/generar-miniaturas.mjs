@@ -235,6 +235,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin cifras en el texto, por lo mismo.
+    file: "electricidad",
+    path: "/electricidad",
+    steps: [makeCard],
+    title: "¿De dónde sale la electricidad?",
+    text: "Eólica, solar, nuclear, gas… semana a semana, con datos de Red Eléctrica.",
+    caption: "Electricidad producida cada semana",
+    selector: '[aria-label^="Electricidad producida en España cada semana"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],
