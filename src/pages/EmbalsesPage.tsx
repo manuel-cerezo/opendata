@@ -27,9 +27,11 @@ import {
 } from "@/lib/embalses";
 import { formatDate } from "@/lib/format";
 import { spainDescription, spainTitle } from "@/lib/embalsesSeo";
-import { ISLAND_GROUPS, ISLAND_ZONES, islandPath } from "@/lib/islands";
+import type { CityReservoirs } from "@/lib/api/ceutaMelilla";
+import { cityPercent, cityReservoirs } from "@/lib/ceutaMelilla";
+import { ISLAND_GROUPS, ISLAND_ZONES, islandPath, type IslandZone } from "@/lib/islands";
 import { groupByProvince } from "@/lib/provincias";
-import { useReservoirs } from "@/lib/queries";
+import { useCityReservoirs, useReservoirs } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import { useTrackSearch } from "@/lib/useTrackSearch";
 
@@ -181,6 +183,7 @@ function BasinList({ basins }: { basins: Basin[] }) {
 
 /** Apart from the totals: the weekly bulletin doesn't cover them. */
 function IslandList() {
+  const { data: cities } = useCityReservoirs();
   return (
     <section className="mt-10">
       <h2 className="text-2xl text-fg">Islas y ciudades autónomas</h2>
@@ -196,13 +199,22 @@ function IslandList() {
               className="flex items-baseline justify-between gap-4 border-b border-border py-2 hover:bg-land"
             >
               <span className="font-heading text-lg font-medium italic leading-tight text-water-line">{zone.name}</span>
-              <span className="text-sm text-muted">{ISLAND_GROUPS[zone.group]}</span>
+              <span className="text-sm text-muted">
+                <CityFill zone={zone} data={cities} />
+                {ISLAND_GROUPS[zone.group]}
+              </span>
             </Link>
           </li>
         ))}
       </ul>
     </section>
   );
+}
+
+/** «Embalses al 47 % · », for Ceuta and Melilla, read every day (see CityReservoirs). */
+function CityFill({ zone, data }: { zone: IslandZone; data: CityReservoirs | undefined }) {
+  const percent = cityPercent(cityReservoirs(data, zone));
+  return percent === null ? null : <span className="tabular-nums">Embalses al {Math.round(percent)} % · </span>;
 }
 
 const STRIPES = ["bg-tt-red", "bg-tt-green", "bg-tt-yellow", "bg-tt-cyan"];

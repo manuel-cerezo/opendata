@@ -1,0 +1,44 @@
+name: Actualizar embalses de Ceuta y Melilla
+
+on:
+  schedule:
+    # Una lectura al día del SAIH Guadalquivir, por la mañana en España.
+    - cron: "37 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run ceuta-melilla
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/ceuta-melilla.json
+          git diff --cached --quiet && exit 0
+          dia=$(node -p "require('./public/data/ceuta-melilla.json').updated.slice(0, 10)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(embalses): Ceuta y Melilla, lectura del $dia (OD-16)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main

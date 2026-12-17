@@ -515,6 +515,37 @@ General de Recursos Hídrics, Govern de les Illes Balears (CC BY-SA)», el mes y
 el aviso de que los datos derivados se publican también bajo CC BY-SA. El JSON
 incluye la misma atribución y licencia.
 
+### Embalses de Ceuta y Melilla
+
+| Fichero generado | Script |
+| --- | --- |
+| `public/data/ceuta-melilla.json` | `npm run ceuta-melilla` |
+
+Los embalses del Renegado y del Infierno (Ceuta) y de Las Adelfas (Melilla) no salen en el
+boletín semanal del Ministerio. Los publica al momento el
+[SAIH Guadalquivir](https://www.chguadalquivir.es/saih/CeutaMelilla.aspx), de la Confederación
+Hidrográfica del Guadalquivir. El script `scripts/actualizar-ceuta-melilla.mjs` lee esa página
+una vez al día (flujo `.github/workflows/ceuta-melilla.yml`, a las 7:37 UTC) y guarda, de cada
+embalse, la capacidad, el volumen y el porcentaje en hm³, el nivel y el máximo normal, con la
+hora de la lectura que da la página («Actualizados: …», hora peninsular). La página va en
+Latin-1 y con coma decimal. La lógica pura y sus pruebas están en `scripts/ceuta-melilla.mjs`
+y `scripts/ceuta-melilla.test.mjs`, con un recorte de la página real en `scripts/fixtures/`.
+
+Antes de escribir se comprueba que están los tres embalses, que el porcentaje cuadra con su
+volumen y su capacidad, que la capacidad no cambia, que la lectura no es anterior a la publicada
+ni futura y que no hay saltos de más de 40 puntos. Si algo falla, o el SAIH no responde, el
+script avisa y conserva la lectura anterior. La página responde desde GitHub Actions
+(comprobado el 17/12/2026).
+
+Son **datos no contrastados**. El [aviso legal del SAIH](https://www.chguadalquivir.es/saih/AvisoLegal.aspx)
+autoriza la reproducción citando el origen: junto a las cifras figuran «Fuente: SAIH Guadalquivir
+(Confederación Hidrográfica del Guadalquivir)», «Datos no contrastados», la fecha y la hora de la
+lectura y el enlace a la página. Salen en las fichas `/embalses/cuenca/ceuta` y
+`/embalses/cuenca/melilla` (HTML prerenderizado), en la lista de islas y ciudades de `/embalses`
+y en la leyenda y el tooltip de Ceuta y Melilla del mapa de la portada. No entran en los totales
+de España. El porcentaje de cada ciudad es el volumen de sus embalses entre su capacidad; son
+cifras del mismo momento y la misma fuente.
+
 ### Galerías, pozos y manantiales de Tenerife
 
 | Fichero generado | Script |
@@ -639,7 +670,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro; con `?capa=carburantes`, el precio de la gasolina o del diésel de cada provincia frente a la media de España (cuanto más intenso el color, más caro); con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado, y el escenario de escasez de cada unidad territorial del último informe de sequía, por demarcación. Aparte, fuera de los totales, las islas y ciudades autónomas |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/carburantes` | Precio medio de la gasolina 95 y del diésel hoy en España y en cada provincia (tabla ordenable), su evolución diaria y cómo se calcula |

@@ -14,7 +14,7 @@ import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cipajQuery, earthquakesQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -33,6 +33,7 @@ const pageData: PageData = {
   ine: readJson("public/data/indicadores.json"),
   balearic: readJson("public/data/baleares.json"),
   tenerife: readJson("public/data/captaciones-tenerife.json"),
+  cities: readJson("public/data/ceuta-melilla.json"),
   cipaj: readJson("public/data/cipaj.json") as CipajData,
   fuel: readJson("public/data/carburantes.json") as FuelPrices,
 };
@@ -48,6 +49,7 @@ queryClient.setQueryData(groundwaterQuery.queryKey, readJson("public/data/subter
 queryClient.setQueryData(scarcityQuery.queryKey, readJson("public/data/escasez.json"));
 queryClient.setQueryData(balearicReservesQuery.queryKey, pageData.balearic);
 queryClient.setQueryData(tenerifeWorksQuery.queryKey, pageData.tenerife);
+queryClient.setQueryData(cityReservoirsQuery.queryKey, pageData.cities);
 // The layers of the map in the home page, and the table of the airports, hidden there.
 queryClient.setQueryData(airportsQuery.queryKey, pageData.airports);
 queryClient.setQueryData(unemploymentMapQuery.queryKey, readJson("public/data/paro-provincias.json"));
@@ -145,6 +147,10 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   // The scarcity too (see WaterScarcity), in the islands as well: Ceuta and Melilla have it.
   if (path === "embalses" || path.startsWith("embalses/cuenca/")) {
     head.push(`<link rel="preload" href="/data/escasez.json" as="fetch" crossorigin />`);
+  }
+  // And the reservoirs of Ceuta and Melilla (see routes.tsx).
+  if (path === "embalses" || path === "embalses/cuenca/ceuta" || path === "embalses/cuenca/melilla") {
+    head.push(`<link rel="preload" href="/data/ceuta-melilla.json" as="fetch" crossorigin />`);
   }
   // The page of a province waits for its cheapest stations too (see routes.tsx).
   if (path.startsWith(`${FUEL_PATH.slice(1)}/`)) {

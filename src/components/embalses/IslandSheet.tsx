@@ -5,13 +5,14 @@ import { IslandMap } from "@/components/embalses/IslandMap";
 import { IslandWaterOrigin } from "@/components/embalses/IslandWaterOrigin";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { BalearicReserves } from "@/components/embalses/BalearicReserves";
+import { CityReservoirs } from "@/components/embalses/CityReservoirs";
 import { WaterScarcity } from "@/components/embalses/WaterScarcity";
 import { WaterEmergency } from "@/components/embalses/WaterEmergency";
 import { TenerifeWaterWorks } from "@/components/embalses/TenerifeWaterWorks";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { islandDescription } from "@/lib/islandSeo";
 import { islandSeoTitle, islandSummary, islandTitle, type IslandGroup, type IslandZone } from "@/lib/islands";
-import { balearicReservesQuery, tenerifeWorksQuery, useRainYear } from "@/lib/queries";
+import { balearicReservesQuery, tenerifeWorksQuery, useCityReservoirs, useRainYear } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 /** Who runs its water, after "El boletín… solo recoge los embalses de la península." */
@@ -45,7 +46,8 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
   const { data: rain } = useRainYear();
   const { data: balearic } = useQuery({ ...balearicReservesQuery, enabled: zone.group === "baleares" });
   const { data: tenerife } = useQuery({ ...tenerifeWorksQuery, enabled: zone.slug === "tenerife" });
-  useDocumentMeta(islandSeoTitle(zone), islandDescription(zone, { rain, balearic, tenerife }));
+  const { data: cities } = useCityReservoirs(zone.group === "ciudad");
+  useDocumentMeta(islandSeoTitle(zone), islandDescription(zone, { rain, balearic, tenerife, cities }));
 
   return (
     <div>
@@ -68,6 +70,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
           que sigue cuadrando con el del Ministerio.
         </p>
       </Section>
+      {zone.group === "ciudad" && <CityReservoirs zone={zone} />}
 
       <Section title="Sin ríos permanentes">
         <p>{RIVERS[zone.group]}</p>

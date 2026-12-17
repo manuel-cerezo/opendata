@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { balearicReservesQuery, cheapestStationsQuery, cipajQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery } from "@/lib/queries";
+import { balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -52,6 +52,8 @@ const reservoirsArchiveHydroAndRain = (client: QueryClient) =>
 const scarcity = (client: QueryClient) => client.prefetchQuery(scarcityQuery);
 const reservoirsArchiveRainAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsAndArchive(client), rainYear(client), scarcity(client)]);
+/** The reservoirs of Ceuta and Melilla (see CityReservoirs), in their pages and in the list of islands. */
+const cityReservoirs = (client: QueryClient) => client.prefetchQuery(cityReservoirsQuery);
 // Keep the Balearic section in place when replacing its prerendered HTML.
 // The works of Tenerife carry some 1,800 points: only for its own page.
 const basinAndIslandData = (client: QueryClient) =>
@@ -59,13 +61,14 @@ const basinAndIslandData = (client: QueryClient) =>
     reservoirsArchiveRainAndScarcity(client),
     client.prefetchQuery(balearicReservesQuery),
     window.location.pathname === "/embalses/cuenca/tenerife" && client.prefetchQuery(tenerifeWorksQuery),
+    /^\/embalses\/cuenca\/(ceuta|melilla)$/.test(window.location.pathname) && cityReservoirs(client),
   ]);
 /** The prices of the day, in the prerendered HTML of the fuel pages; and the cheapest stations, in a province. */
 const fuelPrices = (client: QueryClient) => client.prefetchQuery(fuelPricesQuery);
 const fuelProvince = (client: QueryClient) => Promise.all([fuelPrices(client), client.prefetchQuery(cheapestStationsQuery)]);
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
-  Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client)]);
+  Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client)]);
 
 export const routes: RouteObject[] = [
   {

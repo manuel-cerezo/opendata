@@ -16,9 +16,11 @@ import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
 import type { EarthquakeWindowDays } from "@/lib/api/terremotos";
 import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
+import type { CityReservoirs } from "@/lib/api/ceutaMelilla";
+import { cityPercent, cityReservoirs, readingTime } from "@/lib/ceutaMelilla";
 import { islandByCode, islandBySlug, islandPath, type IslandZone } from "@/lib/islands";
 import { DEFAULT_LAYER, LAYERS, layerOf, MAP_READY_ID, OTHER_LAYERS, prefetchLayer, type Layer } from "@/lib/mapLayers";
-import { useReservoirs, useUnemploymentMap } from "@/lib/queries";
+import { useCityReservoirs, useReservoirs, useUnemploymentMap } from "@/lib/queries";
 import { BASIN_SHAPES, dotAt, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
 import { compareRate, formatRate, provinceName } from "@/lib/unemployment";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
@@ -265,6 +267,8 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
   const reservoir = data?.reservoirs.find((r) => r.slug === selected);
   const basin = basins.find((b) => b.name === selected);
   const island = islandBySlug(selected ?? undefined);
+  // Ceuta and Melilla have the reading of the day of their reservoirs: only when one of them is shown.
+  const { data: cities } = useCityReservoirs(island?.group === "ciudad" || hover?.item.island?.group === "ciudad");
 
   function placeAt(e: MouseEvent<SVGSVGElement>): Place | null {
     const matrix = e.currentTarget.getScreenCTM()?.inverse();
@@ -381,7 +385,8 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
           <>
             <LegendTitle>{island.name}</LegendTitle>
             <p>No sale en el boletín semanal de embalses, que solo cubre la península.</p>
-            <LegendLink to={islandPath(island)}>De dónde sale su agua</LegendLink>
+            <CityFillText zone={island} data={cities} />
+            <LegendLink to={islandPath(island)}>{island.group === "ciudad" ? "Sus embalses y de dónde sale su agua" : "De dónde sale su agua"}</LegendLink>
             <BackToSpain onClick={() => onSelect(null)} />
           </>
         ) : data ? (
@@ -421,7 +426,10 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
         <MapTooltip at={hover}>
           <TooltipTitle>{hover.item.reservoir?.name ?? hover.item.basin?.name ?? hover.item.island?.name}</TooltipTitle>
           {hover.item.island ? (
-            <p className="text-muted">Fuera del boletín semanal</p>
+            <>
+              <CityFillText zone={hover.item.island} data={cities} short />
+              <p className="text-muted">Fuera del boletín semanal</p>
+            </>
           ) : (
             <VolumeText of={hover.item.reservoir ?? hover.item.basin} />
           )}
@@ -430,6 +438,20 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
         </MapTooltip>
       )}
     </>
+  );
+}
+
+/** «Sus embalses están al 47 %», for Ceuta and Melilla (see CityReservoirs). */
+function CityFillText({ zone, data, short = false }: { zone: IslandZone; data: CityReservoirs | undefined; short?: boolean }) {
+  const reservoirs = cityReservoirs(data, zone);
+  const percent = cityPercent(reservoirs);
+  if (!data || percent === null) return null;
+  const subject = reservoirs.length === 1 ? "Su embalse está" : "Sus embalses están";
+  if (short) return <p>{subject} al {Math.round(percent)} %</p>;
+  return (
+    <p className="mt-2">
+      {subject} al {Math.round(percent)} %, según el SAIH Guadalquivir ({readingTime(data.updated)}; datos no contrastados).
+    </p>
   );
 }
 

@@ -9,11 +9,11 @@ import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type Ci
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
 import { basinChanges, basinPath, groupByBasin, ofBasin, type Basin } from "./embalses";
 import { basinDescription, pantanoNames, provinceDescription, reservoirDatasetName, reservoirDescription, reservoirLabel } from "./embalsesSeo";
-import { ISLAND_ZONES, islandPath, islandTitle } from "./islands";
+import { ISLAND_ZONES, islandPath, islandTitle, type IslandZone } from "./islands";
 import type { IslandData } from "./islandSeo";
 import { indicatorsDescription } from "./pagesSeo";
 import { groupByProvince, provincePath, type Province } from "./provincias";
-import { otherNames, reservoirProvinces } from "./reservoirNames";
+import { listText, otherNames, reservoirProvinces } from "./reservoirNames";
 
 export const SITE_URL = "https://opendata.manuelcerezo.com";
 
@@ -275,6 +275,26 @@ const balearicDataset = (path: string, data: NonNullable<IslandData["balearic"]>
   distribution: download("baleares.json"),
 });
 
+/** The reservoirs of Ceuta or Melilla, read once a day from the SAIH Guadalquivir. */
+const cityDataset = (path: string, zone: IslandZone, data: NonNullable<IslandData["cities"]>) => {
+  const names = data.reservoirs.filter((r) => r.city === zone.name).map((r) => r.name);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `Embalses de ${zone.name}`,
+    description: `Agua embalsada en ${listText(names)}, en hectómetros cúbicos y en porcentaje de su capacidad, según el SAIH de la Confederación Hidrográfica del Guadalquivir. Datos no contrastados.`,
+    url: `${SITE_URL}/${path}`,
+    keywords: ["embalses", ...names, zone.name],
+    inLanguage: "es",
+    isAccessibleForFree: true,
+    temporalCoverage: data.updated.slice(0, 10),
+    spatialCoverage: { "@type": "Place", name: zone.name },
+    creator: { "@type": "Organization", name: "Confederación Hidrográfica del Guadalquivir", url: "https://www.chguadalquivir.es/" },
+    isBasedOn: data.url,
+    distribution: download("ceuta-melilla.json"),
+  };
+};
+
 /** The galleries, wells and springs of Tenerife, on its page. */
 const tenerifeDataset = (path: string, data: NonNullable<IslandData["tenerife"]>) => {
   const years = data.totals.galerias.map((t) => t.year);
@@ -413,7 +433,9 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
         ? [balearicDataset(path, data.balearic)]
         : island.slug === "tenerife" && data.tenerife
           ? [tenerifeDataset(path, data.tenerife)]
-          : [];
+          : island.group === "ciudad" && data.cities
+            ? [cityDataset(path, island, data.cities)]
+            : [];
     return [breadcrumb([home, { name: islandTitle(island), path }]), ...own];
   }
   const reservoir = snapshot.reservoirs.find((r) => `embalses/${r.slug}` === path);

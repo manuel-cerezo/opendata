@@ -1,5 +1,7 @@
 import type { BalearicSnapshot } from "./api/baleares";
 import type { TenerifeWorks } from "./api/captaciones";
+import type { CityReservoirs } from "./api/ceutaMelilla";
+import { citySummary } from "./ceutaMelilla";
 import type { RainYear } from "./api/rainYear";
 import { islandSummary, type IslandZone } from "./islands";
 import { MAX_DESCRIPTION, periodText } from "./pagesSeo";
@@ -11,11 +13,14 @@ export interface IslandData {
   rain?: RainYear;
   balearic?: BalearicSnapshot;
   tenerife?: TenerifeWorks;
+  /** The reservoirs of Ceuta and Melilla. */
+  cities?: CityReservoirs;
 }
 
 /**
  * The description of an island page: its own figure first (the reserves of
- * Baleares, the galleries and wells of Tenerife, or the rain of its own gauge),
+ * Baleares, the galleries and wells of Tenerife, the reservoirs of Ceuta and
+ * Melilla, or the rain of its own gauge),
  * then what the page explains. The Canary average stands for no single island,
  * so La Palma, La Gomera and El Hierro keep the text of the page.
  */
@@ -26,12 +31,14 @@ export function islandDescription(zone: IslandZone, data: IslandData = {}): stri
   return long.length <= MAX_DESCRIPTION ? long : `${figure} De dónde sale su agua.`;
 }
 
-function islandFigure(zone: IslandZone, { rain, balearic, tenerife }: IslandData): string | null {
+function islandFigure(zone: IslandZone, { rain, balearic, tenerife, cities }: IslandData): string | null {
   if (zone.group === "baleares" && balearic) {
     const { month, total } = balearic.reserves;
     return `Las reservas de agua de las Islas Baleares estaban al ${Math.round(total)} % en ${periodText(month)}.`;
   }
   if (zone.slug === "tenerife" && tenerife) return worksSummary(tenerife)[0];
+  const reservoirs = citySummary(cities, zone);
+  if (reservoirs) return reservoirs;
   if (!rain) return null;
   const station = stationOfIsland(rain, zone);
   const own = zone.group !== "canarias" || (station?.rain != null && station.normal != null);

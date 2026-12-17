@@ -16,6 +16,7 @@ import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
 import { getTenerifeWorks } from "./api/captaciones";
+import { getCityReservoirs } from "./api/ceutaMelilla";
 import { getAirportPassengers } from "./api/aeropuertos";
 import { getEarthquakes } from "./api/terremotos";
 import { getCipajAds } from "./api/cipaj";
@@ -50,6 +51,7 @@ export const queryKeys = {
   scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
   tenerifeWorks: () => ["tenerife-works"] as const,
+  cityReservoirs: () => ["city-reservoirs"] as const,
   airports: () => ["airports"] as const,
   cipaj: () => ["cipaj"] as const,
   fuelPrices: () => ["fuel-prices"] as const,
@@ -242,6 +244,17 @@ export const balearicReservesQuery = queryOptions({
 
 export function useBalearicReserves() {
   return useQuery(balearicReservesQuery);
+}
+
+/** The reservoirs of Ceuta and Melilla, read once a day from the SAIH Guadalquivir (static file refreshed by CI). */
+export const cityReservoirsQuery = queryOptions({
+  queryKey: queryKeys.cityReservoirs(),
+  queryFn: ({ signal }) => getCityReservoirs(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useCityReservoirs(enabled = true) {
+  return useQuery({ ...cityReservoirsQuery, enabled });
 }
 
 /** Galleries, wells and springs of Tenerife (static file refreshed monthly by CI). */
