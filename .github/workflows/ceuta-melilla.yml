@@ -2,8 +2,8 @@ name: Actualizar embalses de Ceuta y Melilla
 
 on:
   schedule:
-    # Una lectura al día del SAIH Guadalquivir, por la mañana en España.
-    - cron: "37 7 * * *"
+    # Una lectura al día del SAIH Guadalquivir, a la hora de la primera pasada de embalses.
+    - cron: "17 8 * * *"
   workflow_dispatch:
 
 permissions:

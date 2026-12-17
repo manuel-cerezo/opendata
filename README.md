@@ -525,7 +525,7 @@ Los embalses del Renegado y del Infierno (Ceuta) y de Las Adelfas (Melilla) no s
 boletín semanal del Ministerio. Los publica al momento el
 [SAIH Guadalquivir](https://www.chguadalquivir.es/saih/CeutaMelilla.aspx), de la Confederación
 Hidrográfica del Guadalquivir. El script `scripts/actualizar-ceuta-melilla.mjs` lee esa página
-una vez al día (flujo `.github/workflows/ceuta-melilla.yml`, a las 7:37 UTC) y guarda, de cada
+una vez al día (flujo `.github/workflows/ceuta-melilla.yml`, a las 8:17 UTC, la hora de la primera pasada de embalses) y guarda, de cada
 embalse, la capacidad, el volumen y el porcentaje en hm³, el nivel y el máximo normal, con la
 hora de la lectura que da la página («Actualizados: …», hora peninsular). La página va en
 Latin-1 y con coma decimal. La lógica pura y sus pruebas están en `scripts/ceuta-melilla.mjs`
