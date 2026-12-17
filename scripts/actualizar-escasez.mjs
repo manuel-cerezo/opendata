@@ -1,11 +1,11 @@
 // Descarga el último informe mensual de sequía y escasez del Observatorio
 // Nacional de la Sequía (MITECO), lee el escenario de escasez de cada unidad
 // territorial de su anexo 3 y escribe public/data/escasez.json.
-// Uso: npm run escasez (Node 22, con pdfjs-dist: hace falta npm ci). El
-// Ministerio lo publica a primeros de mes; si el informe trae algo raro, se
-// conserva el fichero anterior.
+// Uso: npm run escasez (Node 22, con pdfjs-dist: hace falta npm ci). Si el
+// informe trae algo raro, se conserva el fichero anterior. Cuándo se publica:
+// ver .github/workflows/escasez.yml.
 import { readFile, writeFile } from "node:fs/promises";
-import { PAGE_URL, buildScarcity, findLinks, findProblem, monthName, parseAnnex, serialize } from "./escasez.mjs";
+import { PAGE_URL, buildScarcity, findLinks, findProblem, modifiedDay, monthName, parseAnnex, serialize } from "./escasez.mjs";
 import { readPdf } from "./pdf.mjs";
 
 const OUTPUT = new URL("../public/data/escasez.json", import.meta.url);
@@ -22,8 +22,7 @@ const links = findLinks(await (await get(PAGE_URL)).text());
 if (!links.annex) throw new Error(`No se encuentra el anexo 3 del informe en ${PAGE_URL}`);
 
 const res = await get(links.annex);
-const modified = res.headers.get("last-modified");
-const updated = modified ? new Date(modified).toISOString().slice(0, 10) : null;
+const updated = modifiedDay(res.headers.get("last-modified"));
 const pages = await readPdf(new Uint8Array(await res.arrayBuffer()));
 const snapshot = buildScarcity(parseAnnex(pages), { ...links, updated });
 

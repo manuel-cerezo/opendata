@@ -1,12 +1,16 @@
 name: Actualizar escasez
 
-# El Observatorio Nacional de la Sequía (MITECO) publica a primeros de mes el
-# informe de sequía y escasez del mes anterior, en PDF. Se mira cada mañana y
-# solo hay commit (y despliegue) si sale uno nuevo. Si el anexo trae algo raro,
-# el script falla y se conserva el fichero anterior. Horas en UTC.
+# El Observatorio Nacional de la Sequía (MITECO) publica una vez al mes el
+# informe de sequía y escasez, en PDF, pero sin día fijo: de 2024 a 2026 salió
+# cualquier día del mes (alguno, dos veces en el mismo mes), aunque siempre en
+# día laborable y por la mañana (entre las 6 y las 13, hora UTC, de su Last-Modified).
+# Por eso se mira de lunes a viernes a primera hora de la tarde, y primero solo
+# la página y la cabecera del PDF (scripts/mirar-escasez.mjs): sin informe nuevo
+# no se instala ni se descarga nada más. Si lo hay y el anexo trae algo raro, el
+# script falla y se conserva el fichero anterior. Horas en UTC.
 on:
   schedule:
-    - cron: "53 7 * * *"
+    - cron: "37 13 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -28,11 +32,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
+      - name: Mirar si hay informe nuevo
+        id: mirar
+        run: node scripts/mirar-escasez.mjs
       # El PDF se lee con pdfjs-dist.
-      - run: npm ci
-      - run: node scripts/actualizar-escasez.mjs
+      - if: steps.mirar.outputs.nuevo == 'true'
+        run: npm ci
+      - if: steps.mirar.outputs.nuevo == 'true'
+        run: node scripts/actualizar-escasez.mjs
       - name: Publicar si hay cambios
+        if: steps.mirar.outputs.nuevo == 'true'
         run: |
           git add public/data/escasez.json
           git diff --cached --quiet && exit 0

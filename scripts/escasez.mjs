@@ -246,6 +246,23 @@ export function findLinks(html, base = PAGE_URL) {
   return { annex: annex ?? null, report: report ?? null };
 }
 
+/**
+ * ¿Hay en la página un informe que aún no está publicado aquí? Lo hay si cambia
+ * el enlace del anexo (informe nuevo) o su fecha de modificación (el mismo,
+ * corregido). Así la acción no descarga el PDF ni instala nada si no hace falta.
+ */
+export function hasNewReport(previous, { annex, updated = null }) {
+  if (!previous) return true;
+  if (annex !== previous.source?.annex) return true;
+  return updated !== null && updated !== previous.updated;
+}
+
+/** "Tue, 01 Dec 2026 08:16:31 GMT" -> "2026-12-01". */
+export function modifiedDay(lastModified) {
+  const date = lastModified ? new Date(lastModified) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : null;
+}
+
 /** Lo que se publica: la lectura del anexo con su fuente. */
 export function buildScarcity(parsed, { annex, report, updated = null }) {
   const count = Object.fromEntries(SCENARIOS.map((s) => [s, 0]));

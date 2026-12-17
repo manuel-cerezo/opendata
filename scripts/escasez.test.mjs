@@ -5,6 +5,8 @@ import {
   buildScarcity,
   findLinks,
   findProblem,
+  hasNewReport,
+  modifiedDay,
   monthIndex,
   parseAnnex,
   reportMonth,
@@ -184,5 +186,24 @@ describe("monthIndex", () => {
     expect(monthIndex("SEP")).toBe(8);
     expect(monthIndex("SEPT")).toBe(8);
     expect(monthIndex("UTE")).toBe(-1);
+  });
+});
+
+describe("hasNewReport", () => {
+  const annex = "https://www.miteco.gob.es/x/2611-Anexo%203-Indicadores%20por%20DH.pdf";
+  const previous = { updated: "2026-12-01", source: { annex } };
+
+  it("solo hay informe nuevo si cambia el anexo o su fecha", () => {
+    expect(hasNewReport(previous, { annex, updated: "2026-12-01" })).toBe(false);
+    expect(hasNewReport(previous, { annex, updated: null })).toBe(false);
+    expect(hasNewReport(previous, { annex: annex.replace("2611", "2612"), updated: "2026-12-29" })).toBe(true);
+    expect(hasNewReport(previous, { annex, updated: "2026-12-04" })).toBe(true);
+    expect(hasNewReport(null, { annex, updated: null })).toBe(true);
+  });
+
+  it("lee el día de la cabecera Last-Modified", () => {
+    expect(modifiedDay("Tue, 01 Dec 2026 08:16:31 GMT")).toBe("2026-12-01");
+    expect(modifiedDay(null)).toBeNull();
+    expect(modifiedDay("no es una fecha")).toBeNull();
   });
 });
