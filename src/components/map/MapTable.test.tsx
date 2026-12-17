@@ -209,7 +209,7 @@ describe("MapTable", () => {
     expect(within(table).getByText(/Fuente: Instituto Geográfico Nacional \(IGN\), CC BY 4\.0 \(Orden FOM\/2807\/2015\)/)).toBeInTheDocument();
     expect(within(table).getByText(/Actualizado por el IGN el 14\/12\/2026 15:08:01 UTC/)).toBeInTheDocument();
     const rows = within(table).getAllByRole("row");
-    expect(cellsOf(rows[0]).map((c) => c?.replace(/[↕▲▼]/g, ""))).toEqual(["Fecha y hora (UTC)", "Magnitud", "Profundidad", "Lugar"]);
+    expect(cellsOf(rows[0]).map((c) => c?.replace(/[⇅▲▼]/g, ""))).toEqual(["Fecha y hora (UTC)", "Magnitud", "Profundidad", "Lugar"]);
     expect(cellsOf(rows[1])).toEqual(["14/12/2026 10:14:39 UTC", "1,5", "12 km", "NE DARRO.GR"]);
     expect(cellsOf(rows[2])).toEqual(["13/12/2026 22:00:00 UTC", "3,2", "22 km", "ATLÁNTICO-CANARIAS"]);
     fireEvent.click(within(table).getByRole("button", { name: /Magnitud/ }));

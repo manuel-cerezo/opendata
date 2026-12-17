@@ -108,7 +108,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
 function SortArrow({ direction }: { direction?: SortDirection }) {
   return (
     <span aria-hidden="true" className={`w-3 text-xs ${direction ? "text-accent" : "text-muted opacity-60"}`}>
-      {direction === "ascending" ? "▲" : direction === "descending" ? "▼" : "↕"}
+      {direction === "ascending" ? "▲" : direction === "descending" ? "▼" : "⇅"}
     </span>
   );
 }
