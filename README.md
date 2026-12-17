@@ -374,10 +374,9 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   para entrar y salir de cada escenario. Si un color no se reconoce, falta una demarcación, hay menos
   de 110 UTE o el informe es más antiguo que el publicado, no se publica (`findProblem`). Las
   demarcaciones de las comunidades autónomas (Galicia Costa, Cataluña, País Vasco, Andalucía…) no
-  están en el anexo, así que no salen. El informe sale una vez al mes, sin día fijo pero siempre en día laborable: el
-  flujo `.github/workflows/escasez.yml` lo mira de lunes a viernes, primero solo con la página y la
-  cabecera del PDF (`scripts/mirar-escasez.mjs`), y solo descarga, lee y sube algo cuando hay
-  informe nuevo. La página cita el informe, su anexo, la fecha de la
+  están en el anexo, así que no salen. El informe sale una vez al mes, sin día fijo: el flujo `.github/workflows/escasez.yml` lo
+  mira cada tres días, primero solo con la página y la cabecera del PDF (`scripts/mirar-escasez.mjs`),
+  y solo descarga, lee y sube algo cuando hay informe nuevo. La página cita el informe, su anexo, la fecha de la
   situación y la de publicación (la cabecera `Last-Modified` del PDF).
 
 La página 888 del teletexto dice dónde lloverá en los próximos siete días. El
