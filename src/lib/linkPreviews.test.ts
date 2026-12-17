@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { linkPreviews } from "./linkPreviews";
 
 const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "utf8"));
-const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"), read("electricidad.json"));
+const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"), read("electricidad.json"), {
+  registered: read("paro-registrado.json"),
+  rates: read("paro-provincias.json"),
+});
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -36,5 +39,11 @@ describe("linkPreviews", () => {
     const electricity = previews.find((p) => p.path === "electricidad");
     expect(electricity?.title).toMatch(/^Electricidad en España: \d+ % renovable/);
     expect(electricity?.image).toBe("electricidad.png");
+  });
+
+  it("covers the unemployment of Spain and of every province", () => {
+    const paths = previews.map((p) => p.path);
+    expect(paths).toEqual(expect.arrayContaining(["paro", "paro/cadiz", "paro/a-coruna", "paro/melilla"]));
+    expect(paths.filter((p) => p.startsWith("paro/"))).toHaveLength(52);
   });
 });

@@ -12,6 +12,8 @@ import type { ReservoirArchive, ReservoirSnapshot } from "@/lib/api/embalses";
 import { FUEL_PATH } from "@/lib/carburantes";
 import { ELECTRICITY_PATH } from "@/lib/electricidad";
 import { EURIBOR_PATH } from "@/lib/hipotecas";
+import type { RegisteredUnemployment, UnemploymentMap } from "@/lib/api/paro";
+import { PARO_PATH } from "@/lib/paro";
 import { CIPAJ_FILE, CIPAJ_PATH, type CipajData } from "@/lib/cipaj";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
@@ -41,6 +43,10 @@ const pageData: PageData = {
   cipaj: readJson("public/data/cipaj.json") as CipajData,
   fuel: readJson("public/data/carburantes.json") as FuelPrices,
   electricity: readJson("public/data/electricidad.json") as Electricity,
+  unemployment: {
+    registered: readJson("public/data/paro-registrado.json") as RegisteredUnemployment,
+    rates: readJson("public/data/paro-provincias.json") as UnemploymentMap,
+  },
 };
 
 const queryClient = new QueryClient();
@@ -58,8 +64,8 @@ queryClient.setQueryData(tenerifeWorksQuery.queryKey, pageData.tenerife);
 queryClient.setQueryData(cityReservoirsQuery.queryKey, pageData.cities);
 // The layers of the map in the home page, and the table of the airports, hidden there.
 queryClient.setQueryData(airportsQuery.queryKey, pageData.airports);
-queryClient.setQueryData(unemploymentMapQuery.queryKey, readJson("public/data/paro-provincias.json"));
-queryClient.setQueryData(registeredUnemploymentQuery.queryKey, readJson("public/data/paro-registrado.json"));
+queryClient.setQueryData(unemploymentMapQuery.queryKey, pageData.unemployment!.rates);
+queryClient.setQueryData(registeredUnemploymentQuery.queryKey, pageData.unemployment!.registered);
 queryClient.setQueryData(weeklyRainQuery.queryKey, readJson("public/data/lluvia.json"));
 queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.json"));
 // Los terremotos cambian cada pocos minutos: el HTML lleva la última instantánea y la app los pide en directo.
@@ -113,6 +119,9 @@ const isBlank = (path: string) => path.startsWith("embalses/teletexto");
 /** The page 200 of the teletext is its front page: one address for both. */
 const canonicalPath = (path: string) => (path === "embalses/teletexto/200" ? "embalses/teletexto" : path);
 
+/** The pages of unemployment: of Spain and of each province (OD-49). */
+const isParo = (path: string) => path === PARO_PATH.slice(1) || path.startsWith(`${PARO_PATH.slice(1)}/`);
+
 /** File of public/data that the page shows, so that it arrives sooner. */
 function dataFile(path: string): string | null {
   if (path === "" || path.startsWith("embalses")) return "embalses";
@@ -120,6 +129,7 @@ function dataFile(path: string): string | null {
   if (path === EURIBOR_PATH.slice(1)) return "hipotecas";
   if (path === FUEL_PATH.slice(1) || path.startsWith(`${FUEL_PATH.slice(1)}/`)) return "carburantes";
   if (path === ELECTRICITY_PATH.slice(1)) return "electricidad";
+  if (isParo(path)) return "paro-registrado";
   return path === "indicadores" ? "indicadores" : null;
 }
 
@@ -169,6 +179,8 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   if (path.startsWith(`${FUEL_PATH.slice(1)}/`)) {
     head.push(`<link rel="preload" href="/data/carburantes-gasolineras.json" as="fetch" crossorigin />`);
   }
+  // The pages of unemployment wait for the rate of the EPA too (see routes.tsx).
+  if (isParo(path)) head.push(`<link rel="preload" href="/data/paro-provincias.json" as="fetch" crossorigin />`);
   // The page of a reservoir waits for its outline before the app replaces it (see routes.tsx).
   if (/^embalses\/[^/]+$/.test(path) && !isBlank(path)) {
     head.push(`<link rel="preload" href="/data/siluetas.json" as="fetch" crossorigin />`);
@@ -195,7 +207,7 @@ function write(file: string, text: string) {
 // Not at the top level: the chunks of the pages import this file, so they would
 // wait for it while it waits for them.
 async function main() {
-  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage, pageData.electricity);
+  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage, pageData.electricity, pageData.unemployment);
   write("index.html", await pageHtml({ path: "" }));
   for (const preview of previews) write(`${fileOf(preview.path)}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);
@@ -208,6 +220,8 @@ async function main() {
   const fuelDates = Object.fromEntries(
     previews.filter((p) => p.path === FUEL_PATH.slice(1) || p.path.startsWith(`${FUEL_PATH.slice(1)}/`)).map((p) => [p.path, pageData.fuel!.date]),
   );
+  // The unemployment, when the SEPE updates its file.
+  const paroDates = Object.fromEntries(previews.filter((p) => isParo(p.path)).map((p) => [p.path, pageData.unemployment!.registered.updated]));
   write(
     "sitemap.xml",
     sitemap(["", ...previews.map((p) => p.path)], snapshot.date, {
@@ -215,6 +229,7 @@ async function main() {
       "": home,
       [CIPAJ_PATH]: pageData.cipaj!.checked,
       [ELECTRICITY_PATH.slice(1)]: pageData.electricity!.updated,
+      ...paroDates,
     }),
   );
   write(FEED_PATH.slice(1), embalsesFeed(archive, snapshot, { siteUrl: SITE_URL }));

@@ -25,16 +25,8 @@ import { fuelColumns } from "@/components/carburantes/fuelColumns";
 import { formatPrice, fuelProvinces, pricesWhen } from "@/lib/carburantes";
 import { useAirports, useEarthquakes, useFuelPrices, useRegisteredUnemployment, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
 import { DAM_COLOR, damLabel, diamond, FLOW_CLASSES, flowClass, formatFlow } from "@/lib/riverFlow";
-import {
-  compareRate,
-  formatChange as formatUnemploymentChange,
-  formatPeople,
-  formatPoints,
-  formatRate,
-  monthAndYear,
-  registeredFigures,
-} from "@/lib/unemployment";
-import { PROVINCES } from "@/constants/provinces";
+import { monthAndYear } from "@/lib/unemployment";
+import { ParoFooter, paroColumns, paroRows } from "@/components/paro/paroColumns";
 import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
 
 // The data of each layer of the map in a table, for screen readers, keyboards
@@ -217,42 +209,6 @@ export function WaterTable({ title }: { title: string }) {
   );
 }
 
-interface ProvinceRow {
-  code: string;
-  name: string;
-  /** Registered unemployment of the last month, and its changes in a month and in a year. */
-  registered: number | null;
-  month: number | null;
-  year: number | null;
-  rate: number | null;
-  points: number | null;
-}
-
-const missing = "sin dato";
-
-function unemploymentColumns(month: string | null): Column<ProvinceRow>[] {
-  return [
-    { key: "name", label: "Provincia", value: (p) => p.name },
-    {
-      key: "registered",
-      label: month ? `Paro registrado (${formatEuroPeriod(month)})` : "Paro registrado",
-      numeric: true,
-      value: (p) => p.registered,
-      render: (p) => (p.registered === null ? missing : formatPeople(p.registered)),
-    },
-    { key: "month", label: "En un mes", numeric: true, value: (p) => p.month, render: (p) => (p.month === null ? missing : formatUnemploymentChange(p.month)) },
-    { key: "year", label: "En un año", numeric: true, value: (p) => p.year, render: (p) => (p.year === null ? missing : formatUnemploymentChange(p.year)) },
-    { key: "rate", label: "Tasa de paro (EPA)", numeric: true, value: (p) => p.rate, render: (p) => (p.rate === null ? missing : `${formatRate(p.rate)} %`) },
-    {
-      key: "points",
-      label: "Frente a la media",
-      numeric: true,
-      value: (p) => p.points,
-      render: (p) => (p.points === null ? missing : <span title={compareRate(p.points)}>{formatPoints(p.points)}</span>),
-    },
-  ];
-}
-
 export function UnemploymentTable({ title }: { title: string }) {
   const rates = useUnemploymentMap();
   const registered = useRegisteredUnemployment();
@@ -268,22 +224,9 @@ export function UnemploymentTable({ title }: { title: string }) {
       />
     );
   }
-  const { months, provinces } = registered.data;
+  const { months } = registered.data;
   const epa = rates.data;
-  const rows = PROVINCES.filter(({ code }) => code in provinces || code in epa.rates).map(({ code, name }) => {
-    const figures = registeredFigures(months, provinces[code]);
-    const rate = epa.rates[code] ?? null;
-    return {
-      code,
-      name,
-      registered: figures?.count ?? null,
-      month: figures?.monthPercent ?? null,
-      year: figures?.yearPercent ?? null,
-      rate,
-      points: rate === null ? null : rate - epa.spain,
-    };
-  });
-  const spain = registeredFigures(months, registered.data.spain);
+  const rows = paroRows(registered.data, epa);
   const last = months.at(-1) ?? null;
   return (
     <SortableTable
@@ -295,20 +238,11 @@ export function UnemploymentTable({ title }: { title: string }) {
           encima o por debajo de la de España.
         </Caption>
       }
-      columns={unemploymentColumns(last)}
+      columns={paroColumns(last)}
       rows={rows}
       rowKey={(p) => p.code}
       initialSort={{ column: "name", direction: "ascending" }}
-      footer={
-        <tr>
-          <FooterCell first>España</FooterCell>
-          <FooterCell numeric>{spain ? formatPeople(spain.count) : ""}</FooterCell>
-          <FooterCell numeric>{spain ? formatUnemploymentChange(spain.monthPercent) : ""}</FooterCell>
-          <FooterCell numeric>{spain ? formatUnemploymentChange(spain.yearPercent) : ""}</FooterCell>
-          <FooterCell numeric>{formatRate(epa.spain)} %</FooterCell>
-          <FooterCell />
-        </tr>
-      }
+      footer={<ParoFooter registered={registered.data} rates={epa} />}
     />
   );
 }

@@ -627,7 +627,10 @@ ese archivo y volver a ejecutar el script.
 
 El paro registrado de cada mes en cada provincia, con su cambio frente al mes anterior y al mismo
 mes del año anterior (OD-49). En la capa del paro del mapa es lo que se ve primero; la tasa de la EPA
-sigue a un clic.
+sigue a un clic. `/paro` lo da para España y `/paro/:slug` para cada provincia
+(`src/pages/ParoPage.tsx`, `src/pages/ParoProvinciaPage.tsx`, con sus piezas en
+`src/components/paro/`). Las tres páginas de cada provincia, la de sus embalses (si tiene), la de
+la gasolina y la del paro, se enlazan entre sí (`src/components/ProvinceLinks.tsx`).
 
 - **Qué es:** las personas apuntadas sin trabajo en las oficinas de empleo el último día del mes,
   según el Servicio Público de Empleo Estatal (SEPE). No es la tasa de paro de la EPA: la EPA es una
@@ -760,6 +763,8 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/electricidad` | De dónde sale la electricidad de España: la última semana fuente a fuente frente a hace un año y a lo normal, el porcentaje renovable y la demanda, y las 52 últimas semanas en gráficos, con datos de Red Eléctrica |
 | `/indicadores` | Series del INE y, en «Hipotecas», el Euríbor y el tipo medio de las hipotecas del Banco de España |
 | `/euribor` | El último Euríbor a un año y el último tipo medio de las hipotecas, con su cambio en un mes y en un año, la gráfica desde 1999, el de cada mes de los dos últimos años y la media de cada año. Título: «Euríbor hoy: 3,314 % en noviembre de 2026» |
+| `/paro` | Paro registrado del último mes en España y en cada provincia, con su cambio en un mes y en un año, y la tasa de paro de la EPA (tabla ordenable); su evolución mes a mes y en qué se diferencian las dos cifras |
+| `/paro/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que las de embalses y carburantes): su paro registrado y su tasa de la EPA frente a la media, su evolución mes a mes y las demás provincias. Título: «Paro en Cádiz: 98.200 personas en noviembre de 2026» |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/datasets` | Explorador con búsqueda por título y filtros por sector/formato |
@@ -777,6 +782,7 @@ y luego `npm run miniaturas`, que necesita Chrome. El flujo de los embalses las
 rehace con cada boletín. La de los carburantes (`carburantes.png`) lleva la gráfica de
 la evolución en España y un texto sin precios, porque no se rehace cada día. La de la
 electricidad (`electricidad.png`), igual: la gráfica semana a semana y un texto sin cifras.
+La del paro (`paro.png`), igual, con la del paro registrado.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
 con sus embalses, que la leyenda quepa y que no se vean los botones; que el
@@ -860,7 +866,8 @@ El resto de páginas sigue las mismas reglas (OD-71):
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
   los aeropuertos y los terremotos recientes (en la portada), las series del INE
   (`/indicadores`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), los precios de los carburantes
-  (`/carburantes` y cada provincia, con sus migas), las reservas de Baleares y las
+  (`/carburantes` y cada provincia, con sus migas), el paro registrado (`/paro` y cada
+  provincia, con sus migas), las reservas de Baleares y las
   galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
   ninguna lleva `WebPage`, porque Google no muestra nada con ellos.
 - **Canónica y `og:url`** en cada página. La página 200 del teletexto apunta a

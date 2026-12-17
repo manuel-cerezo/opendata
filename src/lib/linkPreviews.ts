@@ -2,6 +2,7 @@ import type { FuelPrices } from "./api/carburantes";
 import type { MortgageSeries } from "./api/hipotecas";
 import type { Electricity } from "./api/electricidad";
 import type { ReservoirSnapshot } from "./api/embalses";
+import type { RegisteredUnemployment, UnemploymentMap } from "./api/paro";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelProvinceTitle, fuelSpainDescription, fuelSpainTitle } from "./carburantes";
 import { ELECTRICITY_PATH, electricityDescription, electricityTitle } from "./electricidad";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
@@ -9,7 +10,9 @@ import { basinDescription, basinTitle, provinceDescription, provinceTitle, reser
 import { ISLAND_ZONES, islandPath, islandSeoTitle, islandSummary } from "./islands";
 import { CIPAJ_PATH } from "./cipaj";
 import { EURIBOR_PATH, euriborDescription, euriborTitle } from "./hipotecas";
+import { PARO_PATH, paroProvinceDescription, paroProvincePath, paroProvinceTitle, paroSpainDescription, paroSpainTitle, unemploymentProvinces } from "./paro";
 import { groupByProvince, provincePath } from "./provincias";
+import { registeredFigures } from "./unemployment";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
 /** What a social network shows when someone shares a link. */
@@ -208,12 +211,33 @@ const electricityPreview = (data: Electricity): LinkPreview => ({
   image: "electricidad.png",
 });
 
+/** The unemployment of Spain and of each province, every month (OD-49). */
+function paroPreviews({ registered, rates }: Unemployment): LinkPreview[] {
+  const spain = registeredFigures(registered.months, registered.spain);
+  if (!spain) return [];
+  return [
+    { path: PARO_PATH.slice(1), title: paroSpainTitle(spain.month), description: paroSpainDescription(spain), image: "paro.png" },
+    ...unemploymentProvinces(registered, rates).map((p) => ({
+      path: paroProvincePath(p.name).slice(1),
+      title: paroProvinceTitle(p.name, p.figures),
+      description: paroProvinceDescription(p.name, p.figures, p.rate),
+      image: "paro.png",
+    })),
+  ];
+}
+
+export interface Unemployment {
+  registered: RegisteredUnemployment;
+  rates?: UnemploymentMap;
+}
+
 /** The pages whose preview isn't the one in index.html. */
 export function linkPreviews(
   snapshot: ReservoirSnapshot,
   fuel?: FuelPrices,
   mortgage?: MortgageSeries,
   electricity?: Electricity,
+  unemployment?: Unemployment,
 ): LinkPreview[] {
   return [
     ...reservoirPreviews(snapshot),
@@ -221,6 +245,7 @@ export function linkPreviews(
     ...(fuel ? fuelPreviews(fuel) : []),
     ...(mortgage ? [euriborPreview(mortgage)] : []),
     ...(electricity ? [electricityPreview(electricity)] : []),
+    ...(unemployment ? paroPreviews(unemployment) : []),
     ...SECTIONS,
   ];
 }

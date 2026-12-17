@@ -1,9 +1,11 @@
 import { useState, type MouseEvent } from "react";
+import { Link } from "react-router-dom";
 import { CanaryInset, MapBase } from "@/components/map/MapBase";
 import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
 import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
+import { PARO_PATH, paroProvincePath } from "@/lib/paro";
 import { useRegisteredUnemployment, useUnemploymentMap } from "@/lib/queries";
 import type { ProvinceShape } from "@/lib/spainMap";
 import {
@@ -34,6 +36,19 @@ const RATE_RAMP = [0, 6, 8, 11, 15];
 const rateColor = (rate: number) => `var(--ramp-${RATE_RAMP.filter((from) => rate >= from).length})`;
 
 const YEAR_LABELS = YEAR_RAMP.map((bound) => (bound > 0 ? `+${bound}` : `−${-bound}`));
+
+const LINK = "mt-2 mr-5 inline-block font-semibold text-accent underline underline-offset-3 md:mr-0 md:block";
+
+/** To the page of the province, with its unemployment month by month. */
+function ProvinceLink({ code }: { code: string }) {
+  const name = provinceName.get(code);
+  if (!name) return null;
+  return (
+    <Link to={paroProvincePath(name)} className={LINK}>
+      Su paro, mes a mes
+    </Link>
+  );
+}
 
 const provinceAt = (e: MouseEvent<SVGSVGElement>) => (e.target instanceof Element ? e.target.getAttribute("data-province") : null);
 
@@ -129,6 +144,7 @@ function RegisteredLegend({ selected, onSelect }: LayerProps) {
           {changeText(local.monthChange, local.monthPercent, `en ${monthName(local.previousMonth)}`)} y{" "}
           {changeText(local.yearChange, local.yearPercent, "hace un año")}.
         </p>
+        <ProvinceLink code={selected} />
         <BackToSpain onClick={() => onSelect(null)} />
       </>
     );
@@ -143,6 +159,9 @@ function RegisteredLegend({ selected, onSelect }: LayerProps) {
         {changeText(spain.monthChange, spain.monthPercent, `en ${monthName(spain.previousMonth)}`)} y{" "}
         {changeText(spain.yearChange, spain.yearPercent, "hace un año")}.
       </p>
+      <Link to={PARO_PATH} className="mt-2 inline-block font-semibold text-accent underline underline-offset-3 md:block">
+        El paro en cada provincia
+      </Link>
     </>
   );
 }
@@ -202,6 +221,7 @@ function RateLegend({ selected, onSelect }: LayerProps) {
         <p>
           Su tasa de paro es del {formatRate(rate)}&nbsp;%. {compareRate(rate - data.spain)}
         </p>
+        <ProvinceLink code={selected} />
         <BackToSpain onClick={() => onSelect(null)} />
       </>
     );

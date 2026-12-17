@@ -9,6 +9,9 @@ import type { EarthquakeData } from "./api/terremotos";
 import type { IneSeries } from "./api/ine";
 import type { MortgageSeries } from "./api/hipotecas";
 import { EURIBOR_PATH, euriborDescription, latestReading } from "./hipotecas";
+import type { Unemployment } from "./linkPreviews";
+import { PARO_PATH, paroProvinceDescription, paroProvincePath, paroSpainDescription, unemploymentProvinces, type UnemploymentProvince } from "./paro";
+import { registeredFigures } from "./unemployment";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
@@ -414,6 +417,32 @@ const electricityDataset = (data: Electricity) => ({
   isBasedOn: "https://www.ree.es/es/datos/apidatos",
 });
 
+const SEPE = { "@type": "Organization", name: "Servicio Público de Empleo Estatal (SEPE)", url: "https://www.sepe.es/" };
+
+/** Registered unemployment of every month: of Spain and its provinces, or of one province (OD-49). */
+const paroDataset = ({ registered }: Unemployment, province?: UnemploymentProvince) => {
+  const spain = registeredFigures(registered.months, registered.spain)!;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: province ? `Paro registrado en ${province.name}, cada mes` : "Paro registrado por provincias, cada mes",
+    description: province ? paroProvinceDescription(province.name, province.figures, province.rate) : paroSpainDescription(spain),
+    url: `${SITE_URL}${province ? paroProvincePath(province.name) : PARO_PATH}`,
+    keywords: ["paro", "paro registrado", "desempleo", "SEPE", "EPA", province?.name ?? "provincias", "España"],
+    variableMeasured: ["Paro registrado (personas)", "Tasa de paro de la EPA (%)"],
+    inLanguage: "es",
+    isAccessibleForFree: true,
+    temporalCoverage: `${registered.months[0]}/${registered.months.at(-1)}`,
+    dateModified: registered.updated,
+    spatialCoverage: province
+      ? { "@type": "AdministrativeArea", name: `Provincia de ${province.name}` }
+      : { "@type": "Place", name: "España" },
+    creator: [SEPE, INE],
+    isBasedOn: registered.source.url,
+    distribution: ["paro-registrado.json", "paro-provincias.json"].map(download),
+  };
+};
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -425,6 +454,7 @@ export interface PageData extends IslandData {
   cipaj?: CipajData;
   fuel?: FuelPrices;
   electricity?: Electricity;
+  unemployment?: Unemployment;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -459,6 +489,20 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
         { name: `Gasolina y diésel en ${province.name}`, path },
       ]),
       fuelDataset(data.fuel, province),
+    ];
+  }
+
+  if (path === PARO_PATH.slice(1)) return data.unemployment ? [paroDataset(data.unemployment)] : [];
+  if (path.startsWith(`${PARO_PATH.slice(1)}/`)) {
+    const { unemployment } = data;
+    const province = unemployment && unemploymentProvinces(unemployment.registered, unemployment.rates).find((p) => paroProvincePath(p.name) === `/${path}`);
+    if (!unemployment || !province) return [];
+    return [
+      breadcrumb([
+        { name: "Paro por provincias", path: PARO_PATH.slice(1) },
+        { name: `Paro en ${province.name}`, path },
+      ]),
+      paroDataset(unemployment, province),
     ];
   }
 

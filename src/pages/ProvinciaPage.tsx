@@ -1,13 +1,13 @@
 import { Fragment } from "react";
 import { Link, useParams } from "react-router-dom";
 import { MissingReadings } from "@/components/embalses/MissingReadings";
+import { ProvinceLinks } from "@/components/ProvinceLinks";
 import { ProvinceList } from "@/components/embalses/ProvinceList";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { ReservoirSnapshot } from "@/lib/api/embalses";
-import { fuelProvincePath } from "@/lib/carburantes";
 import { basinChanges, basinPath, comparisonText, fillPercent, formatVolume } from "@/lib/embalses";
 import { provinceDescription, provinceTitle } from "@/lib/embalsesSeo";
 import { formatDate } from "@/lib/format";
@@ -125,13 +125,7 @@ function Sheet({ province: p, provinces, snapshot }: SheetProps) {
         </p>
       </aside>
 
-      <p className="mt-6 max-w-2xl">
-        Y en la provincia,{" "}
-        <Link to={fuelProvincePath(p.name)} className="font-semibold text-accent underline underline-offset-3">
-          el precio de la gasolina y el diésel hoy
-        </Link>
-        .
-      </p>
+      <ProvinceLinks name={p.name} current="embalses" />
 
       <section className="mt-12">
         <h2 className="mb-4 text-2xl text-fg">Otras provincias</h2>

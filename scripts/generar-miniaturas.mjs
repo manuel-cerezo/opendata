@@ -246,6 +246,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin cifras en el texto, como la de carburantes.
+    file: "paro",
+    path: "/paro",
+    steps: [makeCard],
+    title: "El paro, provincia a provincia",
+    text: "El paro registrado de cada mes y la tasa de la EPA, con datos del SEPE y del INE.",
+    caption: "Paro registrado en España",
+    selector: '[aria-label^="Paro registrado en España"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],

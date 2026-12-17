@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { FuelEvolution, FuelFigures, FuelProvinceList, HowItsCounted } from "@/components/carburantes/FuelParts";
 import { FuelSource } from "@/components/carburantes/FuelSource";
+import { ProvinceLinks } from "@/components/ProvinceLinks";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { PageHeader } from "@/components/ui/PageHeader";
 import type { CheapestStations, FuelPrices } from "@/lib/api/carburantes";
@@ -122,6 +123,8 @@ function Sheet({ province: p, provinces, data, stations }: SheetProps) {
       <FuelEvolution code={p.code} place={p.name} />
 
       <HowItsCounted />
+
+      <ProvinceLinks name={p.name} current="carburantes" />
 
       <section className="mt-12">
         <h2 className="mb-4 text-2xl text-fg">Otras provincias</h2>

@@ -1,5 +1,6 @@
 import type { Reservoir } from "./api/embalses";
 import { normalize } from "./embalses";
+import inventory from "@/data/provinciasEmbalses.json";
 import { reservoirProvinces } from "./reservoirNames";
 
 /**
@@ -47,3 +48,9 @@ export function groupByProvince(reservoirs: Reservoir[]): Province[] {
 export function otherProvinces(slug: string, province: string): string[] {
   return reservoirProvinces(slug).filter((name) => name !== province);
 }
+
+/** The provinces with some reservoir of the inventory: the same 47 that have a page with the bulletin. */
+const WITH_RESERVOIRS = new Set(Object.values(inventory.provinces as Record<string, string[]>).flat());
+
+/** Whether /embalses/provincia/… exists for that province. */
+export const hasReservoirs = (name: string) => WITH_RESERVOIRS.has(name);

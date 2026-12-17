@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery } from "@/lib/queries";
+import { balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -70,6 +70,9 @@ const fuelPrices = (client: QueryClient) => client.prefetchQuery(fuelPricesQuery
 const fuelProvince = (client: QueryClient) => Promise.all([fuelPrices(client), client.prefetchQuery(cheapestStationsQuery)]);
 /** The electricity of each source, in the prerendered HTML of its page (OD-47). */
 const electricity = (client: QueryClient) => client.prefetchQuery(electricityQuery);
+/** The registered unemployment of every month and the rate of the EPA, in the HTML of the pages of unemployment (OD-49). */
+const unemployment = (client: QueryClient) =>
+  Promise.all([client.prefetchQuery(registeredUnemploymentQuery), client.prefetchQuery(unemploymentMapQuery)]);
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client)]);
@@ -87,6 +90,8 @@ export const routes: RouteObject[] = [
       { path: "carburantes", ...page(() => import("@/pages/CarburantesPage"), fuelPrices) },
       { path: "carburantes/:slug", ...page(() => import("@/pages/CarburantesProvinciaPage"), fuelProvince) },
       { path: "electricidad", ...page(() => import("@/pages/ElectricidadPage"), electricity) },
+      { path: "paro", ...page(() => import("@/pages/ParoPage"), unemployment) },
+      { path: "paro/:slug", ...page(() => import("@/pages/ParoProvinciaPage"), unemployment) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },
