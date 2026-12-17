@@ -1,0 +1,48 @@
+name: Actualizar los afiliados a la Seguridad Social
+
+# La Seguridad Social da los afiliados medios de cada mes el segundo día laborable del
+# siguiente, y pone al día su tabla por provincias unos días después. Se mira cada día
+# laborable y solo hay commit (y despliegue) si llega un mes nuevo o cambia uno. Horas en UTC.
+# Si w6.seg-social.es no responde, el script reintenta y, si sigue sin responder, avisa y
+# conserva el fichero anterior; al día siguiente lo vuelve a probar.
+on:
+  schedule:
+    - cron: "53 8 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm run afiliados
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/afiliados.json
+          git diff --cached --quiet && exit 0
+          mes=$(node -p "require('./public/data/afiliados.json').months.at(-1)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(paro): afiliados a la Seguridad Social de $mes (OD-55)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main

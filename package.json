@@ -22,6 +22,7 @@
     "escasez": "node scripts/actualizar-escasez.mjs",
     "indicadores": "node scripts/actualizar-indicadores.mjs",
     "paro-registrado": "node scripts/actualizar-paro-registrado.mjs",
+    "afiliados": "node scripts/actualizar-afiliados.mjs",
     "hipotecas": "node scripts/actualizar-hipotecas.mjs",
     "aeropuertos": "node scripts/actualizar-aeropuertos.mjs",
     "terremotos": "node scripts/actualizar-terremotos.mjs",

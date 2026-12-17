@@ -23,7 +23,7 @@ import {
 import { formatDate, formatNumber } from "@/lib/format";
 import { fuelColumns } from "@/components/carburantes/fuelColumns";
 import { formatPrice, fuelProvinces, pricesWhen } from "@/lib/carburantes";
-import { useAirports, useEarthquakes, useFuelPrices, useRegisteredUnemployment, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
+import { useAffiliates, useAirports, useEarthquakes, useFuelPrices, useRegisteredUnemployment, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
 import { DAM_COLOR, damLabel, diamond, FLOW_CLASSES, flowClass, formatFlow } from "@/lib/riverFlow";
 import { monthAndYear } from "@/lib/unemployment";
 import { ParoFooter, paroColumns, paroRows } from "@/components/paro/paroColumns";
@@ -212,6 +212,8 @@ export function WaterTable({ title }: { title: string }) {
 export function UnemploymentTable({ title }: { title: string }) {
   const rates = useUnemploymentMap();
   const registered = useRegisteredUnemployment();
+  // The affiliates add two columns when they arrive; the table doesn't wait for them.
+  const affiliates = useAffiliates().data;
   if (!rates.data || !registered.data) {
     const failed = rates.isError ? rates : registered.isError ? registered : null;
     return (
@@ -226,7 +228,7 @@ export function UnemploymentTable({ title }: { title: string }) {
   }
   const { months } = registered.data;
   const epa = rates.data;
-  const rows = paroRows(registered.data, epa);
+  const rows = paroRows(registered.data, epa, affiliates);
   const last = months.at(-1) ?? null;
   return (
     <SortableTable
@@ -236,13 +238,20 @@ export function UnemploymentTable({ title }: { title: string }) {
           anterior. Cuenta cada mes a quien está apuntado sin trabajo en las oficinas de empleo. Tasa de paro: INE, Encuesta de
           Población Activa, {formatEuroPeriod(epa.period)}, una encuesta trimestral. «Frente a la media» son los puntos por
           encima o por debajo de la de España.
+          {affiliates && (
+            <>
+              {" "}
+              Afiliados: Seguridad Social, media de {monthAndYear(affiliates.months.at(-1)!)}, con su cambio frente al mismo mes
+              del año anterior.
+            </>
+          )}
         </Caption>
       }
-      columns={paroColumns(last)}
+      columns={paroColumns(last, affiliates ? (affiliates.months.at(-1) ?? null) : undefined)}
       rows={rows}
       rowKey={(p) => p.code}
       initialSort={{ column: "name", direction: "ascending" }}
-      footer={<ParoFooter registered={registered.data} rates={epa} />}
+      footer={<ParoFooter registered={registered.data} rates={epa} affiliates={affiliates} />}
     />
   );
 }

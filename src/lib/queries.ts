@@ -5,7 +5,7 @@ import { resolvePublisherNames } from "./api/organisms";
 import { getIneSeries } from "./api/ine";
 import { getMortgageSeries } from "./api/hipotecas";
 import { getEurostatSeries } from "./api/eurostat";
-import { getRegisteredUnemployment, getUnemploymentMap } from "./api/paro";
+import { getAffiliates, getRegisteredUnemployment, getUnemploymentMap } from "./api/paro";
 import { getReservoirArchive, getReservoirHistory, getReservoirs } from "./api/embalses";
 import { getRainForecast } from "./api/lluvia";
 import { getReservoirShapes } from "./api/siluetas";
@@ -44,6 +44,7 @@ export const queryKeys = {
   mortgageSeries: () => ["mortgage"] as const,
   unemploymentMap: () => ["unemployment-map"] as const,
   registeredUnemployment: () => ["registered-unemployment"] as const,
+  affiliates: () => ["affiliates"] as const,
   euroIndicator: (id: string) => ["euro", id] as const,
   reservoirs: () => ["reservoirs"] as const,
   rainForecast: () => ["rain-forecast"] as const,
@@ -155,6 +156,17 @@ export const registeredUnemploymentQuery = queryOptions({
 
 export function useRegisteredUnemployment() {
   return useQuery(registeredUnemploymentQuery);
+}
+
+/** Affiliates to the Social Security of every month and province (static file refreshed by CI, OD-55). */
+export const affiliatesQuery = queryOptions({
+  queryKey: queryKeys.affiliates(),
+  queryFn: ({ signal }) => getAffiliates(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useAffiliates() {
+  return useQuery(affiliatesQuery);
 }
 
 /** Fetch a Eurostat indicator for every geo (España + UE-27) in parallel. */

@@ -411,7 +411,7 @@ las piezas que comparten las capas (leyenda, mapa con zoom), en `src/components/
 Junto a los botones de capa, «Ver como tabla» abre los datos de la capa activa en una tabla
 (`src/components/map/MapTable.tsx`) para quien usa un lector de pantalla o el teclado, o prefiere
 las cifras: los embalses por cuenca, con el total de la península aparte; el paro registrado por provincia,
-con su cambio en un mes y en un año, y la tasa de la EPA frente a la media de España; el precio de la gasolina y el diésel por provincia, en céntimos frente
+con su cambio en un mes y en un año, la tasa de la EPA frente a la media de España y los afiliados a la Seguridad Social; el precio de la gasolina y el diésel por provincia, en céntimos frente
 a la media; la lluvia y el caudal de cada estación frente a lo normal; los
 pasajeros de cada aeropuerto frente al mismo mes del año anterior; y los terremotos recientes
 de los últimos 3, 10 o 30 días. Las estaciones de aforo sin dato salen como «sin dato», y las
@@ -672,6 +672,42 @@ la gasolina y la del paro, se enlazan entre sí (`src/components/ProvinceLinks.t
   acepta la conexión (timeout), desde GitHub y desde España: el script reintenta tres veces y, si no,
   conserva el fichero y lo vuelve a probar al día siguiente.
 
+### Afiliados a la Seguridad Social
+
+Los afiliados de cada mes en cada provincia y en España (OD-55), junto al paro: en `/paro` y
+`/paro/:slug` son la tercera cifra grande y tienen su gráfica mes a mes; en la tabla de `/paro` y en
+la de la capa del paro, dos columnas (afiliados del último mes y su cambio en un año); y en la
+leyenda de la capa, una línea con los de España o los de la provincia elegida.
+
+- **Qué es:** la media de los afiliados en alta laboral de cada día del mes, de todos los regímenes
+  (general, autónomos, mar, carbón) y de los dos sexos. Cuenta altas, no personas: quien tiene dos
+  empleos cuenta dos veces. Cada alta va a la provincia donde se cotiza. Las páginas lo explican
+  junto al paro registrado y la EPA.
+- **Fuente:** la tabla [«03m. Por sexo, provincia y regimen»](https://w6.seg-social.es/PXWeb/pxweb/es/Afiliados%20en%20alta%20laboral/Afiliados%20en%20alta%20laboral__Afiliados%20Medios/03m.%20Por%20sexo,%20provincia%20y%20regimen.px/)
+  de los afiliados medios del PX-Web de la Seguridad Social. Su API está desactivada, pero el
+  fichero PC-Axis entero se descarga en `w6.seg-social.es/PXWeb/Resources/PX/Databases/…/03m….px`
+  (2,4 MB, Latin-1, todos los meses desde enero de 2012). Los enlaces de datos.gob.es daban 404.
+  El [aviso legal](https://www.seg-social.es/wps/portal/wss/internet/AvisoLegal) permite reutilizar
+  la información para usos comerciales y no comerciales si se cita la fuente, se da la fecha de la
+  última actualización y no se desnaturaliza: las páginas citan la tabla, el mes de los datos y el
+  día en que la Seguridad Social cambió el fichero (`Last-Modified`).
+- **Cómo se calcula:** se lee la celda de «todos los regímenes» y «total sexo» de cada mes y
+  provincia, redondeada a la unidad. Las provincias se reconocen por su número, que es su código
+  del INE («11. Cádiz»). España es el «Total Nacional» de la tabla, que coincide con la suma de las
+  52 provincias.
+- **Ficheros:** `npm run afiliados` (`scripts/actualizar-afiliados.mjs`, con la lógica pura y sus
+  tests en `scripts/afiliados.mjs` y `scripts/afiliados.test.mjs`) escribe
+  `public/data/afiliados.json`, con la misma forma que el del paro registrado: los 25 últimos meses
+  de España y de cada provincia. Si las cifras no cambian, no toca el fichero.
+- **Regla de publicación:** al menos 13 meses con las 52 provincias, un total de España entre 15 y
+  30 millones, un cambio de menos del 5 % frente al mes anterior, unas provincias que sumen el total
+  (±0,1 %) y ningún mes más antiguo que el ya publicado. Si falla la descarga o una comprobación,
+  avisa y conserva el fichero anterior.
+- **Acción:** `.github/workflows/afiliados.yml` lo ejecuta cada día laborable a las 8:53 UTC y solo
+  sube algo si cambia. Antes de subir pasa lint, tests y build. Desde GitHub responde en un par de
+  segundos (sonda del 17/12/2026). Desde España el servidor tarda a veces más de 10 s en aceptar la
+  conexión: por eso el script descarga con `node:https` y no con `fetch`, que corta a los 10 s.
+
 ### Euríbor e hipotecas
 
 El tema «Hipotecas» de `/indicadores` y la página `/euribor` (OD-51) muestran, mes a mes
@@ -776,8 +812,8 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/electricidad` | De dónde sale la electricidad de España: la última semana fuente a fuente frente a hace un año y a lo normal, el porcentaje renovable y la demanda, y las 52 últimas semanas en gráficos, con datos de Red Eléctrica |
 | `/indicadores` | Series del INE (también defunciones, hipotecas y turismo) y, en «Hipotecas», el Euríbor y el tipo medio de las hipotecas del Banco de España |
 | `/euribor` | El último Euríbor a un año y el último tipo medio de las hipotecas, con su cambio en un mes y en un año, la gráfica desde 1999, el de cada mes de los dos últimos años y la media de cada año. Título: «Euríbor hoy: 3,314 % en noviembre de 2026» |
-| `/paro` | Paro registrado del último mes en España y en cada provincia, con su cambio en un mes y en un año, y la tasa de paro de la EPA (tabla ordenable); su evolución mes a mes y en qué se diferencian las dos cifras |
-| `/paro/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que las de embalses y carburantes): su paro registrado y su tasa de la EPA frente a la media, su evolución mes a mes y las demás provincias. Título: «Paro en Cádiz: 98.200 personas en noviembre de 2026» |
+| `/paro` | Paro registrado del último mes en España y en cada provincia, con su cambio en un mes y en un año, la tasa de paro de la EPA y los afiliados a la Seguridad Social (tabla ordenable); la evolución mes a mes del paro y de los afiliados, y en qué se diferencian las cifras |
+| `/paro/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que las de embalses y carburantes): su paro registrado, su tasa de la EPA frente a la media y sus afiliados, la evolución mes a mes del paro y de los afiliados, y las demás provincias. Título: «Paro en Cádiz: 98.200 personas en noviembre de 2026» |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/datasets` | Explorador con búsqueda por título y filtros por sector/formato |
@@ -879,7 +915,7 @@ El resto de páginas sigue las mismas reglas (OD-71):
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
   los aeropuertos y los terremotos recientes (en la portada), las series del INE
   (`/indicadores`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), los precios de los carburantes
-  (`/carburantes` y cada provincia, con sus migas), el paro registrado (`/paro` y cada
+  (`/carburantes` y cada provincia, con sus migas), el paro registrado y los afiliados (`/paro` y cada
   provincia, con sus migas), las reservas de Baleares y las
   galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
   ninguna lleva `WebPage`, porque Google no muestra nada con ellos.

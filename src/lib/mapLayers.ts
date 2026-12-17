@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import {
+  affiliatesQuery,
   airportsQuery,
   earthquakesQuery,
   fuelPricesQuery,
@@ -43,9 +44,13 @@ export function layerOf(capa: string | null): Layer {
 /** Fetches the file each layer draws, to have it before drawing (see routes.tsx and HomePage). */
 export const prefetchLayer: Record<Layer, (client: QueryClient) => Promise<void>> = {
   agua: (client) => client.prefetchQuery(reservoirsQuery),
-  // The registered unemployment of the month, and the rate of the EPA at a click.
+  // The registered unemployment of the month, the rate of the EPA at a click, and the affiliates of the legend.
   paro: (client) =>
-    Promise.all([client.prefetchQuery(registeredUnemploymentQuery), client.prefetchQuery(unemploymentMapQuery)]).then(() => {}),
+    Promise.all([
+      client.prefetchQuery(registeredUnemploymentQuery),
+      client.prefetchQuery(unemploymentMapQuery),
+      client.prefetchQuery(affiliatesQuery),
+    ]).then(() => {}),
   carburantes: (client) => client.prefetchQuery(fuelPricesQuery),
   lluvia: (client) => client.prefetchQuery(weeklyRainQuery),
   rios: (client) => client.prefetchQuery(riverFlowQuery),

@@ -2,7 +2,7 @@ import type { FuelPrices } from "./api/carburantes";
 import type { MortgageSeries } from "./api/hipotecas";
 import type { Electricity } from "./api/electricidad";
 import type { ReservoirSnapshot } from "./api/embalses";
-import type { RegisteredUnemployment, UnemploymentMap } from "./api/paro";
+import type { Affiliates, RegisteredUnemployment, UnemploymentMap } from "./api/paro";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelProvinceTitle, fuelSpainDescription, fuelSpainTitle } from "./carburantes";
 import { ELECTRICITY_PATH, electricityDescription, electricityTitle } from "./electricidad";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
@@ -229,6 +229,8 @@ function paroPreviews({ registered, rates }: Unemployment): LinkPreview[] {
 export interface Unemployment {
   registered: RegisteredUnemployment;
   rates?: UnemploymentMap;
+  /** Affiliates to the Social Security (OD-55). */
+  affiliates?: Affiliates;
 }
 
 /** The pages whose preview isn't the one in index.html. */

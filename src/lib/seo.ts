@@ -418,9 +418,13 @@ const electricityDataset = (data: Electricity) => ({
 });
 
 const SEPE = { "@type": "Organization", name: "Servicio Público de Empleo Estatal (SEPE)", url: "https://www.sepe.es/" };
+const SOCIAL_SECURITY = { "@type": "Organization", name: "Seguridad Social", url: "https://www.seg-social.es/" };
 
-/** Registered unemployment of every month: of Spain and its provinces, or of one province (OD-49). */
-const paroDataset = ({ registered }: Unemployment, province?: UnemploymentProvince) => {
+/**
+ * Registered unemployment of every month: of Spain and its provinces, or of one province (OD-49);
+ * with the affiliates to the Social Security (OD-55).
+ */
+const paroDataset = ({ registered, affiliates }: Unemployment, province?: UnemploymentProvince) => {
   const spain = registeredFigures(registered.months, registered.spain)!;
   return {
     "@context": "https://schema.org",
@@ -428,18 +432,31 @@ const paroDataset = ({ registered }: Unemployment, province?: UnemploymentProvin
     name: province ? `Paro registrado en ${province.name}, cada mes` : "Paro registrado por provincias, cada mes",
     description: province ? paroProvinceDescription(province.name, province.figures, province.rate) : paroSpainDescription(spain),
     url: `${SITE_URL}${province ? paroProvincePath(province.name) : PARO_PATH}`,
-    keywords: ["paro", "paro registrado", "desempleo", "SEPE", "EPA", province?.name ?? "provincias", "España"],
-    variableMeasured: ["Paro registrado (personas)", "Tasa de paro de la EPA (%)"],
+    keywords: [
+      "paro",
+      "paro registrado",
+      "desempleo",
+      "SEPE",
+      "EPA",
+      ...(affiliates ? ["afiliados", "Seguridad Social", "empleo"] : []),
+      province?.name ?? "provincias",
+      "España",
+    ],
+    variableMeasured: [
+      "Paro registrado (personas)",
+      "Tasa de paro de la EPA (%)",
+      ...(affiliates ? ["Afiliados medios a la Seguridad Social"] : []),
+    ],
     inLanguage: "es",
     isAccessibleForFree: true,
     temporalCoverage: `${registered.months[0]}/${registered.months.at(-1)}`,
-    dateModified: registered.updated,
+    dateModified: [registered.updated, affiliates?.updated ?? ""].sort().at(-1),
     spatialCoverage: province
       ? { "@type": "AdministrativeArea", name: `Provincia de ${province.name}` }
       : { "@type": "Place", name: "España" },
-    creator: [SEPE, INE],
-    isBasedOn: registered.source.url,
-    distribution: ["paro-registrado.json", "paro-provincias.json"].map(download),
+    creator: affiliates ? [SEPE, INE, SOCIAL_SECURITY] : [SEPE, INE],
+    isBasedOn: affiliates ? [registered.source.url, affiliates.source.url] : registered.source.url,
+    distribution: ["paro-registrado.json", "paro-provincias.json", ...(affiliates ? ["afiliados.json"] : [])].map(download),
   };
 };
 

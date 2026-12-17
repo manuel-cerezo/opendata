@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery } from "@/lib/queries";
+import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -70,9 +70,12 @@ const fuelPrices = (client: QueryClient) => client.prefetchQuery(fuelPricesQuery
 const fuelProvince = (client: QueryClient) => Promise.all([fuelPrices(client), client.prefetchQuery(cheapestStationsQuery)]);
 /** The electricity of each source, in the prerendered HTML of its page (OD-47). */
 const electricity = (client: QueryClient) => client.prefetchQuery(electricityQuery);
-/** The registered unemployment of every month and the rate of the EPA, in the HTML of the pages of unemployment (OD-49). */
+/**
+ * The registered unemployment of every month, the rate of the EPA (OD-49) and the affiliates to
+ * the Social Security (OD-55), in the HTML of the pages of unemployment.
+ */
 const unemployment = (client: QueryClient) =>
-  Promise.all([client.prefetchQuery(registeredUnemploymentQuery), client.prefetchQuery(unemploymentMapQuery)]);
+  Promise.all([client.prefetchQuery(registeredUnemploymentQuery), client.prefetchQuery(unemploymentMapQuery), client.prefetchQuery(affiliatesQuery)]);
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client)]);

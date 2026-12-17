@@ -6,7 +6,7 @@ import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/component
 import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import { PARO_PATH, paroProvincePath } from "@/lib/paro";
-import { useRegisteredUnemployment, useUnemploymentMap } from "@/lib/queries";
+import { useAffiliates, useRegisteredUnemployment, useUnemploymentMap } from "@/lib/queries";
 import type { ProvinceShape } from "@/lib/spainMap";
 import {
   YEAR_RAMP,
@@ -131,6 +131,18 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
   );
 }
 
+/** «Afiliados a la Seguridad Social: 438.000, +2,1 % en un año.» (OD-55), in Spain without `code`. */
+function AffiliatesLine({ code }: { code?: string }) {
+  const { data } = useAffiliates();
+  const figures = data ? registeredFigures(data.months, code ? data.provinces[code] : data.spain) : null;
+  if (!figures) return null;
+  return (
+    <p className="mt-2">
+      Afiliados a la Seguridad Social: {formatPeople(figures.count)}, {formatChange(figures.yearPercent)} en un año.
+    </p>
+  );
+}
+
 function RegisteredLegend({ selected, onSelect }: LayerProps) {
   const { data, isError, error, refetch } = useRegisteredUnemployment();
   if (!data) return <Waiting error={isError ? error.message : null} onRetry={() => refetch()} />;
@@ -144,6 +156,7 @@ function RegisteredLegend({ selected, onSelect }: LayerProps) {
           {changeText(local.monthChange, local.monthPercent, `en ${monthName(local.previousMonth)}`)} y{" "}
           {changeText(local.yearChange, local.yearPercent, "hace un año")}.
         </p>
+        <AffiliatesLine code={selected} />
         <ProvinceLink code={selected} />
         <BackToSpain onClick={() => onSelect(null)} />
       </>
@@ -159,6 +172,7 @@ function RegisteredLegend({ selected, onSelect }: LayerProps) {
         {changeText(spain.monthChange, spain.monthPercent, `en ${monthName(spain.previousMonth)}`)} y{" "}
         {changeText(spain.yearChange, spain.yearPercent, "hace un año")}.
       </p>
+      <AffiliatesLine />
       <Link to={PARO_PATH} className="mt-2 inline-block font-semibold text-accent underline underline-offset-3 md:block">
         El paro en cada provincia
       </Link>

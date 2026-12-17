@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import published from "../../public/data/paro-registrado.json";
 import publishedRates from "../../public/data/paro-provincias.json";
-import type { RegisteredUnemployment, UnemploymentMap } from "./api/paro";
+import publishedAffiliates from "../../public/data/afiliados.json";
+import { paroColumns, paroRows } from "@/components/paro/paroColumns";
+import type { Affiliates, RegisteredUnemployment, UnemploymentMap } from "./api/paro";
 import { MAX_DESCRIPTION, MAX_TITLE } from "./pagesSeo";
 import {
   paroProvinceDescription,
@@ -17,6 +19,7 @@ import { fullTitle } from "./useDocumentMeta";
 
 const data = published as RegisteredUnemployment;
 const rates = publishedRates as UnemploymentMap;
+const affiliates = publishedAffiliates as Affiliates;
 
 /** Thirteen months, from November to November. */
 const months = Array.from({ length: 13 }, (_, i) => (i < 2 ? `2025-${11 + i}` : `2026-${String(i - 1).padStart(2, "0")}`));
@@ -41,6 +44,38 @@ describe("unemploymentProvinces", () => {
 
   it("has the 52 provinces in the published file", () => {
     expect(unemploymentProvinces(data, rates)).toHaveLength(52);
+  });
+
+  it("adds the affiliates to the Social Security, when there are a year of them (OD-55)", () => {
+    const affiliated: Affiliates = { ...small, spain: flat(21_800_000, 22_600_000, 22_610_000), provinces: { "11": flat(424_000, 443_000, 438_000) } };
+    const provinces = unemploymentProvinces(small, undefined, affiliated);
+    expect(provinces.map((p) => [p.name, p.affiliates?.count ?? null])).toEqual([
+      ["Cádiz", 438_000],
+      ["Soria", null],
+    ]);
+    expect(provinces[0].affiliates!.yearPercent).toBeCloseTo(3.3, 1);
+    expect(unemploymentProvinces(small)[0].affiliates).toBeNull();
+  });
+
+  it("has the affiliates of the 52 provinces in the published file", () => {
+    const provinces = unemploymentProvinces(data, rates, affiliates);
+    expect(provinces.filter((p) => p.affiliates)).toHaveLength(52);
+    const sum = provinces.reduce((total, p) => total + p.affiliates!.count, 0);
+    expect(Math.abs(sum / affiliates.spain.at(-1)! - 1)).toBeLessThan(0.001);
+  });
+});
+
+describe("paroRows and paroColumns", () => {
+  const epa: UnemploymentMap = { period: "2026-Q3", spain: 10.18, rates: { "11": 15.37 } };
+
+  it("add the affiliates only when there are", () => {
+    expect(paroColumns("2026-11").map((c) => c.key)).not.toContain("affiliates");
+    expect(paroColumns("2026-11", "2026-11").map((c) => c.key).slice(-2)).toEqual(["affiliates", "affiliatesYear"]);
+    const affiliated: Affiliates = { ...small, provinces: { "11": flat(424_000, 443_000, 438_000) } };
+    const cadiz = paroRows(small, epa, affiliated).find((row) => row.code === "11")!;
+    expect(cadiz.affiliates).toBe(438_000);
+    expect(cadiz.affiliatesYear).toBeCloseTo(3.3, 1);
+    expect(paroRows(small, epa).find((row) => row.code === "11")!.affiliates).toBeNull();
   });
 });
 

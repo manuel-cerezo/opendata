@@ -1,5 +1,5 @@
 import { PROVINCES } from "@/constants/provinces";
-import type { RegisteredUnemployment, UnemploymentMap } from "./api/paro";
+import type { Affiliates, RegisteredUnemployment, UnemploymentMap } from "./api/paro";
 import { MAX_DESCRIPTION, MAX_TITLE } from "./pagesSeo";
 import { provinceSlug } from "./provincias";
 import { changeText, formatChange, formatPeople, formatRate, monthAndYear, monthName, registeredFigures, type RegisteredFigures } from "./unemployment";
@@ -18,13 +18,20 @@ export interface UnemploymentProvince {
   figures: RegisteredFigures;
   /** Of the EPA, in percent; null without it. */
   rate: number | null;
+  /** Affiliates to the Social Security (OD-55); null without them. */
+  affiliates: RegisteredFigures | null;
 }
 
-/** The provinces with a year of registered unemployment, in alphabetical order, with their rate of the EPA. */
-export function unemploymentProvinces(registered: RegisteredUnemployment, rates?: UnemploymentMap): UnemploymentProvince[] {
+/**
+ * The provinces with a year of registered unemployment, in alphabetical order, with their rate
+ * of the EPA and their affiliates to the Social Security.
+ */
+export function unemploymentProvinces(registered: RegisteredUnemployment, rates?: UnemploymentMap, affiliates?: Affiliates): UnemploymentProvince[] {
   return PROVINCES.flatMap((p) => {
     const figures = registeredFigures(registered.months, registered.provinces[p.code]);
-    return figures ? [{ code: p.code, name: p.name, slug: provinceSlug(p.name), figures, rate: rates?.rates[p.code] ?? null }] : [];
+    if (!figures) return [];
+    const affiliated = affiliates ? registeredFigures(affiliates.months, affiliates.provinces[p.code]) : null;
+    return [{ code: p.code, name: p.name, slug: provinceSlug(p.name), figures, rate: rates?.rates[p.code] ?? null, affiliates: affiliated }];
   }).sort((a, b) => a.name.localeCompare(b.name, "es"));
 }
 

@@ -12,14 +12,14 @@ import type { ReservoirArchive, ReservoirSnapshot } from "@/lib/api/embalses";
 import { FUEL_PATH } from "@/lib/carburantes";
 import { ELECTRICITY_PATH } from "@/lib/electricidad";
 import { EURIBOR_PATH } from "@/lib/hipotecas";
-import type { RegisteredUnemployment, UnemploymentMap } from "@/lib/api/paro";
+import type { Affiliates, RegisteredUnemployment, UnemploymentMap } from "@/lib/api/paro";
 import { PARO_PATH } from "@/lib/paro";
 import { CIPAJ_FILE, CIPAJ_PATH, type CipajData } from "@/lib/cipaj";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { affiliatesQuery, airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -46,6 +46,7 @@ const pageData: PageData = {
   unemployment: {
     registered: readJson("public/data/paro-registrado.json") as RegisteredUnemployment,
     rates: readJson("public/data/paro-provincias.json") as UnemploymentMap,
+    affiliates: readJson("public/data/afiliados.json") as Affiliates,
   },
 };
 
@@ -66,6 +67,7 @@ queryClient.setQueryData(cityReservoirsQuery.queryKey, pageData.cities);
 queryClient.setQueryData(airportsQuery.queryKey, pageData.airports);
 queryClient.setQueryData(unemploymentMapQuery.queryKey, pageData.unemployment!.rates);
 queryClient.setQueryData(registeredUnemploymentQuery.queryKey, pageData.unemployment!.registered);
+queryClient.setQueryData(affiliatesQuery.queryKey, pageData.unemployment!.affiliates);
 queryClient.setQueryData(weeklyRainQuery.queryKey, readJson("public/data/lluvia.json"));
 queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.json"));
 // Los terremotos cambian cada pocos minutos: el HTML lleva la última instantánea y la app los pide en directo.
@@ -179,8 +181,11 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   if (path.startsWith(`${FUEL_PATH.slice(1)}/`)) {
     head.push(`<link rel="preload" href="/data/carburantes-gasolineras.json" as="fetch" crossorigin />`);
   }
-  // The pages of unemployment wait for the rate of the EPA too (see routes.tsx).
-  if (isParo(path)) head.push(`<link rel="preload" href="/data/paro-provincias.json" as="fetch" crossorigin />`);
+  // The pages of unemployment wait for the rate of the EPA and the affiliates too (see routes.tsx).
+  if (isParo(path)) {
+    head.push(`<link rel="preload" href="/data/paro-provincias.json" as="fetch" crossorigin />`);
+    head.push(`<link rel="preload" href="/data/afiliados.json" as="fetch" crossorigin />`);
+  }
   // The page of a reservoir waits for its outline before the app replaces it (see routes.tsx).
   if (/^embalses\/[^/]+$/.test(path) && !isBlank(path)) {
     head.push(`<link rel="preload" href="/data/siluetas.json" as="fetch" crossorigin />`);
@@ -220,8 +225,9 @@ async function main() {
   const fuelDates = Object.fromEntries(
     previews.filter((p) => p.path === FUEL_PATH.slice(1) || p.path.startsWith(`${FUEL_PATH.slice(1)}/`)).map((p) => [p.path, pageData.fuel!.date]),
   );
-  // The unemployment, when the SEPE updates its file.
-  const paroDates = Object.fromEntries(previews.filter((p) => isParo(p.path)).map((p) => [p.path, pageData.unemployment!.registered.updated]));
+  // The unemployment, when the SEPE or the Social Security update their files.
+  const paroUpdated = [pageData.unemployment!.registered.updated, pageData.unemployment!.affiliates!.updated].sort().at(-1)!;
+  const paroDates = Object.fromEntries(previews.filter((p) => isParo(p.path)).map((p) => [p.path, paroUpdated]));
   write(
     "sitemap.xml",
     sitemap(["", ...previews.map((p) => p.path)], snapshot.date, {

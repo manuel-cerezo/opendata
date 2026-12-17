@@ -1,18 +1,19 @@
 import { Link, useParams } from "react-router-dom";
 import { ProvinceLinks } from "@/components/ProvinceLinks";
-import { HowItsCounted, ParoEvolution, ParoFigures, ParoProvinceList, ParoSource } from "@/components/paro/ParoParts";
+import { AffiliatesEvolution, HowItsCounted, ParoEvolution, ParoFigures, ParoProvinceList, ParoSource } from "@/components/paro/ParoParts";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
-import type { RegisteredUnemployment, UnemploymentMap } from "@/lib/api/paro";
+import type { Affiliates, RegisteredUnemployment, UnemploymentMap } from "@/lib/api/paro";
 import { PARO_PATH, paroProvinceDescription, paroProvinceTitle, registeredSentence, unemploymentProvinces, type UnemploymentProvince } from "@/lib/paro";
-import { useRegisteredUnemployment, useUnemploymentMap } from "@/lib/queries";
+import { useAffiliates, useRegisteredUnemployment, useUnemploymentMap } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 export default function ParoProvinciaPage() {
   const { slug } = useParams<{ slug: string }>();
   const registered = useRegisteredUnemployment();
   const rates = useUnemploymentMap();
-  const provinces = registered.data ? unemploymentProvinces(registered.data, rates.data) : [];
+  const affiliates = useAffiliates();
+  const provinces = registered.data ? unemploymentProvinces(registered.data, rates.data, affiliates.data) : [];
   const province = provinces.find((p) => p.slug === slug);
 
   useDocumentMeta(
@@ -21,7 +22,7 @@ export default function ParoProvinciaPage() {
   );
 
   if (registered.data && province) {
-    return <Sheet province={province} provinces={provinces} data={registered.data} rates={rates.data} />;
+    return <Sheet province={province} provinces={provinces} data={registered.data} rates={rates.data} affiliates={affiliates.data} />;
   }
   if (registered.data) {
     return (
@@ -43,9 +44,10 @@ interface SheetProps {
   provinces: UnemploymentProvince[];
   data: RegisteredUnemployment;
   rates: UnemploymentMap | undefined;
+  affiliates: Affiliates | undefined;
 }
 
-function Sheet({ province: p, provinces, data, rates }: SheetProps) {
+function Sheet({ province: p, provinces, data, rates, affiliates }: SheetProps) {
   return (
     <div>
       {/* The same path as the BreadcrumbList of the page (see seo.ts). */}
@@ -58,9 +60,11 @@ function Sheet({ province: p, provinces, data, rates }: SheetProps) {
         <PageHeader title={`El paro en ${p.name}`} description={registeredSentence(p.figures, p.name)} />
       </div>
 
-      <ParoFigures figures={p.figures} rate={p.rate} rates={rates} />
+      <ParoFigures figures={p.figures} rate={p.rate} rates={rates} affiliates={p.affiliates} />
 
       <ParoEvolution data={data} code={p.code} place={p.name} />
+
+      {affiliates && p.affiliates && <AffiliatesEvolution data={affiliates} code={p.code} place={p.name} />}
 
       <HowItsCounted />
 
@@ -72,7 +76,7 @@ function Sheet({ province: p, provinces, data, rates }: SheetProps) {
         <ParoProvinceList provinces={provinces} current={p.code} />
       </section>
 
-      <ParoSource data={data} rates={rates} />
+      <ParoSource data={data} rates={rates} affiliates={affiliates} />
     </div>
   );
 }
