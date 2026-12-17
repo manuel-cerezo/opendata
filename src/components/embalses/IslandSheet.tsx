@@ -5,6 +5,7 @@ import { IslandMap } from "@/components/embalses/IslandMap";
 import { IslandWaterOrigin } from "@/components/embalses/IslandWaterOrigin";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { BalearicReserves } from "@/components/embalses/BalearicReserves";
+import { WaterScarcity } from "@/components/embalses/WaterScarcity";
 import { WaterEmergency } from "@/components/embalses/WaterEmergency";
 import { TenerifeWaterWorks } from "@/components/embalses/TenerifeWaterWorks";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -89,6 +90,8 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
       <RainSinceOctober island={zone} />
       {zone.group === "baleares" && <BalearicReserves />}
       <WaterEmergency zone={zone} />
+      {/* Ceuta and Melilla are districts of the drought report too. */}
+      <WaterScarcity island={zone} />
 
       <Section title="Sus reservas">
         <p>

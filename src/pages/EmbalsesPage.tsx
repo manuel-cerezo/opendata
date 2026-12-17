@@ -10,6 +10,7 @@ import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
 import { UseSplit } from "@/components/embalses/UseSplit";
 import { WaterHistory } from "@/components/embalses/WaterHistory";
+import { WaterScarcity } from "@/components/embalses/WaterScarcity";
 import { WeekMovers } from "@/components/embalses/WeekMovers";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
@@ -121,6 +122,8 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
         </p>
         <ProvinceList provinces={groupByProvince(reservoirs)} />
       </section>
+
+      <WaterScarcity />
 
       <Groundwater />
 

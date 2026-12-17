@@ -335,6 +335,24 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   que había cada mes. Lo ejecuta el mismo flujo que los embalses; si falla, los embalses se publican
   igual. La reutilización pide citar la fuente y conservar la fecha de actualización.
 
+### Escasez de agua
+
+- **Escenarios de escasez:** `public/data/escasez.json`, que genera `npm run escasez`
+  (`scripts/actualizar-escasez.mjs`, con la lógica en `scripts/escasez.mjs` y la lectura del PDF en
+  `scripts/pdf.mjs`). Sale del [informe mensual de seguimiento](https://www.miteco.gob.es/es/agua/temas/observatorio-nacional-de-la-sequia/informes-mapas-seguimiento.html)
+  del Observatorio Nacional de la Sequía (MITECO), que solo se publica en PDF y JPG. Su anexo 3
+  («Indicadores por DH») trae, para cada unidad territorial de escasez (UTE) de las demarcaciones que
+  gestiona el Estado, Ceuta y Melilla, el índice de escasez de los últimos doce meses. El escenario
+  (normalidad, prealerta, alerta o emergencia) no va escrito: es el color de la celda. El script lee
+  con `pdfjs-dist` los textos y los rectángulos de color del PDF, los cruza por su posición y
+  clasifica el color por su tono; no lo deduce del índice, porque los planes de sequía tienen reglas
+  para entrar y salir de cada escenario. Si un color no se reconoce, falta una demarcación, hay menos
+  de 110 UTE o el informe es más antiguo que el publicado, no se publica (`findProblem`). Las
+  demarcaciones de las comunidades autónomas (Galicia Costa, Cataluña, País Vasco, Andalucía…) no
+  están en el anexo, así que no salen. El flujo `.github/workflows/escasez.yml` lo mira cada mañana y
+  solo sube algo cuando hay informe nuevo. La página cita el informe, su anexo, la fecha de la
+  situación y la de publicación (la cabecera `Last-Modified` del PDF).
+
 La página 888 del teletexto dice dónde lloverá en los próximos siete días. El
 navegador lo pide en directo a [Open-Meteo](https://open-meteo.com/) (sin clave,
 para uso no comercial, citando la fuente) para la capital de cada provincia.
@@ -584,8 +602,8 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | Ruta | Descripción |
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el del paro; con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
-| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado. Aparte, fuera de los totales, las islas y ciudades autónomas |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico y la lluvia desde octubre. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
+| `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado, y el escenario de escasez de cada unidad territorial del último informe de sequía, por demarcación. Aparte, fuera de los totales, las islas y ciudades autónomas |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/indicadores` | Series del INE |

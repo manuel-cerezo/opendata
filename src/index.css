@@ -76,6 +76,12 @@
   --quake-3: #cf5a32;
   --quake-4: #982b2b;
 
+  /* Scarcity scenarios of the drought plans: normal, pre-alert, alert, emergency. */
+  --scarcity-0: #8db88a;
+  --scarcity-1: #ead27a;
+  --scarcity-2: #e0913f;
+  --scarcity-3: #c04a2b;
+
   /* Tints of the choropleth, from low to high. */
   --ramp-1: #f6edc9;
   --ramp-2: #ecd596;
@@ -115,6 +121,11 @@
   --quake-3: #ef6d45;
   --quake-4: #ff5a52;
 
+  --scarcity-0: #4f7f55;
+  --scarcity-1: #b89a3c;
+  --scarcity-2: #dc8b3f;
+  --scarcity-3: #ef6d45;
+
   --ramp-1: #38342a;
   --ramp-2: #5c4a2c;
   --ramp-3: #8a642f;
@@ -127,6 +138,14 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* The last twelve months of a scarcity unit: one element, a 10 px square per month (see WaterScarcity). */
+.scarcity-strip {
+  display: inline-block;
+  width: 131px;
+  height: 10px;
+  mask-image: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 11px);
 }
 
 body {

@@ -12,7 +12,7 @@ import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { airportsQuery, balearicReservesQuery, cipajQuery, earthquakesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { airportsQuery, balearicReservesQuery, cipajQuery, earthquakesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -42,6 +42,7 @@ queryClient.setQueryData(reservoirArchiveQuery.queryKey, archive);
 queryClient.setQueryData(hydroQuery.queryKey, readJson("public/data/hidraulica.json"));
 queryClient.setQueryData(rainYearQuery.queryKey, readJson("public/data/lluvia-acumulada.json"));
 queryClient.setQueryData(groundwaterQuery.queryKey, readJson("public/data/subterraneas.json"));
+queryClient.setQueryData(scarcityQuery.queryKey, readJson("public/data/escasez.json"));
 queryClient.setQueryData(balearicReservesQuery.queryKey, pageData.balearic);
 queryClient.setQueryData(tenerifeWorksQuery.queryKey, pageData.tenerife);
 // The layers of the map in the home page, and the table of the airports, hidden there.
@@ -133,6 +134,10 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   // The record of the week needs the archive too (see routes.tsx).
   if (path === "embalses" || (path.startsWith("embalses/cuenca/") && !islandBySlug(path.split("/")[2]))) {
     head.push(`<link rel="preload" href="/data/embalses-historico.json" as="fetch" crossorigin />`);
+  }
+  // The scarcity too (see WaterScarcity), in the islands as well: Ceuta and Melilla have it.
+  if (path === "embalses" || path.startsWith("embalses/cuenca/")) {
+    head.push(`<link rel="preload" href="/data/escasez.json" as="fetch" crossorigin />`);
   }
   // The page of a reservoir waits for its outline before the app replaces it (see routes.tsx).
   if (/^embalses\/[^/]+$/.test(path) && !isBlank(path)) {

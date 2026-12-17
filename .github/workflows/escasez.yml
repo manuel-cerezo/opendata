@@ -1,0 +1,43 @@
+name: Actualizar escasez
+
+# El Observatorio Nacional de la Sequía (MITECO) publica a primeros de mes el
+# informe de sequía y escasez del mes anterior, en PDF. Se mira cada mañana y
+# solo hay commit (y despliegue) si sale uno nuevo. Si el anexo trae algo raro,
+# el script falla y se conserva el fichero anterior. Horas en UTC.
+on:
+  schedule:
+    - cron: "53 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # El PDF se lee con pdfjs-dist.
+      - run: npm ci
+      - run: node scripts/actualizar-escasez.mjs
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/escasez.json
+          git diff --cached --quiet && exit 0
+          fecha=$(node -p "require('./public/data/escasez.json').date")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: escasez de agua a $fecha"
+          git push origin HEAD:main

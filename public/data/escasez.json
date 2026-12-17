@@ -1,0 +1,233 @@
+{
+  "date": "2026-10-31",
+  "report": "2026-11",
+  "updated": "2026-12-01",
+  "source": {
+    "page": "https://www.miteco.gob.es/es/agua/temas/observatorio-nacional-de-la-sequia/informes-mapas-seguimiento.html",
+    "report": "https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/observatorio-nacional-de-la-sequia/2611-Informe_SE_nov_2026.pdf",
+    "annex": "https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/observatorio-nacional-de-la-sequia/2611-Anexo%203-Indicadores%20por%20DH.pdf"
+  },
+  "months": [
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10"
+  ],
+  "count": {
+    "normalidad": 81,
+    "prealerta": 27,
+    "alerta": 13,
+    "emergencia": 8
+  },
+  "districts": [
+    {
+      "code": "ES010",
+      "name": "Miño-Sil",
+      "units": [
+        {"code":"ES010_01","name":"Miño Alto","index":0.192,"scenario":"alerta","history":[0.45,0.52,0.642,1,0.519,0.342,0.373,0.227,0.314,0.247,0.265,0.192],"scenarios":[1,0,0,0,0,0,0,1,1,1,2,2]},
+        {"code":"ES010_02","name":"Miño Bajo","index":0.264,"scenario":"alerta","history":[0.648,0.592,0.683,0.779,0.769,0.69,0.677,0.383,0.255,0.317,0.152,0.264],"scenarios":[0,0,0,0,0,0,0,0,1,1,1,2]},
+        {"code":"ES010_03","name":"Sil Superior","index":0.852,"scenario":"normalidad","history":[0.636,0.428,0.413,0.849,0.973,0.843,0.803,0.975,1,0.999,1,0.852],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES010_04","name":"Sil Inferior","index":0.315,"scenario":"prealerta","history":[0.5,0.503,0.576,1,0.505,0.361,0.395,0.377,0.409,0.439,0.441,0.315],"scenarios":[0,0,0,0,0,0,0,0,1,1,1,1]},
+        {"code":"ES010_05","name":"Cabe","index":0.515,"scenario":"normalidad","history":[0.484,0.459,0.522,0.843,0.655,0.483,0.461,0.453,0.386,0.486,0.558,0.515],"scenarios":[0,0,0,0,0,0,0,0,1,1,0,0]},
+        {"code":"ES010_06","name":"Limia","index":0.241,"scenario":"emergencia","history":[0.514,0.533,0.616,1,0.543,0.377,0.468,0.399,0.415,0.133,0.091,0.241],"scenarios":[1,0,0,0,0,0,0,0,1,2,3,3]}
+      ]
+    },
+    {
+      "code": "ES017",
+      "name": "Cantábrico Oriental",
+      "units": [
+        {"code":"ES017_01","name":"Nervión","index":0.518,"scenario":"normalidad","history":[0.588,0.671,0.619,0.876,0.884,0.777,0.818,0.515,0.365,0.372,0.427,0.518],"scenarios":[0,0,0,0,0,0,0,0,0,1,1,0]},
+        {"code":"ES017_02","name":"Oria","index":0.511,"scenario":"normalidad","history":[0.966,0.692,0.793,0.971,0.87,0.878,0.813,0.481,0.505,0.51,0.505,0.511],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES017_03","name":"Urumea","index":0.433,"scenario":"prealerta","history":[0.645,0.751,0.716,1,0.906,0.82,0.861,0.671,0.653,0.526,0.471,0.433],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,1]},
+        {"code":"ES017_04","name":"Bidasoa","index":0.52,"scenario":"normalidad","history":[0.574,0.743,0.853,0.997,0.789,0.781,0.824,0.371,0.416,0.337,0.334,0.52],"scenarios":[0,0,0,0,0,0,0,0,1,1,1,0]}
+      ]
+    },
+    {
+      "code": "ES018",
+      "name": "Cantábrico Occidental",
+      "units": [
+        {"code":"ES018_01","name":"Sistemas zona occidental","index":0.522,"scenario":"normalidad","history":[0.666,0.736,0.855,1,0.813,0.623,0.65,0.505,0.551,0.558,0.531,0.522],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES018_02","name":"Nalón","index":0.389,"scenario":"prealerta","history":[0.619,0.669,0.718,0.914,0.816,0.509,0.704,0.267,0.34,0.3,0.289,0.389],"scenarios":[0,0,0,0,0,0,0,1,1,1,1,1]},
+        {"code":"ES018_03","name":"Sella-Llanes","index":0.571,"scenario":"normalidad","history":[0.681,0.786,0.669,0.807,0.928,0.57,0.719,0.52,0.568,0.521,0.504,0.571],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES018_04","name":"Sistemas zona oriental","index":0.612,"scenario":"normalidad","history":[0.759,0.783,0.723,0.946,0.873,0.704,0.781,0.385,0.47,0.472,0.475,0.612],"scenarios":[0,0,0,0,0,0,0,0,1,1,1,0]}
+      ]
+    },
+    {
+      "code": "ES020",
+      "name": "Duero",
+      "units": [
+        {"code":"ES020_01","name":"Támega-Manzanas","index":0.06,"scenario":"emergencia","history":[0.43,0.36,0.51,0.64,0.59,0.56,0.53,0.615,0.614,0.071,0.073,0.06],"scenarios":[1,1,0,0,0,0,0,0,0,3,3,3]},
+        {"code":"ES020_02","name":"Tera","index":0.53,"scenario":"normalidad","history":[0.69,0.67,0.76,0.95,0.87,0.8,0.79,0.711,0.648,0.607,0.575,0.53],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES020_0301","name":"Tuerto","index":0.09,"scenario":"emergencia","history":[0.52,0.55,0.61,0.81,0.85,0.9,0.89,0.493,0.343,0.157,0.127,0.09],"scenarios":[0,0,0,0,0,0,0,1,1,2,3,3]},
+        {"code":"ES020_0302","name":"Órbigo","index":0.48,"scenario":"prealerta","history":[0.22,0.26,0.31,0.5,0.5,0.52,0.49,0.735,0.501,0.31,0.507,0.48],"scenarios":[0,0,0,0,0,0,0,0,0,1,0,1]},
+        {"code":"ES020_0401","name":"Torío y Bernesga","index":0.19,"scenario":"alerta","history":[0.22,0.26,0.31,0.5,0.5,0.52,0.49,0.491,0.478,0.153,0.166,0.19],"scenarios":[2,2,1,0,1,0,1,1,1,2,2,2]},
+        {"code":"ES020_0402","name":"Esla","index":0.5,"scenario":"normalidad","history":[0.62,0.7,0.77,0.98,0.93,0.88,0.9,0.723,0.564,0.477,0.502,0.5],"scenarios":[0,0,0,0,0,0,0,0,0,1,0,0]},
+        {"code":"ES020_05","name":"Carrión","index":0.3,"scenario":"prealerta","history":[0.63,0.71,0.83,0.81,0.89,0.58,0.73,0.512,0.359,0.293,0.332,0.3],"scenarios":[0,0,0,0,0,0,0,0,1,2,1,1]},
+        {"code":"ES020_06","name":"Pisuerga","index":0.59,"scenario":"normalidad","history":[0.69,0.77,0.8,0.82,0.78,0.61,0.7,0.703,0.637,0.605,0.61,0.59],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES020_07","name":"Arlanza","index":0.6,"scenario":"normalidad","history":[0.62,0.68,0.75,0.97,0.88,0.85,0.82,0.781,0.722,0.673,0.64,0.6],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES020_08","name":"Alto Duero","index":0.63,"scenario":"normalidad","history":[0.71,0.83,0.94,0.91,0.8,0.76,0.73,0.71,0.665,0.641,0.645,0.63],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES020_09","name":"Riaza-Duratón","index":0.54,"scenario":"normalidad","history":[0.56,0.59,0.72,0.84,0.75,0.78,0.75,0.673,0.582,0.548,0.553,0.54],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES020_1001","name":"Cega","index":0.13,"scenario":"emergencia","history":[0.28,0.34,0.45,0.67,0.63,0.58,0.56,0.554,0.559,0.31,0.191,0.13],"scenarios":[2,1,1,0,0,0,0,0,0,1,2,3]},
+        {"code":"ES020_1002","name":"Eresma","index":0.51,"scenario":"normalidad","history":[0.96,0.96,0.7,0.82,0.93,0.91,0.92,0.934,0.795,0.678,0.588,0.51],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES020_1003","name":"Adaja","index":0.51,"scenario":"normalidad","history":[0.61,0.67,0.83,0.98,0.93,0.97,0.9,0.729,0.574,0.506,0.529,0.51],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES020_11","name":"Bajo Duero","index":0.6,"scenario":"normalidad","history":[0.7,0.79,0.85,0.85,0.78,0.66,0.71,0.704,0.651,0.614,0.622,0.6],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES020_1201","name":"Alto Tormes","index":0.29,"scenario":"alerta","history":[0.56,0.51,0.52,0.67,0.66,0.67,0.66,0.675,0.809,0.54,0.524,0.29],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,2]},
+        {"code":"ES020_1202","name":"Medio y Bajo Tormes","index":0.6,"scenario":"normalidad","history":[0.8,0.95,0.99,0.98,0.94,0.95,0.85,0.786,0.687,0.623,0.614,0.6],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES020_13","name":"Águeda","index":0.63,"scenario":"normalidad","history":[0.7,1,0.96,0.94,0.98,0.78,0.75,0.735,0.701,0.677,0.632,0.63],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]}
+      ]
+    },
+    {
+      "code": "ES030",
+      "name": "Tajo",
+      "units": [
+        {"code":"ES030_01","name":"Eje del Tajo hasta Azután","index":0.714,"scenario":"normalidad","history":[0.75,0.74,0.75,0.8,0.81,0.8,0.79,0.772,0.75,0.73,0.71,0.714],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_02","name":"Tajuña","index":0.665,"scenario":"normalidad","history":[0.74,0.72,0.72,0.82,0.77,0.75,0.73,0.665,0.69,0.7,0.69,0.665],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_03","name":"Riegos del Henares","index":0.73,"scenario":"normalidad","history":[0.84,0.86,0.9,0.94,0.9,0.89,0.88,0.811,0.75,0.73,0.72,0.73],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_04","name":"Abastecimiento de la Mancomunidad de Aguas del Sorbe","index":0.294,"scenario":"alerta","history":[0.82,1,1,0.92,0.97,0.91,0.72,0.713,0.62,0.5,0.36,0.294],"scenarios":[0,0,0,0,0,0,0,0,0,1,1,2]},
+        {"code":"ES030_05","name":"Abastecimiento de Madrid","index":0.632,"scenario":"normalidad","history":[0.87,0.88,0.91,0.92,0.93,0.87,0.84,0.759,0.71,0.67,0.65,0.632],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_06","name":"Alberche","index":0.591,"scenario":"normalidad","history":[0.77,0.72,0.81,0.84,0.83,0.73,0.88,0.784,0.72,0.69,0.67,0.591],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_07","name":"Abastecimiento del sistema Toledo","index":0.546,"scenario":"normalidad","history":[0.74,0.73,0.8,0.87,0.89,0.92,0.9,0.733,0.65,0.61,0.58,0.546],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_08","name":"Riegos del Tiétar","index":0.773,"scenario":"normalidad","history":[0.98,0.52,0.57,0.7,0.71,0.71,0.71,0.503,0.57,0.61,0.56,0.773],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_09","name":"Riegos del Alagón","index":0.688,"scenario":"normalidad","history":[0.79,0.84,0.98,1,0.84,0.79,0.79,0.681,0.65,0.64,0.68,0.688],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_10","name":"Abastecimiento del sistema Béjar","index":0.243,"scenario":"alerta","history":[0.59,0.66,0.8,0.9,0.92,0.92,0.92,0.829,0.57,0.4,0.32,0.243],"scenarios":[0,0,0,0,0,0,0,0,0,1,1,2]},
+        {"code":"ES030_11","name":"Riegos del Ambroz","index":0.748,"scenario":"normalidad","history":[0.77,0.72,0.73,0.9,1,0.95,0.95,0.821,0.81,0.78,0.74,0.748],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_12","name":"Abastecimiento de Plasencia","index":0.573,"scenario":"normalidad","history":[0.89,0.88,1,1,0.92,0.96,0.87,0.821,0.77,0.67,0.55,0.573],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_13","name":"Riegos del Árrago","index":0.67,"scenario":"normalidad","history":[0.77,0.96,1,0.92,0.81,0.73,0.81,0.622,0.6,0.64,0.64,0.67],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_14","name":"Bajo Tajo","index":0.509,"scenario":"normalidad","history":[0.61,0.67,0.8,0.95,0.89,0.86,0.85,0.734,0.64,0.57,0.51,0.509],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES030_15","name":"Abastecimiento del sistema Cáceres","index":0.28,"scenario":"alerta","history":[0.49,0.71,0.77,0.74,0.53,0.43,0.39,0.379,0.34,0.31,0.29,0.28],"scenarios":[1,0,0,0,0,0,0,1,1,1,2,2]},
+        {"code":"ES030_16","name":"Abastecimiento del sistema Santa Lucía","index":0.234,"scenario":"alerta","history":[0.87,0.93,1,1,1,1,0.95,0.838,0.52,0.34,0.28,0.234],"scenarios":[0,0,0,0,0,0,0,0,0,1,2,2]}
+      ]
+    },
+    {
+      "code": "ES040",
+      "name": "Guadiana",
+      "units": [
+        {"code":"ES040_01","name":"Mancha Occidental","index":0.137,"scenario":"emergencia","history":[0.103,0.104,0.106,0.112,0.115,0.11,0.117,0.132,0.132,0.133,0.135,0.137],"scenarios":[3,3,3,3,3,3,3,3,3,3,3,3]},
+        {"code":"ES040_02","name":"Peñarroya","index":0.87,"scenario":"normalidad","history":[0.221,0.201,0.214,0.246,0.287,0.425,0.586,0.695,0.72,0.699,0.794,0.87],"scenarios":[2,2,2,2,2,2,1,0,0,0,0,0]},
+        {"code":"ES040_03","name":"Gigüela-Záncara","index":0.397,"scenario":"prealerta","history":[0.273,0.278,0.285,0.327,0.35,0.38,0.358,0.387,0.389,0.389,0.394,0.397],"scenarios":[2,2,2,2,1,1,1,1,1,1,1,1]},
+        {"code":"ES040_04","name":"Jabalón-Azuer","index":0.428,"scenario":"prealerta","history":[0.076,0.071,0.093,0.38,0.443,0.458,0.451,0.48,0.459,0.447,0.433,0.428],"scenarios":[3,3,3,3,1,1,1,1,1,1,1,1]},
+        {"code":"ES040_05","name":"Gasset-Torre de Abraham","index":0.542,"scenario":"normalidad","history":[0.659,0.653,0.767,0.986,0.978,0.979,0.958,0.843,0.696,0.608,0.562,0.542],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_06","name":"Vicario","index":0.342,"scenario":"prealerta","history":[0.14,0.141,0.278,0.973,0.997,1,0.953,0.743,0.471,0.402,0.358,0.342],"scenarios":[3,3,3,2,0,0,0,0,0,1,1,1]},
+        {"code":"ES040_07","name":"Guadiana-Los Montes","index":0.686,"scenario":"normalidad","history":[0.72,0.449,0.522,0.676,0.663,0.664,0.64,0.687,0.702,0.72,0.813,0.686],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_08","name":"Tirteafuera","index":0.656,"scenario":"normalidad","history":[0.727,0.532,0.566,0.637,0.653,0.659,0.639,0.729,0.726,0.718,0.763,0.656],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_09","name":"Sistema General","index":0.78,"scenario":"normalidad","history":[0.644,0.657,0.779,0.932,0.944,0.94,0.922,0.884,0.832,0.801,0.784,0.78],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_10","name":"La Colada","index":0.85,"scenario":"normalidad","history":[0.898,0.872,0.823,0.786,0.786,0.876,0.874,0.892,0.873,0.86,0.852,0.85],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_11","name":"Alto Zújar","index":0.582,"scenario":"normalidad","history":[0.958,0.643,0.693,0.802,0.769,0.81,0.764,0.757,0.729,0.713,0.727,0.582],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_12","name":"Molinos-Zafra-Llerena","index":0.602,"scenario":"normalidad","history":[0.87,0.945,0.966,1,1,1,0.995,0.952,0.872,0.809,0.757,0.602],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_13","name":"Alange-Barros","index":0.537,"scenario":"normalidad","history":[0.252,0.258,0.303,0.605,0.624,0.613,0.602,0.511,0.514,0.521,0.529,0.537],"scenarios":[2,2,2,1,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_14","name":"Aljucén-Lácara-Alcazaba","index":0.604,"scenario":"normalidad","history":[0.535,0.805,1,1,0.98,0.814,0.73,0.762,0.698,0.655,0.615,0.604],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_15","name":"Nogales-Jaime Ozores","index":0.398,"scenario":"prealerta","history":[0.79,0.917,0.985,1,0.998,0.976,0.952,0.7,0.493,0.452,0.404,0.398],"scenarios":[0,0,0,0,0,0,0,0,0,1,1,1]},
+        {"code":"ES040_16","name":"Villar del Rey","index":0.495,"scenario":"normalidad","history":[0.579,0.886,1,1,0.914,0.85,0.817,0.718,0.628,0.57,0.523,0.495],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_17","name":"Piedra Aguda","index":0.492,"scenario":"prealerta","history":[0.48,0.865,1,1,1,1,0.972,0.835,0.743,0.559,0.492,0.492],"scenarios":[1,1,0,0,0,0,0,0,0,0,0,1]},
+        {"code":"ES040_18","name":"Táliga-Alcarrache","index":0.715,"scenario":"normalidad","history":[0.679,0.917,1,0.993,0.993,0.975,0.957,0.847,0.709,0.623,0.559,0.715],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES040_19","name":"Tentudía","index":0.45,"scenario":"prealerta","history":[0.6,0.733,1,1,1,1,1,0.929,0.714,0.571,0.475,0.45],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,1]},
+        {"code":"ES040_20","name":"Valuengo-Brovales","index":0.412,"scenario":"prealerta","history":[0.513,0.668,0.555,0.635,0.618,0.735,0.739,0.585,0.642,0.463,0.403,0.412],"scenarios":[0,0,0,0,0,0,0,0,0,0,1,1]},
+        {"code":"ES040_21","name":"Chanza-Andévalo","index":0.622,"scenario":"normalidad","history":[0.498,0.641,0.796,0.796,0.776,0.776,0.86,0.792,0.743,0.743,0.651,0.622],"scenarios":[1,1,0,0,0,0,0,0,0,0,0,0]}
+      ]
+    },
+    {
+      "code": "ES050",
+      "name": "Guadalquivir",
+      "units": [
+        {"code":"ES050_0101","name":"Guadiamar","index":0.641,"scenario":"normalidad","history":[0.665,0.613,0.999,0.725,0.751,0.737,0.739,0.67,0.658,0.707,0.675,0.641],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0102","name":"Madre de las Marismas","index":0.666,"scenario":"normalidad","history":[0.664,0.746,0.766,0.847,0.677,0.643,0.659,0.629,0.629,0.634,0.664,0.666],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0201","name":"Rivera de Huelva","index":0.703,"scenario":"normalidad","history":[0.885,0.88,0.975,0.942,0.935,0.926,0.887,0.836,0.803,0.772,0.734,0.703],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0202","name":"Rivera de Huesna","index":0.668,"scenario":"normalidad","history":[0.73,0.787,0.8,0.789,0.816,0.807,0.784,0.738,0.719,0.699,0.681,0.668],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0301","name":"Abastecimiento de Córdoba","index":0.792,"scenario":"normalidad","history":[0.798,0.829,0.815,0.806,0.91,0.935,0.921,0.885,0.85,0.818,0.804,0.792],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0401","name":"Abastecimiento de Jaén","index":0.657,"scenario":"normalidad","history":[0.279,0.305,0.502,0.792,0.784,0.787,0.784,0.769,0.729,0.701,0.674,0.657],"scenarios":[2,1,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0501","name":"Hoya de Guadix","index":0.625,"scenario":"normalidad","history":[0.007,0.011,0.059,0.39,0.52,0.544,0.543,0.662,0.662,0.661,0.663,0.625],"scenarios":[3,3,3,1,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0601","name":"Bermejales","index":0.405,"scenario":"prealerta","history":[0.223,0.263,0.37,0.611,0.695,0.751,0.67,0.588,0.594,0.604,0.615,0.405],"scenarios":[2,2,1,0,0,0,0,0,0,0,0,1]},
+        {"code":"ES050_0602","name":"Vega Alta y Media de Granada","index":0.363,"scenario":"prealerta","history":[0.179,0.179,0.248,0.478,0.571,0.678,0.534,0.618,0.613,0.606,0.626,0.363],"scenarios":[2,2,2,1,0,0,0,0,0,0,0,1]},
+        {"code":"ES050_0603","name":"Vega Baja de Granada","index":0.445,"scenario":"prealerta","history":[0.175,0.183,0.261,0.563,0.666,0.74,0.606,0.651,0.653,0.657,0.673,0.445],"scenarios":[2,2,2,0,0,0,0,0,0,0,0,1]},
+        {"code":"ES050_0701","name":"Regulación General","index":0.595,"scenario":"normalidad","history":[0.212,0.23,0.375,0.862,0.941,0.976,0.781,0.714,0.7,0.687,0.695,0.595],"scenarios":[2,2,1,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0702","name":"Dañador","index":0.254,"scenario":"alerta","history":[0.162,0.155,0.862,0.465,0.459,0.45,0.388,0.525,0.413,0.317,0.277,0.254],"scenarios":[2,2,0,1,1,1,1,0,1,1,2,2]},
+        {"code":"ES050_0703","name":"Aguascebas","index":0.247,"scenario":"alerta","history":[0.218,0.27,0.999,0.983,0.979,0.969,0.869,0.736,0.575,0.375,0.277,0.247],"scenarios":[2,2,0,0,0,0,0,0,0,1,2,2]},
+        {"code":"ES050_0704","name":"Freneda","index":0.686,"scenario":"normalidad","history":[0.732,0.726,1,0.959,0.954,0.934,0.854,0.815,0.771,0.73,0.706,0.686],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0705","name":"Martín Gonzalo","index":0.645,"scenario":"normalidad","history":[0.705,0.695,0.882,0.996,0.976,0.937,0.883,0.821,0.769,0.726,0.685,0.645],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0706","name":"Montoro-Puertollano","index":0.825,"scenario":"normalidad","history":[0.855,0.8,0.955,0.994,0.99,0.996,0.98,0.929,0.899,0.871,0.845,0.825],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0707","name":"Sierra Boyera","index":0.398,"scenario":"prealerta","history":[0.74,0.687,0.591,0.881,0.936,0.903,0.83,0.685,0.553,0.469,0.425,0.398],"scenarios":[0,0,0,0,0,0,0,0,0,1,1,1]},
+        {"code":"ES050_0708","name":"Viar","index":0.496,"scenario":"prealerta","history":[0.782,0.794,0.816,0.909,0.946,0.94,0.697,0.725,0.732,0.732,0.749,0.496],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,1]},
+        {"code":"ES050_0709","name":"Rumblar","index":0.426,"scenario":"prealerta","history":[0.528,0.543,0.932,0.936,0.792,0.794,0.71,0.644,0.603,0.578,0.577,0.426],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,1]},
+        {"code":"ES050_0710","name":"Guadalentín","index":0.286,"scenario":"prealerta","history":[0.097,0.13,0.681,0.794,0.787,0.752,0.55,0.493,0.491,0.492,0.494,0.286],"scenarios":[3,3,0,0,0,0,0,1,1,1,1,1]},
+        {"code":"ES050_0711","name":"Guardal","index":0.167,"scenario":"alerta","history":[0.054,0.058,0.143,0.411,0.383,0.334,0.277,0.262,0.262,0.264,0.27,0.167],"scenarios":[3,3,3,1,1,1,1,2,2,2,2,2]},
+        {"code":"ES050_0712","name":"Guadalmellato","index":0.595,"scenario":"normalidad","history":[0.212,0.23,0.375,0.862,0.941,0.976,0.781,0.714,0.7,0.687,0.695,0.595],"scenarios":[2,2,1,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES050_0801","name":"Bembézar-Retortillo","index":0.65,"scenario":"normalidad","history":[0.803,0.801,0.82,0.906,0.939,0.934,0.746,0.743,0.741,0.742,0.75,0.65],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]}
+      ]
+    },
+    {
+      "code": "ES070",
+      "name": "Segura",
+      "units": [
+        {"code":"ES070_01","name":"Sistema Principal","index":0.708,"scenario":"normalidad","history":[0.591,0.602,0.673,0.866,0.872,0.83,0.877,0.849,0.839,0.825,0.732,0.708],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES070_02","name":"Cabecera","index":0.602,"scenario":"normalidad","history":[0.432,0.314,0.464,0.622,0.568,0.742,0.684,0.711,0.747,0.802,0.763,0.602],"scenarios":[0,1,1,1,0,0,0,0,0,0,0,0]},
+        {"code":"ES070_03","name":"Ríos Margen Izquierda","index":0.45,"scenario":"prealerta","history":[0.463,0.431,0.58,0.553,0.644,0.61,0.596,0.509,0.529,0.717,0.465,0.45],"scenarios":[1,1,1,0,0,0,0,0,0,0,1,1]},
+        {"code":"ES070_04","name":"Ríos Margen Derecha","index":0.484,"scenario":"prealerta","history":[0.803,0.511,0.67,0.644,0.677,0.695,0.643,0.671,0.715,0.87,0.544,0.484],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,1]}
+      ]
+    },
+    {
+      "code": "ES080",
+      "name": "Júcar",
+      "units": [
+        {"code":"ES080_01","name":"Cenia-Maestrazgo","index":0.724,"scenario":"normalidad","history":[0.72,0.65,0.83,0.85,0.84,0.83,0.8,0.83,0.709,0.79,0.7,0.724],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES080_02","name":"Mijares-Plana de Castellón","index":0.537,"scenario":"normalidad","history":[0.73,0.65,0.67,0.69,0.72,0.72,0.53,0.589,0.594,0.539,0.47,0.537],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES080_03","name":"Palancia-Los Valles","index":0.446,"scenario":"prealerta","history":[0.51,0.55,0.57,0.58,0.68,0.63,0.62,0.548,0.513,0.493,0.39,0.446],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,1]},
+        {"code":"ES080_04","name":"Turia","index":0.581,"scenario":"normalidad","history":[0.62,0.59,0.58,0.64,0.7,0.68,0.63,0.598,0.606,0.593,0.59,0.581],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES080_05","name":"Júcar","index":0.753,"scenario":"normalidad","history":[0.76,0.68,0.65,0.92,0.91,0.9,0.72,0.665,0.665,0.701,0.74,0.753],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES080_06","name":"Serpis","index":0.44,"scenario":"normalidad","history":[0.29,0.36,0.4,0.43,0.41,0.43,0.41,0.469,0.499,0.508,0.47,0.44],"scenarios":[1,1,1,1,1,1,1,1,0,0,0,0]},
+        {"code":"ES080_07","name":"Marina Alta","index":0.773,"scenario":"normalidad","history":[0.42,0.37,0.74,0.7,0.61,0.69,0.53,0.559,0.516,0.514,0.47,0.773],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES080_08","name":"Marina Baja","index":0.319,"scenario":"alerta","history":[0.19,0.18,0.27,0.26,0.29,0.27,0.25,0.271,0.286,0.306,0.31,0.319],"scenarios":[2,2,2,2,2,2,2,2,2,2,2,2]},
+        {"code":"ES080_09","name":"Vinalopó-Alacantí","index":0.561,"scenario":"normalidad","history":[0.18,0.46,0.49,0.51,0.54,0.57,0.59,0.593,0.57,0.589,0.58,0.561],"scenarios":[2,2,2,2,1,0,0,0,0,0,0,0]}
+      ]
+    },
+    {
+      "code": "ES091",
+      "name": "Ebro",
+      "units": [
+        {"code":"ES091_01","name":"Cabecera y eje del Ebro","index":0.6,"scenario":"normalidad","history":[0.67,0.6,0.58,0.69,0.69,0.63,0.65,0.61,0.66,0.64,0.61,0.6],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_02","name":"Cuencas del Tirón y Najerilla","index":0.42,"scenario":"prealerta","history":[0.45,0.43,0.51,0.85,0.86,0.75,0.84,0.65,0.5,0.47,0.44,0.42],"scenarios":[1,1,0,0,0,0,0,0,0,1,1,1]},
+        {"code":"ES091_03","name":"Cuenca del Iregua","index":0.51,"scenario":"normalidad","history":[0.49,0.36,0.29,0.51,0.68,0.66,0.85,0.5,0.47,0.56,0.55,0.51],"scenarios":[1,1,2,0,0,0,0,0,1,0,0,0]},
+        {"code":"ES091_04","name":"Cuencas afluentes al Ebro desde el Leza hasta el Huecha","index":0.37,"scenario":"prealerta","history":[0.65,0.71,0.7,0.8,0.84,0.79,0.86,0.63,0.57,0.63,0.66,0.37],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,1]},
+        {"code":"ES091_05","name":"Cuenca del Jalón","index":0.71,"scenario":"normalidad","history":[0.95,0.95,0.95,0.95,0.88,0.82,0.73,0.68,0.68,0.7,0.71,0.71],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_06","name":"Cuenca del Huerva","index":0.12,"scenario":"emergencia","history":[0.79,0.76,0.83,0.66,0.55,0.56,0.71,0.59,0.45,0.33,0.5,0.12],"scenarios":[0,0,0,0,0,0,0,0,1,1,0,3]},
+        {"code":"ES091_07","name":"Cuenca del Aguas Vivas","index":0.87,"scenario":"normalidad","history":[0.93,0.9,0.9,0.88,1,1,0.89,0.9,0.85,0.87,0.81,0.87],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_08","name":"Cuenca del Martín","index":0.75,"scenario":"normalidad","history":[0.75,0.71,0.7,0.67,0.75,0.94,0.71,0.69,0.75,0.8,0.77,0.75],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_09A","name":"Guadalope alto y medio","index":0.72,"scenario":"normalidad","history":[1,1,1,1,1,1,1,0.94,0.89,0.81,0.77,0.72],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_09B","name":"Guadalope bajo","index":0.66,"scenario":"normalidad","history":[0.63,0.67,0.66,0.76,0.84,0.73,0.78,0.73,0.75,0.77,0.73,0.66],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_10","name":"Cuenca del Matarraña","index":0.67,"scenario":"normalidad","history":[0.72,0.77,0.85,0.84,0.84,0.83,0.79,0.78,0.73,0.7,0.7,0.67],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_11A","name":"Bajo Ebro","index":0.35,"scenario":"prealerta","history":[0.19,0.17,0.3,1,0.88,0.49,0.74,0.58,0.56,0.52,0.42,0.35],"scenarios":[2,2,1,0,0,1,0,0,0,0,1,1]},
+        {"code":"ES091_11B","name":"Cuenca del Ciurana","index":0.88,"scenario":"normalidad","history":[0.19,0.17,0.3,1,0.88,0.49,0.74,0.92,0.88,0.86,0.83,0.88],"scenarios":[2,2,1,0,0,1,0,0,0,0,0,0]},
+        {"code":"ES091_12A","name":"Segre","index":0.54,"scenario":"normalidad","history":[0.68,0.64,0.76,0.75,0.7,0.79,0.91,0.79,0.64,0.71,0.56,0.54],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_12B","name":"Noguera Pallaresa","index":0.42,"scenario":"prealerta","history":[0.53,0.57,0.75,0.85,0.77,0.85,0.89,0.71,0.55,0.58,0.47,0.42],"scenarios":[0,0,0,0,0,0,0,0,0,0,1,1]},
+        {"code":"ES091_13A","name":"Noguera Ribagorzana","index":0.67,"scenario":"normalidad","history":[0.75,0.76,0.85,0.86,0.87,0.84,0.8,0.86,0.74,0.7,0.67,0.67],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_13B","name":"Ésera","index":0.27,"scenario":"alerta","history":[0.5,0.44,0.72,0.7,0.65,0.57,0.48,0.46,0.43,0.48,0.28,0.27],"scenarios":[0,1,0,0,0,0,1,1,1,1,2,2]},
+        {"code":"ES091_14","name":"Cuencas del Gállego-Cinca","index":0.07,"scenario":"emergencia","history":[0.18,0.22,0.37,0.93,0.84,0.85,0.86,0.5,0.32,0.21,0.09,0.07],"scenarios":[2,2,1,0,0,0,0,0,1,2,3,3]},
+        {"code":"ES091_15","name":"Cuencas del Aragón y Arba","index":0.08,"scenario":"emergencia","history":[0.17,0.14,0.35,0.79,0.53,0.45,0.58,0.41,0.31,0.22,0.12,0.08],"scenarios":[2,3,1,0,0,1,0,1,1,2,3,3]},
+        {"code":"ES091_16","name":"Cuencas del Irati, Arga y Ega","index":0.58,"scenario":"normalidad","history":[0.65,0.57,0.68,0.96,0.81,0.8,0.82,0.63,0.48,0.496,0.59,0.58],"scenarios":[0,0,0,0,0,0,0,0,1,1,0,0]},
+        {"code":"ES091_17","name":"Cuencas del Bayas, Zadorra e Inglares","index":0.55,"scenario":"normalidad","history":[0.69,0.72,0.85,0.86,0.9,0.85,0.88,0.77,0.67,0.65,0.61,0.55],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]},
+        {"code":"ES091_18","name":"Cuenca del Garona","index":0.54,"scenario":"normalidad","history":[0.61,0.61,0.63,0.89,0.8,0.91,0.74,0.67,0.56,0.65,0.54,0.54],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]}
+      ]
+    },
+    {
+      "code": "ES150",
+      "name": "Ceuta",
+      "units": [
+        {"code":"ES150_01","name":"Abastecimiento a Ceuta","index":1,"scenario":"normalidad","history":[1,1,1,1,1,1,1,1,1,1,1,1],"scenarios":[0,0,0,0,0,0,0,0,0,0,0,0]}
+      ]
+    },
+    {
+      "code": "ES160",
+      "name": "Melilla",
+      "units": [
+        {"code":"ES160_01","name":"Abastecimiento de Melilla","index":0.5,"scenario":"prealerta","history":[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5],"scenarios":[1,1,1,1,1,1,1,1,1,1,1,1]}
+      ]
+    }
+  ]
+}

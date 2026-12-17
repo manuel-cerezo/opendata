@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { balearicReservesQuery, cipajQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, tenerifeWorksQuery } from "@/lib/queries";
+import { balearicReservesQuery, cipajQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -48,18 +48,21 @@ const cipaj = (client: QueryClient) => client.prefetchQuery(cipajQuery);
 const rainYear = (client: QueryClient) => client.prefetchQuery(rainYearQuery);
 const reservoirsArchiveHydroAndRain = (client: QueryClient) =>
   Promise.all([reservoirsArchiveAndHydro(client), rainYear(client)]);
-const reservoirsArchiveAndRain = (client: QueryClient) => Promise.all([reservoirsAndArchive(client), rainYear(client)]);
+/** The scarcity of the last drought report (see WaterScarcity), in the HTML of Embalses, each basin, Ceuta and Melilla. */
+const scarcity = (client: QueryClient) => client.prefetchQuery(scarcityQuery);
+const reservoirsArchiveRainAndScarcity = (client: QueryClient) =>
+  Promise.all([reservoirsAndArchive(client), rainYear(client), scarcity(client)]);
 // Keep the Balearic section in place when replacing its prerendered HTML.
 // The works of Tenerife carry some 1,800 points: only for its own page.
 const basinAndIslandData = (client: QueryClient) =>
   Promise.all([
-    reservoirsArchiveAndRain(client),
+    reservoirsArchiveRainAndScarcity(client),
     client.prefetchQuery(balearicReservesQuery),
     window.location.pathname === "/embalses/cuenca/tenerife" && client.prefetchQuery(tenerifeWorksQuery),
   ]);
-/** And the state of the aquifers. */
-const reservoirsArchiveHydroRainAndAquifers = (client: QueryClient) =>
-  Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery)]);
+/** And the state of the aquifers and the scarcity. */
+const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
+  Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client)]);
 
 export const routes: RouteObject[] = [
   {
@@ -67,7 +70,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { index: true, ...page(() => import("@/pages/HomePage"), homeData) },
-      { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsArchiveHydroRainAndAquifers) },
+      { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsArchiveHydroRainAquifersAndScarcity) },
       { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), basinAndIslandData) },
       { path: "embalses/provincia/:slug", ...page(() => import("@/pages/ProvinciaPage"), reservoirs) },
       { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirAndShapes) },

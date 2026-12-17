@@ -13,6 +13,7 @@ import { getRainYear } from "./api/rainYear";
 import { getRiverFlow } from "./api/rios";
 import { getHydroPower } from "./api/hidraulica";
 import { getGroundwater } from "./api/subterraneas";
+import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
 import { getTenerifeWorks } from "./api/captaciones";
 import { getAirportPassengers } from "./api/aeropuertos";
@@ -43,6 +44,7 @@ export const queryKeys = {
   riverFlow: () => ["river-flow"] as const,
   hydroPower: () => ["hydro-power"] as const,
   groundwater: () => ["groundwater"] as const,
+  scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
   tenerifeWorks: () => ["tenerife-works"] as const,
   airports: () => ["airports"] as const,
@@ -212,6 +214,17 @@ export const groundwaterQuery = queryOptions({
 
 export function useGroundwater() {
   return useQuery(groundwaterQuery);
+}
+
+/** Scarcity scenarios of the last monthly report of the drought observatory (static file refreshed by CI). */
+export const scarcityQuery = queryOptions({
+  queryKey: queryKeys.scarcity(),
+  queryFn: ({ signal }) => getScarcity(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useScarcity() {
+  return useQuery(scarcityQuery);
 }
 
 /** Island figures stay separate from the mainland bulletin. */
