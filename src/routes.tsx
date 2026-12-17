@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery } from "@/lib/queries";
+import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -79,6 +79,8 @@ const electricity = (client: QueryClient) => client.prefetchQuery(electricityQue
  */
 const unemployment = (client: QueryClient) =>
   Promise.all([client.prefetchQuery(registeredUnemploymentQuery), client.prefetchQuery(unemploymentMapQuery), client.prefetchQuery(affiliatesQuery)]);
+/** The dead on the roads, Spain and each province, in the prerendered HTML of its page (OD-61). */
+const roadDeaths = (client: QueryClient) => client.prefetchQuery(roadDeathsQuery);
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client), granCanariaDams(client)]);
@@ -98,6 +100,7 @@ export const routes: RouteObject[] = [
       { path: "electricidad", ...page(() => import("@/pages/ElectricidadPage"), electricity) },
       { path: "paro", ...page(() => import("@/pages/ParoPage"), unemployment) },
       { path: "paro/:slug", ...page(() => import("@/pages/ParoProvinciaPage"), unemployment) },
+      { path: "trafico", ...page(() => import("@/pages/TraficoPage"), roadDeaths) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },

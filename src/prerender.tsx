@@ -14,12 +14,14 @@ import { ELECTRICITY_PATH } from "@/lib/electricidad";
 import { EURIBOR_PATH } from "@/lib/hipotecas";
 import type { Affiliates, RegisteredUnemployment, UnemploymentMap } from "@/lib/api/paro";
 import { PARO_PATH } from "@/lib/paro";
+import type { RoadDeaths } from "@/lib/api/trafico";
+import { TRAFFIC_PATH } from "@/lib/trafico";
 import { CIPAJ_FILE, CIPAJ_PATH, type CipajData } from "@/lib/cipaj";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { affiliatesQuery, airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { affiliatesQuery, airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -49,6 +51,7 @@ const pageData: PageData = {
     rates: readJson("public/data/paro-provincias.json") as UnemploymentMap,
     affiliates: readJson("public/data/afiliados.json") as Affiliates,
   },
+  roadDeaths: readJson("public/data/trafico.json") as RoadDeaths,
 };
 
 const queryClient = new QueryClient();
@@ -70,6 +73,8 @@ queryClient.setQueryData(airportsQuery.queryKey, pageData.airports);
 queryClient.setQueryData(unemploymentMapQuery.queryKey, pageData.unemployment!.rates);
 queryClient.setQueryData(registeredUnemploymentQuery.queryKey, pageData.unemployment!.registered);
 queryClient.setQueryData(affiliatesQuery.queryKey, pageData.unemployment!.affiliates);
+// The dead on the roads, in their page (OD-61).
+queryClient.setQueryData(roadDeathsQuery.queryKey, pageData.roadDeaths);
 queryClient.setQueryData(weeklyRainQuery.queryKey, readJson("public/data/lluvia.json"));
 queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.json"));
 // Los terremotos cambian cada pocos minutos: el HTML lleva la última instantánea y la app los pide en directo.
@@ -134,6 +139,7 @@ function dataFile(path: string): string | null {
   if (path === FUEL_PATH.slice(1) || path.startsWith(`${FUEL_PATH.slice(1)}/`)) return "carburantes";
   if (path === ELECTRICITY_PATH.slice(1)) return "electricidad";
   if (isParo(path)) return "paro-registrado";
+  if (path === TRAFFIC_PATH.slice(1)) return "trafico";
   return path === "indicadores" ? "indicadores" : null;
 }
 
@@ -218,7 +224,7 @@ function write(file: string, text: string) {
 // Not at the top level: the chunks of the pages import this file, so they would
 // wait for it while it waits for them.
 async function main() {
-  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage, pageData.electricity, pageData.unemployment);
+  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage, pageData.electricity, pageData.unemployment, pageData.roadDeaths);
   write("index.html", await pageHtml({ path: "" }));
   for (const preview of previews) write(`${fileOf(preview.path)}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);
@@ -242,6 +248,7 @@ async function main() {
       [CIPAJ_PATH]: pageData.cipaj!.checked,
       [ELECTRICITY_PATH.slice(1)]: pageData.electricity!.updated,
       ...paroDates,
+      [TRAFFIC_PATH.slice(1)]: pageData.roadDeaths!.until,
     }),
   );
   write(FEED_PATH.slice(1), embalsesFeed(archive, snapshot, { siteUrl: SITE_URL }));

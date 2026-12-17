@@ -1,0 +1,47 @@
+name: Actualizar los muertos en carretera
+
+# La DGT rehace cada mañana, hacia las 9 (hora de España), su informe de muertos a
+# 24 horas en vías interurbanas hasta el día anterior, en PDF. Se mira una vez al día,
+# a media mañana, y solo hay commit (y despliegue) si los datos han cambiado. Si el
+# informe trae algo raro (provincias que no suman el total, meses que no cuadran, un
+# día anterior al publicado), el script falla y se conserva el fichero anterior.
+# El anuario (XLSX) se descarga cada vez: es pequeño y así se nota cuando sale uno nuevo.
+# Horas en UTC.
+on:
+  schedule:
+    - cron: "23 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # El PDF se lee con pdfjs-dist y el XLSX, con fflate.
+      - run: npm ci
+      - run: npm run trafico
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/trafico.json
+          git diff --cached --quiet && exit 0
+          dia=$(node -p "require('./public/data/trafico.json').until")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(trafico): muertos en carretera hasta el $dia (OD-61)"
+          git pull --rebase origin main
+          git push origin HEAD:main

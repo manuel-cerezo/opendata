@@ -3,6 +3,7 @@ import type { MortgageSeries } from "./api/hipotecas";
 import type { Electricity } from "./api/electricidad";
 import type { ReservoirSnapshot } from "./api/embalses";
 import type { Affiliates, RegisteredUnemployment, UnemploymentMap } from "./api/paro";
+import type { RoadDeaths } from "./api/trafico";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelProvinceTitle, fuelSpainDescription, fuelSpainTitle } from "./carburantes";
 import { ELECTRICITY_PATH, electricityDescription, electricityTitle } from "./electricidad";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
@@ -12,6 +13,7 @@ import { CIPAJ_PATH } from "./cipaj";
 import { EURIBOR_PATH, euriborDescription, euriborTitle } from "./hipotecas";
 import { PARO_PATH, paroProvinceDescription, paroProvincePath, paroProvinceTitle, paroSpainDescription, paroSpainTitle, unemploymentProvinces } from "./paro";
 import { groupByProvince, provincePath } from "./provincias";
+import { TRAFFIC_PATH, trafficDescription, trafficTitle } from "./trafico";
 import { registeredFigures } from "./unemployment";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
@@ -226,6 +228,14 @@ function paroPreviews({ registered, rates }: Unemployment): LinkPreview[] {
   ];
 }
 
+/** The dead on the roads (OD-61). */
+const trafficPreview = (data: RoadDeaths): LinkPreview => ({
+  path: TRAFFIC_PATH.slice(1),
+  title: trafficTitle(data),
+  description: trafficDescription(data),
+  image: "trafico.png",
+});
+
 export interface Unemployment {
   registered: RegisteredUnemployment;
   rates?: UnemploymentMap;
@@ -240,6 +250,7 @@ export function linkPreviews(
   mortgage?: MortgageSeries,
   electricity?: Electricity,
   unemployment?: Unemployment,
+  roadDeaths?: RoadDeaths,
 ): LinkPreview[] {
   return [
     ...reservoirPreviews(snapshot),
@@ -248,6 +259,7 @@ export function linkPreviews(
     ...(mortgage ? [euriborPreview(mortgage)] : []),
     ...(electricity ? [electricityPreview(electricity)] : []),
     ...(unemployment ? paroPreviews(unemployment) : []),
+    ...(roadDeaths ? [trafficPreview(roadDeaths)] : []),
     ...SECTIONS,
   ];
 }

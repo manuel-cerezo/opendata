@@ -46,7 +46,7 @@ describe("fullTitle", () => {
     for (const { path, title } of linkPreviews(readJson("embalses.json"), readJson("carburantes.json"), readJson("hipotecas.json"), readJson("electricidad.json"), {
       registered: readJson("paro-registrado.json"),
       rates: readJson("paro-provincias.json"),
-    })) {
+    }, readJson("trafico.json"))) {
       expect(fullTitle(title).length, path).toBeLessThan(MAX_TITLE);
     }
   });

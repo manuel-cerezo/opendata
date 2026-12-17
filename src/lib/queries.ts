@@ -14,6 +14,7 @@ import { getRainYear } from "./api/rainYear";
 import { getRiverFlow } from "./api/rios";
 import { getHydroPower } from "./api/hidraulica";
 import { getElectricity } from "./api/electricidad";
+import { getRoadDeaths } from "./api/trafico";
 import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
@@ -54,6 +55,7 @@ export const queryKeys = {
   riverFlow: () => ["river-flow"] as const,
   hydroPower: () => ["hydro-power"] as const,
   electricity: () => ["electricity"] as const,
+  roadDeaths: () => ["road-deaths"] as const,
   groundwater: () => ["groundwater"] as const,
   scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
@@ -263,6 +265,17 @@ export const electricityQuery = queryOptions({
 
 export function useElectricity() {
   return useQuery(electricityQuery);
+}
+
+/** People dead on the roads, from the DGT (static file refreshed by CI, OD-61). */
+export const roadDeathsQuery = queryOptions({
+  queryKey: queryKeys.roadDeaths(),
+  queryFn: ({ signal }) => getRoadDeaths(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useRoadDeaths() {
+  return useQuery(roadDeathsQuery);
 }
 
 /** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */

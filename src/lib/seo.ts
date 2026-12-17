@@ -12,6 +12,8 @@ import { EURIBOR_PATH, euriborDescription, latestReading } from "./hipotecas";
 import type { Unemployment } from "./linkPreviews";
 import { PARO_PATH, paroProvinceDescription, paroProvincePath, paroSpainDescription, unemploymentProvinces, type UnemploymentProvince } from "./paro";
 import { registeredFigures } from "./unemployment";
+import type { RoadDeaths } from "./api/trafico";
+import { TRAFFIC_PATH, trafficDescription } from "./trafico";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
@@ -481,6 +483,26 @@ const paroDataset = ({ registered, affiliates }: Unemployment, province?: Unempl
   };
 };
 
+/** The dead on the roads, from the DGT (OD-61). */
+const trafficDataset = (data: RoadDeaths) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Muertos en las carreteras de España, cada mes y por provincia",
+  description: `${trafficDescription(data)} Desde ${Object.keys(data.months)[0]}.`,
+  url: `${SITE_URL}${TRAFFIC_PATH}`,
+  keywords: ["seguridad vial", "accidentes de tráfico", "fallecidos", "muertos en carretera", "siniestralidad", "DGT", "provincias", "España"],
+  variableMeasured: ["Fallecidos a 24 horas en vías interurbanas", "Fallecidos a 30 días", "Accidentes con víctimas", "Heridos hospitalizados"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  temporalCoverage: `${Object.keys(data.months)[0]}/${data.until}`,
+  dateModified: data.until,
+  spatialCoverage: { "@type": "Place", name: "España" },
+  creator: { "@type": "Organization", name: "Dirección General de Tráfico (DGT)", url: "https://www.dgt.es/" },
+  creditText: `Origen de los datos: Dirección General de Tráfico (DGT). Datos provisionales hasta el ${data.until}.`,
+  isBasedOn: "https://www.dgt.es/menusecundario/dgt-en-cifras/",
+  distribution: [download("trafico.json")],
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -493,6 +515,7 @@ export interface PageData extends IslandData {
   fuel?: FuelPrices;
   electricity?: Electricity;
   unemployment?: Unemployment;
+  roadDeaths?: RoadDeaths;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -530,6 +553,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
     ];
   }
 
+  if (path === TRAFFIC_PATH.slice(1)) return data.roadDeaths ? [trafficDataset(data.roadDeaths)] : [];
   if (path === PARO_PATH.slice(1)) return data.unemployment ? [paroDataset(data.unemployment)] : [];
   if (path.startsWith(`${PARO_PATH.slice(1)}/`)) {
     const { unemployment } = data;

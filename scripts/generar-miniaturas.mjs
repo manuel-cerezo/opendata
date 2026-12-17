@@ -257,6 +257,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin cifras en el texto: la miniatura solo se rehace con cada boletín de embalses.
+    file: "trafico",
+    path: "/trafico",
+    steps: [makeCard],
+    title: "Muertos en la carretera",
+    text: "Cuántas personas mueren en las carreteras de España, cada año desde 1993, con datos de la DGT.",
+    caption: "Muertos en carreteras interurbanas cada año",
+    selector: '[aria-label^="Muertos en carreteras interurbanas cada año"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],

@@ -6,7 +6,7 @@ const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "u
 const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"), read("electricidad.json"), {
   registered: read("paro-registrado.json"),
   rates: read("paro-provincias.json"),
-});
+}, read("trafico.json"));
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -45,5 +45,12 @@ describe("linkPreviews", () => {
     const paths = previews.map((p) => p.path);
     expect(paths).toEqual(expect.arrayContaining(["paro", "paro/cadiz", "paro/a-coruna", "paro/melilla"]));
     expect(paths.filter((p) => p.startsWith("paro/"))).toHaveLength(52);
+  });
+
+  it("covers the dead on the roads", () => {
+    const traffic = previews.find((p) => p.path === "trafico");
+    expect(traffic?.title).toMatch(/^Muertos en carretera en \d{4}: \d/);
+    expect(traffic?.description).toMatch(/carreteras interurbanas/);
+    expect(traffic?.image).toBe("trafico.png");
   });
 });

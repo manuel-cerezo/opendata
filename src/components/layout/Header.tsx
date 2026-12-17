@@ -8,6 +8,7 @@ const NAV = [
   { to: "/carburantes", label: "Carburantes" },
   { to: "/electricidad", label: "Electricidad" },
   { to: "/paro", label: "Paro" },
+  { to: "/trafico", label: "Tráfico" },
   { to: "/indicadores", label: "Indicadores" },
   { to: "/elecciones", label: "Elecciones" },
   { to: "/catalogo", label: "Catálogo" },

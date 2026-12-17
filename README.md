@@ -2,7 +2,7 @@
 
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
-Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de la lluvia,
+Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de los **muertos en carretera**, de la lluvia,
 de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
@@ -807,6 +807,44 @@ El precio medio de la gasolina 95 (E5) y del diésel (gasóleo A) de cada provin
   precios de primera hora, y a las 11:17 UTC solo si la primera no pudo. Antes de subir pasa lint,
   tests y build.
 
+### Muertos en carretera
+
+La página `/trafico` (OD-61, `src/pages/TraficoPage.tsx`) cuenta cuántas personas mueren en las
+carreteras de España: en lo que va de año frente al anterior, mes a mes, cada año desde 1993 y por
+provincia.
+
+- **Fuente:** la Dirección General de Tráfico (DGT), [DGT en cifras](https://www.dgt.es/menusecundario/dgt-en-cifras/):
+  - el **informe diario** a 24 horas en vías interurbanas, provisional, que se rehace cada mañana
+    hasta el día anterior: `accidentes-trafico-24h-CC.pdf` (fallecidos, siniestros mortales y
+    heridos hospitalizados de cada mes de este año y del anterior) y `accidentes-trafico-24h-PROV.pdf`
+    (lo mismo por provincia, en lo que va de año);
+  - las **series históricas del anuario** de accidentes (`Series-Historicas-Anuario-Accidentes-AAAA.xlsx`,
+    definitivo, sale durante el año siguiente): los fallecidos a 24 horas en vías interurbanas de
+    cada mes desde 1993 (hoja `Fallec_24h_I`) y, por provincia y año, los fallecidos a 30 días y los
+    accidentes con víctimas en todas las vías (`MU_I-U_Provincias` y `Acc_Vict_I-U_Provincias`).
+- **Condiciones:** el aviso legal de dgt.es solo habla del portal, pero la DGT publica estos mismos
+  ficheros en [datos.gob.es](https://datos.gob.es/es/catalogo?publisher_display_name=Direcci%C3%B3n+General+de+Tr%C3%A1fico)
+  (los microdatos, las series del anuario y los informes a 24 horas) con su licencia, que son las
+  condiciones generales de reutilización del Real Decreto 1495/2011: uso comercial y no comercial,
+  citando la fuente y la fecha de los datos, sin cambiar su sentido ni sugerir que la DGT respalda la
+  web. La página lo cumple al pie.
+- **Cómo se calcula:** los meses salen del anuario; los años que aún no tiene (el actual y, hasta
+  que sale el anuario, el anterior), del informe diario, y se marcan como provisionales. El gráfico de
+  cada año solo pinta años completos. Las cifras a 24 horas en vías interurbanas y las de 30 días en
+  todas las vías no se mezclan: la tabla las pone en columnas aparte y «Cómo se cuenta» lo explica.
+- **Ficheros:** `npm run trafico` (`scripts/actualizar-trafico.mjs`, con la lógica pura y sus tests en
+  `scripts/trafico.mjs` y `scripts/trafico.test.mjs`) escribe `public/data/trafico.json`. Lee los PDF
+  con `scripts/pdf.mjs` y el XLSX con fflate.
+- **Regla de publicación:** los acumulados de cada mes deben ser la suma de los meses (así se sabe que
+  las columnas del PDF son las que creemos); las 52 provincias deben sumar el total de España, también
+  en el anuario; los meses del año deben sumar los fallecidos del año; los dos PDF deben ser del mismo
+  día y no anterior al publicado; ningún mes puede pasar de 600 muertos. Si algo falla, no se publica
+  y se conserva el fichero anterior. Si el anuario y el informe diario no dan lo mismo para el año
+  anterior, el log de la acción lo avisa.
+- **Acción:** `.github/workflows/trafico.yml` lo ejecuta cada día a las 10:23 UTC (el informe sale
+  hacia las 9, hora de España) y solo sube algo si cambia. La DGT responde desde GitHub Actions
+  (comprobado el 18/12/2026).
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -855,6 +893,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/euribor` | El último Euríbor a un año y el último tipo medio de las hipotecas, con su cambio en un mes y en un año, la gráfica desde 1999, el de cada mes de los dos últimos años y la media de cada año. Título: «Euríbor hoy: 3,314 % en noviembre de 2026» |
 | `/paro` | Paro registrado del último mes en España y en cada provincia, con su cambio en un mes y en un año, la tasa de paro de la EPA y los afiliados a la Seguridad Social (tabla ordenable); la evolución mes a mes del paro y de los afiliados, y en qué se diferencian las cifras |
 | `/paro/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que las de embalses y carburantes): su paro registrado, su tasa de la EPA frente a la media y sus afiliados, la evolución mes a mes del paro y de los afiliados, y las demás provincias. Título: «Paro en Cádiz: 98.200 personas en noviembre de 2026» |
+| `/trafico` | Muertos en las carreteras de España en lo que va de año frente al anterior, mes a mes, cada año desde 1993 y por provincia (tabla ordenable), con datos de la DGT |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/datasets` | Explorador con búsqueda por título y filtros por sector/formato |
@@ -872,7 +911,8 @@ y luego `npm run miniaturas`, que necesita Chrome. El flujo de los embalses las
 rehace con cada boletín. La de los carburantes (`carburantes.png`) lleva la gráfica de
 la evolución en España y un texto sin precios, porque no se rehace cada día. La de la
 electricidad (`electricidad.png`), igual: la gráfica semana a semana y un texto sin cifras.
-La del paro (`paro.png`), igual, con la del paro registrado.
+La del paro (`paro.png`), igual, con la del paro registrado. La de los muertos en carretera
+(`trafico.png`), con la gráfica de cada año desde 1993.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
 con sus embalses, que la leyenda quepa y que no se vean los botones; que el
