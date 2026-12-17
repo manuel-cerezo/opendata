@@ -1,6 +1,6 @@
 import type { SeriesColor } from "@/components/charts/options";
 
-export type IneTheme = "economia" | "empleo" | "demografia" | "vivienda";
+export type IneTheme = "economia" | "empleo" | "demografia" | "vivienda" | "hipotecas";
 
 export interface IneThemeMeta {
   key: IneTheme;
@@ -12,6 +12,7 @@ export const INE_THEMES: IneThemeMeta[] = [
   { key: "empleo", label: "Empleo" },
   { key: "demografia", label: "Demografía" },
   { key: "vivienda", label: "Vivienda" },
+  { key: "hipotecas", label: "Hipotecas" },
 ];
 
 export interface IneSeriesRef {
@@ -20,7 +21,8 @@ export interface IneSeriesRef {
   color: SeriesColor;
 }
 
-export interface IneIndicator {
+/** A chart of the Indicators page, from the INE or the Banco de España. */
+export interface SeriesIndicator {
   id: string;
   theme: IneTheme;
   title: string;
@@ -28,14 +30,17 @@ export interface IneIndicator {
   /** Suffix shown after the value (e.g. `%`). Empty for plain counts. */
   unit: string;
   decimals: number;
-  /** Number of most recent observations to request. */
-  nult: number;
   kind: "area" | "line";
   series: IneSeriesRef[];
   /** Multiplier applied to raw values (e.g. 1000 when the INE reports thousands). */
   scale?: number;
   /** Short note about the source table/operation. */
   source: string;
+}
+
+export interface IneIndicator extends SeriesIndicator {
+  /** Number of most recent observations to request. */
+  nult: number;
 }
 
 /**
@@ -154,5 +159,41 @@ export const INE_INDICATORS: IneIndicator[] = [
   },
 ];
 
-export const indicatorsByTheme = (theme: IneTheme) =>
-  INE_INDICATORS.filter((i) => i.theme === theme);
+/** Series of the Banco de España (OD-51), in public/data/hipotecas.json: scripts/actualizar-hipotecas.mjs. */
+export const EURIBOR = "D_1NBAF472";
+/** The average rate of new mortgages, the «IRPH de entidades». */
+export const MORTGAGE_RATE = "D_1T9H0000";
+
+const BDE_SOURCE = "Banco de España, tipos de referencia oficiales del mercado hipotecario";
+
+export const MORTGAGE_INDICATORS: SeriesIndicator[] = [
+  {
+    id: "euribor",
+    theme: "hipotecas",
+    title: "Euríbor a un año",
+    description: "Media de cada mes del Euríbor a doce meses, el índice de casi todas las hipotecas variables.",
+    unit: "%",
+    decimals: 3,
+    kind: "area",
+    series: [{ cod: EURIBOR, label: "Euríbor", color: "ink" }],
+    source: `${BDE_SOURCE}. El Euríbor lo calcula el EMMI`,
+  },
+  {
+    id: "tipo-hipotecas",
+    theme: "hipotecas",
+    title: "Tipo medio de las hipotecas",
+    description:
+      "Interés medio (TAE) de las hipotecas a más de tres años para comprar vivienda libre que firman los bancos en España: el IRPH de entidades.",
+    unit: "%",
+    decimals: 3,
+    kind: "line",
+    series: [
+      { cod: MORTGAGE_RATE, label: "Hipotecas (IRPH)", color: "ink" },
+      { cod: EURIBOR, label: "Euríbor", color: "rust" },
+    ],
+    source: BDE_SOURCE,
+  },
+];
+
+export const indicatorsByTheme = (theme: IneTheme): SeriesIndicator[] =>
+  theme === "hipotecas" ? MORTGAGE_INDICATORS : INE_INDICATORS.filter((i) => i.theme === theme);

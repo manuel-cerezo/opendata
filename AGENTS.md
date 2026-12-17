@@ -77,6 +77,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/indicadores.json` | `npm run indicadores` |
   | `public/data/paro-provincias.json` | `npm run indicadores` |
   | `public/data/paro-registrado.json` | `npm run paro-registrado` |
+  | `public/data/hipotecas.json` | `npm run hipotecas` |
   | `public/data/siluetas.json` | `npm run siluetas` |
   | `public/data/cipaj.json` | `npm run cipaj` |
   | `public/data/carburantes.json` | `npm run carburantes` |

@@ -1,10 +1,13 @@
 import { EURO_INDICATORS } from "@/constants/euroIndicators";
+import { EURIBOR, MORTGAGE_INDICATORS } from "@/constants/ineIndicators";
 import { INE_INDICATORS } from "@/constants/ineIndicators";
 import type { AirportPassengers } from "./api/aeropuertos";
 import type { FuelPrices } from "./api/carburantes";
 import type { ReservoirSnapshot } from "./api/embalses";
 import type { EarthquakeData } from "./api/terremotos";
 import type { IneSeries } from "./api/ine";
+import type { MortgageSeries } from "./api/hipotecas";
+import { EURIBOR_PATH, euriborDescription, latestReading } from "./hipotecas";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
 import { basinChanges, basinPath, groupByBasin, ofBasin, type Basin } from "./embalses";
@@ -28,6 +31,7 @@ const CREATOR = {
 };
 
 const INE = { "@type": "Organization", name: "Instituto Nacional de Estadística", url: "https://www.ine.es/" };
+const BDE = { "@type": "Organization", name: "Banco de España", url: "https://www.bde.es/" };
 const EUROSTAT = { "@type": "Organization", name: "Eurostat", url: "https://ec.europa.eu/eurostat" };
 const IGN = { "@type": "Organization", name: "Instituto Geográfico Nacional", url: "https://www.ign.es/" };
 const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
@@ -235,6 +239,28 @@ const indicatorsDataset = (series: IneSeries) => ({
   distribution: download("indicadores.json"),
 });
 
+/** The Euríbor and the average rate of the mortgages in /euribor (OD-51). */
+const mortgageDataset = (series: MortgageSeries) => {
+  const euribor = series[EURIBOR] ?? [];
+  const last = latestReading(euribor);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Euríbor a un año y tipo medio de las hipotecas en España",
+    description: euriborDescription(series),
+    url: `${SITE_URL}${EURIBOR_PATH}`,
+    keywords: ["Euríbor", "Euríbor hoy", "hipotecas", "IRPH", "tipo de interés", "Banco de España"],
+    variableMeasured: MORTGAGE_INDICATORS.map((indicator) => indicator.title),
+    inLanguage: "es",
+    isAccessibleForFree: true,
+    ...(euribor.length && last ? { temporalCoverage: `${euribor[0][0]}/${last.period}` } : {}),
+    spatialCoverage: { "@type": "Place", name: "España" },
+    creator: BDE,
+    isBasedOn: "https://www.bde.es/webbe/es/estadisticas/temas/tipos-interes.html",
+    distribution: download("hipotecas.json"),
+  };
+};
+
 /** /europa reads Eurostat from the browser: no file of its own. */
 const europeDataset = () => ({
   "@context": "https://schema.org",
@@ -375,6 +401,7 @@ export interface PageData extends IslandData {
   airports?: AirportPassengers;
   earthquakes?: EarthquakeData;
   ine?: IneSeries;
+  mortgage?: MortgageSeries;
   cipaj?: CipajData;
   fuel?: FuelPrices;
 }
@@ -398,6 +425,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   if (path === "embalses") return [dataset(snapshot, data.archiveStart)];
   if (path === "indicadores") return data.ine ? [indicatorsDataset(data.ine)] : [];
   if (path === "europa") return [europeDataset()];
+  if (path === EURIBOR_PATH.slice(1)) return data.mortgage ? [mortgageDataset(data.mortgage)] : [];
   if (path === CIPAJ_PATH) return data.cipaj ? [cipajDataset(data.cipaj)] : [];
   if (path === FUEL_PATH.slice(1)) return data.fuel ? [fuelDataset(data.fuel)] : [];
   if (path.startsWith(`${FUEL_PATH.slice(1)}/`)) {

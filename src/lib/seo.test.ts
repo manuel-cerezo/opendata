@@ -161,11 +161,14 @@ describe("structuredData", () => {
     });
   });
 
-  it("describes the series of the INE and those of Eurostat", () => {
+  it("describes the series of the INE, the Banco de España and Eurostat", () => {
     const [ine] = structuredData("indicadores", snapshot, { ine: indicators }) as any[];
     expect(ine).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/indicadores`, creator: { name: "Instituto Nacional de Estadística" } });
     expect(ine.description).toMatch(/^La inflación fue del /);
     expect(ine.variableMeasured).toContain("Tasa de paro");
+    const [mortgage] = structuredData("euribor", snapshot, { mortgage: readJson("hipotecas.json") }) as any[];
+    expect(mortgage).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/euribor`, creator: { name: "Banco de España" } });
+    expect(mortgage.temporalCoverage).toMatch(/^1999-01\/\d{4}-\d{2}$/);
     const [europe] = structuredData("europa", snapshot) as any[];
     expect(europe).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/europa`, creator: { name: "Eurostat" } });
   });

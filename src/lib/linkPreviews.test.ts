@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { linkPreviews } from "./linkPreviews";
 
 const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "utf8"));
-const previews = linkPreviews(read("embalses.json"), read("carburantes.json"));
+const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"));
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -26,5 +26,9 @@ describe("linkPreviews", () => {
     const paths = previews.map((p) => p.path);
     expect(paths).toEqual(expect.arrayContaining(["carburantes", "carburantes/cadiz", "carburantes/santa-cruz-de-tenerife", "carburantes/ceuta"]));
     expect(paths.filter((p) => p.startsWith("carburantes/"))).toHaveLength(52);
+  });
+
+  it("covers the Euríbor, with its last value in the title", () => {
+    expect(previews.find((p) => p.path === "euribor")?.title).toMatch(/^Euríbor hoy: \d,\d{3} % en /);
   });
 });

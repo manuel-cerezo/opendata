@@ -9,12 +9,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { FuelPrices } from "@/lib/api/carburantes";
 import type { ReservoirArchive, ReservoirSnapshot } from "@/lib/api/embalses";
 import { FUEL_PATH } from "@/lib/carburantes";
+import { EURIBOR_PATH } from "@/lib/hipotecas";
 import { CIPAJ_FILE, CIPAJ_PATH, type CipajData } from "@/lib/cipaj";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -31,6 +32,7 @@ const pageData: PageData = {
   airports: readJson("public/data/aeropuertos.json"),
   earthquakes: readJson("public/data/terremotos.json"),
   ine: readJson("public/data/indicadores.json"),
+  mortgage: readJson("public/data/hipotecas.json"),
   balearic: readJson("public/data/baleares.json"),
   tenerife: readJson("public/data/captaciones-tenerife.json"),
   cities: readJson("public/data/ceuta-melilla.json"),
@@ -41,6 +43,7 @@ const pageData: PageData = {
 const queryClient = new QueryClient();
 queryClient.setQueryData(reservoirsQuery.queryKey, snapshot);
 queryClient.setQueryData(ineQuery.queryKey, pageData.ine);
+queryClient.setQueryData(mortgageQuery.queryKey, pageData.mortgage);
 // For the record of the week; the charts stay out anyway.
 queryClient.setQueryData(reservoirArchiveQuery.queryKey, archive);
 queryClient.setQueryData(hydroQuery.queryKey, readJson("public/data/hidraulica.json"));
@@ -109,6 +112,7 @@ const canonicalPath = (path: string) => (path === "embalses/teletexto/200" ? "em
 function dataFile(path: string): string | null {
   if (path === "" || path.startsWith("embalses")) return "embalses";
   if (path === CIPAJ_PATH) return "cipaj";
+  if (path === EURIBOR_PATH.slice(1)) return "hipotecas";
   if (path === FUEL_PATH.slice(1) || path.startsWith(`${FUEL_PATH.slice(1)}/`)) return "carburantes";
   return path === "indicadores" ? "indicadores" : null;
 }
@@ -153,6 +157,8 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
   if (path === "embalses" || path === "embalses/cuenca/ceuta" || path === "embalses/cuenca/melilla") {
     head.push(`<link rel="preload" href="/data/ceuta-melilla.json" as="fetch" crossorigin />`);
   }
+  // The Indicators wait for the mortgages too (see routes.tsx).
+  if (path === "indicadores") head.push(`<link rel="preload" href="/data/hipotecas.json" as="fetch" crossorigin />`);
   // The page of a province waits for its cheapest stations too (see routes.tsx).
   if (path.startsWith(`${FUEL_PATH.slice(1)}/`)) {
     head.push(`<link rel="preload" href="/data/carburantes-gasolineras.json" as="fetch" crossorigin />`);
@@ -183,7 +189,7 @@ function write(file: string, text: string) {
 // Not at the top level: the chunks of the pages import this file, so they would
 // wait for it while it waits for them.
 async function main() {
-  const previews = linkPreviews(snapshot, pageData.fuel);
+  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage);
   write("index.html", await pageHtml({ path: "" }));
   for (const preview of previews) write(`${fileOf(preview.path)}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);

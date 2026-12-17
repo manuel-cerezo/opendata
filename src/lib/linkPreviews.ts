@@ -1,10 +1,12 @@
 import type { FuelPrices } from "./api/carburantes";
+import type { MortgageSeries } from "./api/hipotecas";
 import type { ReservoirSnapshot } from "./api/embalses";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelProvinceTitle, fuelSpainDescription, fuelSpainTitle } from "./carburantes";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
 import { basinDescription, basinTitle, provinceDescription, provinceTitle, reservoirDescription, reservoirLabel, reservoirTitle, spainDescription, spainTitle } from "./embalsesSeo";
 import { ISLAND_ZONES, islandPath, islandSeoTitle, islandSummary } from "./islands";
 import { CIPAJ_PATH } from "./cipaj";
+import { EURIBOR_PATH, euriborDescription, euriborTitle } from "./hipotecas";
 import { groupByProvince, provincePath } from "./provincias";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
@@ -128,7 +130,7 @@ const SECTIONS: LinkPreview[] = [
   {
     path: "indicadores",
     title: "Los números de España",
-    description: "Inflación, PIB, paro, población y vivienda: cómo van y cómo han ido, con datos del INE.",
+    description: "Inflación, PIB, paro, población, vivienda e hipotecas: cómo van y cómo han ido, con datos del INE y del Banco de España.",
     image: "indicadores.png",
   },
   {
@@ -188,7 +190,21 @@ function fuelPreviews(fuel: FuelPrices): LinkPreview[] {
   ];
 }
 
+/** The Euríbor and the average rate of the mortgages (OD-51). */
+const euriborPreview = (mortgage: MortgageSeries): LinkPreview => ({
+  path: EURIBOR_PATH.slice(1),
+  title: euriborTitle(mortgage),
+  description: euriborDescription(mortgage),
+  image: "euribor.png",
+});
+
 /** The pages whose preview isn't the one in index.html. */
-export function linkPreviews(snapshot: ReservoirSnapshot, fuel?: FuelPrices): LinkPreview[] {
-  return [...reservoirPreviews(snapshot), ...teletextPreviews(snapshot), ...(fuel ? fuelPreviews(fuel) : []), ...SECTIONS];
+export function linkPreviews(snapshot: ReservoirSnapshot, fuel?: FuelPrices, mortgage?: MortgageSeries): LinkPreview[] {
+  return [
+    ...reservoirPreviews(snapshot),
+    ...teletextPreviews(snapshot),
+    ...(fuel ? fuelPreviews(fuel) : []),
+    ...(mortgage ? [euriborPreview(mortgage)] : []),
+    ...SECTIONS,
+  ];
 }

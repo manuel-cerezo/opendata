@@ -3,7 +3,7 @@
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
 Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de la lluvia,
-de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, las fuentes de las **elecciones** y un explorador
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -630,6 +630,29 @@ sigue a un clic.
   acepta la conexión (timeout), desde GitHub y desde España: el script reintenta tres veces y, si no,
   conserva el fichero y lo vuelve a probar al día siguiente.
 
+### Euríbor e hipotecas
+
+El tema «Hipotecas» de `/indicadores` y la página `/euribor` (OD-51) muestran, mes a mes
+desde enero de 1999, dos series de los tipos de referencia oficiales del mercado
+hipotecario del Banco de España:
+
+- `D_1NBAF472`: el **Euríbor a un año**, media de cada mes.
+- `D_1T9H0000`: el **tipo medio de las hipotecas** a más de tres años para comprar
+  vivienda libre del conjunto de entidades (el IRPH de entidades), una TAE que calcula el
+  propio Banco de España.
+
+`npm run hipotecas` las descarga de la API del Banco de España
+(`app.bde.es/bierest/resources/srdatosapp/listaSeries?series=…&rango=MAX`, que sí envía
+CORS) en `public/data/hipotecas.json`, con el mismo formato que `indicadores.json`, y
+`.github/workflows/hipotecas.yml` lo ejecuta una vez al día. Antes de escribir,
+`scripts/hipotecas.mjs` comprueba que cada serie empiece en 1999, no repita meses, no traiga
+tipos absurdos y no sea más vieja que la publicada.
+
+El Banco de España deja reutilizar sus datos citando la fuente, pero su aviso legal no
+cubre los de terceros, y el Euríbor es del European Money Markets Institute (EMMI). Por
+eso solo se usa la media mensual que el Banco de España publica como tipo de referencia
+oficial (también sale en el BOE) y se cita al EMMI, sin los valores diarios.
+
 ### Carburantes
 
 El precio medio de la gasolina 95 (E5) y del diésel (gasóleo A) de cada provincia, cada día (OD-53).
@@ -708,7 +731,8 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/carburantes` | Precio medio de la gasolina 95 y del diésel hoy en España y en cada provincia (tabla ordenable), su evolución diaria y cómo se calcula |
 | `/carburantes/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que `/embalses/provincia/:slug`): sus precios frente a la media de España y a la semana anterior, sus cinco gasolineras más baratas de cada carburante, su evolución diaria y las demás provincias. Título: «Precio de la gasolina en Cádiz hoy (17/12): 1,419 €/l» |
-| `/indicadores` | Series del INE |
+| `/indicadores` | Series del INE y, en «Hipotecas», el Euríbor y el tipo medio de las hipotecas del Banco de España |
+| `/euribor` | El último Euríbor a un año y el último tipo medio de las hipotecas, con su cambio en un mes y en un año, la gráfica desde 1999, el de cada mes de los dos últimos años y la media de cada año. Título: «Euríbor hoy: 3,314 % en noviembre de 2026» |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/datasets` | Explorador con búsqueda por título y filtros por sector/formato |
@@ -799,14 +823,15 @@ El resto de páginas sigue las mismas reglas (OD-71):
   País Vasco: embalses hoy, al 62 %»).
 - **Descripciones** de unos 150 caracteres con un dato y su fecha, si la página lo
   tiene: `/indicadores` dice la última inflación y el último paro
-  (`src/lib/pagesSeo.ts`). Las islas dicen las reservas de Baleares, el agua de
+  (`src/lib/pagesSeo.ts`), y `/euribor`, el último Euríbor y cuánto ha cambiado en un
+  mes (`src/lib/hipotecas.ts`). Las islas dicen las reservas de Baleares, el agua de
   las galerías y pozos de Tenerife o la lluvia desde octubre de su propia
   estación (`src/lib/islandSeo.ts`). Las islas sin estación no usan la media de
   Canarias. Sus títulos empiezan por «Embalses y agua de…».
 - **Datos estructurados** (`src/lib/seo.ts`): un `Dataset` por cada serie que se
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
   los aeropuertos y los terremotos recientes (en la portada), las series del INE
-  (`/indicadores`), las de Eurostat (`/europa`), los precios de los carburantes
+  (`/indicadores`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), los precios de los carburantes
   (`/carburantes` y cada provincia, con sus migas), las reservas de Baleares y las
   galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
   ninguna lleva `WebPage`, porque Google no muestra nada con ellos.

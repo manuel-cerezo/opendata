@@ -3,6 +3,7 @@ import { getDatasets, getDatasetById, sampleDatasets, type DatasetQuery } from "
 import { computeStats } from "./api/aggregations";
 import { resolvePublisherNames } from "./api/organisms";
 import { getIneSeries } from "./api/ine";
+import { getMortgageSeries } from "./api/hipotecas";
 import { getEurostatSeries } from "./api/eurostat";
 import { getRegisteredUnemployment, getUnemploymentMap } from "./api/paro";
 import { getReservoirArchive, getReservoirHistory, getReservoirs } from "./api/embalses";
@@ -39,6 +40,7 @@ export const queryKeys = {
   dataset: (id: string) => ["dataset", id] as const,
   publisherNames: (codes: string[]) => ["publisherNames", codes] as const,
   ineSeries: () => ["ine"] as const,
+  mortgageSeries: () => ["mortgage"] as const,
   unemploymentMap: () => ["unemployment-map"] as const,
   registeredUnemployment: () => ["registered-unemployment"] as const,
   euroIndicator: (id: string) => ["euro", id] as const,
@@ -118,6 +120,17 @@ export const ineQuery = queryOptions({
 
 export function useIneSeries() {
   return useQuery(ineQuery);
+}
+
+/** The Euríbor and the average rate of the mortgages, from the Banco de España (static file refreshed by CI). */
+export const mortgageQuery = queryOptions({
+  queryKey: queryKeys.mortgageSeries(),
+  queryFn: ({ signal }) => getMortgageSeries(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useMortgageSeries() {
+  return useQuery(mortgageQuery);
 }
 
 /** Latest unemployment rate of every province (static file refreshed by CI). */

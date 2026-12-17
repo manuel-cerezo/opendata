@@ -1,0 +1,40 @@
+name: Actualizar Euríbor e hipotecas
+
+# El Banco de España publica la media del Euríbor de cada mes en sus primeros días
+# laborables, y el tipo medio de las hipotecas unos días después. Se mira una vez al
+# día, por la tarde, y solo hay commit (y despliegue) si algún dato ha cambiado.
+# Hora en UTC.
+on:
+  schedule:
+    - cron: "41 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/actualizar-hipotecas.mjs
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/hipotecas.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: Euríbor e hipotecas del $(date +%F) (OD-51)"
+          git pull --rebase origin main
+          git push origin HEAD:main

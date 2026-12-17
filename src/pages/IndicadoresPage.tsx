@@ -3,17 +3,18 @@ import { Link } from "react-router-dom";
 import { lazyChart } from "@/lib/lazyChart";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Spinner, ErrorState } from "@/components/ui/States";
-import { useIneSeries } from "@/lib/queries";
+import { useIneSeries, useMortgageSeries } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import { indicatorsDescription } from "@/lib/pagesSeo";
 import { formatNumber } from "@/lib/format";
 import type { InePoint } from "@/lib/api/ine";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
-import { INE_THEMES, indicatorsByTheme, type IneIndicator } from "@/constants/ineIndicators";
+import { INE_THEMES, indicatorsByTheme, type IneTheme, type SeriesIndicator } from "@/constants/ineIndicators";
+import { EURIBOR_PATH } from "@/lib/hipotecas";
 
 const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
 
-function formatValue(value: number, indicator: IneIndicator): string {
+function formatValue(value: number, indicator: SeriesIndicator): string {
   const scaled = value * (indicator.scale ?? 1);
   if (indicator.unit === "%") {
     const nf = new Intl.NumberFormat("es-ES", {
@@ -35,8 +36,10 @@ function latestPoint(points: InePoint[] = []) {
   return null;
 }
 
-function Indicator({ indicator }: { indicator: IneIndicator }) {
-  const { data, isLoading, isError, error, refetch } = useIneSeries();
+type SeriesQuery = ReturnType<typeof useIneSeries>;
+
+function Indicator({ indicator, query, from }: { indicator: SeriesIndicator; query: SeriesQuery; from: string }) {
+  const { data, isLoading, isError, error, refetch } = query;
 
   const latest = useMemo(() => latestPoint(data?.[indicator.series[0].cod]), [data, indicator]);
 
@@ -60,7 +63,7 @@ function Indicator({ indicator }: { indicator: IneIndicator }) {
         )}
       </div>
 
-      {isLoading && <Spinner label="Cargando serie del INE…" />}
+      {isLoading && <Spinner label={`Cargando serie ${from}…`} />}
       {isError && <ErrorState message={error.message} onRetry={() => refetch()} />}
       {data && (
         <Suspense fallback={<Spinner />}>
@@ -74,7 +77,12 @@ function Indicator({ indicator }: { indicator: IneIndicator }) {
 }
 
 export default function IndicadoresPage() {
-  const { data } = useIneSeries();
+  const ine = useIneSeries();
+  const mortgage = useMortgageSeries();
+  const { data } = ine;
+  // The mortgages come from the Banco de España (OD-51), the rest from the INE.
+  const sourceOf = (theme: IneTheme) =>
+    theme === "hipotecas" ? { query: mortgage, from: "del Banco de España" } : { query: ine, from: "del INE" };
   useDocumentMeta("Indicadores de España: inflación, paro y PIB", indicatorsDescription(data));
 
   return (
@@ -83,7 +91,7 @@ export default function IndicadoresPage() {
         title="Indicadores"
         description={
           <>
-            La economía, el empleo, la población y la vivienda de España, con datos del{" "}
+            La economía, el empleo, la población, la vivienda y las hipotecas de España, con datos del{" "}
             <a
               href="https://www.ine.es/"
               target="_blank"
@@ -91,6 +99,15 @@ export default function IndicadoresPage() {
               className="underline underline-offset-2 hover:text-accent"
             >
               Instituto Nacional de Estadística
+            </a>{" "}
+            y del{" "}
+            <a
+              href="https://www.bde.es/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-accent"
+            >
+              Banco de España
             </a>
             .
           </>
@@ -118,16 +135,25 @@ export default function IndicadoresPage() {
             <h2 className="mb-5 border-b border-fg pb-1.5 text-2xl text-fg">{theme.label}</h2>
             <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
               {indicatorsByTheme(theme.key).map((indicator) => (
-                <Indicator key={indicator.id} indicator={indicator} />
+                <Indicator key={indicator.id} indicator={indicator} {...sourceOf(theme.key)} />
               ))}
             </div>
+            {theme.key === "hipotecas" && (
+              <p className="mt-6 text-[15px] text-muted">
+                El Euríbor de cada mes y la media de cada año, en{" "}
+                <Link to={EURIBOR_PATH} className="font-semibold text-accent underline underline-offset-3">
+                  Euríbor hoy
+                </Link>
+                .
+              </p>
+            )}
           </section>
         ))}
       </div>
 
       <p className="mt-10 text-xs text-muted">
-        Series de la API del INE, que se comprueban cada día laborable. El último dato puede ser un
-        avance y revisarse más adelante. Para compararlas con la media de la Unión Europea, mira{" "}
+        Series de las API del INE y del Banco de España, que se comprueban cada día laborable. El
+        último dato puede ser un avance y revisarse más adelante. Para compararlas con la media de la Unión Europea, mira{" "}
         <Link to="/europa" className="underline underline-offset-2 hover:text-accent">
           España frente a la UE
         </Link>

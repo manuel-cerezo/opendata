@@ -207,9 +207,20 @@ const THUMBNAILS = [
     path: "/indicadores",
     steps: [makeCard],
     title: "Los números de España",
-    text: "Inflación, PIB, paro, población y vivienda, con datos del INE.",
+    text: "Inflación, PIB, paro, población, vivienda e hipotecas, con datos del INE y del Banco de España.",
     caption: "Inflación (IPC)",
     selector: '[aria-label="Inflación (IPC)"]',
+    height: 290,
+  },
+  {
+    // Sin el valor en el texto: la miniatura solo se rehace con cada boletín de embalses.
+    file: "euribor",
+    path: "/euribor",
+    steps: [makeCard],
+    title: "Euríbor e hipotecas",
+    text: "El Euríbor a un año y el interés medio de las hipotecas, mes a mes desde 1999.",
+    caption: "Euríbor y tipo medio de las hipotecas",
+    selector: '[aria-label="Euríbor a un año y tipo medio de las hipotecas desde 1999"]',
     height: 290,
   },
   {

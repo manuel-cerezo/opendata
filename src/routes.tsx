@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery } from "@/lib/queries";
+import { balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, scarcityQuery, tenerifeWorksQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -41,7 +41,9 @@ const reservoirsAndArchive = (client: QueryClient) =>
 /** The page of all the reservoirs also shows the electricity they produce. */
 const reservoirsArchiveAndHydro = (client: QueryClient) =>
   Promise.all([reservoirsAndArchive(client), client.prefetchQuery(hydroQuery)]);
-const ine = (client: QueryClient) => client.prefetchQuery(ineQuery);
+/** The Euríbor and the mortgages (OD-51), in the HTML of /euribor and of the Indicators. */
+const mortgage = (client: QueryClient) => client.prefetchQuery(mortgageQuery);
+const ineAndMortgage = (client: QueryClient) => Promise.all([client.prefetchQuery(ineQuery), mortgage(client)]);
 /** The ads of the CIPAJ, in the prerendered HTML of their page. */
 const cipaj = (client: QueryClient) => client.prefetchQuery(cipajQuery);
 /** The rain since October (see RainSinceOctober) is in the prerendered HTML too. */
@@ -86,7 +88,8 @@ export const routes: RouteObject[] = [
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },
       { path: "datos-gob-es", ...page(() => import("@/pages/DataGobPage")) },
-      { path: "indicadores", ...page(() => import("@/pages/IndicadoresPage"), ine) },
+      { path: "indicadores", ...page(() => import("@/pages/IndicadoresPage"), ineAndMortgage) },
+      { path: "euribor", ...page(() => import("@/pages/EuriborPage"), mortgage) },
       { path: "europa", ...page(() => import("@/pages/EuropaPage")) },
       { path: "datasets", ...page(() => import("@/pages/DatasetsPage")) },
       // The only record of the catalogue with a page of its own (OD-77), before the rest.

@@ -43,7 +43,7 @@ describe("fullTitle", () => {
   });
 
   it("keeps the title of every page under 60 characters", () => {
-    for (const { path, title } of linkPreviews(readJson("embalses.json"), readJson("carburantes.json"))) {
+    for (const { path, title } of linkPreviews(readJson("embalses.json"), readJson("carburantes.json"), readJson("hipotecas.json"))) {
       expect(fullTitle(title).length, path).toBeLessThan(MAX_TITLE);
     }
   });

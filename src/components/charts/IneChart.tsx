@@ -4,7 +4,7 @@ import { chartTheme, timeSeriesOption, type TimeSeries } from "./options";
 import { useTheme } from "@/lib/useTheme";
 import type { IneSeries } from "@/lib/api/ine";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
-import type { IneIndicator } from "@/constants/ineIndicators";
+import type { SeriesIndicator } from "@/constants/ineIndicators";
 
 /**
  * Aligns the indicator's series onto a shared time axis (using the longest
@@ -14,7 +14,7 @@ export default function IneChart({
   indicator,
   data,
 }: {
-  indicator: IneIndicator;
+  indicator: SeriesIndicator;
   data: IneSeries;
 }) {
   const { theme } = useTheme();
