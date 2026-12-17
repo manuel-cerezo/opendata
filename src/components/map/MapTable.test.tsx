@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { AirportPassengers } from "@/lib/api/aeropuertos";
 import type { Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
-import type { UnemploymentMap } from "@/lib/api/paro";
+import type { RegisteredUnemployment, UnemploymentMap } from "@/lib/api/paro";
 import type { WeeklyRain } from "@/lib/api/pluviometros";
 import type { RiverFlow } from "@/lib/api/rios";
 import type { EarthquakeData } from "@/lib/api/terremotos";
@@ -24,6 +24,17 @@ const reservoirs: ReservoirSnapshot = {
 };
 
 const unemployment: UnemploymentMap = { period: "2026-Q3", spain: 10.18, rates: { "28": 8.18, "11": 15.37, "42": 10.2 } };
+
+/** Thirteen months: from November of 2025 to November of 2026. */
+const months = Array.from({ length: 13 }, (_, i) => (i < 2 ? `2025-${11 + i}` : `2026-${String(i - 1).padStart(2, "0")}`));
+const flat = (first: number, beforeLast: number, last: number) => [first, ...Array<number>(10).fill(first), beforeLast, last];
+const registered: RegisteredUnemployment = {
+  source: { name: "Paro registrado por municipio", author: "SEPE", url: "https://datos.gob.es/" },
+  updated: "2026-12-09",
+  months,
+  spain: flat(2_424_454, 2_422_209, 2_417_941),
+  provinces: { "11": flat(100_000, 99_172, 98_201), "28": flat(280_000, 287_000, 286_909), "42": flat(2565, 3050, 3008) },
+};
 
 const rain: WeeklyRain = {
   date: "2026-12-09",
@@ -107,6 +118,7 @@ function client(overrides?: Partial<Record<string, unknown>>) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   queryClient.setQueryData(queryKeys.reservoirs(), reservoirs);
   queryClient.setQueryData(queryKeys.unemploymentMap(), unemployment);
+  queryClient.setQueryData(queryKeys.registeredUnemployment(), registered);
   queryClient.setQueryData(queryKeys.weeklyRain(), rain);
   queryClient.setQueryData(queryKeys.riverFlow(), rivers);
   queryClient.setQueryData(queryKeys.airports(), airports);
@@ -140,14 +152,16 @@ describe("MapTable", () => {
     expect(screen.getByText(/Las islas, Ceuta y Melilla no salen en el boletín/)).toBeInTheDocument();
   });
 
-  it("shows the unemployment of each province against the average", () => {
+  it("shows the registered unemployment of each province, with its changes, and the rate of the EPA", () => {
     const table = renderTable("paro");
+    expect(within(table).getByText(/SEPE, noviembre de 2026/)).toBeInTheDocument();
     expect(within(table).getByText(/Encuesta de Población Activa, T3 2026/)).toBeInTheDocument();
     const rows = within(table).getAllByRole("row");
-    expect(cellsOf(rows[1])).toEqual(["Cádiz", "15,4 %", "+5,2 puntos"]);
-    expect(cellsOf(rows[2])).toEqual(["Madrid", "8,2 %", "−2,0 puntos"]);
-    expect(cellsOf(rows[3])).toEqual(["Soria", "10,2 %", "igual"]);
-    expect(cellsOf(rows[4])).toEqual(["España", "10,2 %", ""]);
+    expect(within(table).getByRole("button", { name: /Paro registrado \(nov 2026\)/ })).toBeInTheDocument();
+    expect(cellsOf(rows[1])).toEqual(["Cádiz", "98.200", "−1,0 %", "−1,8 %", "15,4 %", "+5,2 puntos"]);
+    expect(cellsOf(rows[2])).toEqual(["Madrid", "287.000", "0,0 %", "+2,5 %", "8,2 %", "−2,0 puntos"]);
+    expect(cellsOf(rows[3])).toEqual(["Soria", "3010", "−1,4 %", "+17,3 %", "10,2 %", "igual"]);
+    expect(cellsOf(rows[4])).toEqual(["España", "2,42 millones", "−0,2 %", "−0,3 %", "10,2 %", ""]);
   });
 
   it("compares the rain of each station with the usual", () => {
@@ -291,8 +305,8 @@ describe("HomePage with the table", () => {
     expect(screen.getByRole("region", { name: "Agua embalsada por cuencas" })).toHaveFocus();
 
     fireEvent.click(screen.getByRole("button", { name: /Paro/, pressed: false }));
-    expect(screen.getByRole("region", { name: "Tasa de paro por provincias" })).toBeInTheDocument();
-    expect(screen.getByText("Capa del mapa: tasa de paro. La tabla muestra ahora sus datos.")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Paro por provincias" })).toBeInTheDocument();
+    expect(screen.getByText("Capa del mapa: paro. La tabla muestra ahora sus datos.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Cerrar la tabla" }));
     expect(screen.queryByRole("table")).not.toBeInTheDocument();

@@ -1,10 +1,19 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { airportsQuery, earthquakesQuery, fuelPricesQuery, reservoirsQuery, riverFlowQuery, unemploymentMapQuery, weeklyRainQuery } from "./queries";
+import {
+  airportsQuery,
+  earthquakesQuery,
+  fuelPricesQuery,
+  registeredUnemploymentQuery,
+  reservoirsQuery,
+  riverFlowQuery,
+  unemploymentMapQuery,
+  weeklyRainQuery,
+} from "./queries";
 
 /** Each layer of the map on the home page, with a shorter label for the buttons on phones. */
 export const LAYERS = {
   agua: ["Agua embalsada", "Agua"],
-  paro: ["Tasa de paro", "Paro"],
+  paro: ["Paro", "Paro"],
   carburantes: ["Gasolina y diésel", "Gasolina"],
   lluvia: ["Lluvia de la semana", "Lluvia"],
   rios: ["Caudal de los ríos", "Ríos"],
@@ -34,7 +43,9 @@ export function layerOf(capa: string | null): Layer {
 /** Fetches the file each layer draws, to have it before drawing (see routes.tsx and HomePage). */
 export const prefetchLayer: Record<Layer, (client: QueryClient) => Promise<void>> = {
   agua: (client) => client.prefetchQuery(reservoirsQuery),
-  paro: (client) => client.prefetchQuery(unemploymentMapQuery),
+  // The registered unemployment of the month, and the rate of the EPA at a click.
+  paro: (client) =>
+    Promise.all([client.prefetchQuery(registeredUnemploymentQuery), client.prefetchQuery(unemploymentMapQuery)]).then(() => {}),
   carburantes: (client) => client.prefetchQuery(fuelPricesQuery),
   lluvia: (client) => client.prefetchQuery(weeklyRainQuery),
   rios: (client) => client.prefetchQuery(riverFlowQuery),

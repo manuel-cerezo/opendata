@@ -20,6 +20,7 @@
     "subterraneas": "node scripts/actualizar-subterraneas.mjs",
     "escasez": "node scripts/actualizar-escasez.mjs",
     "indicadores": "node scripts/actualizar-indicadores.mjs",
+    "paro-registrado": "node scripts/actualizar-paro-registrado.mjs",
     "aeropuertos": "node scripts/actualizar-aeropuertos.mjs",
     "terremotos": "node scripts/actualizar-terremotos.mjs",
     "cipaj": "node scripts/actualizar-cipaj.mjs",

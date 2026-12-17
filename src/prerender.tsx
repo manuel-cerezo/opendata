@@ -14,7 +14,7 @@ import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
+import { airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, earthquakesQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -53,6 +53,7 @@ queryClient.setQueryData(cityReservoirsQuery.queryKey, pageData.cities);
 // The layers of the map in the home page, and the table of the airports, hidden there.
 queryClient.setQueryData(airportsQuery.queryKey, pageData.airports);
 queryClient.setQueryData(unemploymentMapQuery.queryKey, readJson("public/data/paro-provincias.json"));
+queryClient.setQueryData(registeredUnemploymentQuery.queryKey, readJson("public/data/paro-registrado.json"));
 queryClient.setQueryData(weeklyRainQuery.queryKey, readJson("public/data/lluvia.json"));
 queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.json"));
 // Los terremotos cambian cada pocos minutos: el HTML lleva la última instantánea y la app los pide en directo.

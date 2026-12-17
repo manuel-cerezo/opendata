@@ -376,7 +376,7 @@ El mapa de portada permite acercar con la rueda, los botones o un pellizco con
 dos dedos, y desplazarse arrastrando. `src/components/map/MapViewport.tsx` separa
 los gestos de los enlaces: un toque abre la ficha, pero un arrastre no navega.
 Los controles permiten restablecer la vista; con el mapa enfocado, también
-funcionan las flechas, +, − e Inicio. La misma interacción se aplica a las capas del paro,
+funcionan las flechas, +, − e Inicio. La misma interacción se aplica a las capas del paro (`src/components/map/UnemploymentLayer.tsx`),
 del precio de la gasolina y el diésel (`src/components/map/FuelLayer.tsx`), de la lluvia, de los ríos, de los aeropuertos (`src/components/map/AirportLayer.tsx`) y de
 los terremotos (`src/components/map/EarthquakeLayer.tsx`). La de la lluvia está en
 `src/components/map/RainLayer.tsx` y la de los ríos, en `src/components/map/RiverLayer.tsx`;
@@ -384,8 +384,8 @@ las piezas que comparten las capas (leyenda, mapa con zoom), en `src/components/
 
 Junto a los botones de capa, «Ver como tabla» abre los datos de la capa activa en una tabla
 (`src/components/map/MapTable.tsx`) para quien usa un lector de pantalla o el teclado, o prefiere
-las cifras: los embalses por cuenca, con el total de la península aparte; el paro por provincia,
-frente a la media de España; el precio de la gasolina y el diésel por provincia, en céntimos frente
+las cifras: los embalses por cuenca, con el total de la península aparte; el paro registrado por provincia,
+con su cambio en un mes y en un año, y la tasa de la EPA frente a la media de España; el precio de la gasolina y el diésel por provincia, en céntimos frente
 a la media; la lluvia y el caudal de cada estación frente a lo normal; los
 pasajeros de cada aeropuerto frente al mismo mes del año anterior; y los terremotos recientes
 de los últimos 3, 10 o 30 días. Las estaciones de aforo sin dato salen como «sin dato», y las
@@ -597,6 +597,39 @@ tres veces cada día laborable. El mismo script guarda en
 `public/data/paro-provincias.json` la tasa de paro de cada provincia. Para añadir un indicador basta con declararlo en
 ese archivo y volver a ejecutar el script.
 
+### Paro registrado
+
+El paro registrado de cada mes en cada provincia, con su cambio frente al mes anterior y al mismo
+mes del año anterior (OD-49). En la capa del paro del mapa es lo que se ve primero; la tasa de la EPA
+sigue a un clic.
+
+- **Qué es:** las personas apuntadas sin trabajo en las oficinas de empleo el último día del mes,
+  según el Servicio Público de Empleo Estatal (SEPE). No es la tasa de paro de la EPA: la EPA es una
+  encuesta trimestral del INE, cuenta también a quien busca trabajo sin apuntarse y da un porcentaje
+  de la población activa. La capa y la tabla lo explican.
+- **Fuente:** el conjunto [Paro registrado por municipio](https://datos.gob.es/es/catalogo/ea0041513-paro-registrado-por-municipio)
+  del SEPE: un CSV por año (`Paro_por_municipios_AAAA_csv.csv`, en Latin-1 y separado por `;`) con
+  todos los meses publicados. Se reutiliza con las condiciones generales de la Ley 37/2007 (aviso
+  legal del SEPE): se cita al SEPE y el mes de los datos.
+- **Cómo se calcula:** la suma de los municipios de cada provincia. El SEPE oculta el dato de los
+  municipios con menos de cinco parados («<5»), y cuentan como 2. Con ese valor, en noviembre de 2026
+  ninguna provincia se alejaba más de un 0,7 % del total por provincias que publica el propio SEPE
+  (contarlos como 0 se quedaba hasta un 5 % corto en Teruel o Soria). España es la suma de las 52
+  provincias, con Ceuta y Melilla, como el total nacional del SEPE. Por eso las cifras se muestran
+  redondeadas («2,42 millones», «40.500», «3010»).
+- **Ficheros:** `npm run paro-registrado` (`scripts/actualizar-paro-registrado.mjs`, con la lógica
+  pura y sus tests en `scripts/paro-registrado.mjs` y `scripts/paro-registrado.test.mjs`) lee los
+  CSV de los dos últimos años, junta sus meses con los que ya tenía y escribe
+  `public/data/paro-registrado.json`: los 25 últimos meses de España y de cada provincia. Para
+  empezar más atrás, `npm run paro-registrado -- --desde 2024`.
+- **Regla de publicación:** al menos 13 meses con las 52 provincias, un total de España entre 1 y
+  6 millones, un cambio de menos del 15 % frente al mes anterior y ningún mes más antiguo que el ya
+  publicado. Si falla la descarga o una comprobación, avisa y conserva el fichero anterior.
+- **Acción:** `.github/workflows/paro-registrado.yml` lo ejecuta cada día laborable a las 8:41 UTC y
+  solo sube algo si cambia. Antes de subir pasa lint, tests y build. En diciembre de 2026,
+  `sede.sepe.gob.es` no respondía desde los runners de GitHub (timeout de conexión), igual que el
+  Ministerio en los carburantes; desde España sí responde.
+
 ### Carburantes
 
 El precio medio de la gasolina 95 (E5) y del diésel (gasóleo A) de cada provincia, cada día (OD-53).
@@ -668,7 +701,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 
 | Ruta | Descripción |
 | --- | --- |
-| `/` | Mapa de los embalses; con `?capa=paro`, el del paro; con `?capa=carburantes`, el precio de la gasolina o del diésel de cada provincia frente a la media de España (cuanto más intenso el color, más caro); con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
+| `/` | Mapa de los embalses; con `?capa=paro`, el paro registrado del último mes de cada provincia, coloreado por su cambio en un año, o la tasa de paro de la EPA; con `?capa=carburantes`, el precio de la gasolina o del diésel de cada provincia frente a la media de España (cuanto más intenso el color, más caro); con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado, y el escenario de escasez de cada unidad territorial del último informe de sequía, por demarcación. Aparte, fuera de los totales, las islas y ciudades autónomas |
 | `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
@@ -853,6 +886,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | `map_place_selected`, `map_layer_changed` | Se toca un sitio o se cambia la capa del mapa |
 | `map_quake_window_changed` | Se cambia el periodo de 3, 10 o 30 días de la capa de terremotos |
 | `map_fuel_changed` | Se cambia entre gasolina y diésel en la capa de carburantes |
+| `map_unemployment_changed` | Se cambia entre el paro registrado y la tasa de la EPA en la capa del paro |
 | `map_table_opened` | Se abre la tabla del mapa, con la capa que muestra |
 | `teletext_tuned` | Se cambia de página en el teletexto |
 | `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |

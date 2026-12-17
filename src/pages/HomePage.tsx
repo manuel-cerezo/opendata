@@ -11,8 +11,8 @@ import { MAP_TABLE_ID, MapTable } from "@/components/map/MapTable";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
 import { RainLayer } from "@/components/map/RainLayer";
 import { RiverLayer } from "@/components/map/RiverLayer";
+import { UnemploymentLayer } from "@/components/map/UnemploymentLayer";
 import { track } from "@/lib/analytics";
-import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { Reservoir } from "@/lib/api/embalses";
 import type { EarthquakeWindowDays } from "@/lib/api/terremotos";
 import { basinPath, compareText, fillPercent, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
@@ -20,9 +20,8 @@ import type { CityReservoirs } from "@/lib/api/ceutaMelilla";
 import { cityPercent, cityReservoirs, readingTime } from "@/lib/ceutaMelilla";
 import { islandByCode, islandBySlug, islandPath, type IslandZone } from "@/lib/islands";
 import { DEFAULT_LAYER, LAYERS, layerOf, MAP_READY_ID, OTHER_LAYERS, prefetchLayer, type Layer } from "@/lib/mapLayers";
-import { useCityReservoirs, useReservoirs, useUnemploymentMap } from "@/lib/queries";
-import { BASIN_SHAPES, dotAt, reservoirDots, type ProvinceShape } from "@/lib/spainMap";
-import { compareRate, formatRate, provinceName } from "@/lib/unemployment";
+import { useCityReservoirs, useReservoirs } from "@/lib/queries";
+import { BASIN_SHAPES, dotAt, reservoirDots } from "@/lib/spainMap";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 
@@ -40,11 +39,6 @@ const MIN_CAPACITY = 8;
 
 /** How far from a circle the pointer still counts, in CSS pixels. Fingers need more room. */
 const TOLERANCE = { mouse: 4, touch: 14 };
-
-/** Lower bound of each tint, in percentage points. */
-const RAMP = [0, 6, 8, 11, 15];
-
-const rampColor = (rate: number) => `var(--ramp-${RAMP.filter((from) => rate >= from).length})`;
 
 export default function HomePage() {
   useDocumentMeta(
@@ -476,85 +470,3 @@ function VolumeText({ of }: { of: Volume }) {
   );
 }
 
-function UnemploymentLayer({ selected, onSelect }: LayerProps) {
-  const { data, isError, error, refetch } = useUnemploymentMap();
-  const rate = selected !== null ? data?.rates[selected] : undefined;
-
-  const [hover, setHover] = useState<Hover<string> | null>(null);
-  const hoverRate = hover ? data?.rates[hover.item] : undefined;
-
-  const province = (s: ProvinceShape) => {
-    const value = data?.rates[s.code];
-    return (
-      <path
-        key={s.code}
-        data-province={s.code}
-        d={s.d}
-        fill={value === undefined ? "var(--land)" : rampColor(value)}
-        stroke="var(--ramp-line)"
-        className="cursor-pointer"
-      />
-    );
-  };
-  const provinceAt = (e: MouseEvent<SVGSVGElement>) =>
-    e.target instanceof Element ? e.target.getAttribute("data-province") : null;
-  const outlined = [selected, hover?.item];
-
-  return (
-    <>
-      <SpainMap
-        onInteractionStart={() => setHover(null)}
-        label="Mapa de la tasa de paro por provincias. Pulsa en una provincia para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
-        onClick={(e) => onSelect(provinceAt(e))}
-        {...hoverHandlers(provinceAt, setHover)}
-      >
-        <MapBase province={province} outlined={outlined} />
-        <CanaryInset province={province} outlined={outlined} />
-      </SpainMap>
-
-      <Legend>
-        {data && selected !== null && rate !== undefined ? (
-          <>
-            <LegendTitle>{provinceName.get(selected)}</LegendTitle>
-            <p>
-              Su tasa de paro es del {formatRate(rate)}&nbsp;%. {compareRate(rate - data.spain)}
-            </p>
-            <BackToSpain onClick={() => onSelect(null)} />
-          </>
-        ) : data ? (
-          <>
-            <LegendTitle>El paro, provincia a provincia</LegendTitle>
-            <p>
-              La media de España es del {formatRate(data.spain)}&nbsp;% ({formatEuroPeriod(data.period)}).
-            </p>
-          </>
-        ) : (
-          <Waiting error={isError ? error.message : null} onRetry={() => refetch()} />
-        )}
-        <div className="mt-4 flex text-xs">
-          {RAMP.map((from, i) => (
-            <span key={from} className="flex-1">
-              <span
-                className="mb-1 block h-3 border-y border-l border-fg last:border-r"
-                style={{ background: `var(--ramp-${i + 1})` }}
-              />
-              {from}
-              {i === RAMP.length - 1 && " %"}
-            </span>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-muted">Fuente: INE, Encuesta de Población Activa.</p>
-      </Legend>
-
-      {hover && data && hoverRate !== undefined && (
-        <MapTooltip at={hover}>
-          <TooltipTitle>{provinceName.get(hover.item)}</TooltipTitle>
-          <p>
-            <strong className="font-semibold">{formatRate(hoverRate)} %</strong> de paro
-          </p>
-          <p className="text-muted">{compareRate(hoverRate - data.spain)}</p>
-        </MapTooltip>
-      )}
-    </>
-  );
-}

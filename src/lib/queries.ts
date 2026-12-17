@@ -4,7 +4,7 @@ import { computeStats } from "./api/aggregations";
 import { resolvePublisherNames } from "./api/organisms";
 import { getIneSeries } from "./api/ine";
 import { getEurostatSeries } from "./api/eurostat";
-import { getUnemploymentMap } from "./api/paro";
+import { getRegisteredUnemployment, getUnemploymentMap } from "./api/paro";
 import { getReservoirArchive, getReservoirHistory, getReservoirs } from "./api/embalses";
 import { getRainForecast } from "./api/lluvia";
 import { getReservoirShapes } from "./api/siluetas";
@@ -40,6 +40,7 @@ export const queryKeys = {
   publisherNames: (codes: string[]) => ["publisherNames", codes] as const,
   ineSeries: () => ["ine"] as const,
   unemploymentMap: () => ["unemployment-map"] as const,
+  registeredUnemployment: () => ["registered-unemployment"] as const,
   euroIndicator: (id: string) => ["euro", id] as const,
   reservoirs: () => ["reservoirs"] as const,
   rainForecast: () => ["rain-forecast"] as const,
@@ -128,6 +129,17 @@ export const unemploymentMapQuery = queryOptions({
 
 export function useUnemploymentMap() {
   return useQuery(unemploymentMapQuery);
+}
+
+/** Registered unemployment of every month and province, from the SEPE (static file refreshed by CI). */
+export const registeredUnemploymentQuery = queryOptions({
+  queryKey: queryKeys.registeredUnemployment(),
+  queryFn: ({ signal }) => getRegisteredUnemployment(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useRegisteredUnemployment() {
+  return useQuery(registeredUnemploymentQuery);
 }
 
 /** Fetch a Eurostat indicator for every geo (España + UE-27) in parallel. */

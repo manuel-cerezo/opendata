@@ -1,0 +1,236 @@
+import { useState, type MouseEvent } from "react";
+import { CanaryInset, MapBase } from "@/components/map/MapBase";
+import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
+import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
+import { track } from "@/lib/analytics";
+import { formatEuroPeriod } from "@/lib/api/eurostat";
+import { useRegisteredUnemployment, useUnemploymentMap } from "@/lib/queries";
+import type { ProvinceShape } from "@/lib/spainMap";
+import {
+  YEAR_RAMP,
+  changeText,
+  compareRate,
+  formatChange,
+  formatPeople,
+  formatRate,
+  monthAndYear,
+  monthName,
+  provinceName,
+  registeredFigures,
+  yearRampClass,
+} from "@/lib/unemployment";
+
+/** Registered unemployment of the SEPE, every month, or the rate of the EPA, every quarter. */
+export type UnemploymentSource = "sepe" | "epa";
+
+const SOURCES: { key: UnemploymentSource; label: string }[] = [
+  { key: "sepe", label: "Registrado" },
+  { key: "epa", label: "Tasa (EPA)" },
+];
+
+/** Lower bound of each tint of the rate of the EPA, in percentage points. */
+const RATE_RAMP = [0, 6, 8, 11, 15];
+
+const rateColor = (rate: number) => `var(--ramp-${RATE_RAMP.filter((from) => rate >= from).length})`;
+
+const YEAR_LABELS = YEAR_RAMP.map((bound) => (bound > 0 ? `+${bound}` : `−${-bound}`));
+
+const provinceAt = (e: MouseEvent<SVGSVGElement>) => (e.target instanceof Element ? e.target.getAttribute("data-province") : null);
+
+/** Unemployment in each province: the registered one of every month (OD-49) or the rate of the EPA. */
+export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
+  // The monthly figure in the prerendered page; the rate at a click.
+  const [source, setSource] = useState<UnemploymentSource>("sepe");
+  const [hover, setHover] = useState<Hover<string> | null>(null);
+  const rates = useUnemploymentMap();
+  const registered = useRegisteredUnemployment();
+
+  function pickSource(next: UnemploymentSource) {
+    if (next === source) return;
+    setSource(next);
+    track("map_unemployment_changed", { layer: "paro", source: next });
+  }
+
+  const figuresOf = (code: string | null | undefined) =>
+    code && registered.data ? registeredFigures(registered.data.months, registered.data.provinces[code]) : null;
+  const rateOf = (code: string | null | undefined) => (code ? rates.data?.rates[code] : undefined);
+
+  const province = (s: ProvinceShape) => {
+    let fill = "var(--land)";
+    if (source === "sepe") {
+      const figures = figuresOf(s.code);
+      if (figures) fill = `var(--ramp-${yearRampClass(figures.yearPercent)})`;
+    } else {
+      const rate = rateOf(s.code);
+      if (rate !== undefined) fill = rateColor(rate);
+    }
+    return <path key={s.code} data-province={s.code} d={s.d} fill={fill} stroke="var(--ramp-line)" className="cursor-pointer" />;
+  };
+  const outlined = [selected, hover?.item];
+
+  return (
+    <>
+      <SpainMap
+        onInteractionStart={() => setHover(null)}
+        label={
+          source === "sepe"
+            ? "Mapa del paro registrado por provincias, coloreado por cuánto ha cambiado en un año. Pulsa en una provincia para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
+            : "Mapa de la tasa de paro por provincias. Pulsa en una provincia para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
+        }
+        onClick={(e) => onSelect(provinceAt(e))}
+        {...hoverHandlers(provinceAt, setHover)}
+      >
+        <MapBase province={province} outlined={outlined} />
+        <CanaryInset province={province} outlined={outlined} />
+      </SpainMap>
+
+      <Legend>
+        {source === "sepe" ? <RegisteredLegend selected={selected} onSelect={onSelect} /> : <RateLegend selected={selected} onSelect={onSelect} />}
+        <div role="group" aria-label="Qué paro" className="mt-3 flex gap-1.5 text-sm">
+          {SOURCES.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={key === source}
+              onClick={() => pickSource(key)}
+              className="flex-1 border border-fg bg-bg px-2 py-1.5 text-center text-fg transition-colors hover:bg-land aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light dark:aria-pressed:text-dark"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {source === "sepe" ? <RegisteredKey /> : <RateKey />}
+      </Legend>
+
+      {hover && source === "sepe" && <RegisteredTooltip at={hover} figures={figuresOf(hover.item)} />}
+      {hover && source === "epa" && rates.data && rateOf(hover.item) !== undefined && (
+        <MapTooltip at={hover}>
+          <TooltipTitle>{provinceName.get(hover.item)}</TooltipTitle>
+          <p>
+            <strong className="font-semibold">{formatRate(rateOf(hover.item)!)} %</strong> de paro
+          </p>
+          <p className="text-muted">{compareRate(rateOf(hover.item)! - rates.data.spain)}</p>
+        </MapTooltip>
+      )}
+    </>
+  );
+}
+
+function RegisteredLegend({ selected, onSelect }: LayerProps) {
+  const { data, isError, error, refetch } = useRegisteredUnemployment();
+  if (!data) return <Waiting error={isError ? error.message : null} onRetry={() => refetch()} />;
+  const local = selected ? registeredFigures(data.months, data.provinces[selected]) : null;
+  if (selected && local) {
+    return (
+      <>
+        <LegendTitle>{provinceName.get(selected)}</LegendTitle>
+        <p>
+          En {monthAndYear(local.month)} había {formatPeople(local.count)} personas apuntadas al paro:{" "}
+          {changeText(local.monthChange, local.monthPercent, `en ${monthName(local.previousMonth)}`)} y{" "}
+          {changeText(local.yearChange, local.yearPercent, "hace un año")}.
+        </p>
+        <BackToSpain onClick={() => onSelect(null)} />
+      </>
+    );
+  }
+  const spain = registeredFigures(data.months, data.spain);
+  if (!spain) return null;
+  return (
+    <>
+      <LegendTitle>Paro registrado</LegendTitle>
+      <p>
+        En {monthAndYear(spain.month)}, {formatPeople(spain.count)} de personas estaban apuntadas al paro en España:{" "}
+        {changeText(spain.monthChange, spain.monthPercent, `en ${monthName(spain.previousMonth)}`)} y{" "}
+        {changeText(spain.yearChange, spain.yearPercent, "hace un año")}.
+      </p>
+    </>
+  );
+}
+
+function RegisteredKey() {
+  const { data } = useRegisteredUnemployment();
+  return (
+    <>
+      <div className="mt-4 flex text-xs">
+        {[0, ...YEAR_RAMP].map((_, i) => (
+          <span key={i} className="flex-1">
+            <span className="mb-1 block h-3 border-y border-l border-fg last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
+            {i > 0 && YEAR_LABELS[i - 1]}
+            {i === YEAR_RAMP.length && " %"}
+          </span>
+        ))}
+      </div>
+      <p className="mt-1 text-xs">Cambio frente al mismo mes del año anterior. Cuanto más intenso el color, más ha subido.</p>
+      <p className="mt-3 text-xs text-muted">
+        No es la tasa de la EPA: cuenta cada mes a quien está apuntado sin trabajo en las oficinas de empleo. La EPA es una
+        encuesta trimestral y cuenta también a quien busca trabajo sin apuntarse.
+      </p>
+      {data && (
+        <p className="mt-3 text-xs text-muted">
+          Fuente:{" "}
+          <a href={data.source.url} className="underline underline-offset-2">
+            SEPE
+          </a>
+          , paro registrado de {monthAndYear(data.months.at(-1)!)}, sumando sus municipios.
+        </p>
+      )}
+    </>
+  );
+}
+
+function RegisteredTooltip({ at, figures }: { at: Hover<string>; figures: ReturnType<typeof registeredFigures> }) {
+  if (!figures) return null;
+  return (
+    <MapTooltip at={at}>
+      <TooltipTitle>{provinceName.get(at.item)}</TooltipTitle>
+      <p>
+        <strong className="font-semibold">{formatPeople(figures.count)}</strong> en el paro
+      </p>
+      <p className="text-muted">{formatChange(figures.yearPercent)} en un año</p>
+    </MapTooltip>
+  );
+}
+
+function RateLegend({ selected, onSelect }: LayerProps) {
+  const { data, isError, error, refetch } = useUnemploymentMap();
+  if (!data) return <Waiting error={isError ? error.message : null} onRetry={() => refetch()} />;
+  const rate = selected ? data.rates[selected] : undefined;
+  if (selected && rate !== undefined) {
+    return (
+      <>
+        <LegendTitle>{provinceName.get(selected)}</LegendTitle>
+        <p>
+          Su tasa de paro es del {formatRate(rate)}&nbsp;%. {compareRate(rate - data.spain)}
+        </p>
+        <BackToSpain onClick={() => onSelect(null)} />
+      </>
+    );
+  }
+  return (
+    <>
+      <LegendTitle>La tasa de paro</LegendTitle>
+      <p>
+        La media de España es del {formatRate(data.spain)}&nbsp;% ({formatEuroPeriod(data.period)}).
+      </p>
+    </>
+  );
+}
+
+function RateKey() {
+  return (
+    <>
+      <div className="mt-4 flex text-xs">
+        {RATE_RAMP.map((from, i) => (
+          <span key={from} className="flex-1">
+            <span className="mb-1 block h-3 border-y border-l border-fg last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
+            {from}
+            {i === RATE_RAMP.length - 1 && " %"}
+          </span>
+        ))}
+      </div>
+      <p className="mt-3 text-xs text-muted">
+        Fuente: INE, Encuesta de Población Activa. Es una encuesta trimestral; el paro registrado del SEPE sale cada mes.
+      </p>
+    </>
+  );
+}

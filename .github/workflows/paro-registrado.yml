@@ -1,0 +1,49 @@
+name: Actualizar el paro registrado
+
+# El SEPE da el paro registrado de cada mes a primeros del siguiente, y su fichero de
+# datos abiertos por municipios lo pone al día una semana más tarde. Se mira cada día
+# laborable y solo hay commit (y despliegue) si llega un mes nuevo o cambia uno. Horas en UTC.
+# Ojo: en diciembre de 2026 sede.sepe.gob.es no respondía a los runners de GitHub
+# (timeout de conexión, como el Ministerio en carburantes): el script entonces avisa y
+# conserva el fichero anterior.
+on:
+  schedule:
+    - cron: "41 8 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm run paro-registrado
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/paro-registrado.json
+          git diff --cached --quiet && exit 0
+          mes=$(node -p "require('./public/data/paro-registrado.json').months.at(-1)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(paro): paro registrado de $mes (OD-49)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main
