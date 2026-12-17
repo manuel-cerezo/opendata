@@ -180,6 +180,16 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   suficiente; la nota indica los años completos de referencia de sus estaciones (12 en
   Ceuta en el boletín de diciembre de 2026). Lo ejecuta el mismo flujo que los embalses y,
   si falla, lo demás se publica igual.
+- **Semanas repetidas:** si el Ministerio carga dos veces una semana, como hizo con los
+  embalses el 8/12/2026, los scripts de la lluvia y de los ríos cuentan un solo dato por
+  estación y fecha, con la misma regla que los embalses: se quedan con la última carga (el
+  OBJECTID más alto) y lo avisan en el log de la acción con un `::warning`
+  (`scripts/duplicados.mjs`, con tests). `actualizar-lluvia.mjs` y `actualizar-rios.mjs`
+  limpian las filas que bajan de los servicios `_Mapa` y `_Total`. La lluvia acumulada se
+  suma en el servidor: una consulta agrupada con `having` (por fecha y estación; el campo
+  `Años` no admite `having`) localiza las fechas con copias, que se dejan fuera de esa suma y
+  se suman en el script con una fila por estación. Si las copias de una fecha dan datos
+  distintos en más del 5 % de sus estaciones, no se sabe cuál es la buena y no se publica.
 
 ### Ríos
 
@@ -189,7 +199,8 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   da sus coordenadas y el caudal del último boletín, en m³/s, y `Caudales_Total`, el histórico
   desde 2001. Lo normal es la mediana de esa semana y de las dos vecinas en los años anteriores
   (al menos cinco): una crecida no lo cambia. Las estaciones que no dan dato esa semana se
-  guardan sin caudal y el mapa las muestra como «sin dato». Lo ejecuta el mismo flujo que los
+  guardan sin caudal y el mapa las muestra como «sin dato». Las semanas que el Ministerio
+  cargue repetidas cuentan una vez (ver «Semanas repetidas» en la lluvia). Lo ejecuta el mismo flujo que los
   embalses; no publica boletines incompletos o inverosímiles y, si falla, los embalses se
   publican igual.
 - **Estaciones bajo una presa:** unas 30 estaciones están justo debajo de una presa (Cedillo,

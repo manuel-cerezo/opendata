@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aggregate, buildRainYear, findProblem, hydroYear, missingWeeks, serialize } from "./lluvia-acumulada.mjs";
+import { cleanStations } from "./duplicados.mjs";
+import { aggregate, buildRainYear, findProblem, hydroYear, missingWeeks, serialize, sumRainRows } from "./lluvia-acumulada.mjs";
 
 const PAST = [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 const LAST = 3;
@@ -130,5 +131,49 @@ describe("serialize", () => {
       stations: snapshot.stations,
     });
     expect(text.split("\n").filter((l) => l.startsWith('    {"id"'))).toHaveLength(2);
+  });
+});
+
+describe("sumRainRows", () => {
+  it("suma como ArcGIS: sin contar los nulos", () => {
+    const rows = [
+      { id: 1, name: "A", zone: "Tajo", year: 2026, rain: 5 },
+      { id: 1, name: "A", zone: "Tajo", year: 2026, rain: null },
+      { id: 1, name: "A", zone: "Tajo", year: 2026, rain: 2.5 },
+      { id: 2, name: "B", zone: "Tajo", year: 2026, rain: null },
+    ];
+    expect(sumRainRows(rows)).toEqual([
+      { id: 1, name: "A", zone: "Tajo", year: 2026, rain: 7.5, count: 2 },
+      { id: 2, name: "B", zone: "Tajo", year: 2026, rain: null, count: 0 },
+    ]);
+  });
+
+  it("no dobla la lluvia de una semana que el Ministerio carga dos veces", () => {
+    // Las filas semanales de Pluviometros_Total: 10 l/m² por semana, y la semana 3 de
+    // este año cargada otra vez.
+    let order = 0;
+    const rows = [...PAST, 2026].flatMap((year) =>
+      [1, 2, 3].flatMap((week) =>
+        [1, 2].map((id) => ({ id, name: `Estación ${id}`, zone: "Tajo", year, date: `${year}-10-${week * 7}`, order: ++order, rain: 10 })),
+      ),
+    );
+    const copy = rows.filter((r) => r.date === "2026-10-21").map((r) => ({ ...r, order: ++order }));
+    const loaded = [...rows, ...copy];
+
+    // Lo que hace actualizar-lluvia-acumulada.mjs: el servidor suma las semanas sin
+    // copias y las de las fechas repetidas se suman aquí, con una fila por estación.
+    const repeated = ["2026-10-21"];
+    const totals = [
+      ...sumRainRows(loaded.filter((r) => !repeated.includes(r.date))),
+      ...sumRainRows(cleanStations("Pluviometros_Total", loaded.filter((r) => repeated.includes(r.date)), ["rain"], () => {})),
+    ];
+    const snapshot = buildRainYear(allWeeks(), totals);
+    expect(snapshot.stations.map((s) => [s.id, s.rain, s.normal])).toEqual([
+      [1, 30, 30],
+      [2, 30, 30],
+    ]);
+    // Sumando todas las filas, la semana repetida contaría dos veces y la estación no
+    // tendría dato (le salen 4 semanas de 3).
+    expect(buildRainYear(allWeeks(), sumRainRows(loaded)).stations[0].rain).toBeNull();
   });
 });

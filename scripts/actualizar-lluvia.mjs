@@ -1,6 +1,7 @@
 // Descarga la lluvia de la última semana del boletín hidrológico del MITECO y
 // escribe public/data/lluvia.json. Uso: npm run lluvia   (Node 22, sin dependencias)
 import { readFile, writeFile } from "node:fs/promises";
+import { cleanStations } from "./duplicados.mjs";
 import { buildRain, findProblem, serialize, weekWindow } from "./lluvia.mjs";
 
 const SERVICES = "https://services-eu1.arcgis.com/RvnYk1PBUJ9rrAuT/arcgis/rest/services";
@@ -31,26 +32,49 @@ async function query(service, params) {
   }
 }
 
+/** El campo OBJECTID de cada servicio, que crece con cada carga del Ministerio. */
+async function objectIdField(service) {
+  const res = await fetch(`${SERVICES}/${service}/FeatureServer/0?f=json`, { signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`${service}: HTTP ${res.status}`);
+  const field = (await res.json()).objectIdField;
+  if (!field) throw new Error(`${service}: no se encuentra el campo OBJECTID`);
+  return field;
+}
+
+// Si el Ministerio carga una semana dos veces (como hizo con los embalses el 8/12/2026,
+// OD-74), se cuenta una sola fila por estación y fecha: la última que cargó.
+const [mapOid, totalOid] = await Promise.all([objectIdField("Pluviometros_Mapa"), objectIdField("Pluviometros_Total")]);
+
 // Las estaciones, con sus coordenadas y la lluvia de la última semana.
-const current = await query("Pluviometros_Mapa", {
-  outFields: "PLUVIOMETRO_ID,pluviometro_nombre,zona_nombre,Precipitacion,Fecha,boletin_num",
-  orderByFields: "PLUVIOMETRO_ID",
-  returnGeometry: "true",
-  outSR: "4326",
-});
+const current = cleanStations(
+  "Pluviometros_Mapa",
+  (
+    await query("Pluviometros_Mapa", {
+      outFields: `${mapOid},PLUVIOMETRO_ID,pluviometro_nombre,zona_nombre,Precipitacion,Fecha,boletin_num`,
+      orderByFields: "PLUVIOMETRO_ID",
+      returnGeometry: "true",
+      outSR: "4326",
+    })
+  ).map((r) => ({ ...r, id: r.PLUVIOMETRO_ID, date: r.Fecha == null ? null : isoDate(r.Fecha), order: r[mapOid] })),
+  ["Precipitacion"],
+);
 const dates = [...new Set(current.map((r) => isoDate(r.Fecha)))];
 if (dates.length !== 1) throw new Error(`Pluviometros_Mapa mezcla fechas: ${dates.join(", ")}`);
 const [date] = dates;
 const [week] = new Set(current.map((r) => r.boletin_num));
 
 // Las mismas fechas de todos los años desde 1995.
-const history = (
-  await query("Pluviometros_Total", {
-    where: `boletin_num IN (${weekWindow(week).join(",")})`,
-    outFields: "pluviometro_id,Precipitacion,Fecha",
-    orderByFields: "OBJECTID",
-  })
-).map((r) => ({ id: r.pluviometro_id, date: isoDate(r.Fecha), rain: r.Precipitacion }));
+const history = cleanStations(
+  "Pluviometros_Total",
+  (
+    await query("Pluviometros_Total", {
+      where: `boletin_num IN (${weekWindow(week).join(",")})`,
+      outFields: `${totalOid},pluviometro_id,Precipitacion,Fecha`,
+      orderByFields: totalOid,
+    })
+  ).map((r) => ({ id: r.pluviometro_id, date: isoDate(r.Fecha), order: r[totalOid], rain: r.Precipitacion })),
+  ["rain"],
+).map(({ id, date, rain }) => ({ id, date, rain }));
 
 const snapshot = buildRain(
   current.map((r) => ({

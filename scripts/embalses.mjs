@@ -1,5 +1,6 @@
 // Lógica pura de la actualización de embalses (sin red), para poder probarla.
 import { toCsv } from "./csv.mjs";
+import { dedupeRows } from "./duplicados.mjs";
 
 /** "Atazar, El" -> "El Atazar" (el boletín pone el artículo al final). */
 export function readableName(raw) {
@@ -51,38 +52,10 @@ function fullMean(past, years) {
 export { basinName };
 
 /**
- * Una fila por embalse y fecha. El Ministerio a veces carga una semana dos veces (el
- * 8/12/2026 repitió sus 375 embalses) y las sumas por fecha salían dobladas. Se queda
- * la última copia que cargó, la de `order` (su OBJECTID) más alto: es la que corrige
- * a las anteriores.
- * @param rows    { id, date, order, ...valores }
- * @param fields  valores que deberían coincidir entre las copias
- * @returns { rows, dropped: copias descartadas, conflicts: [{ id, date, field, kept, dropped }] }
+ * Una fila por embalse y fecha: ver dedupeRows en duplicados.mjs. El 8/12/2026 el
+ * Ministerio repitió sus 375 embalses y las sumas por fecha salían dobladas.
  */
-export function dedupeReservoirRows(rows, fields = []) {
-  const groups = new Map();
-  for (const row of rows) {
-    const key = `${row.id}|${row.date}`;
-    groups.set(key, [...(groups.get(key) ?? []), row]);
-  }
-  const kept = new Set();
-  const conflicts = [];
-  let dropped = 0;
-  for (const copies of groups.values()) {
-    const keep = copies.reduce((a, b) => (b.order > a.order ? b : a));
-    kept.add(keep);
-    for (const copy of copies) {
-      if (copy === keep) continue;
-      dropped++;
-      for (const field of fields) {
-        if (!Object.is(copy[field], keep[field])) {
-          conflicts.push({ id: keep.id, date: keep.date, field, kept: keep[field], dropped: copy[field] });
-        }
-      }
-    }
-  }
-  return { rows: rows.filter((r) => kept.has(r)), dropped, conflicts };
-}
+export const dedupeReservoirRows = dedupeRows;
 
 /**
  * Motivo para no publicar si las copias de una semana dan cifras distintas, o null.

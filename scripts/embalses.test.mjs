@@ -281,7 +281,7 @@ describe("embalses que el Ministerio carga dos veces", () => {
   it("no toca nada si no hay copias", () => {
     const rows = [...week("2026-12-01"), ...week("2026-12-08", 10)];
     const result = dedupeReservoirRows(rows, ["water", "capacity"]);
-    expect(result).toEqual({ rows, dropped: 0, conflicts: [] });
+    expect(result).toEqual({ rows, dropped: 0, dates: [], conflicts: [] });
     expect(findDuplicateProblem(result)).toBeNull();
     expect(describeDuplicates("Embalses_Total", result)).toEqual([]);
   });

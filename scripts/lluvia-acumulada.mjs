@@ -20,6 +20,27 @@ const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
 /** "2026 - 2027" -> 2026 */
 export const hydroYear = (label) => Number(String(label).trim().slice(0, 4));
 
+/**
+ * Suma la lluvia por estación y año como lo hace ArcGIS en la consulta agrupada: SUM y
+ * COUNT ignoran los nulos. Sirve para las semanas con copias del Ministerio, que se
+ * dejan fuera de esa consulta y se suman aquí con una sola fila por estación y fecha.
+ * @param rows  { id, name, zone, year, rain }
+ * @returns     { id, name, zone, year, rain, count }, como las filas de la consulta
+ */
+export function sumRainRows(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = JSON.stringify([row.id, row.name, row.zone, row.year]);
+    const sum = groups.get(key) ?? { id: row.id, name: row.name, zone: row.zone, year: row.year, rain: null, count: 0 };
+    if (row.rain != null) {
+      sum.rain = (sum.rain ?? 0) + row.rain;
+      sum.count++;
+    }
+    groups.set(key, sum);
+  }
+  return [...groups.values()];
+}
+
 /** Semanas de la 1 a la `last` que faltan en `present` (la 14 puede faltar: ver arriba). */
 export function missingWeeks(present, last) {
   const missing = [];

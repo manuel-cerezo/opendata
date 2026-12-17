@@ -1,6 +1,7 @@
 // Descarga el caudal de los ríos del último boletín hidrológico del MITECO y
 // escribe public/data/rios.json. Uso: npm run rios   (Node 22, sin dependencias)
 import { readFile, writeFile } from "node:fs/promises";
+import { cleanStations } from "./duplicados.mjs";
 import { weekWindow } from "./lluvia.mjs";
 import { buildRivers, findProblem, serialize } from "./rios.mjs";
 import { cleanCapacity } from "./siluetas.mjs";
@@ -38,14 +39,33 @@ async function query(service, params, layer = 0) {
   }
 }
 
+/** El campo OBJECTID de cada servicio, que crece con cada carga del Ministerio. */
+async function objectIdField(service) {
+  const res = await fetch(`${SERVICES}/${service}/FeatureServer/0?f=json`, { signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`${service}: HTTP ${res.status}`);
+  const field = (await res.json()).objectIdField;
+  if (!field) throw new Error(`${service}: no se encuentra el campo OBJECTID`);
+  return field;
+}
+
+// Si el Ministerio carga una semana dos veces (como hizo con los embalses el 8/12/2026,
+// OD-74), se cuenta una sola fila por estación y fecha: la última que cargó.
+const [mapOid, totalOid] = await Promise.all([objectIdField("Caudales_Mapa"), objectIdField("Caudales_Total")]);
+
 // Las estaciones, con sus coordenadas y el caudal del último boletín. Las que
 // no dan dato esa semana vienen sin caudal (y a veces sin fecha).
-const current = await query("Caudales_Mapa", {
-  outFields: "cod_estaci,Nombre,Rio,ambito_nombre,caudal,fecha,boletin_num",
-  orderByFields: "cod_estaci",
-  returnGeometry: "true",
-  outSR: "4326",
-});
+const current = cleanStations(
+  "Caudales_Mapa",
+  (
+    await query("Caudales_Mapa", {
+      outFields: `${mapOid},cod_estaci,Nombre,Rio,ambito_nombre,caudal,fecha,boletin_num`,
+      orderByFields: "cod_estaci",
+      returnGeometry: "true",
+      outSR: "4326",
+    })
+  ).map((r) => ({ ...r, id: r.cod_estaci, date: r.fecha == null ? null : isoDate(r.fecha), order: r[mapOid] })),
+  ["caudal"],
+);
 const dated = current.filter((r) => r.fecha != null);
 const dates = [...new Set(dated.map((r) => isoDate(r.fecha)))];
 if (dates.length !== 1) throw new Error(`Caudales_Mapa mezcla fechas: ${dates.join(", ")}`);
@@ -54,15 +74,19 @@ const weeks = [...new Set(dated.map((r) => r.boletin_num))];
 if (weeks.length !== 1) throw new Error(`Caudales_Mapa mezcla boletines: ${weeks.join(", ")}`);
 
 // Las mismas fechas de todos los años desde 2001.
-const history = (
-  await query("Caudales_Total", {
-    where: `boletin_num IN (${weekWindow(weeks[0]).join(",")})`,
-    outFields: "cod_estaci,caudal,fecha",
-    orderByFields: "OBJECTID_12_13",
-  })
-)
-  .filter((r) => r.fecha != null)
-  .map((r) => ({ id: r.cod_estaci, date: isoDate(r.fecha), flow: r.caudal }));
+const history = cleanStations(
+  "Caudales_Total",
+  (
+    await query("Caudales_Total", {
+      where: `boletin_num IN (${weekWindow(weeks[0]).join(",")})`,
+      outFields: `${totalOid},cod_estaci,caudal,fecha`,
+      orderByFields: totalOid,
+    })
+  )
+    .filter((r) => r.fecha != null)
+    .map((r) => ({ id: r.cod_estaci, date: isoDate(r.fecha), order: r[totalOid], flow: r.caudal })),
+  ["flow"],
+).map(({ id, date, flow }) => ({ id, date, flow }));
 
 // Las presas del Inventario de Presas y Embalses del MITECO, para saber qué
 // estaciones están justo debajo de una y miden lo que suelta el embalse.
