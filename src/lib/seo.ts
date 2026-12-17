@@ -234,7 +234,7 @@ const indicatorsDataset = (series: IneSeries) => ({
   name: "Indicadores de España: inflación, PIB, paro, población y vivienda",
   description: indicatorsDescription(series),
   url: `${SITE_URL}/indicadores`,
-  keywords: ["IPC", "inflación", "PIB", "paro", "EPA", "población", "vivienda", "INE", "España"],
+  keywords: ["IPC", "inflación", "PIB", "paro", "EPA", "población", "defunciones", "vivienda", "hipotecas", "turismo", "INE", "España"],
   variableMeasured: INE_INDICATORS.map((indicator) => indicator.title),
   inLanguage: "es",
   isAccessibleForFree: true,

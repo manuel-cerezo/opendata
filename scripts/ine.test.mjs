@@ -10,6 +10,12 @@ describe("periodCode", () => {
     expect(periodCode(2025, 28)).toBe("2025");
   });
 
+  it("da las semanas de la EDeS como semanas ISO", () => {
+    expect(periodCode(2026, 29)).toBe("2026-W01");
+    expect(periodCode(2026, 72)).toBe("2026-W44");
+    expect(periodCode(2026, 81)).toBe("2026-W53");
+  });
+
   it("falla con un periodo que no conoce", () => {
     expect(() => periodCode(2026, 25)).toThrow("desconocido");
   });
@@ -30,6 +36,18 @@ describe("toPoints", () => {
       ["2026-10", null],
       ["2026-11", 4.1],
     ]);
+  });
+
+  it("quita del final las semanas que la EDeS aún no ha estimado", () => {
+    const week = (FK_Periodo, Valor) => ({ Anyo: 2026, FK_Periodo, Valor });
+    expect(toPoints({ Data: [week(71, 7923), week(72, 8069), week(73, 0), week(74, 0)] })).toEqual([
+      ["2026-W43", 7923],
+      ["2026-W44", 8069],
+    ]);
+  });
+
+  it("conserva los ceros que no son semanas, como una inflación del 0 %", () => {
+    expect(toPoints({ Data: [{ Anyo: 2026, FK_Periodo: 11, Valor: 0 }] })).toEqual([["2026-11", 0]]);
   });
 
   it("admite una respuesta sin datos", () => {

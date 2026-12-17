@@ -9,7 +9,7 @@ import { indicatorsDescription } from "@/lib/pagesSeo";
 import { formatNumber } from "@/lib/format";
 import type { InePoint } from "@/lib/api/ine";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
-import { INE_THEMES, indicatorsByTheme, type IneTheme, type SeriesIndicator } from "@/constants/ineIndicators";
+import { INE_THEMES, indicatorsByTheme, isIne, type SeriesIndicator } from "@/constants/ineIndicators";
 import { EURIBOR_PATH } from "@/lib/hipotecas";
 
 const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
@@ -58,6 +58,7 @@ function Indicator({ indicator, query, from }: { indicator: SeriesIndicator; que
         {latest && (
           <p className="max-w-32 shrink-0 text-right">
             {indicator.series.length > 1 && `${indicator.series[0].label}, `}
+            {latest.period.includes("-W") && "semana del "}
             {formatEuroPeriod(latest.period)}
           </p>
         )}
@@ -80,9 +81,9 @@ export default function IndicadoresPage() {
   const ine = useIneSeries();
   const mortgage = useMortgageSeries();
   const { data } = ine;
-  // The mortgages come from the Banco de España (OD-51), the rest from the INE.
-  const sourceOf = (theme: IneTheme) =>
-    theme === "hipotecas" ? { query: mortgage, from: "del Banco de España" } : { query: ine, from: "del INE" };
+  // The Euríbor and the mortgage rate come from the Banco de España (OD-51), the rest from the INE.
+  const sourceOf = (indicator: SeriesIndicator) =>
+    isIne(indicator) ? { query: ine, from: "del INE" } : { query: mortgage, from: "del Banco de España" };
   useDocumentMeta("Indicadores de España: inflación, paro y PIB", indicatorsDescription(data));
 
   return (
@@ -91,7 +92,7 @@ export default function IndicadoresPage() {
         title="Indicadores"
         description={
           <>
-            La economía, el empleo, la población, la vivienda y las hipotecas de España, con datos del{" "}
+            La economía, el empleo, la población, la vivienda, las hipotecas y el turismo de España, con datos del{" "}
             <a
               href="https://www.ine.es/"
               target="_blank"
@@ -135,7 +136,7 @@ export default function IndicadoresPage() {
             <h2 className="mb-5 border-b border-fg pb-1.5 text-2xl text-fg">{theme.label}</h2>
             <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
               {indicatorsByTheme(theme.key).map((indicator) => (
-                <Indicator key={indicator.id} indicator={indicator} {...sourceOf(theme.key)} />
+                <Indicator key={indicator.id} indicator={indicator} {...sourceOf(indicator)} />
               ))}
             </div>
             {theme.key === "hipotecas" && (

@@ -18,8 +18,21 @@ const MONTHS_ES = [
   "jul", "ago", "sep", "oct", "nov", "dic",
 ];
 
-/** Human-friendly label for a Eurostat time code. */
+/** Monday of an ISO week (the weeks of the INE's EDeS), as a UTC date. */
+export function weekMonday(year: number, week: number): Date {
+  // Week 1 is the one with the 4th of January.
+  const jan4 = Date.UTC(year, 0, 4);
+  const monday1 = jan4 - ((new Date(jan4).getUTCDay() + 6) % 7) * 86_400_000;
+  return new Date(monday1 + (week - 1) * 7 * 86_400_000);
+}
+
+/** Human-friendly label for a Eurostat or INE time code; a week (`2026-W44`) is its Monday. */
 export function formatEuroPeriod(code: string): string {
+  const week = code.match(/^(\d{4})-W(\d{2})$/);
+  if (week) {
+    const monday = weekMonday(Number(week[1]), Number(week[2]));
+    return `${monday.getUTCDate()} ${MONTHS_ES[monday.getUTCMonth()]} ${monday.getUTCFullYear()}`;
+  }
   const quarter = code.match(/^(\d{4})-Q([1-4])$/);
   if (quarter) return `T${quarter[2]} ${quarter[1]}`;
   const month = code.match(/^(\d{4})-(\d{2})$/);

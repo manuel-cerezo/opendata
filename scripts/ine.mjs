@@ -1,21 +1,40 @@
 // Lógica pura de los indicadores del INE: de la respuesta de la API al JSON que sirve la web.
 
+/** FK_Periodo de la semana 1 a la 53 (las de la EDeS, semanas ISO). */
+const WEEK_1 = 29;
+const WEEK_53 = 81;
+const isWeek = (period) => period >= WEEK_1 && period <= WEEK_53;
+
 /**
- * Código de periodo a partir del año y el FK_Periodo del INE: 2026-11, 2026-Q3 o 2025.
+ * Código de periodo a partir del año y el FK_Periodo del INE: 2026-11, 2026-Q3, 2026-W44 o 2025.
  * No se usa `Fecha` porque es medianoche en España: en UTC cae en el periodo anterior.
  */
 export function periodCode(year, period) {
   if (period >= 1 && period <= 12) return `${year}-${String(period).padStart(2, "0")}`;
   if (period >= 19 && period <= 22) return `${year}-Q${period - 18}`;
+  if (isWeek(period)) return `${year}-W${String(period - WEEK_1 + 1).padStart(2, "0")}`;
   if (period === 28) return String(year);
   throw new Error(`periodo del INE desconocido: ${period}`);
 }
 
-/** Serie de la API como pares [periodo, valor], del más antiguo al más reciente. */
+/** Valor de una observación, o null si no lo tiene. */
+function valueOf(d) {
+  if (typeof d.Valor !== "number") return null;
+  // La EDeS rellena con 0 las semanas que aún no ha estimado: en España nunca hay 0 defunciones.
+  if (d.Valor === 0 && isWeek(d.FK_Periodo)) return null;
+  return d.Valor;
+}
+
+/**
+ * Serie de la API como pares [periodo, valor], del más antiguo al más reciente,
+ * sin los periodos vacíos del final.
+ */
 export function toPoints(raw) {
-  return (raw?.Data ?? [])
-    .map((d) => [periodCode(d.Anyo, d.FK_Periodo), typeof d.Valor === "number" ? d.Valor : null])
+  const points = (raw?.Data ?? [])
+    .map((d) => [periodCode(d.Anyo, d.FK_Periodo), valueOf(d)])
     .sort(([a], [b]) => (a < b ? -1 : 1));
+  while (points.length && points.at(-1)[1] == null) points.pop();
+  return points;
 }
 
 /** Última tasa de paro de cada provincia, a partir de la tabla 65349 de la EPA. */

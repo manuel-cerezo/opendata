@@ -8,6 +8,12 @@ describe("formatEuroPeriod", () => {
     expect(formatEuroPeriod("2025-12")).toBe("dic 2025");
     expect(formatEuroPeriod("2026")).toBe("2026");
   });
+
+  it("labels an ISO week with its Monday", () => {
+    expect(formatEuroPeriod("2026-W01")).toBe("29 dic 2025");
+    expect(formatEuroPeriod("2026-W44")).toBe("26 oct 2026");
+    expect(formatEuroPeriod("2027-W01")).toBe("4 ene 2027");
+  });
 });
 
 describe("parseEurostat", () => {

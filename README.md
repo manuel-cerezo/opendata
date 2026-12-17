@@ -623,6 +623,19 @@ tres veces cada día laborable. El mismo script guarda en
 `public/data/paro-provincias.json` la tasa de paro de cada provincia. Para añadir un indicador basta con declararlo en
 ese archivo y volver a ejecutar el script.
 
+Además de la economía, el empleo, la población y la vivienda, trae (OD-56):
+
+- **Defunciones por semana** (`EDES52`, en «Demografía»): la Estimación de defunciones
+  semanales (EDeS). Sus periodos son semanas ISO (`2026-W44`), que la web rotula con su
+  lunes. La EDeS rellena con 0 las semanas que aún no ha estimado: el script las quita.
+- **Hipotecas sobre viviendas** (`HPT34618`): las inscritas cada mes, en el tema «Hipotecas»
+  junto al Euríbor y el tipo medio del Banco de España.
+- **Turismo**: turistas internacionales de Frontur (`FREG337`) y, de la Encuesta de
+  Ocupación Hotelera, la ocupación por plazas (`EOT57`) y las pernoctaciones de residentes
+  en el extranjero (`EOT41`) y en España (`EOT33`).
+
+El padrón por municipio no está: son más de 8000 series y pide un buscador propio.
+
 ### Paro registrado
 
 El paro registrado de cada mes en cada provincia, con su cambio frente al mes anterior y al mismo
@@ -761,7 +774,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/carburantes` | Precio medio de la gasolina 95 y del diésel hoy en España y en cada provincia (tabla ordenable), su evolución diaria y cómo se calcula |
 | `/carburantes/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que `/embalses/provincia/:slug`): sus precios frente a la media de España y a la semana anterior, sus cinco gasolineras más baratas de cada carburante, su evolución diaria y las demás provincias. Título: «Precio de la gasolina en Cádiz hoy (17/12): 1,419 €/l» |
 | `/electricidad` | De dónde sale la electricidad de España: la última semana fuente a fuente frente a hace un año y a lo normal, el porcentaje renovable y la demanda, y las 52 últimas semanas en gráficos, con datos de Red Eléctrica |
-| `/indicadores` | Series del INE y, en «Hipotecas», el Euríbor y el tipo medio de las hipotecas del Banco de España |
+| `/indicadores` | Series del INE (también defunciones, hipotecas y turismo) y, en «Hipotecas», el Euríbor y el tipo medio de las hipotecas del Banco de España |
 | `/euribor` | El último Euríbor a un año y el último tipo medio de las hipotecas, con su cambio en un mes y en un año, la gráfica desde 1999, el de cada mes de los dos últimos años y la media de cada año. Título: «Euríbor hoy: 3,314 % en noviembre de 2026» |
 | `/paro` | Paro registrado del último mes en España y en cada provincia, con su cambio en un mes y en un año, y la tasa de paro de la EPA (tabla ordenable); su evolución mes a mes y en qué se diferencian las dos cifras |
 | `/paro/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que las de embalses y carburantes): su paro registrado y su tasa de la EPA frente a la media, su evolución mes a mes y las demás provincias. Título: «Paro en Cádiz: 98.200 personas en noviembre de 2026» |

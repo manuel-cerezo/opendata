@@ -1,6 +1,6 @@
 import type { SeriesColor } from "@/components/charts/options";
 
-export type IneTheme = "economia" | "empleo" | "demografia" | "vivienda" | "hipotecas";
+export type IneTheme = "economia" | "empleo" | "demografia" | "vivienda" | "hipotecas" | "turismo";
 
 export interface IneThemeMeta {
   key: IneTheme;
@@ -13,6 +13,7 @@ export const INE_THEMES: IneThemeMeta[] = [
   { key: "demografia", label: "Demografía" },
   { key: "vivienda", label: "Vivienda" },
   { key: "hipotecas", label: "Hipotecas" },
+  { key: "turismo", label: "Turismo" },
 ];
 
 export interface IneSeriesRef {
@@ -134,6 +135,20 @@ export const INE_INDICATORS: IneIndicator[] = [
     source: "INE, Estadística Continua de Población",
   },
   {
+    id: "defunciones",
+    theme: "demografia",
+    title: "Defunciones por semana",
+    description:
+      "Estimación de las muertes de cada semana en España, a partir de los registros civiles. Llega con unas semanas de retraso.",
+    unit: "defunciones",
+    decimals: 0,
+    // Three years of weeks, plus those of this year that the EDeS fills with 0.
+    nult: 170,
+    kind: "area",
+    series: [{ cod: "EDES52", label: "Defunciones", color: "ink" }],
+    source: "INE, Estimación del número de defunciones semanales (EDeS)",
+  },
+  {
     id: "ipv",
     theme: "vivienda",
     title: "Precio de la vivienda (IPV)",
@@ -157,7 +172,61 @@ export const INE_INDICATORS: IneIndicator[] = [
     series: [{ cod: "ETDP2201", label: "Viviendas", color: "ink" }],
     source: "INE, Transmisiones de Derechos de la Propiedad",
   },
+  {
+    id: "hipotecas-viviendas",
+    theme: "hipotecas",
+    title: "Hipotecas sobre viviendas",
+    description: "Préstamos con una vivienda como garantía inscritos cada mes en los registros de la propiedad.",
+    unit: "hipotecas",
+    decimals: 0,
+    nult: 72,
+    kind: "area",
+    series: [{ cod: "HPT34618", label: "Hipotecas", color: "ink" }],
+    source: "INE, Estadística de Hipotecas",
+  },
+  {
+    id: "turistas",
+    theme: "turismo",
+    title: "Turistas internacionales",
+    description: "Turistas que viven fuera de España y llegan cada mes (Frontur).",
+    unit: "turistas",
+    decimals: 0,
+    nult: 72,
+    kind: "area",
+    series: [{ cod: "FREG337", label: "Turistas", color: "ink" }],
+    source: "INE, Movimientos Turísticos en Fronteras (Frontur)",
+  },
+  {
+    id: "ocupacion-hotelera",
+    theme: "turismo",
+    title: "Ocupación de los hoteles",
+    description: "Porcentaje de plazas de hotel ocupadas cada mes.",
+    unit: "%",
+    decimals: 1,
+    nult: 72,
+    kind: "area",
+    series: [{ cod: "EOT57", label: "Plazas ocupadas", color: "ink" }],
+    source: "INE, Encuesta de Ocupación Hotelera",
+  },
+  {
+    id: "pernoctaciones",
+    theme: "turismo",
+    title: "Noches en hoteles",
+    description: "Pernoctaciones de cada mes en los hoteles de España, según dónde vive el viajero.",
+    unit: "noches",
+    decimals: 0,
+    nult: 72,
+    kind: "line",
+    series: [
+      { cod: "EOT41", label: "Del extranjero", color: "blue" },
+      { cod: "EOT33", label: "De España", color: "ochre" },
+    ],
+    source: "INE, Encuesta de Ocupación Hotelera",
+  },
 ];
+
+/** Whether the series of an indicator come from the INE (indicadores.json) or not. */
+export const isIne = (indicator: SeriesIndicator): indicator is IneIndicator => "nult" in indicator;
 
 /** Series of the Banco de España (OD-51), in public/data/hipotecas.json: scripts/actualizar-hipotecas.mjs. */
 export const EURIBOR = "D_1NBAF472";
@@ -195,5 +264,6 @@ export const MORTGAGE_INDICATORS: SeriesIndicator[] = [
   },
 ];
 
+/** The charts of a theme: in «Hipotecas», those of the Banco de España and then that of the INE. */
 export const indicatorsByTheme = (theme: IneTheme): SeriesIndicator[] =>
-  theme === "hipotecas" ? MORTGAGE_INDICATORS : INE_INDICATORS.filter((i) => i.theme === theme);
+  [...MORTGAGE_INDICATORS, ...INE_INDICATORS].filter((i) => i.theme === theme);
