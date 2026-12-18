@@ -96,3 +96,12 @@ export const YEAR_RAMP = [-8, -3, 3, 8];
 
 /** 1 when it falls the most, 5 when it grows the most. */
 export const yearRampClass = (percent: number) => 1 + YEAR_RAMP.filter((from) => percent >= from).length;
+
+/**
+ * The same for the affiliates to the Seguridad Social (OD-55): they grow almost everywhere, between
+ * 0,5 and 6 % a year in 2026, so the tints split the rises.
+ */
+export const AFFILIATES_RAMP = [1.5, 2.5, 3.5, 4.5];
+
+/** 1 when they grow the least (or fall), 5 when they grow the most. */
+export const affiliatesRampClass = (percent: number) => 1 + AFFILIATES_RAMP.filter((from) => percent >= from).length;

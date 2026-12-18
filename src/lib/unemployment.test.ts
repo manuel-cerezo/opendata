@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeText, formatChange, formatPeople, monthAndYear, registeredFigures, yearRampClass } from "./unemployment";
+import { affiliatesRampClass, changeText, formatChange, formatPeople, monthAndYear, registeredFigures, yearRampClass } from "./unemployment";
 
 describe("formatPeople", () => {
   it("rounds more the larger the figure", () => {
@@ -59,5 +59,15 @@ describe("yearRampClass", () => {
     expect(yearRampClass(0)).toBe(3);
     expect(yearRampClass(3)).toBe(4);
     expect(yearRampClass(17)).toBe(5);
+  });
+});
+
+describe("affiliatesRampClass", () => {
+  it("goes from the smallest rise to the largest", () => {
+    expect(affiliatesRampClass(-2)).toBe(1);
+    expect(affiliatesRampClass(0.5)).toBe(1);
+    expect(affiliatesRampClass(1.5)).toBe(2);
+    expect(affiliatesRampClass(3.6)).toBe(4);
+    expect(affiliatesRampClass(9.6)).toBe(5);
   });
 });

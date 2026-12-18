@@ -5,11 +5,14 @@ import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } 
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
 import { track } from "@/lib/analytics";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
+import { formatDate } from "@/lib/format";
 import { PARO_PATH, paroProvincePath } from "@/lib/paro";
 import { useAffiliates, useRegisteredUnemployment, useUnemploymentMap } from "@/lib/queries";
 import type { ProvinceShape } from "@/lib/spainMap";
 import {
+  AFFILIATES_RAMP,
   YEAR_RAMP,
+  affiliatesRampClass,
   changeText,
   compareRate,
   formatChange,
@@ -22,13 +25,24 @@ import {
   yearRampClass,
 } from "@/lib/unemployment";
 
-/** Registered unemployment of the SEPE, every month, or the rate of the EPA, every quarter. */
-export type UnemploymentSource = "sepe" | "epa";
+/**
+ * Registered unemployment of the SEPE, every month; the rate of the EPA, every quarter; or the
+ * affiliates to the Seguridad Social, every month (OD-55).
+ */
+export type UnemploymentSource = "sepe" | "epa" | "ss";
 
-const SOURCES: { key: UnemploymentSource; label: string }[] = [
-  { key: "sepe", label: "Registrado" },
-  { key: "epa", label: "Tasa (EPA)" },
+/** Short labels, so that the three fit in a row of the legend; the title says the whole name. */
+const SOURCES: { key: UnemploymentSource; label: string; title: string }[] = [
+  { key: "sepe", label: "Paro", title: "Paro registrado (SEPE), cada mes" },
+  { key: "epa", label: "Tasa", title: "Tasa de paro (EPA del INE), cada trimestre" },
+  { key: "ss", label: "Afiliados", title: "Afiliados a la Seguridad Social, cada mes" },
 ];
+
+const LABELS: Record<UnemploymentSource, string> = {
+  sepe: "Mapa del paro registrado por provincias, coloreado por cuánto ha cambiado en un año.",
+  epa: "Mapa de la tasa de paro por provincias.",
+  ss: "Mapa de los afiliados a la Seguridad Social por provincias, coloreado por cuánto han crecido en un año.",
+};
 
 /** Lower bound of each tint of the rate of the EPA, in percentage points. */
 const RATE_RAMP = [0, 6, 8, 11, 15];
@@ -36,6 +50,8 @@ const RATE_RAMP = [0, 6, 8, 11, 15];
 const rateColor = (rate: number) => `var(--ramp-${RATE_RAMP.filter((from) => rate >= from).length})`;
 
 const YEAR_LABELS = YEAR_RAMP.map((bound) => (bound > 0 ? `+${bound}` : `−${-bound}`));
+
+const AFFILIATES_LABELS = AFFILIATES_RAMP.map((bound) => `+${String(bound).replace(".", ",")}`);
 
 const LINK = "mt-2 mr-5 inline-block font-semibold text-accent underline underline-offset-3 md:mr-0 md:block";
 
@@ -59,6 +75,7 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
   const [hover, setHover] = useState<Hover<string> | null>(null);
   const rates = useUnemploymentMap();
   const registered = useRegisteredUnemployment();
+  const affiliates = useAffiliates();
 
   function pickSource(next: UnemploymentSource) {
     if (next === source) return;
@@ -69,12 +86,17 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
   const figuresOf = (code: string | null | undefined) =>
     code && registered.data ? registeredFigures(registered.data.months, registered.data.provinces[code]) : null;
   const rateOf = (code: string | null | undefined) => (code ? rates.data?.rates[code] : undefined);
+  const affiliatesOf = (code: string | null | undefined) =>
+    code && affiliates.data ? registeredFigures(affiliates.data.months, affiliates.data.provinces[code]) : null;
 
   const province = (s: ProvinceShape) => {
     let fill = "var(--land)";
     if (source === "sepe") {
       const figures = figuresOf(s.code);
       if (figures) fill = `var(--ramp-${yearRampClass(figures.yearPercent)})`;
+    } else if (source === "ss") {
+      const figures = affiliatesOf(s.code);
+      if (figures) fill = `var(--ramp-${affiliatesRampClass(figures.yearPercent)})`;
     } else {
       const rate = rateOf(s.code);
       if (rate !== undefined) fill = rateColor(rate);
@@ -87,11 +109,7 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
     <>
       <SpainMap
         onInteractionStart={() => setHover(null)}
-        label={
-          source === "sepe"
-            ? "Mapa del paro registrado por provincias, coloreado por cuánto ha cambiado en un año. Pulsa en una provincia para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
-            : "Mapa de la tasa de paro por provincias. Pulsa en una provincia para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla»."
-        }
+        label={`${LABELS[source]} Pulsa en una provincia para ver su dato. La misma información está en una tabla, con el botón «Ver como tabla».`}
         onClick={(e) => onSelect(provinceAt(e))}
         {...hoverHandlers(provinceAt, setHover)}
       >
@@ -100,12 +118,15 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
       </SpainMap>
 
       <Legend>
-        {source === "sepe" ? <RegisteredLegend selected={selected} onSelect={onSelect} /> : <RateLegend selected={selected} onSelect={onSelect} />}
-        <div role="group" aria-label="Qué paro" className="mt-3 flex gap-1.5 text-sm">
-          {SOURCES.map(({ key, label }) => (
+        {source === "sepe" && <RegisteredLegend selected={selected} onSelect={onSelect} />}
+        {source === "epa" && <RateLegend selected={selected} onSelect={onSelect} />}
+        {source === "ss" && <AffiliatesLegend selected={selected} onSelect={onSelect} />}
+        <div role="group" aria-label="Qué dato" className="mt-3 flex gap-1.5 text-sm">
+          {SOURCES.map(({ key, label, title }) => (
             <button
               key={key}
               type="button"
+              title={title}
               aria-pressed={key === source}
               onClick={() => pickSource(key)}
               className="flex-1 border border-fg bg-bg px-2 py-1.5 text-center text-fg transition-colors hover:bg-land aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light dark:aria-pressed:text-dark"
@@ -114,10 +135,13 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
             </button>
           ))}
         </div>
-        {source === "sepe" ? <RegisteredKey /> : <RateKey />}
+        {source === "sepe" && <RegisteredKey />}
+        {source === "epa" && <RateKey />}
+        {source === "ss" && <AffiliatesKey />}
       </Legend>
 
       {hover && source === "sepe" && <RegisteredTooltip at={hover} figures={figuresOf(hover.item)} />}
+      {hover && source === "ss" && <AffiliatesTooltip at={hover} figures={affiliatesOf(hover.item)} />}
       {hover && source === "epa" && rates.data && rateOf(hover.item) !== undefined && (
         <MapTooltip at={hover}>
           <TooltipTitle>{provinceName.get(hover.item)}</TooltipTitle>
@@ -180,19 +204,26 @@ function RegisteredLegend({ selected, onSelect }: LayerProps) {
   );
 }
 
+/** Ramp of five tints, with a label on the lower bound of each but the first. */
+function RampKey({ labels }: { labels: string[] }) {
+  return (
+    <div className="mt-4 flex text-xs">
+      {[0, ...labels].map((_, i) => (
+        <span key={i} className="flex-1">
+          <span className="mb-1 block h-3 border-y border-l border-fg last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
+          {i > 0 && labels[i - 1]}
+          {i === labels.length && " %"}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function RegisteredKey() {
   const { data } = useRegisteredUnemployment();
   return (
     <>
-      <div className="mt-4 flex text-xs">
-        {[0, ...YEAR_RAMP].map((_, i) => (
-          <span key={i} className="flex-1">
-            <span className="mb-1 block h-3 border-y border-l border-fg last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
-            {i > 0 && YEAR_LABELS[i - 1]}
-            {i === YEAR_RAMP.length && " %"}
-          </span>
-        ))}
-      </div>
+      <RampKey labels={YEAR_LABELS} />
       <p className="mt-1 text-xs">Cambio frente al mismo mes del año anterior. Cuanto más intenso el color, más ha subido.</p>
       <p className="mt-3 text-xs text-muted">
         No es la tasa de la EPA: cuenta cada mes a quien está apuntado sin trabajo en las oficinas de empleo. La EPA es una
@@ -218,6 +249,76 @@ function RegisteredTooltip({ at, figures }: { at: Hover<string>; figures: Return
       <TooltipTitle>{provinceName.get(at.item)}</TooltipTitle>
       <p>
         <strong className="font-semibold">{formatPeople(figures.count)}</strong> en el paro
+      </p>
+      <p className="text-muted">{formatChange(figures.yearPercent)} en un año</p>
+    </MapTooltip>
+  );
+}
+
+function AffiliatesLegend({ selected, onSelect }: LayerProps) {
+  const { data, isError, error, refetch } = useAffiliates();
+  if (!data) return <Waiting error={isError ? error.message : null} onRetry={() => refetch()} />;
+  const local = selected ? registeredFigures(data.months, data.provinces[selected]) : null;
+  if (selected && local) {
+    return (
+      <>
+        <LegendTitle>{provinceName.get(selected)}</LegendTitle>
+        <p>
+          En {monthAndYear(local.month)} tenía {formatPeople(local.count)} afiliados a la Seguridad Social:{" "}
+          {changeText(local.monthChange, local.monthPercent, `en ${monthName(local.previousMonth)}`)} y{" "}
+          {changeText(local.yearChange, local.yearPercent, "hace un año")}.
+        </p>
+        <ProvinceLink code={selected} />
+        <BackToSpain onClick={() => onSelect(null)} />
+      </>
+    );
+  }
+  const spain = registeredFigures(data.months, data.spain);
+  if (!spain) return null;
+  return (
+    <>
+      <LegendTitle>Afiliados a la Seguridad Social</LegendTitle>
+      <p>
+        En {monthAndYear(spain.month)} había {formatPeople(spain.count)} de afiliados en España:{" "}
+        {changeText(spain.monthChange, spain.monthPercent, `en ${monthName(spain.previousMonth)}`)} y{" "}
+        {changeText(spain.yearChange, spain.yearPercent, "hace un año")}.
+      </p>
+      <Link to={PARO_PATH} className="mt-2 inline-block font-semibold text-accent underline underline-offset-3 md:block">
+        El paro y los afiliados en cada provincia
+      </Link>
+    </>
+  );
+}
+
+function AffiliatesKey() {
+  const { data } = useAffiliates();
+  return (
+    <>
+      <RampKey labels={AFFILIATES_LABELS} />
+      <p className="mt-1 text-xs">Cambio frente al mismo mes del año anterior. Cuanto más intenso el color, más han crecido.</p>
+      <p className="mt-3 text-xs text-muted">
+        Cuenta altas, no personas: quien tiene dos empleos cuenta dos veces. Cada alta va a la provincia donde se cotiza.
+      </p>
+      {data && (
+        <p className="mt-3 text-xs text-muted">
+          Fuente:{" "}
+          <a href={data.source.url} className="underline underline-offset-2">
+            Seguridad Social
+          </a>
+          , afiliados medios de {monthAndYear(data.months.at(-1)!)}, actualizada el {formatDate(data.updated)}.
+        </p>
+      )}
+    </>
+  );
+}
+
+function AffiliatesTooltip({ at, figures }: { at: Hover<string>; figures: ReturnType<typeof registeredFigures> }) {
+  if (!figures) return null;
+  return (
+    <MapTooltip at={at}>
+      <TooltipTitle>{provinceName.get(at.item)}</TooltipTitle>
+      <p>
+        <strong className="font-semibold">{formatPeople(figures.count)}</strong> afiliados
       </p>
       <p className="text-muted">{formatChange(figures.yearPercent)} en un año</p>
     </MapTooltip>

@@ -758,8 +758,11 @@ la gasolina y la del paro, se enlazan entre sí (`src/components/ProvinceLinks.t
 
 Los afiliados de cada mes en cada provincia y en España (OD-55), junto al paro: en `/paro` y
 `/paro/:slug` son la tercera cifra grande y tienen su gráfica mes a mes; en la tabla de `/paro` y en
-la de la capa del paro, dos columnas (afiliados del último mes y su cambio en un año); y en la
-leyenda de la capa, una línea con los de España o los de la provincia elegida.
+la de la capa del paro, dos columnas (afiliados del último mes y su cambio en un año); en la
+leyenda de la capa, una línea con los de España o los de la provincia elegida; y en la capa, un
+tercer botón, «Afiliados» (junto a «Paro» y «Tasa», con el nombre entero en su `title`), que colorea cada provincia por cuánto han crecido en un año (cinco tonos,
+cortes en +1,5, +2,5, +3,5 y +4,5 %, porque crecen casi en todas: entre el 0,5 y el 6 % en 2026,
+con Ceuta muy por encima).
 
 - **Qué es:** la media de los afiliados en alta laboral de cada día del mes, de todos los regímenes
   (general, autónomos, mar, carbón) y de los dos sexos. Cuenta altas, no personas: quien tiene dos
@@ -1117,7 +1120,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | `map_place_selected`, `map_layer_changed` | Se toca un sitio o se cambia la capa del mapa |
 | `map_quake_window_changed` | Se cambia el periodo de 3, 10 o 30 días de la capa de terremotos |
 | `map_fuel_changed` | Se cambia entre gasolina y diésel en la capa de carburantes |
-| `map_unemployment_changed` | Se cambia entre el paro registrado y la tasa de la EPA en la capa del paro |
+| `map_unemployment_changed` | Se cambia entre el paro registrado, la tasa de la EPA y los afiliados en la capa del paro (`source`: `sepe`, `epa` o `ss`) |
 | `map_table_opened` | Se abre la tabla del mapa, con la capa que muestra |
 | `teletext_tuned` | Se cambia de página en el teletexto |
 | `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |
