@@ -9,6 +9,7 @@ import type { Airport } from "@/lib/api/aeropuertos";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import type { RainStation } from "@/lib/api/pluviometros";
 import type { RiverStation } from "@/lib/api/rios";
+import type { TemperaturePlace } from "@/lib/api/temperatura";
 import type { Earthquake, EarthquakeWindow, EarthquakeWindowDays } from "@/lib/api/terremotos";
 import { basinChanges, basinPath, fillPercent, formatChange, formatVolume, groupByBasin, type Basin } from "@/lib/embalses";
 import {
@@ -23,16 +24,18 @@ import {
 import { formatDate, formatNumber } from "@/lib/format";
 import { fuelColumns } from "@/components/carburantes/fuelColumns";
 import { formatPrice, fuelProvinces, pricesWhen } from "@/lib/carburantes";
-import { useAffiliates, useAirports, useEarthquakes, useFuelPrices, useRegisteredUnemployment, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain } from "@/lib/queries";
+import { useAffiliates, useAirports, useEarthquakes, useFuelPrices, useRegisteredUnemployment, useReservoirs, useRiverFlow, useUnemploymentMap, useWeeklyRain, useWeeklyTemperature } from "@/lib/queries";
 import { DAM_COLOR, damLabel, diamond, FLOW_CLASSES, flowClass, formatFlow } from "@/lib/riverFlow";
 import { monthAndYear } from "@/lib/unemployment";
 import { ParoFooter, paroColumns, paroRows } from "@/components/paro/paroColumns";
 import { formatMm, RAIN_CLASSES, rainClass } from "@/lib/weeklyRain";
+import { difference, formatDifference, formatTemp, TEMPERATURE_CLASSES, temperatureClass, temperatureWeek } from "@/lib/temperature";
+import { temperatureSource } from "@/components/map/TemperatureLayer";
 
 // The data of each layer of the map in a table, for screen readers, keyboards
 // and whoever prefers figures to circles.
 
-export type MapTableLayer = "agua" | "paro" | "carburantes" | "lluvia" | "rios" | "aeropuertos" | "terremotos";
+export type MapTableLayer = "agua" | "paro" | "carburantes" | "lluvia" | "temperatura" | "rios" | "aeropuertos" | "terremotos";
 type OtherTableLayer = Exclude<MapTableLayer, "terremotos">;
 
 export const MAP_TABLE_ID = "tabla-del-mapa";
@@ -42,6 +45,7 @@ const TITLES: Record<MapTableLayer, string> = {
   paro: "Paro por provincias",
   carburantes: "Precio de la gasolina y el diésel por provincias",
   lluvia: "Lluvia de la semana por estaciones",
+  temperatura: "Temperatura de la semana por capitales",
   rios: "Caudal de los ríos por estaciones",
   aeropuertos: "Pasajeros por aeropuerto",
   terremotos: "Terremotos de los últimos días",
@@ -72,7 +76,7 @@ export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID, quakeDays = 
     if (open) panel.current?.focus();
   }, [open]);
 
-  const Body = { agua: WaterTable, paro: UnemploymentTable, carburantes: FuelTable, lluvia: RainTable, rios: RiverTable, aeropuertos: AirportTable }[
+  const Body = { agua: WaterTable, paro: UnemploymentTable, carburantes: FuelTable, lluvia: RainTable, temperatura: TemperatureTable, rios: RiverTable, aeropuertos: AirportTable }[
     layer as OtherTableLayer
   ];
   return (
@@ -335,6 +339,62 @@ export function RainTable({ title }: { title: string }) {
       rows={data.stations}
       rowKey={(s) => s.id}
       initialSort={{ column: "rain", direction: "descending" }}
+    />
+  );
+}
+
+const TEMPERATURE_COLUMNS: Column<TemperaturePlace>[] = [
+  { key: "name", label: "Lugar", value: (p) => p.name },
+  { key: "station", label: "Estación", value: (p) => p.station },
+  {
+    key: "temp",
+    label: "Media",
+    numeric: true,
+    value: (p) => p.temp,
+    render: (p) => (p.temp === null ? NO_DATA : formatTemp(p.temp)),
+  },
+  {
+    key: "normal",
+    label: "Lo normal",
+    numeric: true,
+    value: (p) => (p.temp === null ? null : p.normal),
+    render: (p) => (p.temp === null || p.normal === null ? NO_DATA : formatTemp(p.normal)),
+  },
+  {
+    key: "difference",
+    label: "Diferencia",
+    numeric: true,
+    value: difference,
+    render: (p) => {
+      const d = difference(p);
+      const c = TEMPERATURE_CLASSES.find(({ key }) => key === temperatureClass(p));
+      return d === null || !c ? (
+        NO_DATA
+      ) : (
+        <span className="whitespace-nowrap">
+          <Dot color={c.color} />
+          {formatDifference(d)} °C
+        </span>
+      );
+    },
+  },
+];
+
+export function TemperatureTable({ title }: { title: string }) {
+  const { data, isError, error, refetch } = useWeeklyTemperature();
+  if (!data) return <Loading error={isError ? error.message : null} onRetry={() => refetch()} />;
+  return (
+    <SortableTable
+      caption={
+        <Caption title={title}>
+          Temperatura media {temperatureWeek(data)} en cada capital de provincia y en las islas, frente a lo normal de
+          esos días. {temperatureSource(data)}
+        </Caption>
+      }
+      columns={TEMPERATURE_COLUMNS}
+      rows={data.places}
+      rowKey={(p) => p.id}
+      initialSort={{ column: "difference", direction: "descending" }}
     />
   );
 }

@@ -13,6 +13,7 @@
     "embalses": "node scripts/actualizar-embalses.mjs",
     "lluvia": "node scripts/actualizar-lluvia.mjs",
     "lluvia-acumulada": "node scripts/actualizar-lluvia-acumulada.mjs",
+    "temperatura": "node scripts/actualizar-temperatura.mjs",
     "baleares": "node scripts/actualizar-baleares.mjs",
     "captaciones": "node scripts/actualizar-captaciones.mjs",
     "rios": "node scripts/actualizar-rios.mjs",

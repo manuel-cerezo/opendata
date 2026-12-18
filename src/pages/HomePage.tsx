@@ -11,6 +11,7 @@ import { MAP_TABLE_ID, MapTable } from "@/components/map/MapTable";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
 import { RainLayer } from "@/components/map/RainLayer";
 import { RiverLayer } from "@/components/map/RiverLayer";
+import { TemperatureLayer } from "@/components/map/TemperatureLayer";
 import { UnemploymentLayer } from "@/components/map/UnemploymentLayer";
 import { track } from "@/lib/analytics";
 import type { Reservoir } from "@/lib/api/embalses";
@@ -45,7 +46,7 @@ const TOLERANCE = { mouse: 4, touch: 14 };
 export default function HomePage() {
   useDocumentMeta(
     "",
-    "El mapa de los datos abiertos de España: el agua de cada embalse, la lluvia, los ríos, el paro, el precio de la gasolina, los aeropuertos y los terremotos.",
+    "El mapa de los datos abiertos de España: el agua de cada embalse, la lluvia, la temperatura, los ríos, el paro, el precio de la gasolina, los aeropuertos y los terremotos.",
   );
   const [params, setParams] = useSearchParams();
   const layer = layerOf(params.get("capa"));
@@ -146,7 +147,7 @@ export default function HomePage() {
           className="flex w-11 shrink-0 items-center justify-center gap-2 border border-fg bg-bg py-1.5 text-fg transition-colors hover:bg-land aria-expanded:bg-land md:w-auto md:justify-start md:px-3"
         >
           <TableIcon />
-          {/* Only the icon on phones, where the seven layers need the room. */}
+          {/* Only the icon on phones, where the eight layers need the room. */}
           <span className="sr-only md:not-sr-only">Ver como tabla</span>
         </button>
       </div>
@@ -191,6 +192,7 @@ const PANELS: Record<Layer, (props: LayerProps) => ReactNode> = {
   paro: UnemploymentLayer,
   carburantes: FuelLayer,
   lluvia: RainLayer,
+  temperatura: TemperatureLayer,
   rios: RiverLayer,
   aeropuertos: AirportLayer,
   terremotos: EarthquakeLayer,

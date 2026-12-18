@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { IslandMap } from "@/components/embalses/IslandMap";
 import { IslandWaterOrigin } from "@/components/embalses/IslandWaterOrigin";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
+import { WeekTemperature } from "@/components/WeekTemperature";
 import { BalearicReserves } from "@/components/embalses/BalearicReserves";
 import { CityReservoirs } from "@/components/embalses/CityReservoirs";
 import { GranCanariaDams } from "@/components/embalses/GranCanariaDams";
@@ -95,6 +96,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
 
       {/* Its own figure, never in the one of the mainland. */}
       <RainSinceOctober island={zone} />
+      <WeekTemperature basin={zone.name} />
       {zone.group === "baleares" && <BalearicReserves />}
       <WaterEmergency zone={zone} />
       {/* Ceuta and Melilla are districts of the drought report too. */}

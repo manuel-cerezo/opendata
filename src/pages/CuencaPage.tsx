@@ -8,6 +8,7 @@ import { Source } from "@/components/embalses/Source";
 import { UseSplit } from "@/components/embalses/UseSplit";
 import { WaterHistory } from "@/components/embalses/WaterHistory";
 import { WaterScarcity } from "@/components/embalses/WaterScarcity";
+import { WeekTemperature } from "@/components/WeekTemperature";
 import { WeekMovers } from "@/components/embalses/WeekMovers";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
@@ -107,6 +108,8 @@ function Sheet({ basin, date, missing }: { basin: Basin; date: string; missing: 
       <WaterHistory basin={basin.name} where={`en la cuenca ${ofBasin(basin.name)}`} />
 
       <RainSinceOctober basin={basin.name} />
+
+      <WeekTemperature basin={basin.name} />
 
       <WaterScarcity basin={basin.name} />
 

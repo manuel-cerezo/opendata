@@ -216,6 +216,47 @@ URL fija por PDF), la descarga oficial de todos los embalses desde 1988
   se suman en el script con una fila por estación. Si las copias de una fecha dan datos
   distintos en más del 5 % de sus estaciones, no se sabe cuál es la buena y no se publica.
 
+### Temperatura
+
+- **Temperatura de la última semana:** `public/data/temperatura.json`, que genera
+  `npm run temperatura` (`scripts/actualizar-temperatura.mjs`, con la lógica en
+  `scripts/temperatura.mjs`). Sale de la API de AEMET OpenData, que pide una clave gratuita
+  (se da de alta con un correo en https://opendata.aemet.es/centrodedescargas/altaUsuario). En
+  local va en la variable `AEMET_API_KEY`, y en GitHub Actions, en el secreto del mismo nombre.
+  La API responde desde GitHub Actions (comprobado en diciembre de 2026).
+- Son 57 lugares (`PLACES`): las 52 capitales de provincia, con Ceuta y Melilla, y las cinco
+  islas canarias sin capital. Cada uno usa la estación de AEMET más cercana que da datos diarios
+  y tiene valores normales 1991-2020. Casi siempre está en la ciudad o en su aeropuerto, salvo en
+  Guadalajara: la suya no tiene normales y se usa la de Torrejón de Ardoz. En Palencia se usa
+  Autilla del Pino. Oviedo y Santander dan los datos con la estación automática (X) del
+  observatorio de siempre, en el mismo sitio, y usan las normales de ese observatorio
+  (`normalsId`). Cada lugar lleva su cuenca del boletín de embalses o su isla, Ceuta o Melilla
+  (`basin`), y su código del INE si es capital.
+- AEMET publica los datos diarios con unos cuatro días de retraso, y no todas las estaciones a
+  la vez. El script pide los últimos 14 días de todas las estaciones en una sola petición. La
+  semana son los siete días que acaban en el último con dato en al menos el 80 % de los lugares.
+  La media de la semana necesita al menos seis días. Lo normal de cada día sale de las medias
+  mensuales (`tm_mes_md`), repartidas en línea recta entre el centro de un mes y el del
+  siguiente. Lo normal de la semana es la media de los mismos días que tienen dato.
+- Las normales no cambian: se piden una vez y se guardan en el propio fichero (`normals`). Solo
+  se vuelven a pedir si se añade una estación. Un lugar sin días suficientes sale «sin dato» (en
+  diciembre de 2026, Ceuta, Lanzarote y Fuerteventura no daban diarios). No se publica si falta
+  el dato de más del 20 % de los lugares, si hay temperaturas inverosímiles (por debajo de −25 °C,
+  por encima de 40 °C o a más de 15 grados de lo normal), ni una semana anterior a la publicada o
+  de hace más de tres semanas (`findProblem`).
+- La acción `temperatura.yml` lo mira cada día a las 9:23 y a las 17:23 UTC y solo sube algo si
+  llega un día nuevo. Antes de subir pasa lint, tests y build.
+- Sale en el mapa de la portada (`?capa=temperatura`). Cada punto es un lugar, con el color de
+  su diferencia con lo normal: menos de un grado es lo normal, y tres o más, mucho más frío o
+  mucho más calor. También sale en la tabla del mapa, en cada cuenca (sus capitales) y en las
+  fichas de las islas, Ceuta y Melilla (`src/components/WeekTemperature.tsx`), y con una frase
+  en las páginas de cada provincia de embalses, carburantes y paro (`ProvinceLinks`). Todo va
+  también en el HTML prerenderizado.
+- Condiciones de la nota legal de AEMET: reutilización libre, también comercial, citando la
+  fuente («Fuente: AEMET»), sin cambiar el sentido de los datos y con su fecha. Cada sitio donde
+  sale lo dice, con la fecha del último dato y la aclaración de que la media de la semana y lo
+  normal de esos días son cálculos nuestros. AEMET también está en el pie de la web.
+
 ### Ríos
 
 - **Caudal de los ríos:** `public/data/rios.json`, que genera `npm run rios`
@@ -881,9 +922,9 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 
 | Ruta | Descripción |
 | --- | --- |
-| `/` | Mapa de los embalses; con `?capa=paro`, el paro registrado del último mes de cada provincia, coloreado por su cambio en un año, o la tasa de paro de la EPA; con `?capa=carburantes`, el precio de la gasolina o del diésel de cada provincia frente a la media de España (cuanto más intenso el color, más caro); con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
+| `/` | Mapa de los embalses; con `?capa=paro`, el paro registrado del último mes de cada provincia, coloreado por su cambio en un año, o la tasa de paro de la EPA; con `?capa=carburantes`, el precio de la gasolina o del diésel de cada provincia frente a la media de España (cuanto más intenso el color, más caro); con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=temperatura`, la temperatura media de la última semana con datos de AEMET en cada capital y en las islas, frente a lo normal de 1991-2020; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado, y el escenario de escasez de cada unidad territorial del último informe de sequía, por demarcación. Aparte, fuera de los totales, las islas y ciudades autónomas |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias) y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. Gran Canaria, el agua de sus siete presas a fin de cada mes, del Consejo Insular de Aguas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre, la temperatura de la semana en sus capitales y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias), la temperatura de la semana y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. Gran Canaria, el agua de sus siete presas a fin de cada mes, del Consejo Insular de Aguas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/carburantes` | Precio medio de la gasolina 95 y del diésel hoy en España y en cada provincia (tabla ordenable), su evolución diaria y cómo se calcula |

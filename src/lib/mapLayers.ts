@@ -9,6 +9,7 @@ import {
   riverFlowQuery,
   unemploymentMapQuery,
   weeklyRainQuery,
+  weeklyTemperatureQuery,
 } from "./queries";
 
 /** Each layer of the map on the home page, with a shorter label for the buttons on phones. */
@@ -17,6 +18,7 @@ export const LAYERS = {
   paro: ["Paro", "Paro"],
   carburantes: ["Gasolina y diésel", "Gasolina"],
   lluvia: ["Lluvia de la semana", "Lluvia"],
+  temperatura: ["Temperatura de la semana", "Grados"],
   rios: ["Caudal de los ríos", "Ríos"],
   aeropuertos: ["Pasajeros de avión", "Aviones"],
   terremotos: ["Terremotos recientes", "Sismos"],
@@ -53,6 +55,7 @@ export const prefetchLayer: Record<Layer, (client: QueryClient) => Promise<void>
     ]).then(() => {}),
   carburantes: (client) => client.prefetchQuery(fuelPricesQuery),
   lluvia: (client) => client.prefetchQuery(weeklyRainQuery),
+  temperatura: (client) => client.prefetchQuery(weeklyTemperatureQuery),
   rios: (client) => client.prefetchQuery(riverFlowQuery),
   aeropuertos: (client) => client.prefetchQuery(airportsQuery),
   terremotos: (client) => client.prefetchQuery(earthquakesQuery),

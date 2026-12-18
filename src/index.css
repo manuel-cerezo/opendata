@@ -82,6 +82,12 @@
   --scarcity-2: #e0913f;
   --scarcity-3: #c04a2b;
 
+  /* Temperature against the usual (see temperature.ts): blue for colder, red for warmer. */
+  --temp-cold-2: #2f6ea3;
+  --temp-cold-1: #a9cbe3;
+  --temp-warm-1: #f1b08a;
+  --temp-warm-2: #c04a2b;
+
   /* Tints of the choropleth, from low to high. */
   --ramp-1: #f6edc9;
   --ramp-2: #ecd596;
@@ -135,6 +141,11 @@
   --scarcity-1: #b89a3c;
   --scarcity-2: #dc8b3f;
   --scarcity-3: #ef6d45;
+
+  --temp-cold-2: #6fb3e8;
+  --temp-cold-1: #305a78;
+  --temp-warm-1: #8e4a32;
+  --temp-warm-2: #ef6d45;
 
   --ramp-1: #38342a;
   --ramp-2: #5c4a2c;

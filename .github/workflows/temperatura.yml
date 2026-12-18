@@ -1,0 +1,48 @@
+name: Actualizar la temperatura
+
+# AEMET publica los datos diarios de sus estaciones con unos cuatro días de retraso, y no
+# todos a la vez. Se mira cada día dos veces y solo hay commit (y despliegue) si llega un
+# día nuevo. Horas en UTC. La clave de AEMET OpenData está en el secreto AEMET_API_KEY.
+on:
+  schedule:
+    - cron: "23 9,17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm run temperatura
+        env:
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY }}
+      - name: Publicar si hay cambios
+        run: |
+          git add public/data/temperatura.json
+          git diff --cached --quiet && exit 0
+          semana=$(node -p "const d = require('./public/data/temperatura.json'); d.from + ' al ' + d.to")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(temperatura): semana del $semana (OD-50)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main

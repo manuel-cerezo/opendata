@@ -4,6 +4,7 @@ import { DEFAULT_LAYER, layerOf, OTHER_LAYERS } from "./mapLayers";
 describe("layerOf", () => {
   it("reads the layer of ?capa=", () => {
     expect(layerOf("lluvia")).toBe("lluvia");
+    expect(layerOf("temperatura")).toBe("temperatura");
     expect(layerOf("carburantes")).toBe("carburantes");
     expect(layerOf("aeropuertos")).toBe("aeropuertos");
     expect(layerOf("terremotos")).toBe("terremotos");
@@ -16,6 +17,6 @@ describe("layerOf", () => {
 
 describe("OTHER_LAYERS", () => {
   it("are the layers that the prerendered home page carries apart, without the default one", () => {
-    expect(OTHER_LAYERS).toEqual(["paro", "carburantes", "lluvia", "rios", "aeropuertos", "terremotos"]);
+    expect(OTHER_LAYERS).toEqual(["paro", "carburantes", "lluvia", "temperatura", "rios", "aeropuertos", "terremotos"]);
   });
 });

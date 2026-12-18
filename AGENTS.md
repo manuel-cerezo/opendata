@@ -68,6 +68,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/captaciones-tenerife.json` | `npm run captaciones` |
   | `public/data/lluvia.json` | `npm run lluvia` |
   | `public/data/lluvia-acumulada.json` | `npm run lluvia-acumulada` |
+  | `public/data/temperatura.json` | `npm run temperatura` (necesita `AEMET_API_KEY`) |
   | `public/data/rios.json` | `npm run rios` |
   | `public/data/aeropuertos.json` | `npm run aeropuertos` |
   | `public/data/terremotos.json` | `npm run terremotos` |

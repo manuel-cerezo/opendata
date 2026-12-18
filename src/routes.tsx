@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery } from "@/lib/queries";
+import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyTemperatureQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -30,6 +30,9 @@ function page(factory: () => Promise<{ default: ComponentType }>, loadData?: Pag
 }
 
 const reservoirs = (client: QueryClient) => client.prefetchQuery(reservoirsQuery);
+/** The temperature of the week (OD-50), in the HTML of the basins, the islands and the provinces. */
+const temperature = (client: QueryClient) => client.prefetchQuery(weeklyTemperatureQuery);
+const reservoirsAndTemperature = (client: QueryClient) => Promise.all([reservoirs(client), temperature(client)]);
 // The map of the prerendered page, with the layer of ?capa= in place: the app draws it with its file.
 const homeData = (client: QueryClient) =>
   Promise.all([reservoirs(client), prefetchLayer[layerOf(new URLSearchParams(window.location.search).get("capa"))](client)]);
@@ -63,6 +66,7 @@ const granCanariaDams = (client: QueryClient) => client.prefetchQuery(granCanari
 const basinAndIslandData = (client: QueryClient) =>
   Promise.all([
     reservoirsArchiveRainAndScarcity(client),
+    temperature(client),
     client.prefetchQuery(balearicReservesQuery),
     window.location.pathname === "/embalses/cuenca/tenerife" && client.prefetchQuery(tenerifeWorksQuery),
     /^\/embalses\/cuenca\/(ceuta|melilla)$/.test(window.location.pathname) && cityReservoirs(client),
@@ -70,7 +74,8 @@ const basinAndIslandData = (client: QueryClient) =>
   ]);
 /** The prices of the day, in the prerendered HTML of the fuel pages; and the cheapest stations, in a province. */
 const fuelPrices = (client: QueryClient) => client.prefetchQuery(fuelPricesQuery);
-const fuelProvince = (client: QueryClient) => Promise.all([fuelPrices(client), client.prefetchQuery(cheapestStationsQuery)]);
+const fuelProvince = (client: QueryClient) =>
+  Promise.all([fuelPrices(client), client.prefetchQuery(cheapestStationsQuery), temperature(client)]);
 /** The electricity of each source, in the prerendered HTML of its page (OD-47). */
 const electricity = (client: QueryClient) => client.prefetchQuery(electricityQuery);
 /**
@@ -79,6 +84,7 @@ const electricity = (client: QueryClient) => client.prefetchQuery(electricityQue
  */
 const unemployment = (client: QueryClient) =>
   Promise.all([client.prefetchQuery(registeredUnemploymentQuery), client.prefetchQuery(unemploymentMapQuery), client.prefetchQuery(affiliatesQuery)]);
+const unemploymentProvince = (client: QueryClient) => Promise.all([unemployment(client), temperature(client)]);
 /** The dead on the roads, Spain and each province, in the prerendered HTML of its page (OD-61). */
 const roadDeaths = (client: QueryClient) => client.prefetchQuery(roadDeathsQuery);
 /** And the state of the aquifers and the scarcity. */
@@ -93,13 +99,13 @@ export const routes: RouteObject[] = [
       { index: true, ...page(() => import("@/pages/HomePage"), homeData) },
       { path: "embalses", ...page(() => import("@/pages/EmbalsesPage"), reservoirsArchiveHydroRainAquifersAndScarcity) },
       { path: "embalses/cuenca/:slug", ...page(() => import("@/pages/CuencaPage"), basinAndIslandData) },
-      { path: "embalses/provincia/:slug", ...page(() => import("@/pages/ProvinciaPage"), reservoirs) },
+      { path: "embalses/provincia/:slug", ...page(() => import("@/pages/ProvinciaPage"), reservoirsAndTemperature) },
       { path: "embalses/:slug", ...page(() => import("@/pages/EmbalsePage"), reservoirAndShapes) },
       { path: "carburantes", ...page(() => import("@/pages/CarburantesPage"), fuelPrices) },
       { path: "carburantes/:slug", ...page(() => import("@/pages/CarburantesProvinciaPage"), fuelProvince) },
       { path: "electricidad", ...page(() => import("@/pages/ElectricidadPage"), electricity) },
       { path: "paro", ...page(() => import("@/pages/ParoPage"), unemployment) },
-      { path: "paro/:slug", ...page(() => import("@/pages/ParoProvinciaPage"), unemployment) },
+      { path: "paro/:slug", ...page(() => import("@/pages/ParoProvinciaPage"), unemploymentProvince) },
       { path: "trafico", ...page(() => import("@/pages/TraficoPage"), roadDeaths) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },

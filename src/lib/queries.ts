@@ -11,6 +11,7 @@ import { getRainForecast } from "./api/lluvia";
 import { getReservoirShapes } from "./api/siluetas";
 import { getWeeklyRain } from "./api/pluviometros";
 import { getRainYear } from "./api/rainYear";
+import { getWeeklyTemperature } from "./api/temperatura";
 import { getRiverFlow } from "./api/rios";
 import { getHydroPower } from "./api/hidraulica";
 import { getElectricity } from "./api/electricidad";
@@ -52,6 +53,7 @@ export const queryKeys = {
   rainForecast: () => ["rain-forecast"] as const,
   weeklyRain: () => ["weekly-rain"] as const,
   rainYear: () => ["rain-year"] as const,
+  weeklyTemperature: () => ["weekly-temperature"] as const,
   riverFlow: () => ["river-flow"] as const,
   hydroPower: () => ["hydro-power"] as const,
   electricity: () => ["electricity"] as const,
@@ -221,6 +223,17 @@ export const weeklyRainQuery = queryOptions({
 
 export function useWeeklyRain() {
   return useQuery(weeklyRainQuery);
+}
+
+/** Temperature of the last week in each capital, from AEMET (static file refreshed by CI, OD-50). */
+export const weeklyTemperatureQuery = queryOptions({
+  queryKey: queryKeys.weeklyTemperature(),
+  queryFn: ({ signal }) => getWeeklyTemperature(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useWeeklyTemperature() {
+  return useQuery(weeklyTemperatureQuery);
 }
 
 /** Rain since 1 October at the gauges of the MITECO (static file refreshed by CI). */
