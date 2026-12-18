@@ -827,7 +827,7 @@ provincia.
   (los microdatos, las series del anuario y los informes a 24 horas) con su licencia, que son las
   condiciones generales de reutilización del Real Decreto 1495/2011: uso comercial y no comercial,
   citando la fuente y la fecha de los datos, sin cambiar su sentido ni sugerir que la DGT respalda la
-  web. La página lo cumple al pie.
+  web. La página las explica en «Condiciones de uso» y las cumple al pie.
 - **Cómo se calcula:** los meses salen del anuario; los años que aún no tiene (el actual y, hasta
   que sale el anuario, el anterior), del informe diario, y se marcan como provisionales. El gráfico de
   cada año solo pinta años completos. Las cifras a 24 horas en vías interurbanas y las de 30 días en

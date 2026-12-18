@@ -26,6 +26,7 @@ const YearsChart = lazyChart(() => import("@/components/trafico/YearsChart"));
 const LINK = "underline underline-offset-2 hover:text-accent";
 const DGT_STATS = "https://www.dgt.es/menusecundario/dgt-en-cifras/";
 const DATOS_GOB = "https://datos.gob.es/es/catalogo?publisher_display_name=Direcci%C3%B3n+General+de+Tr%C3%A1fico";
+const REUSE_TERMS = "https://datos.gob.es/es/aviso-legal";
 
 export default function TraficoPage() {
   const { data, isError, error, refetch } = useRoadDeaths();
@@ -140,6 +141,7 @@ function Content({ data }: { data: RoadDeaths }) {
       </section>
 
       <HowItsCounted data={data} />
+      <TermsOfUse />
       <TrafficSource data={data} />
     </div>
   );
@@ -221,9 +223,40 @@ function HowItsCounted({ data }: { data: RoadDeaths }) {
 
 /**
  * The general conditions of reuse under which the DGT publishes these data in datos.gob.es
- * (Real Decreto 1495/2011): cite the source and the date of the last update, keep the meaning,
- * and don't suggest the DGT backs this page.
+ * (Ley 37/2007 and Real Decreto 1495/2011), and how this page meets them.
  */
+function TermsOfUse() {
+  return (
+    <section className="mt-12 max-w-2xl" aria-labelledby="condiciones">
+      <h2 id="condiciones" className="text-2xl text-fg">
+        Condiciones de uso
+      </h2>
+      <p className="mt-3 text-muted">
+        La DGT publica estos datos en{" "}
+        <a href={DATOS_GOB} target="_blank" rel="noreferrer" className={LINK}>
+          datos.gob.es
+        </a>
+        , el catálogo de datos abiertos del Gobierno, con las{" "}
+        <a href={REUSE_TERMS} target="_blank" rel="noreferrer" className={LINK}>
+          condiciones generales de reutilización
+        </a>{" "}
+        (Ley 37/2007 y Real Decreto 1495/2011). Cualquiera puede usarlos, también para fines comerciales, gratis y sin
+        pedir permiso, siempre que:
+      </p>
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-muted">
+        <li>cite a la DGT como fuente y la fecha de la última actualización;</li>
+        <li>no cambie el sentido de los datos ni los presente de forma engañosa;</li>
+        <li>no dé a entender que la DGT respalda, patrocina o participa en lo que hace con ellos.</li>
+      </ul>
+      <p className="mt-3 text-muted">
+        Aquí las cumplimos así: citamos a la DGT y la fecha bajo cada gráfico y al pie de la página; las sumas de cada
+        año y las diferencias son nuestras, hechas con sus cifras sin cambiarlas; y esta página no es de la DGT ni
+        cuenta con su respaldo. Si reutilizas nuestro JSON, se aplican las mismas condiciones.
+      </p>
+    </section>
+  );
+}
+
 function TrafficSource({ data }: { data: RoadDeaths }) {
   return (
     <div className="mt-10 max-w-2xl space-y-2 text-xs leading-relaxed text-muted">
@@ -238,11 +271,7 @@ function TrafficSource({ data }: { data: RoadDeaths }) {
         <a href={DATOS_GOB} target="_blank" rel="noreferrer" className={LINK}>
           datos.gob.es
         </a>
-        , con sus condiciones generales de reutilización.
-      </p>
-      <p>
-        Las sumas de cada año y las diferencias son nuestras, hechas con esos datos sin cambiarlos. Esta página no es de
-        la DGT ni cuenta con su respaldo.
+        , con sus condiciones generales de reutilización. Esta página no es de la DGT ni cuenta con su respaldo.
       </p>
       <p>
         Nuestros datos: los meses desde {Object.keys(data.months)[0]}, España y cada provincia{" "}
