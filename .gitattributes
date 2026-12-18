@@ -1,2 +1,7 @@
 # Los CSV llevan CRLF (lo que espera Excel): que git no les cambie los saltos de línea.
 *.csv -text
+
+# Los JSON generados se guardan como los escriben los scripts, con LF, también en
+# Windows con core.autocrlf: así los tests que los comparan byte a byte pasan igual.
+public/data/*.json text eol=lf
+src/data/*.json text eol=lf

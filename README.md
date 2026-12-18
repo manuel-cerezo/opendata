@@ -1173,6 +1173,10 @@ npm run lint     # comprobación de tipos (tsc --noEmit)
 npm run fuentes  # regenerar las fuentes (src/assets/fonts y src/fonts.css)
 ```
 
+Los JSON generados de `public/data/` y `src/data/` salen siempre con saltos de línea LF,
+también en Windows con `core.autocrlf=true` (`.gitattributes`): algunos tests comparan el
+fichero publicado byte a byte con lo que escribe su script.
+
 ## Tareas
 
 Las tareas pendientes y sus criterios de aceptación se gestionan solo en
