@@ -6,6 +6,10 @@ const HOST = "opendata.manuelcerezo.com";
 let client: Promise<PostHog> | undefined;
 let lastPage: string | undefined;
 
+/** Playwright, Puppeteer, Selenium, Lighthouse and other automated browsers don't count either. */
+const automated = () =>
+  navigator.webdriver === true || /HeadlessChrome|Chrome-Lighthouse/i.test(navigator.userAgent);
+
 /** Cloudflare's two-letter country; never send the trace's IP or other fields. */
 async function country(): Promise<string | undefined> {
   try {
@@ -48,7 +52,7 @@ async function load(token: string): Promise<PostHog> {
 /** Starts once, without waiting for images or other window.load resources. */
 export function startAnalytics() {
   const token: string | undefined = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN;
-  if (client || !token || location.hostname !== HOST) return;
+  if (client || !token || location.hostname !== HOST || automated()) return;
   client = load(token);
   // Blocked or offline: the site works the same.
   client.catch(() => {});

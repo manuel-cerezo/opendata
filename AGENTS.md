@@ -121,7 +121,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 
 - Respeta lo descrito en «Estadísticas» del `README.md`:
   - PostHog sin cookies y sin perfiles personales;
-  - solo en el dominio de producción.
+  - solo en el dominio de producción y nunca en navegadores automatizados.
 - Los eventos nuevos se documentan en su tabla.
 
 ### Comprobaciones
@@ -129,6 +129,12 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 - Antes de subir, ejecuta `npm run lint`, `npm test` y `npm run build`. Node según `.nvmrc`.
 - No publiques código que falle alguna de estas comprobaciones.
 - Los cambios solo de documentación, que no alteren código, configuración ni datos generados, pueden omitir tests y build. Indícalo en la entrega.
+
+### Probar en local
+
+- Para ver, revisar o hacer capturas de un cambio, levanta el proyecto en local y pruébalo ahí: `npm run dev`, o `npm run build` y `npm run preview` para ver el HTML prerenderizado. Ciérralo al terminar (ver «Servidores locales»).
+- No visites la web de producción (navegador, Playwright, Lighthouse, capturas o `curl` repetidos): ensucia la analítica y gasta peticiones. Solo cuando la tarea lo exija, como comprobar que un despliegue ha salido bien o algo que solo existe en producción (las cabeceras de `public/_headers` y `public/_redirects` en Cloudflare Pages). En ese caso, haz las peticiones mínimas y dilo en el resumen.
+- Esto no afecta a las fuentes de datos externas (MITECO, REE, INE…), que se prueban desde GitHub Actions por el geobloqueo.
 
 ### Servidores locales
 

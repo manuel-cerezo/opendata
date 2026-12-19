@@ -1,5 +1,6 @@
 // Genera public/og/*.png, las imágenes que salen al compartir un enlace:
-// capturas de la propia web (hay que compilarla antes), recortadas a 1200 × 630.
+// capturas del build local servido con `vite preview` (hay que compilarlo antes),
+// nunca de la web publicada, recortadas a 1200 × 630.
 // Necesita Chrome. Uso: npm run miniaturas
 // Antes de guardar nada comprueba cada captura (`check` y `minBytes`). Si alguna
 // falla, no escribe ninguna y termina con error: el flujo de los embalses se queda
@@ -8,6 +9,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
 
+// Solo es el texto que sale en la imagen: no se visita.
 const ADDRESS = "opendata.manuelcerezo.com";
 const OUT = "public/og";
 

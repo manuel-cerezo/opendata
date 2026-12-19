@@ -65,6 +65,19 @@ describe("analytics", () => {
     expect(sdk.init).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["webdriver", { webdriver: true, userAgent: "Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36" }],
+    ["headless Chrome", { webdriver: false, userAgent: "Mozilla/5.0 HeadlessChrome/140.0.0.0 Safari/537.36" }],
+    ["Lighthouse", { webdriver: false, userAgent: "Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36 Chrome-Lighthouse" }],
+  ])("does not count automated browsers (%s)", async (_, navigator) => {
+    vi.stubGlobal("navigator", navigator);
+    const { startAnalytics, trackPageview } = await import("./analytics");
+    startAnalytics();
+    trackPageview();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(sdk.init).not.toHaveBeenCalled();
+  });
+
   it("enriches events with only the country from the trace", async () => {
     const { startAnalytics } = await import("./analytics");
     startAnalytics();

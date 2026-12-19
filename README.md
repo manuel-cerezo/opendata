@@ -1094,7 +1094,10 @@ indexación. Google tarda de días a semanas en mostrar el icono y el nombre nue
 
 Las visitas se miden con PostHog (`src/lib/analytics.ts`), en modo sin cookies,
 sin identificadores persistentes de analítica ni perfiles personales, y solo en
-el dominio de producción. El token de `.env.production` es público. El país se
+el dominio de producción: no cuentan localhost, las vistas previas de Cloudflare
+Pages ni los navegadores automatizados (`navigator.webdriver`, como Playwright o
+Puppeteer, Chrome sin interfaz y Lighthouse). Para revisar cambios, mejor en local
+(ver «Probar en local» en [AGENTS.md](AGENTS.md#probar-en-local)). El token de `.env.production` es público. El país se
 consulta a Cloudflare (`/cdn-cgi/trace`), sin bloquear el arranque de la medición;
 solo se incorpora el código de país, no el resto del diagnóstico.
 
