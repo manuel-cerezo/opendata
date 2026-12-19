@@ -306,11 +306,14 @@ const CHECKS = new Map([
 // Una captura casi vacía pesa poco; la más ligera de las buenas, unos 30 KB.
 const MIN_BYTES = 20_000;
 
-const server = await preview({ preview: { port: 4188, strictPort: true }, logLevel: "warn" });
-const browser = await chromium.launch({ channel: "chrome" });
 const images = [];
 const failures = [];
+// El servidor y Chrome se cierran siempre, también si algo falla, para no dejar
+// nada escuchando en el puerto 4188.
+const server = await preview({ preview: { port: 4188, strictPort: true }, logLevel: "warn" });
+let browser;
 try {
+  browser = await chromium.launch({ channel: "chrome" });
   for (const { file, path, steps, minBytes = MIN_BYTES, ...options } of THUMBNAILS) {
     // Las tarjetas se hacen en pequeño y se amplían, para que se lean en un móvil.
     const scale = steps.includes(makeCard) ? 1.5 : 1;
@@ -353,7 +356,7 @@ try {
     }
   }
 } finally {
-  await browser.close();
+  await browser?.close();
   await server.close();
 }
 

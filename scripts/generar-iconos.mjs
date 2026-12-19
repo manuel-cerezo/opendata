@@ -16,7 +16,7 @@ const svg = await readFile(`${OUT}/favicon.svg`);
 const src = `data:image/svg+xml;base64,${svg.toString("base64")}`;
 
 const browser = await chromium.launch({ channel: "chrome" });
-const page = await browser.newPage({ deviceScaleFactor: 1 });
+let page;
 
 async function render(size, { background = "transparent", scale = 1 } = {}) {
   await page.setViewportSize({ width: size, height: size });
@@ -30,12 +30,16 @@ async function render(size, { background = "transparent", scale = 1 } = {}) {
   return page.screenshot({ omitBackground: background === "transparent" });
 }
 
-for (const size of PNG_SIZES) await writeFile(`${OUT}/${pngName(size)}`, await render(size));
-const small = [];
-for (const size of ICO_SIZES) small.push(await render(size));
-await writeFile(`${OUT}/favicon.ico`, ico(small));
-await writeFile(`${OUT}/apple-touch-icon.png`, await render(APPLE_SIZE, { background: BACKGROUND, scale: APPLE_SCALE }));
-await writeFile(`${OUT}/site.webmanifest`, `${JSON.stringify(manifest({ background: BACKGROUND }), null, 2)}\n`);
-
-await browser.close();
+// Chrome se cierra también si algo falla, para no dejarlo abierto.
+try {
+  page = await browser.newPage({ deviceScaleFactor: 1 });
+  for (const size of PNG_SIZES) await writeFile(`${OUT}/${pngName(size)}`, await render(size));
+  const small = [];
+  for (const size of ICO_SIZES) small.push(await render(size));
+  await writeFile(`${OUT}/favicon.ico`, ico(small));
+  await writeFile(`${OUT}/apple-touch-icon.png`, await render(APPLE_SIZE, { background: BACKGROUND, scale: APPLE_SCALE }));
+  await writeFile(`${OUT}/site.webmanifest`, `${JSON.stringify(manifest({ background: BACKGROUND }), null, 2)}\n`);
+} finally {
+  await browser.close();
+}
 console.log(`Iconos en ${OUT}/: favicon.ico, ${PNG_SIZES.map(pngName).join(", ")}, apple-touch-icon.png y site.webmanifest`);

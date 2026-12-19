@@ -130,6 +130,13 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 - No publiques código que falle alguna de estas comprobaciones.
 - Los cambios solo de documentación, que no alteren código, configuración ni datos generados, pueden omitir tests y build. Indícalo en la entrega.
 
+### Servidores locales
+
+- Si arrancas un servidor (`npm run dev`, que usa el puerto 5173; `npm run preview` o `vite preview`, el 4173) o un navegador de Playwright, ciérralo antes de dar la tarea por terminada, junto con sus procesos hijos (esbuild, Chrome). Al acabar no puede quedar escuchando en localhost nada que hayas lanzado tú.
+- `npm run miniaturas` (servidor en el 4188 y Chrome) y `npm run iconos` (Chrome) se cierran solos, también si fallan. Los scripts nuevos que levanten un servidor o un navegador también deben cerrarlo en un `finally`.
+- Si Manuel pide verlo funcionando, dale la URL y ciérralo cuando termine. Si no puedes, dile qué queda encendido y en qué puerto.
+- En Windows, compruébalo con el PID que lanzaste: `Get-NetTCPConnection -State Listen | Where-Object OwningProcess -eq <PID>`. Ciérralo con `taskkill /PID <PID> /T /F`, que se lleva también los hijos. No cierres procesos que no son tuyos, aunque sean de este proyecto: pueden ser de otro hilo.
+
 ### Documentación y secretos
 
 - Actualiza la documentación afectada (`README.md`) y registra el progreso de la tarea en Kanvas con `note`.
