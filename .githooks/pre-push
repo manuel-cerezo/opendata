@@ -1,4 +1,7 @@
 #!/bin/sh
+# Git pasa a los hooks GIT_DIR y otras GIT_*: sin quitarlas, lo que ejecute git por su
+# cuenta (tests, scripts) puede mirar en el repositorio equivocado, sobre todo en worktrees.
+unset $(git rev-parse --local-env-vars)
 # Comprobaciones antes de subir (OD-88): lint, tests y build, como en AGENTS.md.
 # Si alguna falla, el push no se hace. Se activa con `npm install` (script
 # `prepare`, que pone core.hooksPath = .githooks). No uses --no-verify.

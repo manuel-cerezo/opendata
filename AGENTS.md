@@ -155,6 +155,7 @@ Reglas comunes de Manuel (18-20/12/2026), adaptadas a opendata: no visitar produ
 - **Hook `pre-push`.** `.githooks/pre-push` las ejecuta solo en cada `git push` (`npm run check`, que es lint y tests, y luego `npm run build` con el prerender) y bloquea la subida si alguna falla. Tarda menos de un minuto.
   - Lo activa `npm ci` o `npm install`, con el script `prepare` (`scripts/activar-hooks.mjs`), que pone `core.hooksPath = .githooks` para el repositorio y todos sus worktrees. No hace nada en CI ni fuera de git. Si un push no pasa por el hook, comprueba `git config core.hooksPath`.
   - No uses `git push --no-verify` ni desactives el hook salvo que Manuel lo pida expresamente para ese push.
+  - Al principio quita las variables `GIT_*` que git pasa a los hooks (`unset $(git rev-parse --local-env-vars)`). Si no, lo que ejecute git por su cuenta puede mirar en el repositorio equivocado, sobre todo en los worktrees.
   - No se ejecuta en Actions (`CI` o `GITHUB_ACTIONS`): las acciones de datos suben sin él.
   - Comprueba lo que hay en disco, no solo el commit: no subas con cambios ajenos sin commit en el worktree.
   - Los cambios solo de documentación también pasan por el hook. Si en otra máquina no lo tienes activo, puedes omitir tests y build en ellos; dilo en la entrega.
