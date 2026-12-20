@@ -122,8 +122,8 @@ function DistrictRow({ data, district }: { data: Scarcity; district: ScarcityDis
     <li className="border-b border-border">
       <details className="group">
         <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-2 hover:bg-land sm:grid-cols-[13rem_1fr_14rem] [&::-webkit-details-marker]:hidden">
-          <span className="font-heading text-lg font-medium italic leading-tight text-water-line">
-            <span className="mr-1.5 inline-block text-sm not-italic text-muted transition-transform group-open:rotate-90" aria-hidden="true">
+          <span className="text-lg font-medium leading-tight text-water-line">
+            <span className="mr-1.5 inline-block text-sm text-muted transition-transform group-open:rotate-90" aria-hidden="true">
               ▸
             </span>
             {district.name}

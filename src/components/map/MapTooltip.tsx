@@ -27,7 +27,7 @@ export function MapTooltip({ at: { x, y }, children }: { at: Hover<unknown>; chi
 }
 
 export function TooltipTitle({ children }: { children: ReactNode }) {
-  return <p className="font-heading text-lg font-medium leading-tight">{children}</p>;
+  return <p className="text-lg font-medium leading-tight">{children}</p>;
 }
 
 /** Event handlers that keep track of what `find` sees under the mouse. */

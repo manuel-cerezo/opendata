@@ -133,7 +133,7 @@ function BasinRow({ basin, month }: { basin: BasinGroundwater; month: string }) 
 
   return (
     <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-border py-2 sm:grid-cols-[13rem_1fr_12rem]">
-      <span className="font-heading text-lg font-medium italic leading-tight text-water-line">{basin.basin}</span>
+      <span className="text-lg font-medium leading-tight text-water-line">{basin.basin}</span>
       <span className="text-right text-sm tabular-nums text-muted sm:order-last">{basinText(basin, month)}</span>
       <span className="col-span-2 flex h-3 w-full gap-px sm:col-span-1" aria-hidden="true">
         {segments.map((s) => (

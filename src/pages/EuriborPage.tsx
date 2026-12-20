@@ -163,7 +163,7 @@ function Figure({
     <div>
       <dt className="text-xl text-foreground">{label}</dt>
       <dd className="mt-1">
-        <span className="font-heading text-5xl font-medium leading-none tabular-nums text-foreground">
+        <span className="text-5xl font-medium leading-none tabular-nums text-foreground">
           {formatRate(reading.value)}
         </span>{" "}
         <span className="text-lg text-muted">en {periodText(reading.period)}</span>

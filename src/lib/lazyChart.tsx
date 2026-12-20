@@ -45,17 +45,14 @@ class ChartBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
 function ChartUnavailable() {
   return (
-    <div className="rounded-xl border border-border bg-surface p-6 text-center" role="alert">
-      <p className="text-foreground">No se ha podido cargar el gráfico</p>
-      <p className="mx-auto mt-1 max-w-md text-sm text-muted">
-        Puede que haya una versión nueva de la web. Recarga la página para verlo.
-      </p>
-      <button
-        onClick={() => window.location.reload()}
-        className="mt-4 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
-      >
-        Recargar
-      </button>
+    <div className="sv-empty sv-empty--error sv-empty--center" role="alert">
+      <p className="sv-empty__title">No se ha podido cargar el gráfico</p>
+      <p className="sv-empty__text">Puede que haya una versión nueva de la web. Recarga la página para verlo.</p>
+      <div className="sv-empty__actions">
+        <button type="button" onClick={() => window.location.reload()} className="sv-btn sv-btn--secondary sv-btn--sm">
+          Recargar
+        </button>
+      </div>
     </div>
   );
 }

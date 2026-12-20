@@ -129,7 +129,7 @@ describe("datos.gob.es", () => {
     expect(screen.getByText("Conjuntos en la muestra")).toBeInTheDocument();
     expect(container.querySelector("#recientes [aria-busy=\"true\"]")?.querySelectorAll(".p-5")).toHaveLength(6);
     expect(screen.queryByTestId("grafico")).toBeNull();
-    expect(container.querySelector(".animate-spin")).toBeNull();
+    expect(container.querySelector(".sv-spinner")).toBeNull();
   });
 
   it("con los datos, cambia los esqueletos por cifras y gráficos", () => {

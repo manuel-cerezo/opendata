@@ -28,7 +28,7 @@ export function FuelFigures({ prices, spain }: { prices: FuelAverages; spain?: F
           <div key={fuel}>
             <dt className="text-xl text-foreground">{FUELS[fuel].label}</dt>
             <dd className="mt-1">
-              <span className="font-heading text-5xl font-medium leading-none tabular-nums text-foreground">
+              <span className="text-5xl font-medium leading-none tabular-nums text-foreground">
                 {price === null ? "—" : formatPrice(price)}
               </span>{" "}
               <span className="text-lg text-muted">€/litro</span>
@@ -57,7 +57,7 @@ export function FuelProvinceList({ provinces, current }: { provinces: FuelProvin
             aria-current={p.code === current ? "page" : undefined}
             className="flex items-baseline justify-between gap-2 border-b border-border py-2 hover:bg-land aria-[current=page]:bg-land"
           >
-            <span className="font-heading text-lg font-medium italic leading-tight text-foreground">{p.name}</span>
+            <span className="text-lg font-medium leading-tight text-foreground">{p.name}</span>
             <span className="whitespace-nowrap text-sm tabular-nums text-muted">
               {p.prices.g95 === null ? "—" : `${formatPrice(p.prices.g95)} €`}
             </span>

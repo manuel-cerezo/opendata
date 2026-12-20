@@ -13,7 +13,7 @@ export function ProvinceList({ provinces, current }: { provinces: Province[]; cu
             aria-current={p.name === current ? "page" : undefined}
             className="flex items-baseline justify-between gap-2 border-b border-border py-2 hover:bg-land aria-[current=page]:bg-land"
           >
-            <span className="font-heading text-lg font-medium italic leading-tight text-water-line">{p.name}</span>
+            <span className="text-lg font-medium leading-tight text-water-line">{p.name}</span>
             <span className="font-semibold tabular-nums">{Math.round(fillPercent(p))} %</span>
           </Link>
         </li>

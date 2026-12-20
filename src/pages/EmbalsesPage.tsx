@@ -170,7 +170,7 @@ function BasinList({ basins }: { basins: Basin[] }) {
             to={basinPath(b.name)}
             className="grid w-full grid-cols-[1fr_4.5rem_3rem] items-center gap-x-4 border-b border-border py-2 hover:bg-land sm:grid-cols-[1fr_9rem_3rem_10.5rem]"
           >
-            <span className="font-heading text-lg font-medium italic leading-tight text-water-line">{b.name}</span>
+            <span className="text-lg font-medium leading-tight text-water-line">{b.name}</span>
             <FillBar percent={fillPercent(b)} />
             <span className="text-right font-semibold tabular-nums">{Math.round(fillPercent(b))} %</span>
             <span className="hidden text-right text-sm tabular-nums text-muted sm:block">
@@ -201,7 +201,7 @@ function IslandList() {
               to={islandPath(zone)}
               className="flex items-baseline justify-between gap-4 border-b border-border py-2 hover:bg-land"
             >
-              <span className="font-heading text-lg font-medium italic leading-tight text-water-line">{zone.name}</span>
+              <span className="text-lg font-medium leading-tight text-water-line">{zone.name}</span>
               <span className="text-sm text-muted">
                 <IslandFill zone={zone} cities={cities} granCanaria={granCanaria} />
                 {ISLAND_GROUPS[zone.group]}
@@ -237,7 +237,7 @@ function TeletextLink() {
   return (
     <Link
       to="/embalses/teletexto"
-      className="mb-8 flex shrink-0 items-center gap-2.5 rounded-[5px] bg-black px-4 pb-2 pt-2.5 font-teletext text-[26px] leading-none text-tt-yellow transition-transform hover:scale-[1.04] active:scale-[0.97] sm:mt-1"
+      className="mb-8 flex shrink-0 items-center gap-2.5 rounded-sm bg-tt-black px-4 pb-2 pt-2.5 font-teletext text-[26px] leading-none text-tt-yellow transition-transform hover:scale-[1.04] active:scale-[0.97] sm:mt-1"
     >
       <span className="flex" aria-hidden="true">
         {STRIPES.map((color) => (

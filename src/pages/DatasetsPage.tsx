@@ -156,7 +156,7 @@ export default function DatasetsPage() {
             <button
               onClick={() => update({ page: String(page - 1) }, false)}
               disabled={page === 0}
-              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-40"
+              className="sv-btn sv-btn--secondary"
             >
               Anterior
             </button>
@@ -164,7 +164,7 @@ export default function DatasetsPage() {
             <button
               onClick={() => update({ page: String(page + 1) }, false)}
               disabled={!data?.hasNext}
-              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-40"
+              className="sv-btn sv-btn--secondary"
             >
               Siguiente
             </button>

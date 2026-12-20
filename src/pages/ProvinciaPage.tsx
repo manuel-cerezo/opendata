@@ -93,7 +93,7 @@ function Sheet({ province: p, provinces, snapshot }: SheetProps) {
             {i > 0 && " · "}
             <Link
               to={basinPath(basin)}
-              className="font-heading text-lg font-medium italic text-water-line underline decoration-1 underline-offset-3"
+              className="text-lg font-medium text-water-line underline decoration-1 underline-offset-3"
             >
               {basin}
             </Link>

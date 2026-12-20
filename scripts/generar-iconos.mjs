@@ -3,12 +3,13 @@
 // (180 px, sobre el fondo del tema) y site.webmanifest.
 // Necesita Chrome. Uso: npm run iconos
 import { readFile, writeFile } from "node:fs/promises";
+import { canvas } from "@manuel-cerezo/savia/tokens";
 import { chromium } from "playwright-core";
 import { APPLE_SIZE, ICO_SIZES, PNG_SIZES, ico, manifest, pngName } from "./iconos.mjs";
 
 const OUT = "public";
-/** El papel de la web antes de Savia (OD-85), que también es el color del tema del manifiesto. */
-const BACKGROUND = "#fbfaf3";
+/** El papel claro de Savia (el de <meta name="theme-color">), también el color del tema del manifiesto. */
+const BACKGROUND = canvas.light;
 /** En iOS el icono ocupa casi toda la baldosa, con un margen para las esquinas redondeadas. */
 const APPLE_SCALE = 0.84;
 

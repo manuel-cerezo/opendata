@@ -48,7 +48,7 @@ function Indicator({ indicator, query, from }: { indicator: SeriesIndicator; que
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="text-xl leading-tight text-foreground">{indicator.title}</h3>
         {latest && (
-          <p className="whitespace-nowrap font-heading text-2xl font-medium leading-none text-foreground">
+          <p className="whitespace-nowrap text-2xl font-medium leading-none text-foreground">
             {formatValue(latest.value, indicator)}
           </p>
         )}

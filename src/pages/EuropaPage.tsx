@@ -42,7 +42,7 @@ function IndicatorCard({ indicator }: { indicator: EuroIndicator }) {
               <div key={geo.code} className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: `var(--series-${geo.color})` }} />
                 <span className="text-sm text-muted">{geo.label}</span>
-                <span className="font-heading text-lg leading-none text-foreground">
+                <span className="text-lg leading-none text-foreground">
                   {v != null ? format(v, indicator) : "—"}
                 </span>
               </div>

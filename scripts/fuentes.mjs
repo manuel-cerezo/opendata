@@ -2,45 +2,16 @@
 // caracteres y el CSS que las declara.
 
 // Commit fijo del repositorio google/fonts, para que el resultado no cambie
-// entre ejecuciones. Las tres familias tienen la licencia SIL Open Font License 1.1.
+// entre ejecuciones. VT323 tiene la licencia SIL Open Font License 1.1.
 export const GOOGLE_FONTS_COMMIT = "97b86ff6f36da243cc5de16185f9e82eebec2970";
 
-// Solo las caras que usa la web (src/index.css y las clases de Tailwind):
-// - Barlow, el cuerpo: 400, 500 (font-medium), 600 (font-semibold) y 700
-//   (el <strong> de los tooltips de los gráficos).
-// - Newsreader, los titulares: 500 recta y 500 cursiva (los nombres del agua).
-//   Se fija el peso y se conserva el eje del tamaño óptico (opsz 6–72), como
-//   la servía Google Fonts.
-// - VT323, el teletexto.
-export const FACES = [
-  { family: "Barlow", file: "barlow-400", source: "ofl/barlow/Barlow-Regular.ttf", weight: 400 },
-  { family: "Barlow", file: "barlow-500", source: "ofl/barlow/Barlow-Medium.ttf", weight: 500 },
-  { family: "Barlow", file: "barlow-600", source: "ofl/barlow/Barlow-SemiBold.ttf", weight: 600 },
-  { family: "Barlow", file: "barlow-700", source: "ofl/barlow/Barlow-Bold.ttf", weight: 700 },
-  {
-    family: "Newsreader",
-    file: "newsreader-500",
-    source: "ofl/newsreader/Newsreader[opsz,wght].ttf",
-    weight: 500,
-    axes: { wght: 500, opsz: { min: 6, max: 72 } },
-  },
-  {
-    family: "Newsreader",
-    file: "newsreader-500-italic",
-    source: "ofl/newsreader/Newsreader-Italic[opsz,wght].ttf",
-    weight: 500,
-    style: "italic",
-    axes: { wght: 500, opsz: { min: 6, max: 72 } },
-  },
-  { family: "VT323", file: "vt323-400", source: "ofl/vt323/VT323-Regular.ttf", weight: 400 },
-];
+// Solo las caras propias de la web. El texto y los titulares van en Geist, que
+// trae Savia (@manuel-cerezo/savia/fonts.css); aquí queda VT323, el teletexto.
+// Una cara variable se recorta con `axes` (p. ej. { wght: 500 }).
+export const FACES = [{ family: "VT323", file: "vt323-400", source: "ofl/vt323/VT323-Regular.ttf", weight: 400 }];
 
 // Las licencias, una por familia, junto a los ficheros.
-export const LICENSES = [
-  { family: "Barlow", source: "ofl/barlow/OFL.txt" },
-  { family: "Newsreader", source: "ofl/newsreader/OFL.txt" },
-  { family: "VT323", source: "ofl/vt323/OFL.txt" },
-];
+export const LICENSES = [{ family: "VT323", source: "ofl/vt323/OFL.txt" }];
 
 // El subconjunto «latin» de Google Fonts, el mismo que se servía: castellano,
 // catalán, gallego y euskera caben en él, con «», ª, º, ², ³, ·, ×, −, – y €.
@@ -65,11 +36,11 @@ export const TEXT_RANGES = [
   [0xfffd, 0xfffd],
 ];
 
-// Las flechas (→ ↕ ↺), los triángulos del teletexto y las tablas (▲▼) y el
-// punto de las leyendas (●). Hoy ninguna de las tres familias los dibuja, así
-// que salen de la fuente del sistema, como antes; se piden por si una versión
-// futura los trae. Las fuentes de reserva ajustadas no los cubren (ver
-// unicodeRange), para que no los encoja el size-adjust.
+// Las flechas (→ ↕ ↺), los triángulos del teletexto (▲▼) y el punto de las
+// leyendas (●). Hoy VT323 no los dibuja, así que salen de la fuente del
+// sistema, como antes; se piden por si una versión futura los trae. La fuente
+// de reserva ajustada no los cubre (ver unicodeRange), para que no los encoja
+// el size-adjust.
 export const SYMBOL_RANGES = [
   [0x2190, 0x2195],
   [0x21ba, 0x21ba],

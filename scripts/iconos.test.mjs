@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ICO_SIZES, PNG_SIZES, ico, manifest, pngName, pngSize } from "./iconos.mjs";
+import { canvas } from "@manuel-cerezo/savia/tokens";
 
 /** Un PNG de mentira: la firma y la cabecera IHDR bastan para leer el tamaño. */
 function fakePng(size) {
@@ -60,6 +61,7 @@ describe("the published icons", () => {
 
   it("match the manifest", () => {
     const published = JSON.parse(readFileSync("public/site.webmanifest", "utf8"));
-    expect(published).toEqual(manifest({ background: "#fbfaf3" }));
+    // Savia's light paper (canvas.light in @manuel-cerezo/savia/tokens).
+    expect(published).toEqual(manifest({ background: canvas.light }));
   });
 });

@@ -40,9 +40,9 @@ function Stat({ label, value }: { label: string; value?: string }) {
   return (
     <Card className="text-center">
       {value ? (
-        <p className="font-heading text-3xl text-accent md:text-4xl">{value}</p>
+        <p className="text-3xl text-accent md:text-4xl">{value}</p>
       ) : (
-        <SkeletonLine width="55%" className="justify-center font-heading text-3xl md:text-4xl" />
+        <SkeletonLine width="55%" className="justify-center text-3xl md:text-4xl" />
       )}
       <p className="mt-1 text-sm text-muted">{label}</p>
     </Card>
@@ -120,7 +120,7 @@ export default function DataGobPage() {
               <a
                 key={a.id}
                 href={`#${a.id}`}
-                className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-accent"
+                className="sv-btn sv-btn--ghost sv-btn--sm shrink-0 text-muted"
               >
                 {a.label}
               </a>
@@ -303,16 +303,16 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
       </div>
 
       {searching && filtered.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted">
-          Ningún sector coincide con «{query.trim()}».
-        </p>
+        <div className="sv-empty sv-empty--center">
+          <p className="sv-empty__text">Ningún sector coincide con «{query.trim()}».</p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {visible.map((sector) => (
           <Link
             key={sector.key}
             to={`/datasets?sector=${sector.key}`}
-            className="group rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent"
+            className="sv-card group block p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -324,9 +324,9 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
               </span>
               <span className="text-sm text-muted">{formatNumber(sector.value)}</span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-background">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-xs bg-surface-muted">
               <div
-                className="h-full rounded-full"
+                className="h-full"
                 style={{
                   width: `${(sector.value / max) * 100}%`,
                   backgroundColor: sectorColor(sector.key),
@@ -341,7 +341,7 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
       {!searching && hidden > 0 && (
         <button
           onClick={() => setShowAll((s) => !s)}
-          className="mt-4 w-full rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
+          className="sv-btn sv-btn--secondary mt-4 w-full"
         >
           {showAll ? "Mostrar menos" : `Mostrar más (${hidden})`}
         </button>
@@ -367,10 +367,10 @@ function PublisherRanking({
           <Link
             key={pub.key}
             to={`/datasets?publisher=${pub.key}`}
-            className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 hover:border-accent"
+            className="sv-card group flex-row items-center justify-between gap-3 px-4 py-3"
           >
             <span className="flex min-w-0 items-center gap-3">
-              <span className="font-heading text-lg text-muted transition-colors group-hover:text-accent">
+              <span className="text-lg text-muted transition-colors group-hover:text-accent">
                 {i + 1}
               </span>
               <span className="min-w-0">
@@ -413,16 +413,16 @@ function SectorGridSkeleton() {
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {Array.from({ length: SECTOR_PREVIEW }, (_, i) => (
-          <div key={i} className="rounded-xl border border-border bg-surface p-4">
+          <div key={i} className="sv-card block p-4">
             <div className="flex items-center justify-between gap-2 text-sm">
               <SkeletonLine width={SKELETON_WIDTHS[i % SKELETON_WIDTHS.length]} className="w-1/2" />
               <SkeletonLine width="2.5rem" />
             </div>
-            <SkeletonBox className="mt-2 h-1.5 w-full rounded-full" style={{ width: `${100 - i * 8}%` }} />
+            <SkeletonBox className="mt-2 h-1.5 w-full rounded-xs" style={{ width: `${100 - i * 8}%` }} />
           </div>
         ))}
       </div>
-      <SkeletonPill className="mt-4 block w-full border border-transparent px-4 py-2 text-sm font-medium">
+      <SkeletonPill className="sv-btn mt-4 w-full border-transparent">
         Mostrar más
       </SkeletonPill>
     </div>
@@ -434,9 +434,9 @@ function PublisherRankingSkeleton() {
   return (
     <div className="space-y-2">
       {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+        <div key={i} className="sv-card flex-row items-center justify-between gap-3 px-4 py-3">
           <span className="flex min-w-0 flex-1 items-center gap-3">
-            <span className="font-heading text-lg text-muted">{i + 1}</span>
+            <span className="text-lg text-muted">{i + 1}</span>
             <span className="min-w-0 flex-1">
               <SkeletonLine width={SKELETON_WIDTHS[i % SKELETON_WIDTHS.length]} className="w-60 max-w-full text-sm" />
               <SkeletonLine width="5rem" className="text-xs" />

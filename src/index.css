@@ -1,38 +1,37 @@
 @import "tailwindcss";
-/* Savia, the design system shared by Manuel's sites: the base colours (paper, ink,
-   surface, rules, accent), the focus ring and the recipes of the controls. Its
-   Geist fonts (fonts.css) and base.css are left out: OpenData keeps its own type.
-   The recipes go in the components layer, so utilities can place them (w-full…). */
+/* Savia, the design system shared by Manuel's sites: Geist (fonts.css), the colours
+   (paper, ink, surface, rules, accent), the radii, base.css (type, headings, focus)
+   and the recipes of the components. The recipes go in the components layer, so
+   utilities can place them (w-full…). */
+@import "@manuel-cerezo/savia/fonts.css";
 @import "@manuel-cerezo/savia/tokens.css";
+@import "@manuel-cerezo/savia/base.css";
 @import "@manuel-cerezo/savia/tailwind.css";
 @import "@manuel-cerezo/savia/components/btn.css" layer(components);
 @import "@manuel-cerezo/savia/components/input.css" layer(components);
 @import "@manuel-cerezo/savia/components/select.css" layer(components);
-/* Barlow, Newsreader y VT323, servidas desde la propia web (npm run fuentes). */
+@import "@manuel-cerezo/savia/components/badge.css" layer(components);
+@import "@manuel-cerezo/savia/components/card.css" layer(components);
+@import "@manuel-cerezo/savia/components/skeleton.css" layer(components);
+@import "@manuel-cerezo/savia/components/spinner.css" layer(components);
+@import "@manuel-cerezo/savia/components/empty.css" layer(components);
+@import "@manuel-cerezo/savia/components/table.css" layer(components);
+@import "@manuel-cerezo/savia/components/tabs.css" layer(components);
+@import "@manuel-cerezo/savia/components/progress.css" layer(components);
+@import "@manuel-cerezo/savia/components/scrollbar.css" layer(components);
+/* VT323, the type of the teletext, served from this site (npm run fuentes). */
 @import "./fonts.css";
 
 /* The theme is data-theme="light|dark" on <html>, set before the first paint by
    themeScript of Savia (see vite.config.ts). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Design tokens: a printed atlas, with the conventions of the IGN maps
-   (blue italics for water, hypsometric browns for relief). The base colours
-   come from Savia (bg-background, text-foreground, bg-surface, text-muted,
-   border-border, text-accent…); here go the fonts, the radii and the map. */
+/* Design tokens: a printed atlas, with the conventions of the IGN maps (blue for
+   water, hypsometric browns for relief). Type, radii and the base colours come
+   from Savia (bg-background, text-foreground, bg-surface, text-muted, border-border,
+   text-accent, rounded-sm…); here go the map, the series and the teletext. */
 @theme {
-  --font-heading: "Newsreader", "Newsreader Fallback", Georgia, serif;
-  --font-body: "Barlow", "Barlow Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-teletext: "VT323", "VT323 Fallback", ui-monospace, monospace;
-  /* Savia sets Geist with tabular figures; OpenData keeps Barlow. */
-  --font-sans: var(--font-body);
-  --font-sans--font-feature-settings: normal;
-
-  /* Nothing is rounded on a map sheet. */
-  --radius-xs: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
 
   /* Map. */
   --color-sea: var(--sea);
@@ -43,21 +42,24 @@
   --color-water: var(--water);
   --color-water-line: var(--water-line);
 
-  /* The eight colours of teletext (blue and red lightened to be legible). */
+  /* Teletext: a television screen, the same in light and dark. The eight colours
+     of teletext (blue and red lightened to be legible) and its greys. */
+  --color-tt-black: #000;
+  --color-tt-white: #fff;
   --color-tt-blue: #0000ff;
   --color-tt-red: #ff3b3b;
   --color-tt-green: #00ff00;
   --color-tt-yellow: #ffff00;
   --color-tt-cyan: #00ffff;
+  --color-tt-deep-blue: #0040ff;
+  --color-tt-key: #262626;
+  --color-tt-key-hover: #444;
+  --color-tt-track: #222;
+  --color-tt-dots: #777;
+  --color-tt-note: #a8a8a8;
 }
 
 :root {
-  /* Savia's recipes (buttons, fields, the theme key) square, like everything else
-     here. Savia's radius is 3 px: whether OpenData takes it is Manuel's call. */
-  --sv-radius-sm: 0;
-  --sv-radius: 0;
-  --sv-radius-md: 0;
-
   --sea: #cfe2ea;
   --land: #f6f3e0;
   --land-line: #c3b88f;
@@ -176,18 +178,18 @@ html {
   mask-image: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 11px);
 }
 
-body {
-  margin: 0;
-  background-color: var(--sv-background);
-  color: var(--sv-foreground);
-  font-family: var(--font-body);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-/* In the base layer so that utilities can override it. */
+/* Paper, ink, Geist with tabular figures, headings at 500 and the focus come from
+   Savia's base.css. In the base layer so that utilities can override it. */
 @layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color var(--sv-duration-fast) var(--sv-ease),
+      color var(--sv-duration-fast) var(--sv-ease);
+  }
+
+  /* A rule unless a utility says otherwise. */
   * {
     border-color: var(--sv-border);
   }
@@ -196,9 +198,6 @@ body {
   h2,
   h3,
   h4 {
-    font-family: var(--font-heading);
-    font-weight: 500;
-    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -209,17 +208,11 @@ body {
   button:not(:disabled) {
     cursor: pointer;
   }
-
-  /* Savia's focus: 2 px of accent, 2 px away. */
-  :focus-visible {
-    outline: var(--sv-focus-ring);
-    outline-offset: var(--sv-focus-offset);
-  }
 }
 
-/* Place names over the map: italic, with a halo so they read over any line. */
+/* Place names over the map, with a halo so they read over any line. */
 .map-label {
-  font: italic 500 13px var(--font-heading);
+  font: 500 13px var(--sv-font-sans);
   fill: var(--color-water-line);
   paint-order: stroke;
   stroke: var(--color-land);
@@ -289,16 +282,4 @@ body {
   .crt-on {
     animation: none;
   }
-}
-
-/* Custom scrollbar that matches the muted palette. */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--sv-border);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--sv-muted);
 }

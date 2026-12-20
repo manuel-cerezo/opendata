@@ -19,27 +19,42 @@ además un **modo teletexto**.
 
 ### Diseño
 
-La web adopta Savia 1.0 solo en parte (OD-85):
+La web usa Savia 1.1 entera (OD-85 y OD-86), con el acento **azul**
+(`data-accent="azul"` en `<html>`):
 
-- **De Savia**: los colores base (papel, tinta, superficie, filetes y el acento
-  **azul**, `data-accent="azul"` en `<html>`), con sus utilidades de Tailwind
-  (`bg-background`, `text-foreground`, `bg-surface`, `text-muted`, `border-border`,
-  `text-accent`, `bg-accent-solid`, `text-on-accent`…); el foco (2 px de acento a
-  2 px), y las recetas de los controles: botones (`sv-btn`), campos (`sv-input`) y
-  selectores (`sv-select`). Las recetas se importan en la capa `components`, para que
-  las utilidades puedan colocarlas (`w-auto`, `sm:w-80`…).
-- **Propio de OpenData**, hasta que Manuel decida si se iguala a manuelcerezo.com:
-  los radios a 0 (también en las recetas de Savia, con `--sv-radius*: 0`), las
-  fuentes Newsreader, Barlow y VT323 (no se cargan Geist ni `base.css` de Savia), el
-  teletexto, los colores del mapa y las series y rampas de los gráficos.
+- **Base**: las fuentes Geist y Geist Mono (`fonts.css`), los colores (papel, tinta,
+  superficie, filetes y acento), los radios (3 px, `rounded-sm`) y `base.css`: texto
+  en Geist con cifras tabulares, titulares a 500 y el foco (2 px de acento a 2 px).
+  Las utilidades de Tailwind son las de Savia (`bg-background`, `text-foreground`,
+  `bg-surface`, `text-muted`, `border-border`, `text-accent`, `bg-accent-solid`…).
+  Los nombres del agua van en el azul del mapa, sin cursiva: Geist no la tiene.
+- **Componentes**: recetas de Savia importadas en la capa `components`, para que
+  las utilidades puedan colocarlas (`w-full`, `sm:w-80`…): botones (`sv-btn`),
+  campos (`sv-input`), selectores (`sv-select`), insignias (`sv-badge`, en
+  `ui/Badge.tsx`), tarjetas (`sv-card`, en `ui/Card.tsx`, `DatasetCard` y las cajas
+  de `/datos-gob-es`), esqueletos (`sv-skeleton`, en `ui/Skeleton.tsx`), carga,
+  vacío y error (`sv-spinner` y `sv-empty`, en `ui/States.tsx`), tablas (`sv-table`
+  con `sv-table__sort` y `aria-sort`, en `map/SortableTable.tsx` y
+  `embalses/ReservoirTable.tsx`), las pestañas de la cabecera (`sv-tabs`, enlaces
+  con `aria-current`) y la barra de llenado (`sv-progress`, en `embalses/FillBar.tsx`,
+  en el azul del agua).
+- **Barras de desplazamiento**: las de Savia, con `class="sv-scrollbar"` en `<html>`
+  (`index.html`); las tablas que desplazan llevan además `sv-scrollbar--thin`.
+- **Propio de OpenData**: el mapa y su tooltip, los gráficos de ECharts con sus
+  series y rampas (`--series-*`, `--ramp-*`, `--source-*`… en `src/index.css`), la
+  tecla de tema con icono y el teletexto, que se queda con VT323 (`npm run fuentes`)
+  y sus colores en tokens propios (`--color-tt-*`). Esperan a la versión siguiente
+  de Savia: tooltip (SAV-26), series y rampas (SAV-27) y tecla con icono (SAV-30).
 - **Tema**: `data-theme="light|dark"` en `<html>`, que pone antes del primer pintado
-  el script temprano de Savia (`themeScript`), en línea en el `<head>` de cada página,
-  también en el HTML prerenderizado (`vite.config.ts`). La elección se guarda en
-  `localStorage` con la clave `color-theme`, la de Savia; la antigua, `theme`, se
-  traslada una vez. La variante `dark:` de Tailwind lee `[data-theme='dark']`.
-- **Gráficos**: los colores de Savia son `light-dark(…)` y `getComputedStyle` los
-  devuelve sin resolver; `cssColor()` (`src/components/charts/options.ts`) pinta una
-  muestra para darle al lienzo de ECharts el color final del tema.
+  el script temprano de Savia, en línea en el `<head>` de cada página, también en el
+  HTML prerenderizado (`createThemeScript({ legacyKey: "theme" })` en
+  `vite.config.ts`). La elección se guarda en `localStorage` con la clave
+  `color-theme`, la de Savia; el script traslada una vez la antigua, `theme`. La
+  variante `dark:` de Tailwind lee `[data-theme='dark']`.
+- **Gráficos**: los colores de Savia son `light-dark(…)` y el lienzo de ECharts no
+  los entiende; `chartTheme()` (`src/components/charts/options.ts`) les da el color
+  final del tema con `resolveColor` de `@manuel-cerezo/savia/color`. El texto de los
+  gráficos va en Geist.
 - **Build**: `build.cssTarget` con los navegadores de Savia (Chrome y Edge 123,
   Firefox 120, Safari 17.5), para que el minificado no convierta `light-dark()` en
   variables `--lightningcss-light/dark`. Tras `npm run build`, `lightningcss-light`
@@ -1105,7 +1120,7 @@ de la portada:
 
 - **Icono** ([guía de Google](https://developers.google.com/search/docs/appearance/favicon-in-search)):
   `index.html` enlaza `favicon.ico` (16, 32 y 48 px), `favicon.svg`, los PNG de 48,
-  96 y 192 px, `apple-touch-icon.png` (180 px, sobre el fondo del tema) y
+  96 y 192 px, `apple-touch-icon.png` (180 px, sobre el papel claro de Savia) y
   `site.webmanifest`, que añade el de 512 px. Todo sale de `public/favicon.svg`
   con `npm run iconos`, que necesita Chrome; si cambias el SVG, rehazlos con
   ese script. Las direcciones no deben cambiar.
@@ -1173,24 +1188,24 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 - Tema claro/oscuro aplicado antes del primer paint para evitar parpadeos (el script
   temprano de Savia, ver Diseño).
 - Fuentes servidas desde la propia web, sin pedir nada a Google Fonts (OD-38).
-  `npm run fuentes` (`scripts/generar-fuentes.mjs`) descarga Barlow, Newsreader y
-  VT323 del repositorio `google/fonts` en un commit fijo y deja en `src/assets/fonts/`
-  solo las caras que se usan (Barlow 400, 500, 600 y 700; Newsreader 500 recta y
-  cursiva, con el eje de tamaño óptico; VT323), en woff2 y con el subconjunto latino.
-  Junto a ellas está su licencia (SIL Open Font License 1.1). El script genera
-  también `src/fonts.css`: las `@font-face` con `font-display: swap` y fuentes de
-  reserva (Arial, Georgia y Courier New) con las métricas ajustadas para que el
-  texto no salte al cargar. Vite pone un hash a cada woff2, así que se sirven desde
-  `/assets/` con caché inmutable. `index.html` precarga solo las dos del primer
-  pintado: Barlow 400 y Newsreader 500.
+  Geist, la de todo el texto, llega con Savia (`@manuel-cerezo/savia/fonts.css`):
+  un solo woff2 variable, con su fuente de reserva ajustada («Geist Fallback», sobre
+  Arial) para que el texto no salte al cargar; `index.html` la precarga.
+  `npm run fuentes` (`scripts/generar-fuentes.mjs`) descarga VT323, la del
+  teletexto, del repositorio `google/fonts` en un commit fijo y la deja en
+  `src/assets/fonts/` en woff2, con el subconjunto latino y su licencia (SIL Open
+  Font License 1.1). El script genera también `src/fonts.css`: la `@font-face` con
+  `font-display: swap` y la reserva (Courier New) con las métricas ajustadas, y
+  borra de `src/assets/fonts/` las caras que ya no se sirven. Vite pone un hash a
+  cada woff2, así que se sirven desde `/assets/` con caché inmutable.
 - Esqueletos en vez de spinners en lo que llega en directo de datos.gob.es
   (OD-70): «Lo último» de `/catalogo`, `/datasets` y `/datos-gob-es`. Las piezas
   están en `src/components/ui/Skeleton.tsx` (`Loading`, `SkeletonLine`,
   `SkeletonCard`, `SkeletonChart`…) y tienen el tamaño de lo que sustituyen: la
   misma caja que `DatasetCard`, una línea de la altura del texto (`1lh`) y la
   altura final de cada gráfico. Así, al llegar los datos, la página no salta.
-  Salen ya en el HTML prerenderizado, pulsan solo si el visitante no pide menos
-  movimiento y `Loading` marca el bloque con `aria-busy` y un texto para lectores
+  Salen ya en el HTML prerenderizado, laten (`sv-skeleton`) solo si el visitante
+  no pide menos movimiento y `Loading` marca el bloque con `aria-busy` y un texto para lectores
   de pantalla. En `/datos-gob-es` los títulos y las secciones se pintan desde el
   principio y solo esperan las cifras.
 

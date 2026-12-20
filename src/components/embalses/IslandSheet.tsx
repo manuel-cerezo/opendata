@@ -86,7 +86,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
         <dl className="mt-5 grid gap-x-8 gap-y-4 border-t border-foreground pt-4 sm:grid-cols-3">
           {SOURCES.map(([title, text]) => (
             <div key={title}>
-              <dt className="font-heading text-lg font-medium italic leading-tight text-water-line">{title}</dt>
+              <dt className="text-lg font-medium leading-tight text-water-line">{title}</dt>
               <dd className="mt-1 text-[15px] leading-snug text-muted">{text}</dd>
             </div>
           ))}

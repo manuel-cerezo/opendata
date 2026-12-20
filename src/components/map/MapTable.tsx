@@ -92,7 +92,7 @@ export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID, quakeDays = 
           onClose();
         }
       }}
-      className="absolute inset-0 z-20 flex flex-col bg-background text-foreground md:inset-auto md:top-5 md:right-5 md:bottom-5 md:w-[min(44rem,calc(100%-18.75rem))] md:border md:border-foreground"
+      className="absolute inset-0 z-20 flex flex-col bg-background text-foreground md:inset-auto md:top-5 md:right-5 md:bottom-5 md:w-[min(44rem,calc(100%-19.75rem))] md:border md:border-foreground"
     >
       <div className="flex items-start justify-between gap-3 px-4 pt-3 pb-1">
         <h2 id={titleId} className="text-2xl leading-tight">

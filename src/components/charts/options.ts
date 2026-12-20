@@ -1,4 +1,5 @@
 import type { EChartsCoreOption } from "echarts/core";
+import { resolveColor } from "@manuel-cerezo/savia/color";
 import type { Count } from "@/lib/api/aggregations";
 
 /** Colours for the lines of a chart; each one is a `--series-*` variable. */
@@ -20,46 +21,34 @@ export interface ChartTheme {
 }
 
 /**
- * The value of a colour variable of the page, for a canvas. Savia's colours are
- * light-dark(…), which getComputedStyle returns unresolved: an element painted with
- * the variable gives the final colour of the current theme.
+ * The colours of the page (Savia's tokens and index.css), for the canvas of ECharts.
+ * Savia's colours are light-dark(…), which a canvas doesn't understand: resolveColor
+ * gives the final colour of the current theme.
  */
-export function cssColor(variable: string): string {
-  const probe = document.createElement("span");
-  probe.style.display = "none";
-  probe.style.color = `var(${variable})`;
-  document.documentElement.appendChild(probe);
-  try {
-    return getComputedStyle(probe).color;
-  } finally {
-    probe.remove();
-  }
-}
-
-/** The colours of the page (Savia's tokens and index.css), for the canvas of ECharts. */
 export function chartTheme(): ChartTheme {
   return {
-    text: cssColor("--sv-muted"),
-    frame: cssColor("--sv-foreground"),
-    axis: cssColor("--land-line"),
-    split: cssColor("--sv-border"),
-    land: cssColor("--land"),
-    tooltipBg: cssColor("--sv-surface"),
-    accent: cssColor("--sv-accent"),
-    relief: cssColor("--relief"),
-    reliefLine: cssColor("--relief-line"),
-    water: cssColor("--water-area"),
-    waterLine: cssColor("--water-line"),
+    text: resolveColor("--sv-muted"),
+    frame: resolveColor("--sv-foreground"),
+    axis: resolveColor("--land-line"),
+    split: resolveColor("--sv-border"),
+    land: resolveColor("--land"),
+    tooltipBg: resolveColor("--sv-surface"),
+    accent: resolveColor("--sv-accent"),
+    relief: resolveColor("--relief"),
+    reliefLine: resolveColor("--relief-line"),
+    water: resolveColor("--water-area"),
+    waterLine: resolveColor("--water-line"),
     series: {
-      ink: cssColor("--series-ink"),
-      rust: cssColor("--series-rust"),
-      blue: cssColor("--series-blue"),
-      ochre: cssColor("--series-ochre"),
+      ink: resolveColor("--series-ink"),
+      rust: resolveColor("--series-rust"),
+      blue: resolveColor("--series-blue"),
+      ochre: resolveColor("--series-ochre"),
     },
   };
 }
 
-export const FONT = '"Barlow", system-ui, sans-serif';
+/** Savia's type (--sv-font-sans), for the canvas. */
+export const FONT = 'Geist, "Geist Fallback", ui-sans-serif, system-ui, sans-serif';
 
 export function baseTooltip(t: ChartTheme) {
   return {
@@ -67,7 +56,7 @@ export function baseTooltip(t: ChartTheme) {
     borderColor: t.frame,
     borderWidth: 1,
     textStyle: { color: t.frame, fontFamily: FONT },
-    extraCssText: "box-shadow: none; border-radius: 0;",
+    extraCssText: "box-shadow: none; border-radius: var(--sv-radius);",
   };
 }
 

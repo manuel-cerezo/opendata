@@ -3,19 +3,16 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
-import { themeScript, themeStorageKey } from "@manuel-cerezo/savia/theme";
-
-/** Until December 2026 the theme was kept under `theme`: move it once to Savia's key. */
-const OLD_THEME_KEY = "theme";
-const migrateTheme = `try{var o=localStorage.getItem(${JSON.stringify(OLD_THEME_KEY)});if(o==="light"||o==="dark"){if(!localStorage.getItem(${JSON.stringify(themeStorageKey)}))localStorage.setItem(${JSON.stringify(themeStorageKey)},o);localStorage.removeItem(${JSON.stringify(OLD_THEME_KEY)})}}catch(e){}`;
+import { createThemeScript } from "@manuel-cerezo/savia/theme";
 
 /**
  * Savia's early theme script, inline in the <head> (also of the prerendered pages):
- * it sets data-theme before the first paint, so the page never flashes.
+ * it sets data-theme before the first paint, so the page never flashes. Until
+ * December 2026 the choice was kept under `theme`: it moves it once to Savia's key.
  */
 const saviaTheme = {
   name: "savia-theme-script",
-  transformIndexHtml: () => [{ tag: "script", children: migrateTheme + themeScript, injectTo: "head" as const }],
+  transformIndexHtml: () => [{ tag: "script", children: createThemeScript({ legacyKey: "theme" }), injectTo: "head" as const }],
 };
 
 // https://vite.dev/config/

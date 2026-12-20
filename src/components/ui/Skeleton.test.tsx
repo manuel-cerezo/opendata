@@ -16,12 +16,12 @@ describe("Loading", () => {
     // The shapes themselves are not read out.
     const shapes = container.querySelector('[aria-hidden="true"]');
     expect(shapes).toHaveClass("space-y-3");
-    expect(shapes?.querySelector(".motion-safe\\:animate-pulse")).not.toBeNull();
+    expect(shapes?.querySelector(".sv-skeleton")).not.toBeNull();
   });
 });
 
 describe("piezas del esqueleto", () => {
-  it("pulsa solo si el visitante no pide menos movimiento", () => {
+  it("son el esqueleto de Savia, que no late con movimiento reducido, y no un spinner", () => {
     const markup = renderToStaticMarkup(
       <>
         <SkeletonLine />
@@ -29,9 +29,9 @@ describe("piezas del esqueleto", () => {
         <SkeletonChart />
       </>,
     );
-    expect(markup).toContain("motion-safe:animate-pulse");
-    expect(markup).not.toMatch(/(?<!motion-safe:)animate-pulse/);
-    expect(markup).not.toContain("animate-spin");
+    expect(markup).toContain("sv-skeleton");
+    expect(markup).not.toContain("animate-pulse");
+    expect(markup).not.toContain("sv-spinner");
   });
 
   it("la línea ocupa una línea del texto que sustituye", () => {
@@ -56,7 +56,7 @@ describe("piezas del esqueleto", () => {
 
   it("la tarjeta tiene la caja de DatasetCard", () => {
     const { container } = render(<SkeletonCard index={1} />);
-    expect(container.firstElementChild).toHaveClass("border", "border-border", "bg-surface", "p-5");
+    expect(container.firstElementChild).toHaveClass("sv-card", "p-5");
     expect(container.querySelector(".text-lg")).not.toBeNull();
   });
 });

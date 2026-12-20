@@ -1,8 +1,14 @@
-/** Water over capacity. Decorative: always goes next to the figure. */
+/**
+ * Water over capacity: Savia's progress bar (sv-progress), in the blue of the
+ * water on the map. Decorative: always goes next to the figure.
+ */
 export function FillBar({ percent }: { percent: number }) {
   return (
-    <span className="block h-2.5 w-full overflow-hidden rounded-full border border-water-line bg-surface" aria-hidden="true">
-      <span className="block h-full bg-water" style={{ width: `${Math.min(100, percent)}%` }} />
-    </span>
+    <progress
+      className="sv-progress [--sv-progress-fill:var(--color-water)] [--sv-progress-height:var(--sv-space-1-5)]"
+      value={Math.min(100, Math.max(0, percent))}
+      max={100}
+      aria-hidden="true"
+    />
   );
 }

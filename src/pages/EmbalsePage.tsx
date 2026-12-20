@@ -105,7 +105,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
         Cuenca:{" "}
         <Link
           to={basinPath(r.basin)}
-          className="font-heading text-lg font-medium italic text-water-line underline decoration-1 underline-offset-3"
+          className="text-lg font-medium text-water-line underline decoration-1 underline-offset-3"
         >
           {r.basin}
         </Link>
@@ -121,7 +121,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
           {figures.map(([value, label]) => (
             <div key={label} className="flex flex-col-reverse justify-end">
               <dt className="text-sm text-muted">{label}</dt>
-              <dd className="mb-1 whitespace-nowrap font-heading text-3xl font-medium leading-none text-foreground">{value}</dd>
+              <dd className="mb-1 whitespace-nowrap text-3xl font-medium leading-none text-foreground">{value}</dd>
             </div>
           ))}
         </dl>

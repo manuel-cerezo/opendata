@@ -138,7 +138,7 @@ function trimTeletext({ address, footer }) {
   if (footer) {
     const p = document.createElement("p");
     p.textContent = footer;
-    p.style.cssText = "position:absolute;left:64px;bottom:18px;color:#a8a8a8;font-size:30px";
+    p.style.cssText = "position:absolute;left:64px;bottom:18px;color:var(--color-tt-note);font-size:30px";
     screen.append(p);
   }
 }
@@ -181,7 +181,7 @@ function drawWeather() {
   ];
   const cells = cloud.flatMap((row, y) =>
     [...row].flatMap((c, x) =>
-      c === " " ? [] : `<rect x="${x * 6}" y="${y * 6}" width="5.4" height="5.4" fill="${c === "w" ? "#fff" : "#0ff"}"/>`,
+      c === " " ? [] : `<rect x="${x * 6}" y="${y * 6}" width="5.4" height="5.4" fill="${c === "w" ? "var(--color-tt-white)" : "var(--color-tt-cyan)"}"/>`,
     ),
   );
   text.style.cssText = "padding-top:14px;text-align:center";

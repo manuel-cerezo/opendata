@@ -36,7 +36,7 @@ export default function TeletextoPage() {
   const { data, isError, error, refetch } = useReservoirs();
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-black font-teletext text-white [color-scheme:dark] [&_:focus-visible]:outline-white">
+    <div className="flex min-h-dvh items-center justify-center bg-tt-black font-teletext text-tt-white [color-scheme:dark] [&_:focus-visible]:outline-tt-white">
       <main className="crt-on @container w-full max-w-[min(60rem,125dvh)] p-4 sm:p-6">
         {data ? (
           <Screen number={/^\d{3}$/.test(page ?? "") ? Number(page) : FRONT} snapshot={data} />
@@ -44,7 +44,7 @@ export default function TeletextoPage() {
           <div className="text-2xl" role="alert">
             <p className="text-tt-red">SIN SEÑAL</p>
             <p>{error.message}</p>
-            <button onClick={() => refetch()} className="mt-4 bg-tt-yellow px-3 text-black">
+            <button onClick={() => refetch()} className="mt-4 bg-tt-yellow px-3 text-tt-black">
               Reintentar
             </button>
           </div>
@@ -152,7 +152,7 @@ function Screen({ number, snapshot }: { number: number; snapshot: ReservoirSnaps
         <Body page={page} snapshot={snapshot} onTune={tune} />
       </div>
 
-      <div className="mt-[0.6em] grid grid-cols-2 gap-2 text-center text-black sm:grid-cols-4">
+      <div className="mt-[0.6em] grid grid-cols-2 gap-2 text-center text-tt-black sm:grid-cols-4">
         {number === FRONT ? (
           <button className="bg-tt-red py-1" onClick={() => tune(BASINS)}>
             Cuencas
@@ -180,7 +180,7 @@ function Screen({ number, snapshot }: { number: number; snapshot: ReservoirSnaps
             key={digit}
             onClick={() => press(digit)}
             aria-label={`Tecla ${digit}`}
-            className="bg-[#262626] py-1.5 hover:bg-[#444] sm:flex-1 sm:py-0.5"
+            className="bg-tt-key py-1.5 hover:bg-tt-key-hover sm:flex-1 sm:py-0.5"
           >
             {digit}
           </button>
@@ -188,7 +188,7 @@ function Screen({ number, snapshot }: { number: number; snapshot: ReservoirSnaps
       </div>
 
       {number === RAIN && (
-        <p className="mt-3 text-[0.7em] text-[#a8a8a8]">
+        <p className="mt-3 text-[0.7em] text-tt-note">
           Previsión de{" "}
           <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline underline-offset-2">
             Open-Meteo
@@ -197,11 +197,11 @@ function Screen({ number, snapshot }: { number: number; snapshot: ReservoirSnaps
         </p>
       )}
       {number === FRONT && (
-        <p className="mt-3 text-[0.7em] text-[#a8a8a8]">
+        <p className="mt-3 text-[0.7em] text-tt-note">
           Datos del boletín hidrológico del MITECO del {snapshot.date.split("-").reverse().join("/")}.
         </p>
       )}
-      <p className="mt-3 text-[0.7em] text-[#a8a8a8]">
+      <p className="mt-3 text-[0.7em] text-tt-note">
         <Link to="/privacidad" className="underline underline-offset-2">Privacidad y estadísticas</Link>
       </p>
     </div>
@@ -306,7 +306,7 @@ function Front({ basins, snapshot, onTune }: { basins: TeletextBasin[]; snapshot
             className="flex gap-[0.4em] overflow-hidden whitespace-nowrap text-left hover:bg-tt-blue"
           >
             {label}
-            <span className="flex-1 overflow-hidden text-[#777]" aria-hidden="true">
+            <span className="flex-1 overflow-hidden text-tt-dots" aria-hidden="true">
               {".".repeat(80)}
             </span>
             <span className="text-tt-yellow">{page}</span>
@@ -330,7 +330,7 @@ function Change({ value, children }: { value: number; children: ReactNode }) {
 function Blocks({ percent }: { percent: number }) {
   const tone = percent >= 60 ? "bg-tt-green" : percent >= 50 ? "bg-tt-yellow" : "bg-tt-red";
   return (
-    <span className="block h-[0.66em] bg-[#222]" aria-hidden="true">
+    <span className="block h-[0.66em] bg-tt-track" aria-hidden="true">
       {/* Teletext graphics have no half blocks. */}
       <span className={`block h-full ${tone}`} style={{ width: `${Math.min(100, Math.round(percent / 5) * 5)}%` }} />
     </span>
@@ -356,7 +356,7 @@ function Graph({ history }: { history: ReservoirSnapshot["history"] }) {
             y={(GRAPH_ROWS - 1 - y) * 6}
             width={5.4}
             height={5.4}
-            fill={y === height - 1 ? "#0ff" : "#0040ff"}
+            fill={y === height - 1 ? "var(--color-tt-cyan)" : "var(--color-tt-deep-blue)"}
           />
         )),
       )}
@@ -369,7 +369,7 @@ function Mosaic({ text }: { text: string }) {
   return (
     <svg
       viewBox={`0 0 ${width * 10} ${height * 10}`}
-      className="h-[2.75em] w-auto shrink-0 fill-white"
+      className="h-[2.75em] w-auto shrink-0 fill-tt-white"
       role="img"
       aria-label={text}
     >
@@ -390,7 +390,7 @@ function Rain() {
     return (
       <div className="pt-[3.5em] text-center">
         <p>No llega la previsión del tiempo.</p>
-        <button onClick={() => refetch()} className="mt-[1em] bg-tt-yellow px-3 text-black">
+        <button onClick={() => refetch()} className="mt-[1em] bg-tt-yellow px-3 text-tt-black">
           Reintentar
         </button>
       </div>
@@ -423,10 +423,10 @@ function Rain() {
             width={RAIN_MAP.canary.width * 6 - 1}
             height={RAIN_MAP.canary.height * 6}
             fill="none"
-            stroke="#fff"
+            stroke="var(--color-tt-white)"
             strokeWidth={1.2}
           />
-          <g className="fill-white text-[15px]">
+          <g className="fill-tt-white text-[15px]">
             <text x={(RAIN_MAP.canary.x + 1) * 6} y={(RAIN_MAP.canary.y + 2.5) * 6}>
               Canarias
             </text>
@@ -453,7 +453,7 @@ function Rain() {
         ) : (
           <>
             <table className="mt-[0.3em] w-full whitespace-nowrap">
-              <thead className="text-left text-[#a8a8a8]">
+              <thead className="text-left text-tt-note">
                 <tr>
                   <th className="font-normal">Llueve en</th>
                   <th className="font-normal">desde</th>

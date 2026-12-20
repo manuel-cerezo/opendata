@@ -52,7 +52,7 @@ export function DatasetRecord({ id, heading: Heading = "h1" }: { id: string | un
               ) : (
                 <div className="space-y-2">
                   {data.distributions.map((dist, i) => (
-                    <Card key={i} className="flex items-center justify-between gap-3">
+                    <Card key={i} className="flex-row items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-foreground">{dist.title}</p>
                         <p className="mt-0.5 text-xs text-muted">
@@ -65,7 +65,7 @@ export function DatasetRecord({ id, heading: Heading = "h1" }: { id: string | un
                           href={dist.accessURL}
                           target="_blank"
                           rel="noreferrer"
-                          className="shrink-0 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
+                          className="sv-btn sv-btn--secondary sv-btn--sm shrink-0"
                         >
                           Acceder
                         </a>

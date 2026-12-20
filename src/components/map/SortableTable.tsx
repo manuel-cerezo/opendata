@@ -49,8 +49,9 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
       <div aria-hidden="true" className="px-4 pb-3">
         {caption}
       </div>
-      <div className="min-h-0 overflow-auto overscroll-contain">
-        <table className="w-full border-separate border-spacing-0 text-sm leading-snug">
+      <div className="sv-scrollbar--thin min-h-0 overflow-auto overscroll-contain">
+        {/* Savia's table (sv-table). Separate borders, so that the sticky header and first column keep theirs. */}
+        <table className="sv-table border-separate border-spacing-0">
           <caption className="sr-only">{caption}</caption>
           <thead className="sticky top-0 z-20 bg-background">
             <tr>
@@ -61,15 +62,15 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
                     key={column.key}
                     scope="col"
                     aria-sort={direction}
-                    className={`border-y border-foreground bg-background p-0 font-semibold ${column.numeric ? "text-right" : "text-left"} ${i === 0 ? "sticky left-0 z-10" : ""}`}
+                    className={`bg-background p-0 ${column.numeric ? "sv-table__num" : ""} ${i === 0 ? "sticky left-0 z-10" : ""}`}
                   >
                     <button
                       type="button"
                       onClick={() => sortBy(column)}
-                      className={`inline-flex min-h-11 w-full items-center gap-1 px-2 py-1 whitespace-nowrap hover:bg-land focus-visible:-outline-offset-2 ${column.numeric ? "justify-end" : "justify-start"} ${i === 0 ? "pl-4" : ""} ${i === columns.length - 1 ? "pr-4" : ""}`}
+                      className={`sv-table__sort min-h-11 w-full px-2 py-1 focus-visible:-outline-offset-2 ${i === 0 ? "pl-4" : ""} ${i === columns.length - 1 ? "pr-4" : ""}`}
                     >
                       {column.label}
-                      <SortArrow direction={direction} />
+                      <SortIcon />
                     </button>
                   </th>
                 );
@@ -81,13 +82,14 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
               <tr key={rowKey(row)}>
                 {columns.map((column, i) => {
                   const content = column.render ? column.render(row) : column.value(row);
-                  const cell = `border-b border-border ${column.numeric ? "text-right tabular-nums whitespace-nowrap" : "text-left"}`;
+                  const cell = `px-2 ${column.numeric ? "sv-table__num whitespace-nowrap" : ""} ${i === columns.length - 1 ? "pr-4" : ""}`;
                   return i === 0 ? (
-                    <th key={column.key} scope="row" className={`sticky left-0 bg-background py-1.5 pr-2 pl-4 font-normal ${cell}`}>
+                    // Sticky, so it needs its own background, also under the pointer.
+                    <th key={column.key} scope="row" className={`sticky left-0 bg-background pl-4 [tr:hover>&]:bg-surface ${cell}`}>
                       {content}
                     </th>
                   ) : (
-                    <td key={column.key} className={`py-1.5 pl-2 ${i === columns.length - 1 ? "pr-4" : "pr-2"} ${cell}`}>
+                    <td key={column.key} className={cell}>
                       {content}
                     </td>
                   );
@@ -95,7 +97,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
               </tr>
             ))}
           </tbody>
-          {footer && <tfoot className="font-semibold">{footer}</tfoot>}
+          {footer && <tfoot className="font-medium">{footer}</tfoot>}
         </table>
       </div>
       <p className="sr-only" aria-live="polite">
@@ -105,11 +107,13 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
   );
 }
 
-function SortArrow({ direction }: { direction?: SortDirection }) {
+/** Savia's sort icon: two chevrons; aria-sort on the header turns off the one that doesn't apply. */
+function SortIcon() {
   return (
-    <span aria-hidden="true" className={`w-3 text-xs ${direction ? "text-accent" : "text-muted opacity-60"}`}>
-      {direction === "ascending" ? "▲" : direction === "descending" ? "▼" : "⇅"}
-    </span>
+    <svg className="sv-table__sort-icon" viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M3.5 4.5 6 2l2.5 2.5" />
+      <path d="M3.5 7.5 6 10l2.5-2.5" />
+    </svg>
   );
 }
 
@@ -117,10 +121,14 @@ function SortArrow({ direction }: { direction?: SortDirection }) {
 export function FooterCell({ children, numeric = false, first = false }: { children?: ReactNode; numeric?: boolean; first?: boolean }) {
   if (first) {
     return (
-      <th scope="row" className="sticky left-0 border-t border-foreground bg-background py-2 pr-2 pl-4 text-left font-semibold">
+      <th scope="row" className="sticky left-0 border-t border-border-strong bg-background px-2 py-2 pl-4 text-left font-medium">
         {children}
       </th>
     );
   }
-  return <td className={`border-t border-foreground px-2 py-2 last:pr-4 ${numeric ? "text-right tabular-nums whitespace-nowrap" : "text-left"}`}>{children}</td>;
+  return (
+    <td className={`border-t border-border-strong px-2 py-2 last:pr-4 ${numeric ? "sv-table__num whitespace-nowrap" : "text-left"}`}>
+      {children}
+    </td>
+  );
 }

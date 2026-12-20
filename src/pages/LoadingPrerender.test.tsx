@@ -25,7 +25,7 @@ describe("esqueletos en el HTML prerenderizado", () => {
     const markup = html(page);
     expect(markup).toContain('aria-busy="true"');
     expect(markup).toContain(label);
-    expect(markup).toContain("motion-safe:animate-pulse");
-    expect(markup).not.toContain("animate-spin");
+    expect(markup).toContain("sv-skeleton");
+    expect(markup).not.toContain("sv-spinner");
   });
 });

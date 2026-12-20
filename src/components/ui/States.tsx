@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 
+/** Savia's spinner (sv-spinner), with its label beside it. */
 export function Spinner({ label = "Cargando…" }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-3 py-12 text-muted" role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-accent" />
-      <span className="text-sm">{label}</span>
+    <div className="flex justify-center py-12">
+      <span className="sv-spinner sv-spinner--labelled" role="status">
+        <span className="sv-spinner__label">{label}</span>
+      </span>
     </div>
   );
 }
@@ -14,30 +16,29 @@ interface ErrorStateProps {
   onRetry?: () => void;
 }
 
+/** Savia's error of a load (sv-empty--error), with a button to try again. */
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-8 text-center" role="alert">
-      <p className="text-lg text-foreground">Algo no ha salido bien</p>
-      <p className="mx-auto mt-1 max-w-md text-sm text-muted">
-        {message ?? "No se pudieron cargar los datos desde datos.gob.es."}
-      </p>
+    <div className="sv-empty sv-empty--error sv-empty--center" role="alert">
+      <p className="sv-empty__title">Algo no ha salido bien</p>
+      <p className="sv-empty__text">{message ?? "No se pudieron cargar los datos desde datos.gob.es."}</p>
       {onRetry && (
-        <button
-          onClick={onRetry}
-          className="mt-4 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
-        >
-          Reintentar
-        </button>
+        <div className="sv-empty__actions">
+          <button type="button" onClick={onRetry} className="sv-btn sv-btn--secondary sv-btn--sm">
+            Reintentar
+          </button>
+        </div>
       )}
     </div>
   );
 }
 
+/** Savia's empty state (sv-empty): what is missing and what to do. */
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-border p-10 text-center">
-      <p className="text-lg text-foreground">{title}</p>
-      {children && <p className="mx-auto mt-1 max-w-md text-sm text-muted">{children}</p>}
+    <div className="sv-empty sv-empty--center">
+      <p className="sv-empty__title">{title}</p>
+      {children && <p className="sv-empty__text">{children}</p>}
     </div>
   );
 }

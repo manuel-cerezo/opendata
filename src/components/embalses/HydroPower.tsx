@@ -46,7 +46,7 @@ function Content({ data, reservoirs }: { data: HydroData; reservoirs: Reservoir[
         {figures.map(([value, label]) => (
           <div key={label} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="mb-1 whitespace-nowrap font-heading text-3xl font-medium leading-none text-foreground">{value}</dd>
+            <dd className="mb-1 whitespace-nowrap text-3xl font-medium leading-none text-foreground">{value}</dd>
           </div>
         ))}
       </dl>

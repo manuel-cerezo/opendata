@@ -44,27 +44,20 @@ describe("fontFaceCss", () => {
     const css = fontFaceCss();
     expect(css.match(/@font-face/g)).toHaveLength(FACES.length);
     expect(css.match(/font-display: swap/g)).toHaveLength(FACES.length);
-    expect(css).toContain('font-family: "Newsreader";\n  font-style: italic;\n  font-weight: 500;');
-    expect(css).toContain('src: url("./assets/fonts/barlow-400.woff2") format("woff2");');
+    expect(css).toContain('font-family: "VT323";\n  font-style: normal;\n  font-weight: 400;');
+    expect(css).toContain('src: url("./assets/fonts/vt323-400.woff2") format("woff2");');
+    expect(fontFaceCss([{ family: "X", file: "x-500-italic", weight: 500, style: "italic" }])).toContain("font-style: italic;");
   });
 
-  it("solo sirve las caras que usa la web", () => {
-    expect(FACES.map((f) => f.file)).toEqual([
-      "barlow-400",
-      "barlow-500",
-      "barlow-600",
-      "barlow-700",
-      "newsreader-500",
-      "newsreader-500-italic",
-      "vt323-400",
-    ]);
+  it("solo sirve el teletexto: el resto es Geist, de Savia", () => {
+    expect(FACES.map((f) => f.file)).toEqual(["vt323-400"]);
   });
 });
 
 describe("stylesheet", () => {
   it("avisa de que es un fichero generado y añade las reservas", () => {
-    const css = stylesheet('@font-face { font-family: "Barlow Fallback"; }\n');
+    const css = stylesheet('@font-face { font-family: "VT323 Fallback"; }\n');
     expect(css.startsWith("/* Generado por `npm run fuentes`")).toBe(true);
-    expect(css.trimEnd().endsWith('@font-face { font-family: "Barlow Fallback"; }')).toBe(true);
+    expect(css.trimEnd().endsWith('@font-face { font-family: "VT323 Fallback"; }')).toBe(true);
   });
 });

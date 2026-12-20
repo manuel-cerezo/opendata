@@ -121,7 +121,7 @@ export default function HomePage() {
           />
         )}
       </div>
-      <div className="flex gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-60 md:flex-col md:p-0">
+      <div className="flex gap-1.5 p-3 text-[15px] md:absolute md:bottom-5 md:left-5 md:w-64 md:flex-col md:p-0">
         <div className="grid flex-1 grid-cols-4 gap-1.5 md:grid-cols-1" role="group" aria-label="Capa del mapa">
           {Object.entries(LAYERS).map(([key, [label, short]]) => (
             <button

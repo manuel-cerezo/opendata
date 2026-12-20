@@ -36,7 +36,7 @@ function MonthlyFigure({ title, figures, unit }: { title: string; figures: Regis
         {title}, {monthAndYear(figures.month)}
       </dt>
       <dd className="mt-1">
-        <span className="font-heading text-5xl font-medium leading-none tabular-nums text-foreground">{number}</span>{" "}
+        <span className="text-5xl font-medium leading-none tabular-nums text-foreground">{number}</span>{" "}
         <span className="text-lg text-muted">{label}</span>
         <p className="mt-2 text-[15px] leading-snug text-muted">
           {formatChange(figures.monthPercent)} frente a {monthName(figures.previousMonth)} y {formatChange(figures.yearPercent)}{" "}
@@ -64,7 +64,7 @@ export function ParoFigures({ figures, rate, rates, affiliates }: FiguresProps) 
         <div>
           <dt className="text-xl text-foreground">Tasa de paro (EPA), {formatEuroPeriod(rates.period)}</dt>
           <dd className="mt-1">
-            <span className="font-heading text-5xl font-medium leading-none tabular-nums text-foreground">{formatRate(rate)}</span>{" "}
+            <span className="text-5xl font-medium leading-none tabular-nums text-foreground">{formatRate(rate)}</span>{" "}
             <span className="text-lg text-muted">%</span>
             <p className="mt-2 text-[15px] leading-snug text-muted">
               {rate === rates.spain ? "La EPA sale cada tres meses; el paro registrado, cada mes." : compareRate(rate - rates.spain)}
@@ -126,7 +126,7 @@ export function ParoProvinceList({ provinces, current }: { provinces: Unemployme
             aria-current={p.code === current ? "page" : undefined}
             className="flex items-baseline justify-between gap-2 border-b border-border py-2 hover:bg-land aria-[current=page]:bg-land"
           >
-            <span className="font-heading text-lg font-medium italic leading-tight text-foreground">{p.name}</span>
+            <span className="text-lg font-medium leading-tight text-foreground">{p.name}</span>
             <span className="whitespace-nowrap text-sm tabular-nums text-muted">{formatChange(p.figures.yearPercent)}</span>
           </Link>
         </li>
