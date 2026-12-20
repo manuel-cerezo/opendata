@@ -29,6 +29,7 @@ jobs:
           node-version-file: .nvmrc
           registry-url: https://npm.pkg.github.com
           scope: '@manuel-cerezo'
+          cache: npm
       - run: node scripts/actualizar-embalses.mjs
       # La lluvia de la semana sale del mismo boletín. Si falla, los embalses se publican igual.
       - run: node scripts/actualizar-lluvia.mjs

@@ -1,0 +1,45 @@
+#!/bin/sh
+# Comprobaciones antes de subir (OD-88): lint, tests y build, como en AGENTS.md.
+# Si alguna falla, el push no se hace. Se activa con `npm install` (script
+# `prepare`, que pone core.hooksPath = .githooks). No uses --no-verify.
+
+# En GitHub Actions (las acciones de datos) no se ejecuta.
+if [ -n "$CI" ] || [ -n "$GITHUB_ACTIONS" ]; then
+  exit 0
+fi
+
+# Solo se comprueba si se sube algo: borrar una rama remota no necesita build.
+sube=
+while read -r _ref_local sha_local _ref_remota _sha_remota; do
+  case "$sha_local" in
+    *[!0]*) sube=1 ;;
+  esac
+done
+[ -n "$sube" ] || exit 0
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if [ ! -d node_modules ]; then
+  echo "pre-push: falta node_modules. Ejecuta \`npm ci\` y vuelve a subir." >&2
+  exit 1
+fi
+
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "pre-push: aviso: hay cambios sin commit; se comprueban tal como están en disco." >&2
+fi
+
+inicio=$(date +%s)
+
+paso() {
+  echo "pre-push: npm run $1"
+  if ! npm run "$1"; then
+    echo "" >&2
+    echo "pre-push: \`npm run $1\` ha fallado. No se sube nada: arréglalo y vuelve a intentarlo." >&2
+    exit 1
+  fi
+}
+
+paso check
+paso build
+
+echo "pre-push: todo en orden en $(( $(date +%s) - inicio )) s."

@@ -1247,13 +1247,28 @@ npm run dev      # servidor de desarrollo
 npm run build    # typecheck + build de producción + HTML de cada página
 npm run preview  # previsualizar el build
 npm test         # ejecutar los tests (Vitest)
-npm run lint     # comprobación de tipos (tsc --noEmit)
+npm run lint     # comprobación de tipos (tsc -b, el mismo tipado que el build)
+npm run check    # lint + tests
+npm run build:pages  # tests + build: el comando de build de Cloudflare Pages
 npm run fuentes  # regenerar las fuentes (src/assets/fonts y src/fonts.css)
 ```
 
 Los JSON generados de `public/data/` y `src/data/` salen siempre con saltos de línea LF,
 también en Windows con `core.autocrlf=true` (`.gitattributes`): algunos tests comparan el
 fichero publicado byte a byte con lo que escribe su script.
+
+### Comprobaciones antes de subir (hook `pre-push`)
+
+`.githooks/pre-push` ejecuta `npm run check` (lint y tests) y `npm run build` antes de
+cada `git push`; si algo falla, no se sube nada. Tarda menos de un minuto en Woody
+(lint ~6 s, tests ~15 s, build con prerender ~25 s). Se activa solo: `npm install` o
+`npm ci` ejecutan `prepare` (`scripts/activar-hooks.mjs`), que pone
+`core.hooksPath = .githooks` en la configuración del repositorio, compartida por todos
+sus worktrees. En CI (`CI`, `GITHUB_ACTIONS` o `CF_PAGES`) no se activa, y el hook
+tampoco se ejecuta si `CI` o `GITHUB_ACTIONS` están definidas: las acciones de datos
+suben sin pasar por él. El hook comprueba lo que hay en disco, así que avisa si hay
+cambios sin commit. `.gitattributes` lo guarda con LF para que `sh` lo acepte también
+en Windows.
 
 ## Tareas
 
@@ -1275,10 +1290,19 @@ Ajustes del proyecto en Cloudflare Pages:
 | Ajuste | Valor |
 | --- | --- |
 | Framework preset | None / Vite |
-| Build command | `npm run build` |
+| Build command | `npm run build:pages` |
 | Build output directory | `dist` |
 | Node version | `22` (fijado en `.nvmrc`) |
 
+- `npm run build:pages` pasa los tests antes del build (OD-88): si fallan, Cloudflare no
+  despliega y la web sigue con la versión anterior. El tipado ya lo hace el `tsc -b` del
+  build. Sin navegador: cuesta unos 15-20 s más por build. Cloudflare reparte 3.000
+  minutos de build al mes entre todos los proyectos de la cuenta, y opendata gasta unos
+  90 (unos 115 builds al mes, de menos de un minuto cada uno).
+- Las acciones de GitHub (`.github/workflows/`) solo actualizan datos: algunas fuentes
+  no tienen CORS, se actualizan por lotes o solo responden desde GitHub (geobloqueo). Las
+  comprobaciones del código no van en Actions: las hace el hook `pre-push` en local
+  (ver Scripts) y Cloudflare antes de desplegar.
 - Cada página tiene su HTML (ver Buscadores). Las direcciones sin fichero reciben
   `404.html`, que es la propia app, salvo las fichas del catálogo
   (`public/_redirects`).

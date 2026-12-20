@@ -9,7 +9,9 @@
     "build": "tsc -b && vite build && npm run prerender",
     "prerender": "vite build --ssr src/prerender.tsx && node node_modules/.prerender/prerender.js",
     "preview": "vite preview",
-    "lint": "tsc --noEmit",
+    "lint": "tsc -b",
+    "check": "npm run lint && npm test",
+    "build:pages": "npm test && npm run build",
     "embalses": "node scripts/actualizar-embalses.mjs",
     "lluvia": "node scripts/actualizar-lluvia.mjs",
     "lluvia-acumulada": "node scripts/actualizar-lluvia-acumulada.mjs",
@@ -40,7 +42,8 @@
     "provincias-embalses": "node scripts/generar-provincias-embalses.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "fuentes": "node scripts/generar-fuentes.mjs"
+    "fuentes": "node scripts/generar-fuentes.mjs",
+    "prepare": "node scripts/activar-hooks.mjs"
   },
   "dependencies": {
     "@manuel-cerezo/savia": "^1.2.0",

@@ -54,6 +54,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 
 - Conserva la arquitectura: SPA en Vite + React 19 + TypeScript, prerenderizada al construir (`src/prerender.tsx`) y servida como estáticos desde Cloudflare Pages.
 - Los datos que no tienen CORS o que se actualizan por lotes se generan con los scripts de Node de `scripts/`. Los ejecutan las acciones de `.github/workflows/`.
+- En GitHub Actions solo quedan esas acciones de datos: algunas fuentes están geobloqueadas y solo responden desde GitHub. No añadas workflows de CI para el código: lo comprueban el hook `pre-push` y Cloudflare Pages (ver «Comprobaciones»). Cada acción de datos lleva `timeout-minutes`, el grupo de `concurrency` `datos` sin `cancel-in-progress` (hacen commit) y `cache: npm` si instala.
 
 ### Datos
 
@@ -127,6 +128,12 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 ### Comprobaciones
 
 - Antes de subir, ejecuta `npm run lint`, `npm test` y `npm run build`. Node según `.nvmrc`.
+- El hook `pre-push` (`.githooks/pre-push`) las ejecuta solo en cada `git push` (`npm run check`, que es lint y tests, y luego `npm run build`) y bloquea la subida si alguna falla. Tarda menos de un minuto.
+  - Se activa al instalar: `npm ci` o `npm install` ejecutan `prepare` (`scripts/activar-hooks.mjs`), que pone `core.hooksPath = .githooks` para el repositorio y todos sus worktrees. Si un push no lo pasa, comprueba `git config core.hooksPath`.
+  - Prohibido `git push --no-verify` (y desactivar el hook) salvo que Manuel lo pida expresamente para ese push.
+  - No se ejecuta en Actions (`CI` o `GITHUB_ACTIONS`): las acciones de datos suben sin él.
+  - Comprueba lo que hay en disco, no solo el commit: no subas con cambios ajenos sin commit en el worktree.
+- Cloudflare Pages construye con `npm run build:pages` (tests y build, sin navegador): si fallan, no despliega y la web sigue con la versión anterior. No le añadas pasos pesados: los minutos de build se comparten entre todos los proyectos de la cuenta.
 - No publiques código que falle alguna de estas comprobaciones.
 - Los cambios solo de documentación, que no alteren código, configuración ni datos generados, pueden omitir tests y build. Indícalo en la entrega.
 
