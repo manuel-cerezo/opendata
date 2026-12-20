@@ -62,8 +62,8 @@ export default function YearsChart({ dates, values, ariaLabel, highlight }: Year
       line(meanName, meanOfYears(lastTen.map((y) => years.get(y)!)), t.frame, 1.5, 2, {
         lineStyle: { color: t.frame, width: 1.5, type: "dashed" },
       }),
-      ...(picked ? [line(String(picked), years.get(picked)!, t.series.rust, 2, 3)] : []),
-      ...(years.has(current - 1) ? [line(String(current - 1), years.get(current - 1)!, t.series.ochre, 2, 3)] : []),
+      ...(picked ? [line(String(picked), years.get(picked)!, t.series[2], 2, 3)] : []),
+      ...(years.has(current - 1) ? [line(String(current - 1), years.get(current - 1)!, t.series[4], 2, 3)] : []),
       line(String(current), years.get(current)!, t.waterLine, 3, 4),
     ];
 

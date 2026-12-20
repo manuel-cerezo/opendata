@@ -34,8 +34,8 @@ const BOTH: SeriesIndicator = {
   decimals: 3,
   kind: "line",
   series: [
-    { cod: EURIBOR, label: "Euríbor", color: "ink" },
-    { cod: MORTGAGE_RATE, label: "Hipotecas (IRPH)", color: "rust" },
+    { cod: EURIBOR, label: "Euríbor", color: 1 },
+    { cod: MORTGAGE_RATE, label: "Hipotecas (IRPH)", color: 2 },
   ],
   source: "",
 };
@@ -187,28 +187,27 @@ interface RateRow {
 
 function RateTable({ caption, first, rows }: { caption: string; first: string; rows: RateRow[] }) {
   return (
-    <div className="border-b border-foreground">
-      <table className="w-full">
-        <caption className="mb-2 text-left text-sm text-muted">{caption}</caption>
-        <thead className="text-left text-sm text-muted">
-          <tr className="border-b border-foreground">
-            <th className="py-2 pr-3 font-medium">{first}</th>
-            <th className="py-2 pr-3 text-right font-medium">Euríbor</th>
-            <th className="py-2 text-right font-medium">Hipotecas</th>
+    // Savia's table (sv-table), flush with the text: no padding at the edges.
+    <table className="sv-table">
+      <caption className="sv-table__caption">{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col" className="pl-0">{first}</th>
+          <th scope="col" className="sv-table__num">Euríbor</th>
+          <th scope="col" className="sv-table__num pr-0">Hipotecas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.key}>
+            <th scope="row" className="pl-0 font-medium">
+              {r.label}
+            </th>
+            <td className="sv-table__num">{r.euribor == null ? "—" : formatRate(r.euribor)}</td>
+            <td className="sv-table__num pr-0 text-muted">{r.mortgage == null ? "—" : formatRate(r.mortgage)}</td>
           </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.key} className="border-b border-border">
-              <th scope="row" className="py-2 pr-3 text-left font-medium text-foreground">
-                {r.label}
-              </th>
-              <td className="py-2 pr-3 text-right tabular-nums text-foreground">{r.euribor == null ? "—" : formatRate(r.euribor)}</td>
-              <td className="py-2 text-right tabular-nums text-muted">{r.mortgage == null ? "—" : formatRate(r.mortgage)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </table>
   );
 }

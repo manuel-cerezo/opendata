@@ -5,7 +5,7 @@ import { CANARY_PROJECTION as CANARY, project, roundDot } from "./spainMap";
 export type RainClass = "less" | "normal" | "more" | "much";
 
 export const RAIN_CLASSES: { key: RainClass; label: string; color: string }[] = [
-  { key: "less", label: "Menos de lo normal", color: "var(--ramp-3)" },
+  { key: "less", label: "Menos de lo normal", color: "var(--sv-diverging-5)" },
   { key: "normal", label: "Lo normal", color: "var(--sv-surface)" },
   { key: "more", label: "Más de lo normal", color: "var(--water)" },
   { key: "much", label: "El triple o más", color: "var(--water-line)" },

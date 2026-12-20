@@ -19,7 +19,7 @@ además un **modo teletexto**.
 
 ### Diseño
 
-La web usa Savia 1.1 entera (OD-85 y OD-86), con el acento **azul**
+La web usa Savia 1.2 entera (OD-85, OD-86 y OD-87), con el acento **azul**
 (`data-accent="azul"` en `<html>`):
 
 - **Base**: las fuentes Geist y Geist Mono (`fonts.css`), los colores (papel, tinta,
@@ -31,29 +31,56 @@ La web usa Savia 1.1 entera (OD-85 y OD-86), con el acento **azul**
 - **Componentes**: recetas de Savia importadas en la capa `components`, para que
   las utilidades puedan colocarlas (`w-full`, `sm:w-80`…): botones (`sv-btn`),
   campos (`sv-input`), selectores (`sv-select`), insignias (`sv-badge`, en
-  `ui/Badge.tsx`), tarjetas (`sv-card`, en `ui/Card.tsx`, `DatasetCard` y las cajas
-  de `/datos-gob-es`), esqueletos (`sv-skeleton`, en `ui/Skeleton.tsx`), carga,
-  vacío y error (`sv-spinner` y `sv-empty`, en `ui/States.tsx`), tablas (`sv-table`
-  con `sv-table__sort` y `aria-sort`, en `map/SortableTable.tsx` y
-  `embalses/ReservoirTable.tsx`), las pestañas de la cabecera (`sv-tabs`, enlaces
-  con `aria-current`) y la barra de llenado (`sv-progress`, en `embalses/FillBar.tsx`,
-  en el azul del agua).
+  `ui/Badge.tsx`), tarjetas como panel (`sv-card sv-card--panel`, en `ui/Card.tsx`,
+  `DatasetCard` y las cajas de `/datos-gob-es`: no recortan, así que los tooltips de
+  los gráficos salen de ellas), las formas sueltas del esqueleto (`sv-skeleton__text`,
+  `__pill` y `__block--fit`, en `ui/Skeleton.tsx`), carga, vacío y error
+  (`sv-spinner` y `sv-empty`, en `ui/States.tsx`), tablas (`sv-table` con
+  `sv-table__sort` y `aria-sort`; fijas, con cabecera y primera columna quietas,
+  `sv-table--sticky`, en `map/SortableTable.tsx`), las pestañas de la cabecera
+  (`sv-tabs`, enlaces con `aria-current`), la barra de llenado (`sv-progress`, en
+  `embalses/FillBar.tsx`, en el azul del agua con `--sv-progress-fill`) y la tecla de
+  tema con icono (`data-sv-theme-toggle="icon"` y `theme-icon.css`, en
+  `layout/ThemeToggle.tsx`: el sol y la luna los elige el CSS según `data-theme`, y la
+  etiqueta la escribe el helper de Savia, «Tema: claro. Cambiar a oscuro»).
+- **Mapa de la portada**: lo que flota sobre él es de Savia (`map.css`, con `sv-map`
+  en el contenedor): la leyenda es un panel (`sv-map__panel`; en el móvil va debajo,
+  entre filetes), el zoom son controles (`sv-map__controls` y `sv-map__control`, de
+  44 px bajo un dedo) y el tooltip es el de datos (`sv-datatip`, en
+  `map/MapTooltip.tsx`), colocado junto al puntero con `placeDatatip`. El tooltip
+  de los gráficos de ECharts imita su aspecto (`baseTooltip`).
 - **Barras de desplazamiento**: las de Savia, con `class="sv-scrollbar"` en `<html>`
   (`index.html`); las tablas que desplazan llevan además `sv-scrollbar--thin`.
-- **Propio de OpenData**: el mapa y su tooltip, los gráficos de ECharts con sus
-  series y rampas (`--series-*`, `--ramp-*`, `--source-*`… en `src/index.css`), la
-  tecla de tema con icono y el teletexto, que se queda con VT323 (`npm run fuentes`)
-  y sus colores en tokens propios (`--color-tt-*`). Esperan a la versión siguiente
-  de Savia: tooltip (SAV-26), series y rampas (SAV-27) y tecla con icono (SAV-30).
+- **Colores de gráficos y mapas** (SAV-27): los de Savia.
+  - Series: `--sv-chart-1` … `--sv-chart-8`, en el orden en que se pintan (azul,
+    naranja, turquesa, magenta…). En el código, `color: 1` es `--sv-chart-1`
+    (`SeriesColor` en `charts/options.ts`). Las fuentes de electricidad
+    (`lib/electricidad.ts`) van por familia: hidráulica azul, eólica turquesa,
+    solar ocre, otras renovables verde, nuclear violeta, gas naranja,
+    cogeneración magenta y el resto `--sv-chart-other`.
+  - Magnitudes (paro y carburantes por provincia): la rampa `--sv-ramp-1` …
+    `--sv-ramp-5`, en petróleo, con el filete entre provincias en `--sv-background`.
+  - A un lado y otro de lo normal: la divergente `--sv-diverging-*`. La
+    temperatura usa la escala entera (azul más frío, teja más calor); la lluvia,
+    los ríos, las aguas subterráneas y los aeropuertos usan su lado teja para
+    «menos» y los azules del agua (`--water`, `--water-line`) para «más».
+  - Se quedan propios, con su significado: la magnitud de los terremotos
+    (`--quake-*`), los escenarios de escasez (`--scarcity-*`) y el mapa (`--sea`,
+    `--land`, `--water`, `--relief`…).
+- **Propio de OpenData**: el mapa, los gráficos de ECharts y el teletexto, que se
+  queda con VT323 (`npm run fuentes`) y sus colores en tokens propios
+  (`--color-tt-*`), sobre los tokens `--sv-*`.
 - **Tema**: `data-theme="light|dark"` en `<html>`, que pone antes del primer pintado
   el script temprano de Savia, en línea en el `<head>` de cada página, también en el
   HTML prerenderizado (`createThemeScript({ legacyKey: "theme" })` en
   `vite.config.ts`). La elección se guarda en `localStorage` con la clave
   `color-theme`, la de Savia; el script traslada una vez la antigua, `theme`. La
-  variante `dark:` de Tailwind lee `[data-theme='dark']`.
+  variante `dark:` de Tailwind lee `[data-theme='dark']` (no queda ningún uso: los
+  iconos del tema los elige `theme-icon.css`). Los gráficos repintan con `useTheme`.
 - **Gráficos**: los colores de Savia son `light-dark(…)` y el lienzo de ECharts no
   los entiende; `chartTheme()` (`src/components/charts/options.ts`) les da el color
-  final del tema con `resolveColor` de `@manuel-cerezo/savia/color`. El texto de los
+  final del tema con `resolveColor` y `resolveChartColors` de
+  `@manuel-cerezo/savia/color`. El texto de los
   gráficos va en Geist.
 - **Build**: `build.cssTarget` con los navegadores de Savia (Chrome y Edge 123,
   Firefox 120, Safari 17.5), para que el minificado no convierta `light-dark()` en

@@ -83,7 +83,7 @@ describe("Catálogo, «Lo último»", () => {
   it("guarda el hueco del organismo mientras se resuelve su nombre", () => {
     state.datasets = { data: page(6) };
     const link = within(show(<CatalogoPage />).container).getByText("Conjunto 0").closest("a")!;
-    expect(link.querySelector(".h-\\[1lh\\]")).not.toBeNull();
+    expect(link.querySelector(".sv-skeleton__text")).not.toBeNull();
   });
 
   it("si falla, mantiene el aviso de siempre", () => {
@@ -98,7 +98,7 @@ describe("Conjuntos de datos", () => {
   it("mientras carga enseña una página entera de tarjetas y la paginación", () => {
     const { container } = show(<DatasetsPage />);
     expect(screen.getByRole("status")).toHaveTextContent("Buscando conjuntos…");
-    expect(busy(container)[0].querySelectorAll(".p-5")).toHaveLength(20);
+    expect(busy(container)[0].querySelectorAll(".sv-card--panel")).toHaveLength(20);
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
   });
 
@@ -127,7 +127,7 @@ describe("datos.gob.es", () => {
       expect(screen.getByRole("heading", { level: 2, name: title })).toBeInTheDocument();
     }
     expect(screen.getByText("Conjuntos en la muestra")).toBeInTheDocument();
-    expect(container.querySelector("#recientes [aria-busy=\"true\"]")?.querySelectorAll(".p-5")).toHaveLength(6);
+    expect(container.querySelector("#recientes [aria-busy=\"true\"]")?.querySelectorAll(".sv-card--panel")).toHaveLength(6);
     expect(screen.queryByTestId("grafico")).toBeNull();
     expect(container.querySelector(".sv-spinner")).toBeNull();
   });
@@ -148,7 +148,7 @@ describe("datos.gob.es", () => {
     show(<DataGobPage />);
     const row = screen.getByRole("link", { name: /40 conjuntos/ });
     expect(within(row).getByText("L01281317")).toHaveClass("text-xs");
-    expect(row.querySelector(".h-\\[1lh\\]")).not.toBeNull();
+    expect(row.querySelector(".sv-skeleton__text")).not.toBeNull();
   });
 
   it("si falla, enseña el error y nada más", () => {

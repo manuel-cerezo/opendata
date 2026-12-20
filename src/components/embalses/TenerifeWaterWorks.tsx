@@ -15,8 +15,8 @@ const MAP_RATIO = 1.35;
 
 const DOT_CLASS: Record<WorkDot["kind"], string> = {
   galeria: "fill-water-line",
-  pozo: "fill-(--series-rust)",
-  manantial: "fill-(--series-ochre)",
+  pozo: "fill-(--sv-chart-2)",
+  manantial: "fill-(--sv-chart-4)",
 };
 
 /** Where the water of Tenerife comes from: the galleries, wells and springs of the island inventory. */
@@ -68,8 +68,8 @@ function WorksSection({ zone, works }: { zone: IslandZone; works: TenerifeWorks 
       <WorksMap zone={zone} works={works} />
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
         <LegendItem className="bg-water-line" label={`${formatNumber(working.galerias)} galerías con agua, de ${formatNumber(works.counts.galerias)}`} />
-        <LegendItem className="bg-(--series-rust)" label={`${formatNumber(working.pozos)} pozos con agua, de ${formatNumber(works.counts.pozos)}`} />
-        <LegendItem className="bg-(--series-ochre)" label={`${formatNumber(works.counts.manantiales)} manantiales`} />
+        <LegendItem className="bg-(--sv-chart-2)" label={`${formatNumber(working.pozos)} pozos con agua, de ${formatNumber(works.counts.pozos)}`} />
+        <LegendItem className="bg-(--sv-chart-4)" label={`${formatNumber(works.counts.manantiales)} manantiales`} />
         <LegendItem className="bg-muted/50" label="Sin agua o sin dato" />
       </ul>
 

@@ -13,7 +13,7 @@ export default function GroundwaterChart({ history, ariaLabel }: { history: Grou
 
   const option = useMemo(() => {
     const t = chartTheme();
-    const colors = [t.series.rust, t.water, t.waterLine];
+    const colors = [t.diverging[5], t.water, t.waterLine];
     const measured = history.map(([, low, normal, high]) => low + normal + high);
     return {
       grid: { left: 8, right: 8, top: 12, bottom: 8, containLabel: true },

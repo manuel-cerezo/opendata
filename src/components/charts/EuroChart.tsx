@@ -29,7 +29,7 @@ export default function EuroChart({
       );
       return {
         name: EURO_GEOS[i]?.label ?? `Serie ${i + 1}`,
-        color: t.series[EURO_GEOS[i]?.color ?? "ink"],
+        color: t.series[EURO_GEOS[i]?.color ?? 1],
         values: categories.map((c) => byLabel.get(c) ?? null),
       };
     });

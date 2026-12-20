@@ -1,8 +1,8 @@
 import type { Groundwater, GroundwaterLevel, Piezometer } from "./api/subterraneas";
 
-/** Rust below normal, blues above, as the rain and the rivers. */
+/** The warm end of the diverging scale below normal, blues above, as the rain and the rivers. */
 export const LEVELS: { key: GroundwaterLevel; label: string; color: string }[] = [
-  { key: "bajo", label: "Por debajo de lo normal", color: "var(--series-rust)" },
+  { key: "bajo", label: "Por debajo de lo normal", color: "var(--sv-diverging-5)" },
   { key: "normal", label: "Lo normal", color: "var(--water-area)" },
   { key: "alto", label: "Por encima de lo normal", color: "var(--water-line)" },
 ];

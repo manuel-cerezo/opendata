@@ -128,7 +128,9 @@ export function TemperatureLayer({ selected, onSelect }: LayerProps) {
       {hover && (
         <MapTooltip at={hover}>
           <TooltipTitle>{hover.item.name}</TooltipTitle>
-          <PlaceFigure place={hover.item} />
+          <div className="sv-datatip__value">
+            <PlaceFigure place={hover.item} />
+          </div>
         </MapTooltip>
       )}
     </>

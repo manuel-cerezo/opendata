@@ -6,11 +6,11 @@ interface CardProps {
 }
 
 /**
- * Savia's flat card (sv-card) with room inside. It doesn't clip: the tooltips of
- * the charts inside may go past its edge.
+ * Savia's flat card as a panel (sv-card--panel): a block with room inside that
+ * doesn't clip, so the tooltips of the charts inside may go past its edge.
  */
 export function Card({ children, className = "" }: CardProps) {
-  return <div className={`sv-card overflow-visible p-5 ${className}`}>{children}</div>;
+  return <div className={`sv-card sv-card--panel ${className}`}>{children}</div>;
 }
 
 interface CardHeaderProps {

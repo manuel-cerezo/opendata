@@ -28,8 +28,8 @@ export default function FuelChart({ history, code, label }: { history: FuelHisto
     return timeSeriesOption(
       categories,
       [
-        { name: FUELS.g95.label, color: t.series.rust, values: series?.g95 ?? [] },
-        { name: FUELS.goa.label, color: t.series.ink, values: series?.goa ?? [] },
+        { name: FUELS.g95.label, color: t.series[2], values: series?.g95 ?? [] },
+        { name: FUELS.goa.label, color: t.series[1], values: series?.goa ?? [] },
       ],
       t,
       {

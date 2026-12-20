@@ -19,6 +19,9 @@
 @import "@manuel-cerezo/savia/components/tabs.css" layer(components);
 @import "@manuel-cerezo/savia/components/progress.css" layer(components);
 @import "@manuel-cerezo/savia/components/scrollbar.css" layer(components);
+@import "@manuel-cerezo/savia/components/theme-icon.css" layer(components);
+@import "@manuel-cerezo/savia/components/datatip.css" layer(components);
+@import "@manuel-cerezo/savia/components/map.css" layer(components);
 /* VT323, the type of the teletext, served from this site (npm run fuentes). */
 @import "./fonts.css";
 
@@ -27,9 +30,10 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Design tokens: a printed atlas, with the conventions of the IGN maps (blue for
-   water, hypsometric browns for relief). Type, radii and the base colours come
-   from Savia (bg-background, text-foreground, bg-surface, text-muted, border-border,
-   text-accent, rounded-sm…); here go the map, the series and the teletext. */
+   water, hypsometric browns for relief). Type, radii, the base colours and the
+   colours of charts and maps come from Savia (bg-background, text-foreground,
+   --sv-chart-1…8 for series, --sv-ramp-1…5 for magnitudes, --sv-diverging-1…5 for
+   either side of the usual); here go the map, its own scales and the teletext. */
 @theme {
   --font-teletext: "VT323", "VT323 Fallback", ui-monospace, monospace;
 
@@ -67,14 +71,10 @@
   --water: #2a86bd;
   --water-line: #0d5f92;
 
-  /* Charts. */
+  /* Relief and water in charts. */
   --relief: #dfc384;
   --relief-line: #7b4a1e;
   --water-area: #7db6d6;
-  --series-ink: #22302f;
-  --series-rust: #c04a2b;
-  --series-blue: #1f78ae;
-  --series-ochre: #b8841a;
 
   /* Magnitude of earthquakes, from light to strong. */
   --quake-1: #f0c45a;
@@ -87,30 +87,6 @@
   --scarcity-1: #ead27a;
   --scarcity-2: #e0913f;
   --scarcity-3: #c04a2b;
-
-  /* Temperature against the usual (see temperature.ts): blue for colder, red for warmer. */
-  --temp-cold-2: #2f6ea3;
-  --temp-cold-1: #a9cbe3;
-  --temp-warm-1: #f1b08a;
-  --temp-warm-2: #c04a2b;
-
-  /* Tints of the choropleth, from low to high. */
-  --ramp-1: #f6edc9;
-  --ramp-2: #ecd596;
-  --ramp-3: #d9ab5f;
-  --ramp-4: #b9763a;
-  --ramp-5: #86451f;
-  --ramp-line: #7c6a43;
-
-  /* The sources of electricity (see electricidad.ts): renewables cool, the rest warm and grey. */
-  --source-wind: #3f8f7f;
-  --source-solar: #e2b13c;
-  --source-hydro: #2a86bd;
-  --source-other-renewable: #9dbf72;
-  --source-nuclear: #7d64a3;
-  --source-gas: #c04a2b;
-  --source-cogeneration: #94663f;
-  --source-other: #9a9a8c;
 
   /* Without data-theme (no JavaScript), light, like the map colours above. */
   color-scheme: light;
@@ -127,10 +103,6 @@
   --relief: #6f572a;
   --relief-line: #dcb368;
   --water-area: #255f80;
-  --series-ink: #ece8d8;
-  --series-rust: #e8795a;
-  --series-blue: #5fb0e0;
-  --series-ochre: #dcb04f;
 
   --quake-1: #b99b4a;
   --quake-2: #dc8b3f;
@@ -141,27 +113,6 @@
   --scarcity-1: #b89a3c;
   --scarcity-2: #dc8b3f;
   --scarcity-3: #ef6d45;
-
-  --temp-cold-2: #6fb3e8;
-  --temp-cold-1: #305a78;
-  --temp-warm-1: #8e4a32;
-  --temp-warm-2: #ef6d45;
-
-  --ramp-1: #38342a;
-  --ramp-2: #5c4a2c;
-  --ramp-3: #8a642f;
-  --ramp-4: #bd8238;
-  --ramp-5: #f0b25a;
-  --ramp-line: #101b20;
-
-  --source-wind: #5fb3a1;
-  --source-solar: #e8c060;
-  --source-hydro: #4fa6dc;
-  --source-other-renewable: #a9c97f;
-  --source-nuclear: #a58fd0;
-  --source-gas: #e8795a;
-  --source-cogeneration: #c08e5f;
-  --source-other: #8d958f;
 
   color-scheme: dark;
 }
@@ -254,7 +205,7 @@ html {
   visibility: hidden;
 }
 #root[data-prerendered][data-capa] [data-layer="agua"] {
-  border-color: var(--sv-foreground);
+  border-color: var(--sv-border-strong);
   background: var(--sv-background);
   color: var(--sv-foreground);
 }

@@ -29,7 +29,7 @@ export default function YearChart({ weeks, what, label }: YearChartProps) {
     const option = timeSeriesOption(
       categories,
       [
-        { name: "Este año", color: what === "renewable" ? t.series.blue : t.series.ink, values: weeks.map((w) => w[what]) },
+        { name: "Este año", color: what === "renewable" ? t.series[3] : t.series[1], values: weeks.map((w) => w[what]) },
         { name: "Un año antes", color: t.text, values: weeks.map((w) => w.lastYear?.[what] ?? null) },
       ],
       t,

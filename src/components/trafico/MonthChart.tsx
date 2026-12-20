@@ -64,7 +64,7 @@ export default function MonthChart({ data, label }: { data: RoadDeaths; label: s
         axisLabel: { color: t.text, fontFamily: FONT },
         splitLine: { lineStyle: { color: t.split } },
       },
-      series: [bar(String(year - 1), previous, t.text), bar(String(year), current, t.series.rust)],
+      series: [bar(String(year - 1), previous, t.text), bar(String(year), current, t.series[2])],
     };
   }, [data, theme]);
 

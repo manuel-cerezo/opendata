@@ -12,37 +12,37 @@ export interface Source {
   /** To write about it: «la eólica». */
   the: string;
   renewable: boolean;
-  /** A colour of index.css. */
+  /** A series colour of Savia (--sv-chart-*). */
   color: string;
 }
 
 /** In the order of scripts/electricidad.mjs: the renewables first. */
 export const SOURCES: Source[] = [
-  { key: "eolica", label: "Eólica", the: "la eólica", renewable: true, color: "var(--source-wind)" },
-  { key: "solar", label: "Solar", the: "la solar", renewable: true, color: "var(--source-solar)" },
-  { key: "hidraulica", label: "Hidráulica", the: "la hidráulica", renewable: true, color: "var(--source-hydro)" },
+  { key: "eolica", label: "Eólica", the: "la eólica", renewable: true, color: "var(--sv-chart-3)" },
+  { key: "solar", label: "Solar", the: "la solar", renewable: true, color: "var(--sv-chart-5)" },
+  { key: "hidraulica", label: "Hidráulica", the: "la hidráulica", renewable: true, color: "var(--sv-chart-1)" },
   {
     key: "otrasRenovables",
     label: "Otras renovables",
     the: "otras renovables",
     renewable: true,
-    color: "var(--source-other-renewable)",
+    color: "var(--sv-chart-7)",
   },
-  { key: "nuclear", label: "Nuclear", the: "la nuclear", renewable: false, color: "var(--source-nuclear)" },
+  { key: "nuclear", label: "Nuclear", the: "la nuclear", renewable: false, color: "var(--sv-chart-6)" },
   {
     key: "cicloCombinado",
     label: "Ciclo combinado (gas)",
     the: "el ciclo combinado, con gas",
     renewable: false,
-    color: "var(--source-gas)",
+    color: "var(--sv-chart-2)",
   },
-  { key: "cogeneracion", label: "Cogeneración", the: "la cogeneración", renewable: false, color: "var(--source-cogeneration)" },
+  { key: "cogeneracion", label: "Cogeneración", the: "la cogeneración", renewable: false, color: "var(--sv-chart-4)" },
   {
     key: "otrasNoRenovables",
     label: "Carbón y otras",
     the: "el carbón y otras",
     renewable: false,
-    color: "var(--source-other)",
+    color: "var(--sv-chart-other)",
   },
 ];
 

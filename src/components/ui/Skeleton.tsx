@@ -2,9 +2,9 @@ import type { CSSProperties, ReactNode } from "react";
 
 /**
  * Placeholders with the shape of what is on its way, so that nothing moves
- * when the data arrives: Savia's skeleton (sv-skeleton), which pulses gently
- * unless the visitor asks for less motion. Wrap them in `Loading`, which tells
- * screen readers what is coming.
+ * when the data arrives: the loose shapes of Savia's skeleton (sv-skeleton__*),
+ * each pulsing gently on its own unless the visitor asks for less motion. Wrap
+ * them in `Loading`, which tells screen readers what is coming.
  */
 
 /** Marks a block as loading: screen readers hear `label`, not the shapes. */
@@ -26,25 +26,22 @@ export function Loading({ label, children, className }: { label: string; childre
  * font size and line height as the text it stands for.
  */
 export function SkeletonLine({ width = "100%", className = "" }: { width?: string; className?: string }) {
-  return (
-    <span className={`flex h-[1lh] items-center ${className}`}>
-      <span className="sv-skeleton sv-skeleton__line max-w-full" style={{ width }} />
-    </span>
-  );
+  return <span className={`sv-skeleton__text ${className}`} style={{ width }} />;
 }
 
 /** A box of any size, such as a chart or a button. */
 export function SkeletonBox({ className = "", style }: { className?: string; style?: CSSProperties }) {
-  return <span className={`sv-skeleton sv-skeleton__block min-h-0 ${className}`} style={style} />;
+  return <span className={`sv-skeleton__block sv-skeleton__block--fit ${className}`} style={style} />;
 }
 
 /**
  * A shape with the exact size of some text in its box, such as a badge or a
- * button: the text takes its room but is not seen.
+ * button: the text takes its room but is not seen. Goes with the class of that
+ * piece (sv-badge).
  */
 export function SkeletonPill({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <span aria-hidden="true" className={`sv-skeleton select-none rounded-sm bg-surface-muted text-transparent ${className}`}>
+    <span aria-hidden="true" className={`sv-skeleton__pill ${className}`}>
       {children}
     </span>
   );
@@ -53,7 +50,7 @@ export function SkeletonPill({ children, className = "" }: { children: ReactNode
 /** The place of a `DatasetCard`: same box, title, two lines of description, badges and date. */
 export function SkeletonCard({ index = 0 }: { index?: number }) {
   return (
-    <div className="sv-card block p-5">
+    <div className="sv-card sv-card--panel">
       <SkeletonLine className="text-lg leading-snug" width={SKELETON_WIDTHS[index % SKELETON_WIDTHS.length]} />
       <div className="mt-1.5 text-sm leading-relaxed">
         <SkeletonLine />
@@ -61,7 +58,7 @@ export function SkeletonCard({ index = 0 }: { index?: number }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {["Sector público", "CSV", "JSON"].map((text) => (
-          <SkeletonPill key={text} className="sv-badge inline-flex border-transparent">
+          <SkeletonPill key={text} className="sv-badge inline-flex">
             {text}
           </SkeletonPill>
         ))}

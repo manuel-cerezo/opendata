@@ -182,10 +182,11 @@ export function MapViewport({ label, children, onInteractionStart, onClickCaptur
       >
         {children}
       </svg>
-      <div role="group" aria-label="Zoom del mapa" className="absolute right-3 top-3 z-10 flex border border-foreground bg-background shadow-sm md:right-5 md:top-5 md:flex-col">
-        <button type="button" aria-label="Acercar mapa" title="Acercar" disabled={scale >= MAX_ZOOM - 0.001} onClick={() => zoom(1.5)} className="h-11 w-11 text-2xl hover:bg-land disabled:opacity-40">+</button>
-        <button type="button" aria-label="Alejar mapa" title="Alejar" disabled={scale <= 1.001} onClick={() => zoom(1 / 1.5)} className="h-11 w-11 border-l border-border text-2xl hover:bg-land disabled:opacity-40 md:border-l-0 md:border-t">−</button>
-        <button type="button" aria-label="Restablecer vista del mapa" title="Restablecer vista" onClick={() => { interactionStart.current(); update(INITIAL_VIEW); }} className="h-11 w-11 border-l border-border text-2xl hover:bg-land md:border-l-0 md:border-t">↺</button>
+      {/* Savia's map controls (sv-map__controls): a row on phones, a column otherwise; 44 px under a finger. */}
+      <div role="group" aria-label="Zoom del mapa" className="sv-map__controls sv-map__controls--row absolute right-3 top-3 z-10 pointer-coarse:[--sv-touch-target:2.75rem] md:right-5 md:top-5 md:flex-col">
+        <button type="button" aria-label="Acercar mapa" title="Acercar" disabled={scale >= MAX_ZOOM - 0.001} onClick={() => zoom(1.5)} className="sv-map__control text-2xl">+</button>
+        <button type="button" aria-label="Alejar mapa" title="Alejar" disabled={scale <= 1.001} onClick={() => zoom(1 / 1.5)} className="sv-map__control text-2xl md:border-l-0 md:border-t md:border-border">−</button>
+        <button type="button" aria-label="Restablecer vista del mapa" title="Restablecer vista" onClick={() => { interactionStart.current(); update(INITIAL_VIEW); }} className="sv-map__control text-2xl md:border-l-0 md:border-t md:border-border">↺</button>
         <output className="flex items-center justify-center border-l border-border px-2 text-[10px] tabular-nums text-muted md:border-l-0 md:border-t md:py-1" aria-label="Nivel de zoom">{Math.round(scale * 100)} %</output>
       </div>
     </div>

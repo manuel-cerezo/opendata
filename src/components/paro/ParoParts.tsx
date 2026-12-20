@@ -107,7 +107,7 @@ export function AffiliatesEvolution({ data, code, place }: { data: Affiliates; c
           data={data}
           code={code}
           name="Afiliados"
-          color="blue"
+          color={3}
           label={`Afiliados a la Seguridad Social en ${place}, cada mes`}
         />
       </Suspense>

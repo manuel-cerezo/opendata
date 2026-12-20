@@ -47,7 +47,7 @@ const LABELS: Record<UnemploymentSource, string> = {
 /** Lower bound of each tint of the rate of the EPA, in percentage points. */
 const RATE_RAMP = [0, 6, 8, 11, 15];
 
-const rateColor = (rate: number) => `var(--ramp-${RATE_RAMP.filter((from) => rate >= from).length})`;
+const rateColor = (rate: number) => `var(--sv-ramp-${RATE_RAMP.filter((from) => rate >= from).length})`;
 
 const YEAR_LABELS = YEAR_RAMP.map((bound) => (bound > 0 ? `+${bound}` : `−${-bound}`));
 
@@ -93,15 +93,15 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
     let fill = "var(--land)";
     if (source === "sepe") {
       const figures = figuresOf(s.code);
-      if (figures) fill = `var(--ramp-${yearRampClass(figures.yearPercent)})`;
+      if (figures) fill = `var(--sv-ramp-${yearRampClass(figures.yearPercent)})`;
     } else if (source === "ss") {
       const figures = affiliatesOf(s.code);
-      if (figures) fill = `var(--ramp-${affiliatesRampClass(figures.yearPercent)})`;
+      if (figures) fill = `var(--sv-ramp-${affiliatesRampClass(figures.yearPercent)})`;
     } else {
       const rate = rateOf(s.code);
       if (rate !== undefined) fill = rateColor(rate);
     }
-    return <path key={s.code} data-province={s.code} d={s.d} fill={fill} stroke="var(--ramp-line)" className="cursor-pointer" />;
+    return <path key={s.code} data-province={s.code} d={s.d} fill={fill} stroke="var(--sv-background)" className="cursor-pointer" />;
   };
   const outlined = [selected, hover?.item];
 
@@ -145,10 +145,10 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
       {hover && source === "epa" && rates.data && rateOf(hover.item) !== undefined && (
         <MapTooltip at={hover}>
           <TooltipTitle>{provinceName.get(hover.item)}</TooltipTitle>
-          <p>
+          <p className="sv-datatip__value">
             <strong className="font-semibold">{formatRate(rateOf(hover.item)!)} %</strong> de paro
           </p>
-          <p className="text-muted">{compareRate(rateOf(hover.item)! - rates.data.spain)}</p>
+          <p className="sv-datatip__note">{compareRate(rateOf(hover.item)! - rates.data.spain)}</p>
         </MapTooltip>
       )}
     </>
@@ -210,7 +210,7 @@ function RampKey({ labels }: { labels: string[] }) {
     <div className="mt-4 flex text-xs">
       {[0, ...labels].map((_, i) => (
         <span key={i} className="flex-1">
-          <span className="mb-1 block h-3 border-y border-l border-foreground last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
+          <span className="mb-1 block h-3 border-y border-l border-foreground last:border-r" style={{ background: `var(--sv-ramp-${i + 1})` }} />
           {i > 0 && labels[i - 1]}
           {i === labels.length && " %"}
         </span>
@@ -247,10 +247,10 @@ function RegisteredTooltip({ at, figures }: { at: Hover<string>; figures: Return
   return (
     <MapTooltip at={at}>
       <TooltipTitle>{provinceName.get(at.item)}</TooltipTitle>
-      <p>
+      <p className="sv-datatip__value">
         <strong className="font-semibold">{formatPeople(figures.count)}</strong> en el paro
       </p>
-      <p className="text-muted">{formatChange(figures.yearPercent)} en un año</p>
+      <p className="sv-datatip__note">{formatChange(figures.yearPercent)} en un año</p>
     </MapTooltip>
   );
 }
@@ -317,10 +317,10 @@ function AffiliatesTooltip({ at, figures }: { at: Hover<string>; figures: Return
   return (
     <MapTooltip at={at}>
       <TooltipTitle>{provinceName.get(at.item)}</TooltipTitle>
-      <p>
+      <p className="sv-datatip__value">
         <strong className="font-semibold">{formatPeople(figures.count)}</strong> afiliados
       </p>
-      <p className="text-muted">{formatChange(figures.yearPercent)} en un año</p>
+      <p className="sv-datatip__note">{formatChange(figures.yearPercent)} en un año</p>
     </MapTooltip>
   );
 }
@@ -357,7 +357,7 @@ function RateKey() {
       <div className="mt-4 flex text-xs">
         {RATE_RAMP.map((from, i) => (
           <span key={from} className="flex-1">
-            <span className="mb-1 block h-3 border-y border-l border-foreground last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
+            <span className="mb-1 block h-3 border-y border-l border-foreground last:border-r" style={{ background: `var(--sv-ramp-${i + 1})` }} />
             {from}
             {i === RATE_RAMP.length - 1 && " %"}
           </span>

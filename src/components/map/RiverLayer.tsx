@@ -152,12 +152,12 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
       {hover && (
         <MapTooltip at={hover}>
           <TooltipTitle>{hover.item.river}</TooltipTitle>
-          <p className="text-muted">{hover.item.place}</p>
-          <p>
+          <p className="sv-datatip__note">{hover.item.place}</p>
+          <p className="sv-datatip__value">
             <strong className="font-semibold">{hover.item.flow === null ? "Sin dato" : formatFlow(hover.item.flow)}</strong>
           </p>
-          {hover.item.dam && <p>{damNote(hover.item.dam)}</p>}
-          <p className="text-muted">{compareFlow(hover.item)}</p>
+          {hover.item.dam && <p className="sv-datatip__value">{damNote(hover.item.dam)}</p>}
+          <p className="sv-datatip__note">{compareFlow(hover.item)}</p>
         </MapTooltip>
       )}
 

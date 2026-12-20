@@ -1,9 +1,12 @@
 import type { EChartsCoreOption } from "echarts/core";
-import { resolveColor } from "@manuel-cerezo/savia/color";
+import { resolveChartColors, resolveColor } from "@manuel-cerezo/savia/color";
 import type { Count } from "@/lib/api/aggregations";
 
-/** Colours for the lines of a chart; each one is a `--series-*` variable. */
-export type SeriesColor = "ink" | "rust" | "blue" | "ochre";
+/** Colours for the lines of a chart: Savia's series `--sv-chart-1` … `--sv-chart-8`, in the order they are drawn. */
+export type SeriesColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+
+/** A step of Savia's diverging scale, `--sv-diverging-1` (colder, less) … `--sv-diverging-5` (warmer, more). */
+export type DivergingStep = 1 | 2 | 3 | 4 | 5;
 
 export interface ChartTheme {
   text: string;
@@ -12,20 +15,27 @@ export interface ChartTheme {
   split: string;
   land: string;
   tooltipBg: string;
+  tooltipLine: string;
   accent: string;
   relief: string;
   reliefLine: string;
   water: string;
   waterLine: string;
   series: Record<SeriesColor, string>;
+  diverging: Record<DivergingStep, string>;
 }
+
+/** `["#a", "#b"]` → `{ 1: "#a", 2: "#b" }`, numbered like the tokens. */
+const numbered = <K extends number>(colors: string[]) =>
+  Object.fromEntries(colors.map((color, i) => [i + 1, color])) as Record<K, string>;
 
 /**
  * The colours of the page (Savia's tokens and index.css), for the canvas of ECharts.
  * Savia's colours are light-dark(…), which a canvas doesn't understand: resolveColor
- * gives the final colour of the current theme.
+ * and resolveChartColors give the final colour of the current theme.
  */
 export function chartTheme(): ChartTheme {
+  const { series, diverging } = resolveChartColors();
   return {
     text: resolveColor("--sv-muted"),
     frame: resolveColor("--sv-foreground"),
@@ -33,30 +43,29 @@ export function chartTheme(): ChartTheme {
     split: resolveColor("--sv-border"),
     land: resolveColor("--land"),
     tooltipBg: resolveColor("--sv-surface"),
+    tooltipLine: resolveColor("--sv-border-strong"),
     accent: resolveColor("--sv-accent"),
     relief: resolveColor("--relief"),
     reliefLine: resolveColor("--relief-line"),
     water: resolveColor("--water-area"),
     waterLine: resolveColor("--water-line"),
-    series: {
-      ink: resolveColor("--series-ink"),
-      rust: resolveColor("--series-rust"),
-      blue: resolveColor("--series-blue"),
-      ochre: resolveColor("--series-ochre"),
-    },
+    series: numbered<SeriesColor>(series),
+    diverging: numbered<DivergingStep>(diverging),
   };
 }
 
 /** Savia's type (--sv-font-sans), for the canvas. */
 export const FONT = 'Geist, "Geist Fallback", ui-sans-serif, system-ui, sans-serif';
 
+/** The tooltip of ECharts, with the look of Savia's data tooltip (sv-datatip). */
 export function baseTooltip(t: ChartTheme) {
   return {
     backgroundColor: t.tooltipBg,
-    borderColor: t.frame,
+    borderColor: t.tooltipLine,
     borderWidth: 1,
-    textStyle: { color: t.frame, fontFamily: FONT },
-    extraCssText: "box-shadow: none; border-radius: var(--sv-radius);",
+    padding: [8, 12],
+    textStyle: { color: t.frame, fontFamily: FONT, fontSize: 13 },
+    extraCssText: "box-shadow: none; border-radius: var(--sv-radius-md);",
   };
 }
 

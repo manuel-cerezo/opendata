@@ -121,10 +121,10 @@ export function RainLayer({ selected, onSelect }: LayerProps) {
       {hover && (
         <MapTooltip at={hover}>
           <TooltipTitle>{hover.item.name}</TooltipTitle>
-          <p>
+          <p className="sv-datatip__value">
             <strong className="font-semibold">{formatMm(hover.item.rain)}</strong> en la última semana
           </p>
-          <p className="text-muted">{compareRain(hover.item)}</p>
+          <p className="sv-datatip__note">{compareRain(hover.item)}</p>
         </MapTooltip>
       )}
 

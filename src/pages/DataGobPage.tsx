@@ -312,7 +312,7 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
           <Link
             key={sector.key}
             to={`/datasets?sector=${sector.key}`}
-            className="sv-card group block p-4"
+            className="sv-card sv-card--panel group p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -413,7 +413,7 @@ function SectorGridSkeleton() {
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {Array.from({ length: SECTOR_PREVIEW }, (_, i) => (
-          <div key={i} className="sv-card block p-4">
+          <div key={i} className="sv-card sv-card--panel p-4">
             <div className="flex items-center justify-between gap-2 text-sm">
               <SkeletonLine width={SKELETON_WIDTHS[i % SKELETON_WIDTHS.length]} className="w-1/2" />
               <SkeletonLine width="2.5rem" />

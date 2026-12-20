@@ -19,7 +19,7 @@ interface Props {
 }
 
 /** Registered unemployment or affiliates of every month, in Spain or in a province. */
-export default function ParoChart({ data, code, label, name = "Paro registrado", color = "rust" }: Props) {
+export default function ParoChart({ data, code, label, name = "Paro registrado", color = 2 }: Props) {
   const { theme } = useTheme();
 
   const option = useMemo(() => {

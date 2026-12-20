@@ -35,8 +35,8 @@ export function FuelLayer({ selected, onSelect }: LayerProps) {
         key={s.code}
         data-province={s.code}
         d={s.d}
-        fill={price === null || spain === null ? "var(--land)" : `var(--ramp-${fuelRampClass(price, spain)})`}
-        stroke="var(--ramp-line)"
+        fill={price === null || spain === null ? "var(--land)" : `var(--sv-ramp-${fuelRampClass(price, spain)})`}
+        stroke="var(--sv-background)"
         className="cursor-pointer"
       />
     );
@@ -110,7 +110,7 @@ export function FuelLayer({ selected, onSelect }: LayerProps) {
             <span key={i} className="flex-1">
               <span
                 className="mb-1 block h-3 border-y border-l border-foreground last:border-r"
-                style={{ background: `var(--ramp-${i + 1})` }}
+                style={{ background: `var(--sv-ramp-${i + 1})` }}
               />
               {i > 0 && RAMP_LABELS[i - 1]}
             </span>
@@ -127,10 +127,10 @@ export function FuelLayer({ selected, onSelect }: LayerProps) {
       {hover && data && hoverPrice !== null && spain !== null && (
         <MapTooltip at={hover}>
           <TooltipTitle>{provinceName.get(hover.item)}</TooltipTitle>
-          <p>
+          <p className="sv-datatip__value">
             <strong className="font-semibold">{formatPrice(hoverPrice)} €/l</strong> {fuel === "g95" ? "la gasolina 95" : "el diésel"}
           </p>
-          <p className="text-muted">{capitalize(centsText(hoverPrice, spain))} la media.</p>
+          <p className="sv-datatip__note">{capitalize(centsText(hoverPrice, spain))} la media.</p>
         </MapTooltip>
       )}
     </>

@@ -14,7 +14,7 @@ export default function YearsChart({ data, label }: { data: RoadDeaths; label: s
     const years = yearlyDeaths(data);
     return timeSeriesOption(
       years.map((y) => (y.provisional ? `${y.year} (provisional)` : String(y.year))),
-      [{ name: "Muertos", color: t.series.rust, values: years.map((y) => y.deaths) }],
+      [{ name: "Muertos", color: t.series[2], values: years.map((y) => y.deaths) }],
       t,
       {
         unit: "muertos",

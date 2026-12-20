@@ -50,10 +50,10 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
         {caption}
       </div>
       <div className="sv-scrollbar--thin min-h-0 overflow-auto overscroll-contain">
-        {/* Savia's table (sv-table). Separate borders, so that the sticky header and first column keep theirs. */}
-        <table className="sv-table border-separate border-spacing-0">
+        {/* Savia's sticky table: the header and the first column stay, with their background and rules. */}
+        <table className="sv-table sv-table--sticky">
           <caption className="sr-only">{caption}</caption>
-          <thead className="sticky top-0 z-20 bg-background">
+          <thead>
             <tr>
               {columns.map((column, i) => {
                 const direction: SortDirection | undefined = sort?.column === column.key ? sort.direction : undefined;
@@ -62,7 +62,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
                     key={column.key}
                     scope="col"
                     aria-sort={direction}
-                    className={`bg-background p-0 ${column.numeric ? "sv-table__num" : ""} ${i === 0 ? "sticky left-0 z-10" : ""}`}
+                    className={`p-0 ${column.numeric ? "sv-table__num" : ""}`}
                   >
                     <button
                       type="button"
@@ -84,8 +84,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
                   const content = column.render ? column.render(row) : column.value(row);
                   const cell = `px-2 ${column.numeric ? "sv-table__num whitespace-nowrap" : ""} ${i === columns.length - 1 ? "pr-4" : ""}`;
                   return i === 0 ? (
-                    // Sticky, so it needs its own background, also under the pointer.
-                    <th key={column.key} scope="row" className={`sticky left-0 bg-background pl-4 [tr:hover>&]:bg-surface ${cell}`}>
+                    <th key={column.key} scope="row" className={`pl-4 ${cell}`}>
                       {content}
                     </th>
                   ) : (
@@ -121,7 +120,7 @@ function SortIcon() {
 export function FooterCell({ children, numeric = false, first = false }: { children?: ReactNode; numeric?: boolean; first?: boolean }) {
   if (first) {
     return (
-      <th scope="row" className="sticky left-0 border-t border-border-strong bg-background px-2 py-2 pl-4 text-left font-medium">
+      <th scope="row" className="border-t border-border-strong px-2 py-2 pl-4 text-left font-medium">
         {children}
       </th>
     );

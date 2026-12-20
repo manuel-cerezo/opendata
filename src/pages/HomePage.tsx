@@ -99,7 +99,7 @@ export default function HomePage() {
 
   const Current = PANELS[layer];
   const page = (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-sea md:block">
+    <div className="sv-map relative flex min-h-0 flex-1 flex-col overflow-hidden bg-sea md:block">
       {/* On phones the table covers the map and its legend, but not the buttons. */}
       <div className="relative flex min-h-0 flex-1 flex-col md:contents">
         {import.meta.env.SSR && <script dangerouslySetInnerHTML={{ __html: PICK_LAYER }} />}
@@ -130,7 +130,7 @@ export default function HomePage() {
               data-layer={key}
               onClick={() => show(key as Layer)}
               aria-pressed={layer === key}
-              className="border border-foreground bg-background px-1 py-1.5 text-center text-foreground transition-colors hover:bg-land aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent md:px-3 md:text-left"
+              className="rounded-md border border-border-strong bg-background px-1 py-1.5 text-center text-foreground transition-colors hover:bg-land aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent md:px-3 md:text-left"
             >
               <span className="md:hidden">{short}</span>
               <span className="hidden md:inline">{label}</span>
@@ -144,7 +144,7 @@ export default function HomePage() {
           aria-expanded={tableOpen}
           aria-controls={MAP_TABLE_ID}
           title="Ver como tabla"
-          className="flex w-11 shrink-0 items-center justify-center gap-2 border border-foreground bg-background py-1.5 text-foreground transition-colors hover:bg-land aria-expanded:bg-land md:w-auto md:justify-start md:px-3"
+          className="flex w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-border-strong bg-background py-1.5 text-foreground transition-colors hover:bg-land aria-expanded:bg-land md:w-auto md:justify-start md:px-3"
         >
           <TableIcon />
           {/* Only the icon on phones, where the eight layers need the room. */}
@@ -430,15 +430,19 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
           <TooltipTitle>{hover.item.reservoir?.name ?? hover.item.basin?.name ?? hover.item.island?.name}</TooltipTitle>
           {hover.item.island ? (
             <>
-              <CityFillText zone={hover.item.island} data={cities} short />
-              <DamsFillText zone={hover.item.island} data={granCanaria} short />
-              <p className="text-muted">Fuera del boletín semanal</p>
+              <div className="sv-datatip__value">
+                <CityFillText zone={hover.item.island} data={cities} short />
+                <DamsFillText zone={hover.item.island} data={granCanaria} short />
+              </div>
+              <p className="sv-datatip__note">Fuera del boletín semanal</p>
             </>
           ) : (
-            <VolumeText of={hover.item.reservoir ?? hover.item.basin} />
+            <div className="sv-datatip__value">
+              <VolumeText of={hover.item.reservoir ?? hover.item.basin} />
+            </div>
           )}
-          {hover.item.reservoir && <p className="text-muted">Cuenca: {hover.item.reservoir.basin}</p>}
-          {hover.item.basin && <p className="text-muted">{hover.item.basin.reservoirs.length} embalses</p>}
+          {hover.item.reservoir && <p className="sv-datatip__note">Cuenca: {hover.item.reservoir.basin}</p>}
+          {hover.item.basin && <p className="sv-datatip__note">{hover.item.basin.reservoirs.length} embalses</p>}
         </MapTooltip>
       )}
     </>

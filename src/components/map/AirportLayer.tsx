@@ -119,11 +119,11 @@ export function AirportLayer({ selected, onSelect }: LayerProps) {
       {hover && data && (
         <MapTooltip at={hover}>
           <TooltipTitle>{hover.item.name}</TooltipTitle>
-          <p>
+          <p className="sv-datatip__value">
             <strong className="font-semibold">{formatPassengers(hover.item.passengers)}</strong>{hover.item.passengers >= 999_500 ? " de" : ""} pasajeros en{" "}
             {formatMonth(data.month)}
           </p>
-          <p className="text-muted">{compareText(hover.item, data.previousMonth)}</p>
+          <p className="sv-datatip__note">{compareText(hover.item, data.previousMonth)}</p>
         </MapTooltip>
       )}
     </>

@@ -1,4 +1,5 @@
-import type { PointerEvent, ReactNode } from "react";
+import { useLayoutEffect, useRef, type PointerEvent, type ReactNode } from "react";
+import { placeDatatip } from "@manuel-cerezo/savia/datatip";
 
 /** Something under the mouse, and where the mouse is (in the window). */
 export interface Hover<T> {
@@ -7,27 +8,25 @@ export interface Hover<T> {
   y: number;
 }
 
-const GAP = 14;
-
-/** Follows the mouse, on whichever side has more room. Touch screens use the legend instead. */
+/**
+ * Savia's data tooltip (sv-datatip), next to the mouse: placeDatatip puts it on
+ * the side with room, inside the window. Touch screens use the legend instead.
+ */
 export function MapTooltip({ at: { x, y }, children }: { at: Hover<unknown>; children: ReactNode }) {
-  const { innerWidth, innerHeight } = window;
+  const ref = useRef<HTMLDivElement>(null);
+  // Before the paint, so that it never shows in the corner of the window.
+  useLayoutEffect(() => {
+    if (ref.current) placeDatatip(ref.current, { x, y }, { gap: 14 });
+  }, [x, y, children]);
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed z-20 w-max max-w-64 border border-foreground bg-background px-3 py-2 text-sm leading-snug text-foreground"
-      style={{
-        ...(x > innerWidth / 2 ? { right: innerWidth - x + GAP } : { left: x + GAP }),
-        ...(y > innerHeight / 2 ? { bottom: innerHeight - y + GAP } : { top: y + GAP }),
-      }}
-    >
+    <div ref={ref} aria-hidden="true" className="sv-datatip sv-datatip--float">
       {children}
     </div>
   );
 }
 
 export function TooltipTitle({ children }: { children: ReactNode }) {
-  return <p className="text-lg font-medium leading-tight">{children}</p>;
+  return <p className="sv-datatip__title">{children}</p>;
 }
 
 /** Event handlers that keep track of what `find` sees under the mouse. */

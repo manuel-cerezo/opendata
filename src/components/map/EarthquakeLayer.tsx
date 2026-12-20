@@ -154,12 +154,12 @@ export function EarthquakeLayer({ selected, onSelect, days = 3, onDaysChange }: 
       {hover && data && (
         <MapTooltip at={hover}>
           <TooltipTitle>{hover.item.place}</TooltipTitle>
-          <p>
+          <p className="sv-datatip__value">
             <strong className="font-semibold">Magnitud {formatMagnitude(hover.item.magnitude)}</strong>
             {hover.item.magnitudeType && ` · ${hover.item.magnitudeType}`}
           </p>
-          <p className="text-muted">{formatQuakeTime(hover.item.time)}</p>
-          <p className="text-muted">Profundidad: {formatDepth(hover.item.depthKm)}</p>
+          <p className="sv-datatip__note">{formatQuakeTime(hover.item.time)}</p>
+          <p className="sv-datatip__note">Profundidad: {formatDepth(hover.item.depthKm)}</p>
         </MapTooltip>
       )}
     </>

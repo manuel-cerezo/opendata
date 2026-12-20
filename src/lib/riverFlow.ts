@@ -5,8 +5,8 @@ import { project, roundDot, roundTo } from "./spainMap";
 export type FlowClass = "muchLess" | "less" | "normal" | "more" | "much";
 
 export const FLOW_CLASSES: { key: FlowClass; label: string; color: string }[] = [
-  { key: "muchLess", label: "Menos de la mitad", color: "var(--ramp-4)" },
-  { key: "less", label: "Menos de lo normal", color: "var(--ramp-2)" },
+  { key: "muchLess", label: "Menos de la mitad", color: "var(--sv-diverging-5)" },
+  { key: "less", label: "Menos de lo normal", color: "var(--sv-diverging-4)" },
   { key: "normal", label: "Lo normal", color: "var(--sv-surface)" },
   { key: "more", label: "Más de lo normal", color: "var(--water)" },
   { key: "much", label: "El doble o más", color: "var(--water-line)" },

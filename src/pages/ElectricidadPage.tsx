@@ -146,19 +146,17 @@ function MixBar({ data }: { data: Electricity }) {
 function MixTable({ data }: { data: Electricity }) {
   const week = lastWeekOf(data);
   const { lastYear, normal } = data;
-  const cell = "py-1.5 pl-2 pr-2 text-right tabular-nums whitespace-nowrap";
+  const cell = "sv-table__num whitespace-nowrap";
+  const total = `${cell} border-t border-border-strong font-medium`;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full max-w-3xl border-separate border-spacing-0 text-sm leading-snug">
+      {/* Savia's table (sv-table), flush with the text: no padding at the edges. */}
+      <table className="sv-table max-w-3xl">
         <caption className="sr-only">Electricidad producida {weekText(week.start, week.end)}, por fuente, en GWh</caption>
         <thead>
           <tr>
             {["Fuente", "GWh", "Del total", "Hace un año", "Lo normal"].map((h, i) => (
-              <th
-                key={h}
-                scope="col"
-                className={`border-y border-foreground px-2 py-2 font-semibold whitespace-nowrap ${i === 0 ? "pl-0 text-left" : "text-right"}`}
-              >
+              <th key={h} scope="col" className={i === 0 ? "pl-0" : `sv-table__num ${i === 4 ? "pr-0" : ""}`}>
                 {h}
               </th>
             ))}
@@ -167,7 +165,7 @@ function MixTable({ data }: { data: Electricity }) {
         <tbody>
           {SOURCES.map((s) => (
             <tr key={s.key}>
-              <th scope="row" className="py-1.5 pr-2 text-left font-normal">
+              <th scope="row" className="pl-0">
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="inline-block size-3 shrink-0" style={{ background: s.color }} />
                   {s.label}
@@ -177,28 +175,28 @@ function MixTable({ data }: { data: Electricity }) {
               <td className={cell}>{formatVolume(week.mix[s.key])}</td>
               <td className={cell}>{formatShare(shareOf(week, s.key))}</td>
               <td className={`${cell} text-muted`}>{formatVolume(lastYear.mix[s.key])}</td>
-              <td className={`${cell} text-muted`}>{formatVolume(normal.mix[s.key])}</td>
+              <td className={`${cell} pr-0 text-muted`}>{formatVolume(normal.mix[s.key])}</td>
             </tr>
           ))}
         </tbody>
-        <tfoot className="font-semibold">
+        <tfoot>
           <tr>
-            <th scope="row" className="border-t border-foreground py-2 pr-2 text-left">
+            <th scope="row" className="border-t border-border-strong py-2 pr-3 text-left font-medium">
               Total
             </th>
-            <td className={`${cell} border-t border-foreground`}>{formatVolume(week.total)}</td>
-            <td className={`${cell} border-t border-foreground`}>{formatShare(100)}</td>
-            <td className={`${cell} border-t border-foreground`}>{formatVolume(lastYear.total)}</td>
-            <td className={`${cell} border-t border-foreground`}>{formatVolume(normal.total)}</td>
+            <td className={total}>{formatVolume(week.total)}</td>
+            <td className={total}>{formatShare(100)}</td>
+            <td className={total}>{formatVolume(lastYear.total)}</td>
+            <td className={`${total} pr-0`}>{formatVolume(normal.total)}</td>
           </tr>
           <tr>
-            <th scope="row" className="py-1.5 pr-2 text-left font-normal">
+            <th scope="row" className="py-2 pr-3 text-left font-normal">
               Renovable
             </th>
             <td className={cell} />
             <td className={cell}>{formatShare(week.renewable)}</td>
             <td className={cell}>{formatShare(lastYear.renewable)}</td>
-            <td className={cell}>{formatShare(normal.renewable)}</td>
+            <td className={`${cell} pr-0`}>{formatShare(normal.renewable)}</td>
           </tr>
         </tfoot>
       </table>

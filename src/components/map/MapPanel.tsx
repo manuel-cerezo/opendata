@@ -10,14 +10,15 @@ export interface LayerProps {
 }
 
 /**
- * Under the map on phones, always as tall, so that the map keeps its size from one
- * layer to another; otherwise, over the ocean, scrolling rather than covering the layer buttons.
+ * Under the map on phones, between rules and always as tall, so that the map keeps
+ * its size from one layer to another; otherwise, a panel of Savia over the ocean
+ * (sv-map__panel), scrolling rather than covering the layer buttons.
  */
 export function Legend({ children }: { children: ReactNode }) {
   return (
     <div
       aria-live="polite"
-      className="h-[40dvh] min-h-44 overflow-y-auto border-y border-foreground bg-background p-4 leading-snug md:absolute md:left-5 md:top-5 md:z-10 md:h-auto md:max-h-[calc(100%-27rem)] md:min-h-60 md:w-64 md:border"
+      className="sv-map__panel sv-map__panel--scroll h-[40dvh] min-h-44 p-4 text-base leading-snug max-md:rounded-none max-md:border-x-0 max-md:bg-background md:absolute md:left-5 md:top-5 md:z-10 md:h-auto md:max-h-[calc(100%-27rem)] md:min-h-60 md:w-64"
     >
       {children}
     </div>

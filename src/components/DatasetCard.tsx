@@ -14,7 +14,7 @@ export function DatasetCard({
   return (
     <Link
       to={`/datasets/${dataset.id}`}
-      className="sv-card group block wrap-anywhere p-5"
+      className="sv-card sv-card--panel group wrap-anywhere"
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg leading-snug text-foreground group-hover:text-accent">{dataset.title}</h3>

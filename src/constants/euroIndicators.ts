@@ -8,8 +8,8 @@ export interface EuroGeo {
 
 /** España vs. UE-27 across every Eurostat indicator. */
 export const EURO_GEOS: EuroGeo[] = [
-  { code: "ES", label: "España", color: "ink" },
-  { code: "EU27_2020", label: "UE-27", color: "ochre" },
+  { code: "ES", label: "España", color: 1 },
+  { code: "EU27_2020", label: "UE-27", color: 4 },
 ];
 
 export interface EuroIndicator {

@@ -12,7 +12,7 @@ import { useTheme } from "@/lib/useTheme";
 const monthFmt = new Intl.DateTimeFormat("es-ES", { month: "short", timeZone: "UTC" });
 const yearMonthFmt = new Intl.DateTimeFormat("es-ES", { month: "short", year: "2-digit", timeZone: "UTC" });
 
-/** The value of a colour of index.css («var(--source-wind)»), for the canvas. */
+/** The value of a colour («var(--sv-chart-3)»), for the canvas. */
 function resolve(color: string): string {
   const name = color.match(/^var\((--[\w-]+)\)$/)?.[1];
   return name ? resolveColor(name) : color;

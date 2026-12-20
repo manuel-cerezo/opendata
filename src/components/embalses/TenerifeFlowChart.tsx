@@ -68,7 +68,7 @@ export default function TenerifeFlowChart({ galleries, wells, ariaLabel }: Props
         axisLabel: { color: t.text, fontFamily: FONT, formatter: (v: number) => formatNumber(v) },
         splitLine: { lineStyle: { color: t.split } },
       },
-      series: [line("Galerías", galleries, t.waterLine), line("Pozos", wells, t.series.rust)],
+      series: [line("Galerías", galleries, t.waterLine), line("Pozos", wells, t.series[2])],
     };
   }, [galleries, wells, theme]);
 
