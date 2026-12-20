@@ -1296,9 +1296,10 @@ Ajustes del proyecto en Cloudflare Pages:
 
 - `npm run build:pages` pasa los tests antes del build (OD-88): si fallan, Cloudflare no
   despliega y la web sigue con la versión anterior. El tipado ya lo hace el `tsc -b` del
-  build. Sin navegador: cuesta unos 15-20 s más por build. Cloudflare reparte 3.000
-  minutos de build al mes entre todos los proyectos de la cuenta, y opendata gasta unos
-  90 (unos 115 builds al mes, de menos de un minuto cada uno).
+  build. Sin navegador: los tests añaden unos 30 s y cada build pasa de unos 35 s a algo
+  más de un minuto. Cloudflare reparte 3.000 minutos de build al mes entre todos los
+  proyectos de la cuenta; opendata hace unos 115 builds al mes y gasta unos 150 minutos
+  (unos 90 antes de los tests).
 - Las acciones de GitHub (`.github/workflows/`) solo actualizan datos: algunas fuentes
   no tienen CORS, se actualizan por lotes o solo responden desde GitHub (geobloqueo). Las
   comprobaciones del código no van en Actions: las hace el hook `pre-push` en local
