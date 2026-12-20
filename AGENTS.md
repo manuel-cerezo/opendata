@@ -43,7 +43,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 
 ### Propio de este proyecto
 
-- Cada push a `main` publica la web en opendata.manuelcerezo.com en pocos minutos: al terminar cada tarea, sube sus cambios, pero solo después de pasar las comprobaciones de «Convenciones y validación».
+- Cada push a `main` publica la web en opendata.manuelcerezo.com en pocos minutos: al terminar cada tarea, sube sus cambios, pero solo después de pasar las comprobaciones de «Trabajo en local».
 - En los commits, el ámbito es la parte de la web que cambia, p. ej. `feat(embalses): histórico desde 1988 (OD-3)`.
 - El resumen del `finish` se escribe para quien visita la web: qué ha cambiado para esa persona. Añade también qué debe mirar Manuel.
 - Preferencia expresa de Manuel: cada nueva petición de trabajo va en su propio hilo top level independiente, con su worktree. No se sustituye por subagentes.
@@ -54,7 +54,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 
 - Conserva la arquitectura: SPA en Vite + React 19 + TypeScript, prerenderizada al construir (`src/prerender.tsx`) y servida como estáticos desde Cloudflare Pages.
 - Los datos que no tienen CORS o que se actualizan por lotes se generan con los scripts de Node de `scripts/`. Los ejecutan las acciones de `.github/workflows/`.
-- En GitHub Actions solo quedan esas acciones de datos: algunas fuentes están geobloqueadas y solo responden desde GitHub. No añadas workflows de CI para el código: lo comprueban el hook `pre-push` y Cloudflare Pages (ver «Comprobaciones»). Cada acción de datos lleva `timeout-minutes`, el grupo de `concurrency` `datos` sin `cancel-in-progress` (hacen commit) y `cache: npm` si instala.
+- Las comprobaciones del código no van en Actions: ver «Trabajo en local».
 
 ### Datos
 
@@ -125,32 +125,49 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   - solo en el dominio de producción y nunca en navegadores automatizados.
 - Los eventos nuevos se documentan en su tabla.
 
-### Comprobaciones
+### Documentación
 
-- Antes de subir, ejecuta `npm run lint`, `npm test` y `npm run build`. Node según `.nvmrc`.
-- El hook `pre-push` (`.githooks/pre-push`) las ejecuta solo en cada `git push` (`npm run check`, que es lint y tests, y luego `npm run build`) y bloquea la subida si alguna falla. Tarda menos de un minuto.
-  - Se activa al instalar: `npm ci` o `npm install` ejecutan `prepare` (`scripts/activar-hooks.mjs`), que pone `core.hooksPath = .githooks` para el repositorio y todos sus worktrees. Si un push no lo pasa, comprueba `git config core.hooksPath`.
-  - Prohibido `git push --no-verify` (y desactivar el hook) salvo que Manuel lo pida expresamente para ese push.
-  - No se ejecuta en Actions (`CI` o `GITHUB_ACTIONS`): las acciones de datos suben sin él.
-  - Comprueba lo que hay en disco, no solo el commit: no subas con cambios ajenos sin commit en el worktree.
-- Cloudflare Pages construye con `npm run build:pages` (tests y build, sin navegador): si fallan, no despliega y la web sigue con la versión anterior. No le añadas pasos pesados: los minutos de build se comparten entre todos los proyectos de la cuenta.
-- No publiques código que falle alguna de estas comprobaciones.
-- Los cambios solo de documentación, que no alteren código, configuración ni datos generados, pueden omitir tests y build. Indícalo en la entrega.
+- Actualiza la documentación afectada (`README.md`) y registra el progreso de la tarea en Kanvas con `note`.
+
+## Trabajo en local
+
+Reglas comunes de Manuel (18-20/12/2026), adaptadas a opendata: no visitar producción, no dejar procesos colgados y no gastar minutos de GitHub Actions ni de Cloudflare.
 
 ### Probar en local
 
-- Para ver, revisar o hacer capturas de un cambio, levanta el proyecto en local y pruébalo ahí: `npm run dev`, o `npm run build` y `npm run preview` para ver el HTML prerenderizado. Ciérralo al terminar (ver «Servidores locales»).
-- No visites la web de producción (navegador, Playwright, Lighthouse, capturas o `curl` repetidos): ensucia la analítica y gasta peticiones. Solo cuando la tarea lo exija, como comprobar que un despliegue ha salido bien o algo que solo existe en producción (las cabeceras de `public/_headers` y `public/_redirects` en Cloudflare Pages). En ese caso, haz las peticiones mínimas y dilo en el resumen.
+- Para ver, revisar o hacer capturas de un cambio, levanta el proyecto en local y pruébalo ahí: `npm run dev` (puerto 5173), o `npm run build` y `npm run preview` (puerto 4173) para ver el HTML prerenderizado. Ciérralo al terminar (ver «Servidores locales»).
+- No visites la web de producción (opendata.manuelcerezo.com): ni con el navegador, ni con Playwright, ni con Lighthouse, ni con capturas o `curl` repetidos. Ensucia la analítica y gasta peticiones.
+  - Excepción: comprobar que un despliegue ha salido bien (mejor por la API de Cloudflare) o algo que solo existe en producción, como las cabeceras de `public/_headers` y `public/_redirects`. En ese caso, haz las peticiones mínimas y dilo en el `finish`.
 - Esto no afecta a las fuentes de datos externas (MITECO, REE, INE…), que se prueban desde GitHub Actions por el geobloqueo.
+- Para instalar en local hace falta `NODE_AUTH_TOKEN` (Savia en GitHub Packages; ver «Scripts» en el `README.md`). Los datos de prueba ya están en `public/data/`.
 
 ### Servidores locales
 
-- Si arrancas un servidor (`npm run dev`, que usa el puerto 5173; `npm run preview` o `vite preview`, el 4173) o un navegador de Playwright, ciérralo antes de dar la tarea por terminada, junto con sus procesos hijos (esbuild, Chrome). Al acabar no puede quedar escuchando en localhost nada que hayas lanzado tú.
+- Si arrancas un servidor (`npm run dev`, en el 5173; `npm run preview` o `vite preview`, en el 4173) o un navegador de Playwright, ciérralo antes de dar la tarea por terminada, junto con sus procesos hijos (esbuild, Chrome).
+- Mátalos solo por PID, nunca por nombre. En Windows, compruébalo con el PID que lanzaste: `Get-NetTCPConnection -State Listen | Where-Object OwningProcess -eq <PID>`. Ciérralo con `taskkill /PID <PID> /T /F`, que se lleva también los hijos. No cierres procesos que no son tuyos, aunque sean de este proyecto: pueden ser de otro hilo.
+- Al acabar no puede quedar escuchando en localhost nada que hayas lanzado tú.
 - `npm run miniaturas` (servidor en el 4188 y Chrome) y `npm run iconos` (Chrome) se cierran solos, también si fallan. Los scripts nuevos que levanten un servidor o un navegador también deben cerrarlo en un `finally`.
 - Si Manuel pide verlo funcionando, dale la URL y ciérralo cuando termine. Si no puedes, dile qué queda encendido y en qué puerto.
-- En Windows, compruébalo con el PID que lanzaste: `Get-NetTCPConnection -State Listen | Where-Object OwningProcess -eq <PID>`. Ciérralo con `taskkill /PID <PID> /T /F`, que se lleva también los hijos. No cierres procesos que no son tuyos, aunque sean de este proyecto: pueden ser de otro hilo.
 
-### Documentación y secretos
+### Comprobaciones antes de subir (CI en local)
 
-- Actualiza la documentación afectada (`README.md`) y registra el progreso de la tarea en Kanvas con `note`.
-- No incluyas secretos ni credenciales en Git. El token público de PostHog de `.env.production` es la única excepción.
+- Antes de subir deben pasar `npm run lint` (tipos, `tsc -b`), `npm test` y `npm run build`, con Node según `.nvmrc`. No publiques código que falle alguna.
+- **Hook `pre-push`.** `.githooks/pre-push` las ejecuta solo en cada `git push` (`npm run check`, que es lint y tests, y luego `npm run build` con el prerender) y bloquea la subida si alguna falla. Tarda menos de un minuto.
+  - Lo activa `npm ci` o `npm install`, con el script `prepare` (`scripts/activar-hooks.mjs`), que pone `core.hooksPath = .githooks` para el repositorio y todos sus worktrees. No hace nada en CI ni fuera de git. Si un push no pasa por el hook, comprueba `git config core.hooksPath`.
+  - No uses `git push --no-verify` ni desactives el hook salvo que Manuel lo pida expresamente para ese push.
+  - No se ejecuta en Actions (`CI` o `GITHUB_ACTIONS`): las acciones de datos suben sin él.
+  - Comprueba lo que hay en disco, no solo el commit: no subas con cambios ajenos sin commit en el worktree.
+  - Los cambios solo de documentación también pasan por el hook. Si en otra máquina no lo tienes activo, puedes omitir tests y build en ellos; dilo en la entrega.
+- **Build de Cloudflare Pages.** Construye con `npm run build:pages` (tests y build, sin navegador): si fallan, no despliega y la web sigue con la versión anterior. Los minutos de build (3.000 al mes) se comparten entre todos los proyectos de la cuenta: no le añadas nada pesado ni con navegador.
+- **GitHub Actions.** Solo quedan las acciones de datos de `.github/workflows/`, porque algunas fuentes están geobloqueadas o solo responden bien desde GitHub. No añadas workflows que repitan el hook.
+  - Cada una lleva `timeout-minutes` y `cache: npm` si instala.
+  - Todas comparten el grupo de `concurrency` `datos`, sin `cancel-in-progress`: hacen commit en `main` y cancelarlas perdería datos.
+  - Son programadas, así que no usan filtros `paths`.
+- **Playwright y pruebas de navegador.** No hay tests de navegador. `playwright-core` solo lo usan `npm run miniaturas` e `npm run iconos`, a mano en local (y las miniaturas también en la acción de embalses). Las capturas para revisar un cambio se hacen a mano en local, solo cuando toca interfaz, rutas o componentes. No van en el hook ni en Cloudflare.
+- **Dependabot.** No se usa.
+- **Windows.** `.gitattributes` con `* text=auto` y LF forzado en `.githooks/*`, que es ejecutable en git (`100755`). No se usa Prettier.
+
+### Lo que no se sube
+
+- Ni secretos ni credenciales ni datos personales. El token público de PostHog de `.env.production` es la única excepción. Los secretos los pone Manuel con una tarjeta privada (`request_secret`) o con `gh secret set`, nunca por el chat.
+- Los planes, auditorías o estados de otros proyectos se quedan en local, fuera del repo.
