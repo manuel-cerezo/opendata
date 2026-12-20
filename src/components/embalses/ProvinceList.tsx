@@ -5,7 +5,7 @@ import { provincePath, type Province } from "@/lib/provincias";
 /** The provinces with reservoirs, each to its page, with how full they are. */
 export function ProvinceList({ provinces, current }: { provinces: Province[]; current?: string }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-5 border-t border-fg sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-5 border-t border-foreground sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4">
       {provinces.map((p) => (
         <li key={p.slug}>
           <Link

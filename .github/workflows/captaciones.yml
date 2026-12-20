@@ -24,13 +24,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
           cache: npm
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
       # Si datos.tenerife.es falla o trae datos raros, el script conserva el fichero anterior;
       # y si algo más se rompe, el flujo sigue y no publica nada.
       - run: npm run captaciones
         continue-on-error: true
       - name: Publicar si hay cambios
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
         run: |
           git add public/data/captaciones-tenerife.json
           git diff --cached --quiet && exit 0

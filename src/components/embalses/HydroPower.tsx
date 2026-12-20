@@ -33,7 +33,7 @@ function Content({ data, reservoirs }: { data: HydroData; reservoirs: Reservoir[
 
   return (
     <section className="mt-10">
-      <h2 className="text-2xl text-fg">La electricidad que producen</h2>
+      <h2 className="text-2xl text-foreground">La electricidad que producen</h2>
       <p className="mb-4 mt-1 max-w-2xl text-muted">
         Lo que han producido de verdad las centrales hidráulicas de España, con o sin embalse.{" "}
         <Link to="/electricidad" className="underline underline-offset-2 hover:text-accent">
@@ -42,18 +42,18 @@ function Content({ data, reservoirs }: { data: HydroData; reservoirs: Reservoir[
         .
       </p>
 
-      <dl className="grid gap-x-8 gap-y-6 border-t border-fg pt-4 sm:grid-cols-3">
+      <dl className="grid gap-x-8 gap-y-6 border-t border-foreground pt-4 sm:grid-cols-3">
         {figures.map(([value, label]) => (
           <div key={label} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="mb-1 whitespace-nowrap font-heading text-3xl font-medium leading-none text-fg">{value}</dd>
+            <dd className="mb-1 whitespace-nowrap font-heading text-3xl font-medium leading-none text-foreground">{value}</dd>
           </div>
         ))}
       </dl>
 
       <p className="mt-4 max-w-2xl text-muted">
         Las centrales hidráulicas produjeron{" "}
-        <strong className="font-semibold text-fg">{formatVolume(week.energy)} GWh</strong> {dates}
+        <strong className="font-semibold text-foreground">{formatVolume(week.energy)} GWh</strong> {dates}
         {normal !== null && <>: {changeText(normal)} lo normal en esas fechas</>}
         {lastYear !== null && <>{normal !== null ? " y " : ": "}{changeText(lastYear)} hace un año</>}. En{" "}
         {monthText(month.month)}, {formatVolume(month.energy)} GWh
@@ -65,13 +65,13 @@ function Content({ data, reservoirs }: { data: HydroData; reservoirs: Reservoir[
         <p className="mt-4 max-w-2xl text-muted">
           Si siguieran a ese ritmo, el agua que guardan ahora los embalses con central (
           {formatVolume(stored.energy)} GWh) se acabaría en{" "}
-          <strong className="font-semibold text-fg">{lastingText(stored.energy, week.energy)}</strong>, sin contar la
+          <strong className="font-semibold text-foreground">{lastingText(stored.energy, week.energy)}</strong>, sin contar la
           lluvia que llegue. Es una cuenta aproximada: parte de la electricidad hidráulica sale de centrales sin
           embalse, en los ríos.
         </p>
       )}
 
-      <h3 className="mt-8 text-lg font-semibold text-fg">Mes a mes</h3>
+      <h3 className="mt-8 text-lg font-semibold text-foreground">Mes a mes</h3>
       <p className="mb-4 mt-1 text-muted">GWh producidos cada mes del último año, y lo normal.</p>
       <Suspense fallback={<div className="h-75" />}>
         <HydroChart months={months} years={years} />

@@ -40,7 +40,7 @@ export function WeekTemperature({ basin }: { basin: string }) {
 
   return (
     <section className="mt-10">
-      <h2 className="text-2xl text-fg">La temperatura de la semana</h2>
+      <h2 className="text-2xl text-foreground">La temperatura de la semana</h2>
       {places.length === 1 ? (
         <p className="mt-1 max-w-2xl text-muted">
           <Dot place={only} />
@@ -94,7 +94,7 @@ export function ProvinceTemperature({ province }: { province: string }) {
 function Dot({ place }: { place: TemperaturePlace }) {
   return (
     <svg viewBox="0 0 14 14" className="mr-1.5 inline-block w-3 -translate-y-px align-middle" aria-hidden="true">
-      <circle cx="7" cy="7" r="6" fill={temperatureColor(place)} stroke="var(--fg)" strokeOpacity={0.6} />
+      <circle cx="7" cy="7" r="6" fill={temperatureColor(place)} stroke="var(--sv-foreground)" strokeOpacity={0.6} />
     </svg>
   );
 }

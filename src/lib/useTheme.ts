@@ -1,35 +1,22 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { getTheme, themeChangeEvent, toggleTheme } from "@manuel-cerezo/savia/theme";
 
 export type Theme = "light" | "dark";
 
-// The `dark` class on <html> is the single source of truth (index.html sets it
-// before first paint), so every component using the hook changes at once.
-const listeners = new Set<() => void>();
-
+// `data-theme` on <html> is the single source of truth: Savia's early script sets it
+// before the first paint (see vite.config.ts), and its helper changes it, keeps the
+// choice under `color-theme` and announces it with `sv:theme-change`. So every
+// component using the hook changes at once.
 function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  document.addEventListener(themeChangeEvent, listener);
+  return () => document.removeEventListener(themeChangeEvent, listener);
 }
 
-function getTheme(): Theme {
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
-}
-
-function setTheme(theme: Theme) {
-  document.documentElement.classList.toggle("dark", theme === "dark");
-  try {
-    localStorage.setItem("theme", theme);
-  } catch {
-    /* storage may be unavailable (private mode) */
-  }
-  listeners.forEach((listener) => listener());
-}
-
-/** Reads/writes the `dark` class on <html> and persists the choice. */
+/** Reads `data-theme` on <html> and switches it, remembering the choice. */
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, getTheme, () => "light" as const);
-  const toggle = useCallback(() => setTheme(getTheme() === "dark" ? "light" : "dark"), []);
+  const toggle = useCallback(() => {
+    toggleTheme();
+  }, []);
   return { theme, toggle };
 }

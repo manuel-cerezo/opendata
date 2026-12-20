@@ -7,7 +7,7 @@ export function FeedLink() {
       <a
         href={FEED_PATH}
         type="application/rss+xml"
-        className="font-semibold text-fg underline underline-offset-2 hover:text-accent"
+        className="font-semibold text-foreground underline underline-offset-2 hover:text-accent"
       >
         <svg viewBox="0 0 16 16" className="mr-1.5 inline-block size-3.5 align-[-0.15em]" fill="currentColor" aria-hidden="true">
           <circle cx="3" cy="13" r="2" />

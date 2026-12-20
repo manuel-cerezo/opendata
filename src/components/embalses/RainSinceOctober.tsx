@@ -40,7 +40,7 @@ export function RainSinceOctober({ basin, island }: RainSinceOctoberProps) {
 
   return (
     <section className="mt-10">
-      <h2 className="text-2xl text-fg">La lluvia desde octubre</h2>
+      <h2 className="text-2xl text-foreground">La lluvia desde octubre</h2>
       <p className="mb-4 mt-1 max-w-2xl text-muted">{own?.caveat ? `${text} ${own.caveat}` : text}</p>
       <Bars figure={figure} />
       {own?.context && <p className="mt-3 max-w-2xl text-sm text-muted">{own.context}</p>}

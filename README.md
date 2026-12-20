@@ -13,8 +13,37 @@ además un **modo teletexto**.
 - **React Router 7** para el enrutado entre páginas
 - **TanStack Query** para fetching con caché, deduplicación y reintentos
 - **Apache ECharts** (importaciones tree-shaken, en su propio chunk)
-- **Tailwind CSS v4**; los colores están en `src/index.css`
+- **Tailwind CSS v4** con **Savia** (`@manuel-cerezo/savia`), el sistema de diseño común
+  de las webs de Manuel; el resto de colores está en `src/index.css`
 - **Vitest + Testing Library** para los tests
+
+### Diseño
+
+La web adopta Savia 1.0 solo en parte (OD-85):
+
+- **De Savia**: los colores base (papel, tinta, superficie, filetes y el acento
+  **azul**, `data-accent="azul"` en `<html>`), con sus utilidades de Tailwind
+  (`bg-background`, `text-foreground`, `bg-surface`, `text-muted`, `border-border`,
+  `text-accent`, `bg-accent-solid`, `text-on-accent`…); el foco (2 px de acento a
+  2 px), y las recetas de los controles: botones (`sv-btn`), campos (`sv-input`) y
+  selectores (`sv-select`). Las recetas se importan en la capa `components`, para que
+  las utilidades puedan colocarlas (`w-auto`, `sm:w-80`…).
+- **Propio de OpenData**, hasta que Manuel decida si se iguala a manuelcerezo.com:
+  los radios a 0 (también en las recetas de Savia, con `--sv-radius*: 0`), las
+  fuentes Newsreader, Barlow y VT323 (no se cargan Geist ni `base.css` de Savia), el
+  teletexto, los colores del mapa y las series y rampas de los gráficos.
+- **Tema**: `data-theme="light|dark"` en `<html>`, que pone antes del primer pintado
+  el script temprano de Savia (`themeScript`), en línea en el `<head>` de cada página,
+  también en el HTML prerenderizado (`vite.config.ts`). La elección se guarda en
+  `localStorage` con la clave `color-theme`, la de Savia; la antigua, `theme`, se
+  traslada una vez. La variante `dark:` de Tailwind lee `[data-theme='dark']`.
+- **Gráficos**: los colores de Savia son `light-dark(…)` y `getComputedStyle` los
+  devuelve sin resolver; `cssColor()` (`src/components/charts/options.ts`) pinta una
+  muestra para darle al lienzo de ECharts el color final del tema.
+- **Build**: `build.cssTarget` con los navegadores de Savia (Chrome y Edge 123,
+  Firefox 120, Safari 17.5), para que el minificado no convierta `light-dark()` en
+  variables `--lightningcss-light/dark`. Tras `npm run build`, `lightningcss-light`
+  no debe aparecer en `dist/`.
 
 ## Datos
 
@@ -1112,7 +1141,7 @@ vistas en Web Analytics o agregaciones de eventos `$pageview`. Los visitantes si
 cookies son estimaciones, no personas identificadas ni un recuento exacto entre días.
 
 `/privacidad` explica el tratamiento y está enlazada también desde el teletexto.
-Se usa localStorage para el tema y la caché de datos públicos. El modo sin cookies,
+Se usa localStorage para el tema (`color-theme`) y la caché de datos públicos. El modo sin cookies,
 por sí solo, no acredita el cumplimiento de todas las obligaciones de privacidad y
 consentimiento.
 
@@ -1141,7 +1170,8 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
   se declaran con `lazyChart` (`src/lib/lazyChart.tsx`): si la recarga ya se intentó,
   muestran un aviso con un botón «Recargar» en lugar del gráfico, sin romper la página (OD-32).
 - Caché de consultas con `staleTime` de 10 min y `keepPreviousData` en la paginación.
-- Tema claro/oscuro aplicado antes del primer paint para evitar parpadeos.
+- Tema claro/oscuro aplicado antes del primer paint para evitar parpadeos (el script
+  temprano de Savia, ver Diseño).
 - Fuentes servidas desde la propia web, sin pedir nada a Google Fonts (OD-38).
   `npm run fuentes` (`scripts/generar-fuentes.mjs`) descarga Barlow, Newsreader y
   VT323 del repositorio `google/fonts` en un commit fijo y deja en `src/assets/fonts/`
@@ -1166,8 +1196,11 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 
 ## Scripts
 
+Savia es un paquete privado de GitHub Packages: para instalar hace falta la variable
+`NODE_AUTH_TOKEN`, un token con `read:packages` (`.npmrc` solo nombra la variable).
+
 ```bash
-npm install      # instalar dependencias
+npm install      # instalar dependencias (con NODE_AUTH_TOKEN)
 npm run dev      # servidor de desarrollo
 npm run build    # typecheck + build de producción + HTML de cada página
 npm run preview  # previsualizar el build
@@ -1207,5 +1240,9 @@ Ajustes del proyecto en Cloudflare Pages:
 - Cada página tiene su HTML (ver Buscadores). Las direcciones sin fichero reciben
   `404.html`, que es la propia app, salvo las fichas del catálogo
   (`public/_redirects`).
-- No requiere variables de entorno ni backend: los datos se consultan
-  directamente contra la API pública de datos.gob.es (CORS abierto).
+- No requiere backend: los datos se consultan directamente contra la API pública de
+  datos.gob.es (CORS abierto). La única variable es `NODE_AUTH_TOKEN`, en producción
+  y en preview, para instalar Savia desde GitHub Packages.
+- Las acciones de datos que instalan con `npm ci` configuran el registro en
+  `actions/setup-node` (`registry-url` y `scope: '@manuel-cerezo'`) y pasan el secreto
+  `NODE_AUTH_TOKEN` al paso que instala. Una acción nueva que instale necesita lo mismo.

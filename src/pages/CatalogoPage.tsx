@@ -26,15 +26,15 @@ export default function CatalogoPage() {
     <div>
       <PageHeader title="Catálogo" description="Unos 90.000 conjuntos de datos públicos, en directo desde datos.gob.es." />
 
-      <form action={search} className="flex border border-fg bg-surface" role="search">
+      <form action={search} className="flex gap-2" role="search">
         <input
           type="search"
           name="q"
           placeholder="Busca un conjunto de datos"
           aria-label="Busca un conjunto de datos"
-          className="h-12 min-w-0 flex-1 px-4 text-fg placeholder:text-muted"
+          className="sv-input min-h-11 min-w-0 flex-1"
         />
-        <button type="submit" className="bg-accent px-5 font-semibold text-light hover:opacity-90 dark:text-dark">
+        <button type="submit" className="sv-btn sv-btn--lg">
           Buscar
         </button>
       </form>
@@ -53,16 +53,16 @@ export default function CatalogoPage() {
       </ul>
 
       <section className="mt-12">
-        <h2 className="text-2xl text-fg">Lo último</h2>
+        <h2 className="text-2xl text-foreground">Lo último</h2>
         <Latest />
       </section>
 
       <section className="mt-12">
-        <h2 className="text-2xl text-fg">Otros portales</h2>
+        <h2 className="text-2xl text-foreground">Otros portales</h2>
         <div className="mt-4 gap-x-12 sm:columns-2">
           {CATEGORIES.map((category) => (
             <div key={category} className="mb-8 break-inside-avoid">
-              <h3 className="border-b border-fg pb-1.5 text-xl text-fg">{category}</h3>
+              <h3 className="border-b border-foreground pb-1.5 text-xl text-foreground">{category}</h3>
               {RESOURCES.filter((r) => r.category === category).map((resource) => (
                 <a
                   key={resource.url}
@@ -94,7 +94,7 @@ function Latest() {
   if (isError) return <p className="mt-3 text-muted">Ahora mismo datos.gob.es no responde.</p>;
   if (!data) return <LatestSkeleton />;
   return (
-    <ul className="mt-3 border-t border-fg">
+    <ul className="mt-3 border-t border-foreground">
       {items.map((d) => (
         <li key={d.id} className="border-b border-border">
           <Link to={`/datasets/${d.id}`} className={ROW}>
@@ -118,7 +118,7 @@ const ROW = "grid gap-x-6 py-2.5 leading-snug hover:text-accent sm:grid-cols-[1f
 function LatestSkeleton() {
   return (
     <Loading label="Buscando lo último…">
-      <ul className="mt-3 border-t border-fg">
+      <ul className="mt-3 border-t border-foreground">
         {SKELETON_WIDTHS.map((width, i) => (
           <li key={i} className="border-b border-border">
             <div className={ROW}>

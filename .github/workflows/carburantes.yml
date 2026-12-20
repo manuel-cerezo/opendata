@@ -36,11 +36,15 @@ jobs:
         if: steps.hoy.outputs.listos != '1'
         with:
           node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
           cache: npm
       - if: steps.hoy.outputs.listos != '1'
         run: npm run carburantes
       - name: Publicar si hay cambios
         if: steps.hoy.outputs.listos != '1'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
         run: |
           git add public/data/carburantes.json public/data/carburantes-gasolineras.json public/data/carburantes-historico.json
           git diff --cached --quiet && exit 0

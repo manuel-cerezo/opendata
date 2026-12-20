@@ -17,7 +17,7 @@ export function GranCanariaDams({ zone }: { zone: IslandZone }) {
 
   return (
     <section className="mt-10 max-w-2xl">
-      <h2 className="text-2xl text-fg">Sus presas, mes a mes</h2>
+      <h2 className="text-2xl text-foreground">Sus presas, mes a mes</h2>
       <p className="mt-1 text-[17px] leading-relaxed">
         A finales de {monthText(data.month)}, las {count} presas del Consejo Insular de Aguas guardaban{" "}
         {formatDamVolume(water)} de los {formatDamVolume(capacity)} hm³ que caben: estaban al{" "}
@@ -30,7 +30,7 @@ export function GranCanariaDams({ zone }: { zone: IslandZone }) {
           const fill = (r.volume / r.capacity) * 100;
           return (
             <div className="contents" key={r.name}>
-              <dt className="text-sm text-fg">
+              <dt className="text-sm text-foreground">
                 {r.name}
                 <span className="block whitespace-nowrap text-xs tabular-nums text-muted">
                   {formatDamVolume(r.volume)} de {formatDamVolume(r.capacity)} hm³
@@ -105,7 +105,7 @@ function MonthBars({ data }: { data: Data }) {
   const label = `El agua de las presas del Consejo a fin de cada mes, de ${monthText(first.month)} (${Math.round(first.percent)} %) a ${monthText(last.month)} (${Math.round(last.percent)} %).`;
   return (
     <figure className="mt-6">
-      <figcaption className="text-sm text-fg">Llenado a fin de cada mes</figcaption>
+      <figcaption className="text-sm text-foreground">Llenado a fin de cada mes</figcaption>
       <div role="img" aria-label={label} className="mt-2 flex h-24 items-end gap-px border-b border-border">
         {months.map((key) => {
           const value = byMonth.get(key);

@@ -37,7 +37,7 @@ export function IslandMap({ zone, ratio = RATIO, tight = false, label, children 
     <svg
       viewBox={`${x} ${y} ${width} ${height}`}
       // Lines as thick at any scale: Ceuta is drawn much closer than Baleares.
-      className="w-full max-w-2xl border border-fg bg-sea [&_path]:[vector-effect:non-scaling-stroke]"
+      className="w-full max-w-2xl border border-foreground bg-sea [&_path]:[vector-effect:non-scaling-stroke]"
       role="img"
       aria-label={label ?? `Mapa de la demarcación hidrográfica ${zone.of}`}
     >

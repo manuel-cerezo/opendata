@@ -33,11 +33,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
       - name: Mirar si hay informe nuevo
         id: mirar
         run: node scripts/mirar-escasez.mjs
       # El PDF se lee con pdfjs-dist.
       - if: steps.mirar.outputs.nuevo == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
         run: npm ci
       - if: steps.mirar.outputs.nuevo == 'true'
         run: node scripts/actualizar-escasez.mjs

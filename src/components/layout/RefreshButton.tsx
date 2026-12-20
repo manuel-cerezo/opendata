@@ -10,14 +10,15 @@ export function RefreshButton() {
 
   return (
     <button
+      type="button"
       onClick={() => queryClient.invalidateQueries()}
       disabled={isFetching}
       aria-label="Actualizar datos"
       title="Actualizar datos"
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-60"
+      className="sv-btn sv-btn--secondary sv-btn--icon"
     >
       <svg
-        className={isFetching ? "animate-spin" : ""}
+        className={`sv-btn__icon${isFetching ? " animate-spin" : ""}`}
         width="17"
         height="17"
         viewBox="0 0 24 24"

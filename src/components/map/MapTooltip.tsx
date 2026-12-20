@@ -15,7 +15,7 @@ export function MapTooltip({ at: { x, y }, children }: { at: Hover<unknown>; chi
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed z-20 w-max max-w-64 border border-fg bg-bg px-3 py-2 text-sm leading-snug text-fg"
+      className="pointer-events-none fixed z-20 w-max max-w-64 border border-foreground bg-background px-3 py-2 text-sm leading-snug text-foreground"
       style={{
         ...(x > innerWidth / 2 ? { right: innerWidth - x + GAP } : { left: x + GAP }),
         ...(y > innerHeight / 2 ? { bottom: innerHeight - y + GAP } : { top: y + GAP }),

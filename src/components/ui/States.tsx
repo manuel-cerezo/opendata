@@ -17,14 +17,14 @@ interface ErrorStateProps {
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <div className="rounded-xl border border-border bg-surface p-8 text-center" role="alert">
-      <p className="text-lg text-fg">Algo no ha salido bien</p>
+      <p className="text-lg text-foreground">Algo no ha salido bien</p>
       <p className="mx-auto mt-1 max-w-md text-sm text-muted">
         {message ?? "No se pudieron cargar los datos desde datos.gob.es."}
       </p>
       {onRetry && (
         <button
           onClick={onRetry}
-          className="mt-4 rounded-lg border border-border bg-bg px-4 py-2 text-sm font-medium text-fg transition-colors hover:border-accent hover:text-accent"
+          className="mt-4 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
         >
           Reintentar
         </button>
@@ -36,7 +36,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="rounded-xl border border-dashed border-border p-10 text-center">
-      <p className="text-lg text-fg">{title}</p>
+      <p className="text-lg text-foreground">{title}</p>
       {children && <p className="mx-auto mt-1 max-w-md text-sm text-muted">{children}</p>}
     </div>
   );

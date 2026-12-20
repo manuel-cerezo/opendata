@@ -44,8 +44,8 @@ export function WaterScarcity({ basin, island }: WaterScarcityProps) {
 function Header({ data }: { data: Scarcity }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-      <h2 className="text-2xl text-fg">Escasez de agua</h2>
-      <p className="border border-fg px-2 py-0.5 text-sm font-semibold text-fg">
+      <h2 className="text-2xl text-foreground">Escasez de agua</h2>
+      <p className="border border-foreground px-2 py-0.5 text-sm font-semibold text-foreground">
         Situación a {longDate(data.date)}
         {data.updated && <span className="font-normal text-muted"> · publicada el {longDate(data.updated)}</span>}
       </p>
@@ -64,7 +64,7 @@ function AllDistricts({ data }: { data: Scarcity }) {
         {EXPLANATION} {scarcitySummary(data)}
       </p>
       <Legend />
-      <ul className="mt-3 border-t border-fg">
+      <ul className="mt-3 border-t border-foreground">
         {data.districts.map((district) => (
           <DistrictRow key={district.code} data={data} district={district} />
         ))}
@@ -106,7 +106,7 @@ function Legend() {
 }
 
 const Swatch = ({ color }: { color: string }) => (
-  <span className="inline-block h-3 w-3 shrink-0 border border-fg/30" style={{ background: color }} aria-hidden="true" />
+  <span className="inline-block h-3 w-3 shrink-0 border border-foreground/30" style={{ background: color }} aria-hidden="true" />
 );
 
 /** Where the district leads: its reservoirs, or the page of Ceuta or Melilla. */
@@ -204,8 +204,8 @@ function UnitRow({ unit, months }: { unit: ScarcityUnit; months: string[] }) {
   const info = scenarioInfo(unit.scenario);
   return (
     <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-border py-1.5 text-sm sm:grid-cols-[1fr_16rem_auto]">
-      <span className="text-fg">{unit.name}</span>
-      <span className="flex items-center gap-1.5 justify-self-end whitespace-nowrap text-fg sm:justify-self-start">
+      <span className="text-foreground">{unit.name}</span>
+      <span className="flex items-center gap-1.5 justify-self-end whitespace-nowrap text-foreground sm:justify-self-start">
         <Swatch color={info.color} />
         <span>
           <span className="font-semibold">{info.label}</span>{" "}

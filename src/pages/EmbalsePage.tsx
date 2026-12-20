@@ -91,11 +91,11 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
     <div>
       <Breadcrumbs basin={r.basin} />
 
-      <h1 className="mt-4 text-4xl leading-[1.05] text-fg md:text-5xl">
+      <h1 className="mt-4 text-4xl leading-[1.05] text-foreground md:text-5xl">
         {reservoirSubject(r)} está al {Math.round(fillPercent(r))}&nbsp;%
       </h1>
       {/* What Google shows when someone searches «nivel pantano X» or «X hoy»: the figure, its date, other names and where it is. */}
-      <p className="mt-3 max-w-2xl text-lg text-fg">
+      <p className="mt-3 max-w-2xl text-lg text-foreground">
         Guarda {formatVolume(r.water)} de los {formatVolume(r.capacity)}&nbsp;hm³ que caben, según el boletín hidrológico
         del {formatDate(snapshot.date)}.
         {pantano && <> También se le llama {pantano}.</>}
@@ -121,14 +121,14 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
           {figures.map(([value, label]) => (
             <div key={label} className="flex flex-col-reverse justify-end">
               <dt className="text-sm text-muted">{label}</dt>
-              <dd className="mb-1 whitespace-nowrap font-heading text-3xl font-medium leading-none text-fg">{value}</dd>
+              <dd className="mb-1 whitespace-nowrap font-heading text-3xl font-medium leading-none text-foreground">{value}</dd>
             </div>
           ))}
         </dl>
       </div>
 
       <section className="mt-12">
-        <h2 className="text-2xl text-fg">Su historia</h2>
+        <h2 className="text-2xl text-foreground">Su historia</h2>
         <p className="mb-4 mt-1 text-muted">
           Agua embalsada cada semana, en hm³. Mueve la barra inferior para ver más años.
         </p>
@@ -136,24 +136,24 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
       </section>
 
       <section className="mt-12">
-        <h2 className="mb-4 text-2xl text-fg">Dónde está</h2>
+        <h2 className="mb-4 text-2xl text-foreground">Dónde está</h2>
         <LocationMap reservoir={r} reservoirs={snapshot.reservoirs} />
       </section>
 
       <section className="mt-12">
-        <h2 className="mb-2 text-2xl text-fg">Embalses cercanos</h2>
+        <h2 className="mb-2 text-2xl text-foreground">Embalses cercanos</h2>
         <ReservoirTable reservoirs={nearestReservoirs(r, snapshot.reservoirs, 6)} showBasin />
       </section>
 
       {basinMates.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-4 text-2xl text-fg">Otros embalses {ofBasin(r.basin)}</h2>
+          <h2 className="mb-4 text-2xl text-foreground">Otros embalses {ofBasin(r.basin)}</h2>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {basinMates.map((mate) => (
               <li key={mate.id}>
                 <Link
                   to={`/embalses/${mate.slug}`}
-                  className="font-medium text-fg underline-offset-2 hover:text-accent hover:underline"
+                  className="font-medium text-foreground underline-offset-2 hover:text-accent hover:underline"
                 >
                   {displayName(mate.slug, mate.name)}
                 </Link>{" "}
@@ -173,7 +173,7 @@ function MissingSheet({ reservoir: r, date }: { reservoir: MissingReservoir; dat
   return (
     <div>
       <Breadcrumbs basin={r.basin} />
-      <h1 className="mt-4 text-4xl leading-[1.05] text-fg md:text-5xl">{reservoirSubject(r)}: sin dato esta semana</h1>
+      <h1 className="mt-4 text-4xl leading-[1.05] text-foreground md:text-5xl">{reservoirSubject(r)}: sin dato esta semana</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">
         No aparece una lectura de este embalse en los datos del Ministerio del {formatDate(date)}.
         No significa que esté vacío. Su última lectura publicada en esta web es del {formatDate(r.lastReported)}.
@@ -183,7 +183,7 @@ function MissingSheet({ reservoir: r, date }: { reservoir: MissingReservoir; dat
         {" "}Capacidad conocida: {formatVolume(r.capacity)} hm³.
       </p>
       <section className="mt-10">
-        <h2 className="text-2xl text-fg">Su historia</h2>
+        <h2 className="text-2xl text-foreground">Su historia</h2>
         <p className="mb-4 mt-1 text-muted">Lecturas anteriores, en hm³. El histórico no sustituye el dato de esta semana.</p>
         <History reservoir={r} />
       </section>

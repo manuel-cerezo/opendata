@@ -129,7 +129,7 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
               title={title}
               aria-pressed={key === source}
               onClick={() => pickSource(key)}
-              className="flex-1 border border-fg bg-bg px-2 py-1.5 text-center text-fg transition-colors hover:bg-land aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light dark:aria-pressed:text-dark"
+              className="flex-1 border border-foreground bg-background px-2 py-1.5 text-center text-foreground transition-colors hover:bg-land aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent"
             >
               {label}
             </button>
@@ -210,7 +210,7 @@ function RampKey({ labels }: { labels: string[] }) {
     <div className="mt-4 flex text-xs">
       {[0, ...labels].map((_, i) => (
         <span key={i} className="flex-1">
-          <span className="mb-1 block h-3 border-y border-l border-fg last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
+          <span className="mb-1 block h-3 border-y border-l border-foreground last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
           {i > 0 && labels[i - 1]}
           {i === labels.length && " %"}
         </span>
@@ -357,7 +357,7 @@ function RateKey() {
       <div className="mt-4 flex text-xs">
         {RATE_RAMP.map((from, i) => (
           <span key={from} className="flex-1">
-            <span className="mb-1 block h-3 border-y border-l border-fg last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
+            <span className="mb-1 block h-3 border-y border-l border-foreground last:border-r" style={{ background: `var(--ramp-${i + 1})` }} />
             {from}
             {i === RATE_RAMP.length - 1 && " %"}
           </span>

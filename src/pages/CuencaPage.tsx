@@ -115,14 +115,14 @@ function Sheet({ basin, date, missing }: { basin: Basin; date: string; missing: 
 
       {count > 3 && (
         <section className="mt-10">
-          <h2 className="mb-4 text-2xl text-fg">Esta semana</h2>
+          <h2 className="mb-4 text-2xl text-foreground">Esta semana</h2>
           <WeekMovers reservoirs={basin.reservoirs} count={3} />
         </section>
       )}
 
       {uses.size > 1 && (
         <section className="mt-10">
-          <h2 className="text-2xl text-fg">Para qué sirven</h2>
+          <h2 className="text-2xl text-foreground">Para qué sirven</h2>
           <p className="mb-4 mt-1 text-muted">
             Unos guardan agua para regar, beber y la industria. Otros, para producir electricidad.
           </p>
@@ -131,7 +131,7 @@ function Sheet({ basin, date, missing }: { basin: Basin; date: string; missing: 
       )}
 
       <div className="mb-4 mt-10 flex items-center justify-between gap-4">
-        <h2 className="text-2xl text-fg">{count === 1 ? "Su embalse" : `Sus ${count} embalses`}</h2>
+        <h2 className="text-2xl text-foreground">{count === 1 ? "Su embalse" : `Sus ${count} embalses`}</h2>
         {count > 1 && (
           <select
             value={sort}
@@ -140,7 +140,7 @@ function Sheet({ basin, date, missing }: { basin: Basin; date: string; missing: 
               setParams({ orden: e.target.value }, { replace: true, preventScrollReset: true });
             }}
             aria-label="Orden"
-            className="h-11 border border-fg bg-surface px-3 text-fg"
+            className="sv-select w-auto"
           >
             {Object.entries(SORTS).map(([key, label]) => (
               <option key={key} value={key}>

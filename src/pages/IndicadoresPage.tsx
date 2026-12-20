@@ -46,9 +46,9 @@ function Indicator({ indicator, query, from }: { indicator: SeriesIndicator; que
   return (
     <article>
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-xl leading-tight text-fg">{indicator.title}</h3>
+        <h3 className="text-xl leading-tight text-foreground">{indicator.title}</h3>
         {latest && (
-          <p className="whitespace-nowrap font-heading text-2xl font-medium leading-none text-fg">
+          <p className="whitespace-nowrap font-heading text-2xl font-medium leading-none text-foreground">
             {formatValue(latest.value, indicator)}
           </p>
         )}
@@ -117,13 +117,13 @@ export default function IndicadoresPage() {
 
       <nav
         aria-label="Temas"
-        className="sticky top-0 z-10 -mx-5 mb-8 flex gap-1 overflow-x-auto border-b border-border bg-bg/90 px-5 py-2 backdrop-blur md:-mx-10 md:px-10"
+        className="sticky top-0 z-10 -mx-5 mb-8 flex gap-1 overflow-x-auto border-b border-border bg-background/90 px-5 py-2 backdrop-blur md:-mx-10 md:px-10"
       >
         {INE_THEMES.map((t) => (
           <a
             key={t.key}
             href={`#${t.key}`}
-            className="whitespace-nowrap px-3 py-1.5 text-[15px] text-fg hover:text-accent"
+            className="whitespace-nowrap px-3 py-1.5 text-[15px] text-foreground hover:text-accent"
           >
             {t.label}
           </a>
@@ -133,7 +133,7 @@ export default function IndicadoresPage() {
       <div className="space-y-12">
         {INE_THEMES.map((theme) => (
           <section key={theme.key} id={theme.key} className="scroll-mt-24">
-            <h2 className="mb-5 border-b border-fg pb-1.5 text-2xl text-fg">{theme.label}</h2>
+            <h2 className="mb-5 border-b border-foreground pb-1.5 text-2xl text-foreground">{theme.label}</h2>
             <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
               {indicatorsByTheme(theme.key).map((indicator) => (
                 <Indicator key={indicator.id} indicator={indicator} {...sourceOf(indicator)} />

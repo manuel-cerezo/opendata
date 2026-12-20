@@ -87,12 +87,12 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
       <RainSinceOctober />
 
       <section className="mt-10">
-        <h2 className="mb-4 text-2xl text-fg">Esta semana</h2>
+        <h2 className="mb-4 text-2xl text-foreground">Esta semana</h2>
         <WeekMovers reservoirs={reservoirs} showBasin />
       </section>
 
       <section className="mt-10">
-        <h2 className="text-2xl text-fg">Para qué sirven</h2>
+        <h2 className="text-2xl text-foreground">Para qué sirven</h2>
         <p className="mb-4 mt-1 text-muted">
           Unos guardan agua para regar, beber y la industria. Otros, para producir electricidad.
         </p>
@@ -103,7 +103,7 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
 
       <section className="mt-10">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-          <h2 className="text-2xl text-fg">Por cuencas</h2>
+          <h2 className="text-2xl text-foreground">Por cuencas</h2>
           <input
             type="search"
             value={text}
@@ -112,14 +112,14 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
             }
             placeholder="Busca un embalse o una cuenca"
             aria-label="Busca un embalse o una cuenca"
-            className="h-11 w-full border border-fg bg-surface px-3 text-fg sm:w-80"
+            className="sv-input sm:w-80"
           />
         </div>
         {text.trim() ? <Results snapshot={snapshot} basins={basins} text={text} /> : <BasinList basins={basins} />}
       </section>
 
       <section id="provincias" className="mt-10 scroll-mt-4">
-        <h2 className="text-2xl text-fg">Por provincias</h2>
+        <h2 className="text-2xl text-foreground">Por provincias</h2>
         <p className="mb-4 mt-1 max-w-2xl text-muted">
           Los embalses que están entre dos provincias cuentan en las dos, así que estas cifras no suman lo mismo que
           las cuencas.
@@ -163,7 +163,7 @@ function Results({ snapshot, basins, text }: { snapshot: ReservoirSnapshot; basi
 
 function BasinList({ basins }: { basins: Basin[] }) {
   return (
-    <ul className="border-t border-fg">
+    <ul className="border-t border-foreground">
       {basins.map((b) => (
         <li key={b.slug}>
           <Link
@@ -189,12 +189,12 @@ function IslandList() {
   const { data: granCanaria } = useGranCanariaDams();
   return (
     <section className="mt-10">
-      <h2 className="text-2xl text-fg">Islas y ciudades autónomas</h2>
+      <h2 className="text-2xl text-foreground">Islas y ciudades autónomas</h2>
       <p className="mb-4 mt-1 max-w-2xl text-muted">
         No salen en el boletín semanal, que solo cubre la península, ni cuentan en las cifras de arriba. Cada una
         tiene su página con de dónde sale su agua y quién publica sus reservas.
       </p>
-      <ul className="grid border-t border-fg sm:grid-cols-2 sm:gap-x-8">
+      <ul className="grid border-t border-foreground sm:grid-cols-2 sm:gap-x-8">
         {ISLAND_ZONES.map((zone) => (
           <li key={zone.code}>
             <Link

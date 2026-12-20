@@ -7,7 +7,7 @@ export type FlowClass = "muchLess" | "less" | "normal" | "more" | "much";
 export const FLOW_CLASSES: { key: FlowClass; label: string; color: string }[] = [
   { key: "muchLess", label: "Menos de la mitad", color: "var(--ramp-4)" },
   { key: "less", label: "Menos de lo normal", color: "var(--ramp-2)" },
-  { key: "normal", label: "Lo normal", color: "var(--surface)" },
+  { key: "normal", label: "Lo normal", color: "var(--sv-surface)" },
   { key: "more", label: "Más de lo normal", color: "var(--water)" },
   { key: "much", label: "El doble o más", color: "var(--water-line)" },
 ];
@@ -19,7 +19,7 @@ export const NO_DATA_COLOR = "var(--neighbour)";
  * Stations right below a dam: what they measure is up to the reservoir, so
  * they get a neutral colour, not the one of a flood or a drought.
  */
-export const DAM_COLOR = "color-mix(in srgb, var(--muted) 45%, var(--surface))";
+export const DAM_COLOR = "color-mix(in srgb, var(--sv-muted) 45%, var(--sv-surface))";
 
 type Compared = Pick<RiverStation, "flow" | "normal"> & { dam?: string | null };
 

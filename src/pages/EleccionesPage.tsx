@@ -17,7 +17,7 @@ export default function EleccionesPage() {
       >
         <a
           href="https://elecciones.manuelcerezo.com/"
-          className="inline-block bg-accent px-4 py-2 font-medium text-light transition-opacity hover:opacity-90 dark:text-dark"
+          className="sv-btn"
         >
           Ver los resultados
         </a>
@@ -26,7 +26,7 @@ export default function EleccionesPage() {
       <div className="gap-x-12 sm:columns-2">
         {ELECTION_SOURCES.map((group) => (
           <section key={group.title} className="mb-9 break-inside-avoid">
-            <h2 className="border-b border-fg pb-1.5 text-2xl text-fg">{group.title}</h2>
+            <h2 className="border-b border-foreground pb-1.5 text-2xl text-foreground">{group.title}</h2>
             <ul className="mt-2">
               {group.links.map((link) => (
                 <GazetteerEntry key={link.url} link={link} />

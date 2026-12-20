@@ -49,8 +49,8 @@ function Unemployment({ data, rates, affiliates }: { data: RegisteredUnemploymen
       </p>
 
       <section className="mt-12" id="provincias">
-        <h2 className="mb-2 text-2xl text-fg">El paro en cada provincia</h2>
-        <div className="flex max-h-[38rem] flex-col overflow-hidden border-b border-fg">
+        <h2 className="mb-2 text-2xl text-foreground">El paro en cada provincia</h2>
+        <div className="flex max-h-[38rem] flex-col overflow-hidden border-b border-foreground">
           <SortableTable
             caption={
               <span className="block text-sm leading-relaxed text-muted">

@@ -19,27 +19,42 @@ export interface ChartTheme {
   series: Record<SeriesColor, string>;
 }
 
-/** The colours of the page (see index.css), for the canvas of ECharts. */
+/**
+ * The value of a colour variable of the page, for a canvas. Savia's colours are
+ * light-dark(…), which getComputedStyle returns unresolved: an element painted with
+ * the variable gives the final colour of the current theme.
+ */
+export function cssColor(variable: string): string {
+  const probe = document.createElement("span");
+  probe.style.display = "none";
+  probe.style.color = `var(${variable})`;
+  document.documentElement.appendChild(probe);
+  try {
+    return getComputedStyle(probe).color;
+  } finally {
+    probe.remove();
+  }
+}
+
+/** The colours of the page (Savia's tokens and index.css), for the canvas of ECharts. */
 export function chartTheme(): ChartTheme {
-  const css = getComputedStyle(document.documentElement);
-  const color = (name: string) => css.getPropertyValue(`--${name}`).trim();
   return {
-    text: color("muted"),
-    frame: color("fg"),
-    axis: color("land-line"),
-    split: color("border"),
-    land: color("land"),
-    tooltipBg: color("surface"),
-    accent: color("accent"),
-    relief: color("relief"),
-    reliefLine: color("relief-line"),
-    water: color("water-area"),
-    waterLine: color("water-line"),
+    text: cssColor("--sv-muted"),
+    frame: cssColor("--sv-foreground"),
+    axis: cssColor("--land-line"),
+    split: cssColor("--sv-border"),
+    land: cssColor("--land"),
+    tooltipBg: cssColor("--sv-surface"),
+    accent: cssColor("--sv-accent"),
+    relief: cssColor("--relief"),
+    reliefLine: cssColor("--relief-line"),
+    water: cssColor("--water-area"),
+    waterLine: cssColor("--water-line"),
     series: {
-      ink: color("series-ink"),
-      rust: color("series-rust"),
-      blue: color("series-blue"),
-      ochre: color("series-ochre"),
+      ink: cssColor("--series-ink"),
+      rust: cssColor("--series-rust"),
+      blue: cssColor("--series-blue"),
+      ochre: cssColor("--series-ochre"),
     },
   };
 }

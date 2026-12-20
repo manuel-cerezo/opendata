@@ -59,7 +59,7 @@ function Euribor({ data }: { data: MortgageSeries }) {
         description="El Euríbor a un año, el índice al que se ligan casi todas las hipotecas variables, y el interés medio de las hipotecas que se firman en España, mes a mes desde 1999."
       />
 
-      <dl className="grid gap-x-10 gap-y-6 border-t border-fg pt-4 sm:grid-cols-2">
+      <dl className="grid gap-x-10 gap-y-6 border-t border-foreground pt-4 sm:grid-cols-2">
         {euribor && (
           <Figure label="Euríbor a un año" reading={euribor} points={data[EURIBOR]} note="Media del mes" />
         )}
@@ -80,7 +80,7 @@ function Euribor({ data }: { data: MortgageSeries }) {
       </p>
 
       <section className="mt-12">
-        <h2 className="mb-4 text-2xl text-fg">Cómo ha cambiado desde 1999</h2>
+        <h2 className="mb-4 text-2xl text-foreground">Cómo ha cambiado desde 1999</h2>
         <Suspense fallback={<Spinner />}>
           <IneChart indicator={BOTH} data={data} />
         </Suspense>
@@ -88,7 +88,7 @@ function Euribor({ data }: { data: MortgageSeries }) {
 
       <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-2">
         <section>
-          <h2 className="mb-2 text-2xl text-fg">El Euríbor de cada mes</h2>
+          <h2 className="mb-2 text-2xl text-foreground">El Euríbor de cada mes</h2>
           <RateTable
             caption="Media de cada mes, en los dos últimos años."
             first="Mes"
@@ -96,7 +96,7 @@ function Euribor({ data }: { data: MortgageSeries }) {
           />
         </section>
         <section>
-          <h2 className="mb-2 text-2xl text-fg">El Euríbor de cada año</h2>
+          <h2 className="mb-2 text-2xl text-foreground">El Euríbor de cada año</h2>
           <RateTable
             caption="Media de los meses de cada año."
             first="Año"
@@ -161,9 +161,9 @@ function Figure({
   const year = changeText(points, reading, -12);
   return (
     <div>
-      <dt className="text-xl text-fg">{label}</dt>
+      <dt className="text-xl text-foreground">{label}</dt>
       <dd className="mt-1">
-        <span className="font-heading text-5xl font-medium leading-none tabular-nums text-fg">
+        <span className="font-heading text-5xl font-medium leading-none tabular-nums text-foreground">
           {formatRate(reading.value)}
         </span>{" "}
         <span className="text-lg text-muted">en {periodText(reading.period)}</span>
@@ -187,11 +187,11 @@ interface RateRow {
 
 function RateTable({ caption, first, rows }: { caption: string; first: string; rows: RateRow[] }) {
   return (
-    <div className="border-b border-fg">
+    <div className="border-b border-foreground">
       <table className="w-full">
         <caption className="mb-2 text-left text-sm text-muted">{caption}</caption>
         <thead className="text-left text-sm text-muted">
-          <tr className="border-b border-fg">
+          <tr className="border-b border-foreground">
             <th className="py-2 pr-3 font-medium">{first}</th>
             <th className="py-2 pr-3 text-right font-medium">Euríbor</th>
             <th className="py-2 text-right font-medium">Hipotecas</th>
@@ -200,10 +200,10 @@ function RateTable({ caption, first, rows }: { caption: string; first: string; r
         <tbody>
           {rows.map((r) => (
             <tr key={r.key} className="border-b border-border">
-              <th scope="row" className="py-2 pr-3 text-left font-medium text-fg">
+              <th scope="row" className="py-2 pr-3 text-left font-medium text-foreground">
                 {r.label}
               </th>
-              <td className="py-2 pr-3 text-right tabular-nums text-fg">{r.euribor == null ? "—" : formatRate(r.euribor)}</td>
+              <td className="py-2 pr-3 text-right tabular-nums text-foreground">{r.euribor == null ? "—" : formatRate(r.euribor)}</td>
               <td className="py-2 text-right tabular-nums text-muted">{r.mortgage == null ? "—" : formatRate(r.mortgage)}</td>
             </tr>
           ))}

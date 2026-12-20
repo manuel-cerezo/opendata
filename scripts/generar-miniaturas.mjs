@@ -95,15 +95,15 @@ function makeCard({ address, title, text, caption, selector, max, height }) {
   const brand = document.querySelector("header a");
   const card = document.createElement("div");
   card.dataset.card = "";
-  card.style.cssText = "position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column";
+  card.style.cssText = "position:fixed;inset:0;z-index:99;background:var(--sv-background);display:flex;flex-direction:column";
   card.innerHTML = `
-    <div style="display:flex;align-items:center;height:44px;padding:0 22px;border-bottom:1px solid var(--fg)">
+    <div style="display:flex;align-items:center;height:44px;padding:0 22px;border-bottom:1px solid var(--sv-foreground)">
       <span style="margin-left:auto;font-size:15px;font-weight:500">${address}</span>
     </div>
     <div style="flex:1;display:grid;grid-template-columns:270px 1fr;gap:34px;align-items:center;padding:0 30px;min-height:0">
       <div>
         <h1 style="font-size:43px;line-height:1.04">${title}</h1>
-        <p style="margin-top:14px;font-size:18px;line-height:1.35;color:var(--muted)">${text}</p>
+        <p style="margin-top:14px;font-size:18px;line-height:1.35;color:var(--sv-muted)">${text}</p>
       </div>
       <div>${caption ? `<h3 style="font-size:20px;margin-bottom:10px">${caption}</h3>` : ""}</div>
     </div>`;

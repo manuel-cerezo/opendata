@@ -8,7 +8,7 @@ export type ChangeClass = "much" | "more" | "same" | "less" | "muchLess";
 export const CHANGE_CLASSES: { key: ChangeClass; label: string; color: string }[] = [
   { key: "much", label: "Un 10 % más o más", color: "var(--water-line)" },
   { key: "more", label: "Del 1 % a menos del 10 % más", color: "var(--water)" },
-  { key: "same", label: "Cambia menos del 1 %", color: "var(--surface)" },
+  { key: "same", label: "Cambia menos del 1 %", color: "var(--sv-surface)" },
   { key: "less", label: "Del 1 % a menos del 10 % menos", color: "var(--ramp-2)" },
   { key: "muchLess", label: "Un 10 % menos o más", color: "var(--ramp-4)" },
 ];

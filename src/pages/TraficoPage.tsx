@@ -56,11 +56,11 @@ function Content({ data }: { data: RoadDeaths }) {
         description="Cuántas personas mueren en las carreteras de España, mes a mes y provincia a provincia, con los datos de la Dirección General de Tráfico (DGT)."
       />
 
-      <dl className="grid gap-x-8 gap-y-6 border-t border-fg pt-4 sm:grid-cols-3">
+      <dl className="grid gap-x-8 gap-y-6 border-t border-foreground pt-4 sm:grid-cols-3">
         {figures.map(([value, label]) => (
           <div key={label} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="mb-1 whitespace-nowrap font-heading text-5xl font-medium leading-none tabular-nums text-fg">
+            <dd className="mb-1 whitespace-nowrap font-heading text-5xl font-medium leading-none tabular-nums text-foreground">
               {value}
             </dd>
           </div>
@@ -80,7 +80,7 @@ function Content({ data }: { data: RoadDeaths }) {
       </p>
 
       <section className="mt-12" aria-labelledby="meses">
-        <h2 id="meses" className="text-2xl text-fg">
+        <h2 id="meses" className="text-2xl text-foreground">
           Mes a mes
         </h2>
         <p className="mb-4 mt-1 max-w-2xl text-muted">
@@ -101,7 +101,7 @@ function Content({ data }: { data: RoadDeaths }) {
       </section>
 
       <section className="mt-12" aria-labelledby="años">
-        <h2 id="años" className="text-2xl text-fg">
+        <h2 id="años" className="text-2xl text-foreground">
           Desde {first.year}
         </h2>
         <p className="mb-4 mt-1 max-w-2xl text-muted">
@@ -119,10 +119,10 @@ function Content({ data }: { data: RoadDeaths }) {
       </section>
 
       <section className="mt-12" id="provincias" aria-labelledby="provincias-titulo">
-        <h2 id="provincias-titulo" className="mb-2 text-2xl text-fg">
+        <h2 id="provincias-titulo" className="mb-2 text-2xl text-foreground">
           Provincia a provincia
         </h2>
-        <div className="flex max-h-[38rem] flex-col overflow-hidden border-b border-fg">
+        <div className="flex max-h-[38rem] flex-col overflow-hidden border-b border-foreground">
           <SortableTable
             caption={
               <span className="block text-sm leading-relaxed text-muted">
@@ -193,7 +193,7 @@ function SpainRow({ data }: { data: RoadDeaths }) {
 function HowItsCounted({ data }: { data: RoadDeaths }) {
   return (
     <section className="mt-12 max-w-2xl" aria-labelledby="como">
-      <h2 id="como" className="text-2xl text-fg">
+      <h2 id="como" className="text-2xl text-foreground">
         Cómo se cuenta
       </h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-muted">
@@ -228,7 +228,7 @@ function HowItsCounted({ data }: { data: RoadDeaths }) {
 function TermsOfUse() {
   return (
     <section className="mt-12 max-w-2xl" aria-labelledby="condiciones">
-      <h2 id="condiciones" className="text-2xl text-fg">
+      <h2 id="condiciones" className="text-2xl text-foreground">
         Condiciones de uso
       </h2>
       <p className="mt-3 text-muted">

@@ -76,7 +76,7 @@ export function EarthquakeLayer({ selected, onSelect, days = 3, onDaysChange }: 
               cy={y}
               r={radius}
               fill={quakeColor(q.magnitude)}
-              stroke="var(--fg)"
+              stroke="var(--sv-foreground)"
               strokeOpacity={isSelected ? 1 : 0.6}
               strokeWidth={isSelected ? 2.2 : 0.7}
             />
@@ -133,7 +133,7 @@ export function EarthquakeLayer({ selected, onSelect, days = 3, onDaysChange }: 
           {QUAKE_CLASSES.map(({ key, label, color }) => (
             <li key={key} className="flex items-center gap-2">
               <svg viewBox="0 0 18 18" className="h-4 w-4 shrink-0" aria-hidden="true">
-                <circle cx="9" cy="9" r={SAMPLE_RADII[key]} fill={color} stroke="var(--fg)" strokeOpacity={0.6} />
+                <circle cx="9" cy="9" r={SAMPLE_RADII[key]} fill={color} stroke="var(--sv-foreground)" strokeOpacity={0.6} />
               </svg>
               Magnitud {label}
             </li>
@@ -141,7 +141,7 @@ export function EarthquakeLayer({ selected, onSelect, days = 3, onDaysChange }: 
           {hasUnknownMagnitude && (
             <li className="flex items-center gap-2">
               <svg viewBox="0 0 18 18" className="h-4 w-4 shrink-0" aria-hidden="true">
-                <circle cx="9" cy="9" r="2.5" fill={UNKNOWN_COLOR} stroke="var(--fg)" strokeOpacity={0.6} />
+                <circle cx="9" cy="9" r="2.5" fill={UNKNOWN_COLOR} stroke="var(--sv-foreground)" strokeOpacity={0.6} />
               </svg>
               Sin magnitud
             </li>
@@ -234,7 +234,7 @@ export function QuakeWindowPicker({
             title={available ? undefined : `La fuente del IGN no incluye la ventana de ${option} días`}
             aria-pressed={available && option === days}
             onClick={() => onChange?.(option)}
-            className="flex-1 border border-fg bg-bg px-2 py-1.5 text-center text-fg transition-colors hover:bg-land disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light dark:aria-pressed:text-dark"
+            className="flex-1 border border-foreground bg-background px-2 py-1.5 text-center text-foreground transition-colors hover:bg-land disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent"
           >
             {option} días
           </button>
@@ -260,18 +260,18 @@ export function QuakeNotices({
   return (
     <>
       {data.fallback && (
-        <p role="status" className="mt-3 border border-fg p-2 text-sm">
+        <p role="status" className="mt-3 border border-foreground p-2 text-sm">
           No se ha podido consultar al IGN ({data.fallback.message.replace(/\.$/, "")}). Se muestran los últimos datos
           guardados: {updatedLabel(data)}.
         </p>
       )}
       {!data.fallback && stale && (
-        <p role="status" className="mt-3 border border-fg p-2 text-sm">
+        <p role="status" className="mt-3 border border-foreground p-2 text-sm">
           El IGN no actualiza estos datos desde hace más de 20 minutos. Pueden faltar sismos recientes.
         </p>
       )}
       {future && (
-        <p role="status" className="mt-3 border border-fg p-2 text-sm">
+        <p role="status" className="mt-3 border border-foreground p-2 text-sm">
           La hora de actualización del IGN es posterior a la de este dispositivo. Revisa la fecha y la hora de tu equipo.
         </p>
       )}

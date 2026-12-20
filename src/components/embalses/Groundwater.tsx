@@ -37,8 +37,8 @@ function GroundwaterSection({ data }: { data: GroundwaterData }) {
   return (
     <section id="aguas-subterraneas" className="mt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-        <h2 className="text-2xl text-fg">Aguas subterráneas</h2>
-        <p className="border border-fg px-2 py-0.5 text-sm font-semibold text-fg">
+        <h2 className="text-2xl text-foreground">Aguas subterráneas</h2>
+        <p className="border border-foreground px-2 py-0.5 text-sm font-semibold text-foreground">
           Dato de {formatMonth(month)}
           {updated && <span className="font-normal text-muted"> · publicado el {formatDate(updated)}</span>}
         </p>
@@ -49,7 +49,7 @@ function GroundwaterSection({ data }: { data: GroundwaterData }) {
       </p>
 
       <Legend />
-      <ul className="mt-3 border-t border-fg">
+      <ul className="mt-3 border-t border-foreground">
         {basins.map((basin) => (
           <BasinRow key={basin.basinCode} basin={basin} month={month} />
         ))}
@@ -60,7 +60,7 @@ function GroundwaterSection({ data }: { data: GroundwaterData }) {
         cómo van, no el estado de cada acuífero.
       </p>
 
-      <h3 className="mt-8 text-xl text-fg">Los últimos cinco años</h3>
+      <h3 className="mt-8 text-xl text-foreground">Los últimos cinco años</h3>
       <p className="mb-3 mt-1 max-w-2xl text-muted">
         Qué parte de los piezómetros con dato estaba en cada nivel, mes a mes. Los meses anteriores los calculamos
         nosotros con la regla del Ministerio y las medidas que había entonces.
@@ -72,7 +72,7 @@ function GroundwaterSection({ data }: { data: GroundwaterData }) {
         />
       </Suspense>
 
-      <p className="mt-6 max-w-2xl border-l-2 border-water-line pl-3 text-fg">
+      <p className="mt-6 max-w-2xl border-l-2 border-water-line pl-3 text-foreground">
         En Baleares y en las islas sin grandes embalses, los acuíferos son lo que más importa: de ellos sale buena parte
         del agua. Pero estos piezómetros solo están en las cuencas de la península que gestiona el Estado.
         {BALEARES && (
@@ -113,7 +113,7 @@ function Legend() {
     <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
       {LEVELS.map((level) => (
         <li key={level.key} className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-3 border border-fg/30" style={{ background: level.color }} aria-hidden="true" />
+          <span className="inline-block h-3 w-3 border border-foreground/30" style={{ background: level.color }} aria-hidden="true" />
           {level.label}
         </li>
       ))}

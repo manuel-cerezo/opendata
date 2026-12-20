@@ -130,7 +130,7 @@ export default function HomePage() {
               data-layer={key}
               onClick={() => show(key as Layer)}
               aria-pressed={layer === key}
-              className="border border-fg bg-bg px-1 py-1.5 text-center text-fg transition-colors hover:bg-land aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light md:px-3 md:text-left dark:aria-pressed:text-dark"
+              className="border border-foreground bg-background px-1 py-1.5 text-center text-foreground transition-colors hover:bg-land aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent md:px-3 md:text-left"
             >
               <span className="md:hidden">{short}</span>
               <span className="hidden md:inline">{label}</span>
@@ -144,7 +144,7 @@ export default function HomePage() {
           aria-expanded={tableOpen}
           aria-controls={MAP_TABLE_ID}
           title="Ver como tabla"
-          className="flex w-11 shrink-0 items-center justify-center gap-2 border border-fg bg-bg py-1.5 text-fg transition-colors hover:bg-land aria-expanded:bg-land md:w-auto md:justify-start md:px-3"
+          className="flex w-11 shrink-0 items-center justify-center gap-2 border border-foreground bg-background py-1.5 text-foreground transition-colors hover:bg-land aria-expanded:bg-land md:w-auto md:justify-start md:px-3"
         >
           <TableIcon />
           {/* Only the icon on phones, where the eight layers need the room. */}
@@ -317,7 +317,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
               cx={x}
               cy={y}
               r={radius}
-              className={`fill-surface ${r.slug === selected ? "stroke-fg" : "stroke-water-line"}`}
+              className={`fill-surface ${r.slug === selected ? "stroke-foreground" : "stroke-water-line"}`}
               strokeWidth={r.slug === selected ? 2.4 : 0.9}
             />
             <circle cx={x} cy={y} r={waterRadius} className="fill-water" />

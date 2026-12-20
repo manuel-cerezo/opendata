@@ -7,9 +7,9 @@ interface BadgeProps {
 }
 
 const tones: Record<NonNullable<BadgeProps["tone"]>, string> = {
-  default: "border-border bg-bg text-muted",
-  accent: "border-transparent bg-accent/10 text-accent",
-  soft: "border-transparent bg-relief/30 text-fg",
+  default: "border-border bg-background text-muted",
+  accent: "border-transparent bg-accent-soft text-accent",
+  soft: "border-transparent bg-relief/30 text-foreground",
 };
 
 export function Badge({ children, tone = "default", className = "" }: BadgeProps) {

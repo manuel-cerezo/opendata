@@ -34,7 +34,7 @@ export function LocationMap({ reservoir, reservoirs }: { reservoir: Reservoir; r
   return (
     <svg
       viewBox={`${left} ${top} ${WIDTH} ${HEIGHT}`}
-      className="w-full border border-fg bg-sea"
+      className="w-full border border-foreground bg-sea"
       role="group"
       aria-label={`Situación de ${reservoir.name} en el mapa`}
     >
@@ -57,7 +57,7 @@ export function LocationMap({ reservoir, reservoirs }: { reservoir: Reservoir; r
           </text>
         </a>
       ))}
-      <circle cx={current.x} cy={current.y} r={current.radius} className="fill-surface stroke-fg" strokeWidth={1} />
+      <circle cx={current.x} cy={current.y} r={current.radius} className="fill-surface stroke-foreground" strokeWidth={1} />
       <circle cx={current.x} cy={current.y} r={current.waterRadius} className="fill-water" />
       <text x={current.x} y={nameY(current)} textAnchor="middle" className="map-label location-label">
         {reservoir.name}

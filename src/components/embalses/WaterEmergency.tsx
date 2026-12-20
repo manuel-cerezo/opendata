@@ -18,7 +18,7 @@ export function WaterEmergency({ zone, today = todayIso() }: { zone: IslandZone;
 
   return (
     <section className="mt-10 max-w-2xl text-[17px] leading-relaxed">
-      <h2 className="mb-2 text-2xl text-fg">Emergencia hídrica</h2>
+      <h2 className="mb-2 text-2xl text-foreground">Emergencia hídrica</h2>
       {active ? (
         <p>
           {zone.name} está en emergencia hídrica desde el {longDate(declared)}. Según {agreement}, la Junta General del

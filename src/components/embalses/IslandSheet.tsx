@@ -83,7 +83,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
 
       <Section title="De dónde sale el agua">
         <IslandWaterOrigin zone={zone} />
-        <dl className="mt-5 grid gap-x-8 gap-y-4 border-t border-fg pt-4 sm:grid-cols-3">
+        <dl className="mt-5 grid gap-x-8 gap-y-4 border-t border-foreground pt-4 sm:grid-cols-3">
           {SOURCES.map(([title, text]) => (
             <div key={title}>
               <dt className="font-heading text-lg font-medium italic leading-tight text-water-line">{title}</dt>
@@ -132,7 +132,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10 max-w-2xl text-[17px] leading-relaxed">
-      <h2 className="mb-2 text-2xl text-fg">{title}</h2>
+      <h2 className="mb-2 text-2xl text-foreground">{title}</h2>
       {children}
     </section>
   );

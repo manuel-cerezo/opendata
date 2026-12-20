@@ -1,34 +1,39 @@
 @import "tailwindcss";
+/* Savia, the design system shared by Manuel's sites: the base colours (paper, ink,
+   surface, rules, accent), the focus ring and the recipes of the controls. Its
+   Geist fonts (fonts.css) and base.css are left out: OpenData keeps its own type.
+   The recipes go in the components layer, so utilities can place them (w-full…). */
+@import "@manuel-cerezo/savia/tokens.css";
+@import "@manuel-cerezo/savia/tailwind.css";
+@import "@manuel-cerezo/savia/components/btn.css" layer(components);
+@import "@manuel-cerezo/savia/components/input.css" layer(components);
+@import "@manuel-cerezo/savia/components/select.css" layer(components);
 /* Barlow, Newsreader y VT323, servidas desde la propia web (npm run fuentes). */
 @import "./fonts.css";
 
-/* Enable class-based dark mode (toggled on <html class="dark">) instead of
-   relying solely on the prefers-color-scheme media query. */
-@custom-variant dark (&:where(.dark, .dark *));
+/* The theme is data-theme="light|dark" on <html>, set before the first paint by
+   themeScript of Savia (see vite.config.ts). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Design tokens: a printed atlas, with the conventions of the IGN maps
-   (blue italics for water, hypsometric browns for relief). */
+   (blue italics for water, hypsometric browns for relief). The base colours
+   come from Savia (bg-background, text-foreground, bg-surface, text-muted,
+   border-border, text-accent…); here go the fonts, the radii and the map. */
 @theme {
   --font-heading: "Newsreader", "Newsreader Fallback", Georgia, serif;
   --font-body: "Barlow", "Barlow Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-teletext: "VT323", "VT323 Fallback", ui-monospace, monospace;
+  /* Savia sets Geist with tabular figures; OpenData keeps Barlow. */
+  --font-sans: var(--font-body);
+  --font-sans--font-feature-settings: normal;
 
   /* Nothing is rounded on a map sheet. */
+  --radius-xs: 0;
   --radius-sm: 0;
   --radius-md: 0;
   --radius-lg: 0;
   --radius-xl: 0;
 
-  --color-light: #fbfaf3;
-  --color-dark: #101b20;
-
-  /* Semantic tokens resolved per theme via the variables below. */
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-fg: var(--fg);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
   /* Map. */
   --color-sea: var(--sea);
   --color-land: var(--land);
@@ -47,12 +52,11 @@
 }
 
 :root {
-  --bg: #fbfaf3;
-  --surface: #ffffff;
-  --fg: #22302f;
-  --muted: #5a6764;
-  --border: #d9d2b4;
-  --accent: #0d5f92;
+  /* Savia's recipes (buttons, fields, the theme key) square, like everything else
+     here. Savia's radius is 3 px: whether OpenData takes it is Manuel's call. */
+  --sv-radius-sm: 0;
+  --sv-radius: 0;
+  --sv-radius-md: 0;
 
   --sea: #cfe2ea;
   --land: #f6f3e0;
@@ -106,17 +110,11 @@
   --source-cogeneration: #94663f;
   --source-other: #9a9a8c;
 
+  /* Without data-theme (no JavaScript), light, like the map colours above. */
   color-scheme: light;
 }
 
-.dark {
-  --bg: #101b20;
-  --surface: #17262c;
-  --fg: #ece8d8;
-  --muted: #a3b2b1;
-  --border: #30424a;
-  --accent: #79bfe8;
-
+[data-theme="dark"] {
   --sea: #0a1317;
   --land: #1f2f32;
   --land-line: #48605f;
@@ -180,8 +178,8 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-bg);
-  color: var(--color-fg);
+  background-color: var(--sv-background);
+  color: var(--sv-foreground);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -191,7 +189,7 @@ body {
 /* In the base layer so that utilities can override it. */
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--sv-border);
   }
 
   h1,
@@ -212,9 +210,10 @@ body {
     cursor: pointer;
   }
 
+  /* Savia's focus: 2 px of accent, 2 px away. */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline: var(--sv-focus-ring);
+    outline-offset: var(--sv-focus-offset);
   }
 }
 
@@ -245,7 +244,7 @@ body {
 }
 .location-link:hover .location-hit,
 .location-link:focus-visible .location-hit {
-  stroke: var(--color-accent);
+  stroke: var(--sv-accent);
 }
 .location-link .location-name {
   visibility: hidden;
@@ -262,9 +261,9 @@ body {
   visibility: hidden;
 }
 #root[data-prerendered][data-capa] [data-layer="agua"] {
-  border-color: var(--color-fg);
-  background: var(--color-bg);
-  color: var(--color-fg);
+  border-color: var(--sv-foreground);
+  background: var(--sv-background);
+  color: var(--sv-foreground);
 }
 
 /* A tube television switching on. */
@@ -298,8 +297,8 @@ body {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: var(--sv-border);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-muted);
+  background: var(--sv-muted);
 }

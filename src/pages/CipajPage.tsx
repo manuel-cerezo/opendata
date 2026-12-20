@@ -57,7 +57,7 @@ export default function CipajPage() {
       >
         <a
           href={INFO_JOVEN_URL}
-          className="inline-block bg-accent px-4 py-2 font-medium text-light transition-opacity hover:opacity-90 dark:text-dark"
+          className="sv-btn"
         >
           Ir a Info Joven, la web oficial
         </a>
@@ -68,7 +68,7 @@ export default function CipajPage() {
       {data && (data.ads.length > 0 ? <Ads data={data} /> : <NoAds data={data} />)}
 
       <section className="mt-10">
-        <h2 className="border-b border-fg pb-1.5 text-2xl text-fg">{data?.ads.length ? "Más en Info Joven" : "Dónde buscar ahora"}</h2>
+        <h2 className="border-b border-foreground pb-1.5 text-2xl text-foreground">{data?.ads.length ? "Más en Info Joven" : "Dónde buscar ahora"}</h2>
         <ul className="mt-2 max-w-2xl">
           {CIPAJ_LINKS.map((link) => (
             <GazetteerEntry key={link.url} link={link} />
@@ -77,7 +77,7 @@ export default function CipajPage() {
       </section>
 
       <section className="mt-12">
-        <h2 className="border-b border-fg pb-1.5 text-2xl text-fg">Ficha técnica del conjunto de datos</h2>
+        <h2 className="border-b border-foreground pb-1.5 text-2xl text-foreground">Ficha técnica del conjunto de datos</h2>
         <p className="mt-3 mb-6 max-w-2xl text-sm leading-relaxed text-muted">
           Lo publica el Ayuntamiento de Zaragoza en su{" "}
           <a href={CIPAJ_CATALOG_URL} className="text-accent underline underline-offset-2">
@@ -100,13 +100,13 @@ export default function CipajPage() {
 function NoAds({ data }: { data: CipajData }) {
   return (
     <Card className="max-w-2xl">
-      <h2 className="text-2xl text-fg">Ahora no hay anuncios publicados</h2>
-      <p className="mt-3 leading-relaxed text-fg/90">
+      <h2 className="text-2xl text-foreground">Ahora no hay anuncios publicados</h2>
+      <p className="mt-3 leading-relaxed text-foreground/90">
         El servicio de datos abiertos del Ayuntamiento responde, pero con <strong>0 anuncios</strong> el{" "}
         {longDate(data.checked)}. El canal RSS que enlaza su ficha tampoco funciona, y las antiguas páginas de anuncios
         del CIPAJ llevan a la portada de Info Joven.
       </p>
-      <p className="mt-3 leading-relaxed text-fg/90">
+      <p className="mt-3 leading-relaxed text-foreground/90">
         El servicio recogía anuncios de jóvenes de 14 a 30 años de Zaragoza: {CIPAJ_TOPICS}, en oferta y en demanda. Si
         el Ayuntamiento vuelve a publicarlos, saldrán aquí, por tipo y con su fecha.
       </p>
@@ -124,7 +124,7 @@ function Ads({ data }: { data: CipajData }) {
 
   return (
     <section>
-      <h2 className="text-2xl text-fg">
+      <h2 className="text-2xl text-foreground">
         {data.total.toLocaleString("es-ES")} {data.total === 1 ? "anuncio" : "anuncios"} el {longDate(data.checked)}
       </h2>
       {data.total > data.ads.length && <p className="mt-1 text-sm text-muted">Aquí, los {data.ads.length} más recientes.</p>}
@@ -135,7 +135,7 @@ function Ads({ data }: { data: CipajData }) {
             type="button"
             aria-pressed={selected === tab.slug}
             onClick={() => setSelected(tab.slug)}
-            className="border border-border px-3 py-1.5 text-sm font-medium text-fg transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-light dark:aria-pressed:text-dark"
+            className="border border-border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-accent aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent"
           >
             {tab.name} <span className="opacity-70">{tab.count}</span>
           </button>
@@ -148,8 +148,8 @@ function Ads({ data }: { data: CipajData }) {
               <Badge tone="accent">{typeLabel(titles.get(ad.type) ?? "Varios")}</Badge>
               <time dateTime={ad.date}>{longDate(ad.date)}</time>
             </div>
-            <h3 className="mt-2 text-lg text-fg">{ad.title}</h3>
-            {ad.text && <p className="mt-1 max-w-2xl leading-relaxed text-fg/90">{ad.text}</p>}
+            <h3 className="mt-2 text-lg text-foreground">{ad.title}</h3>
+            {ad.text && <p className="mt-1 max-w-2xl leading-relaxed text-foreground/90">{ad.text}</p>}
             <a href={INFO_JOVEN_URL} className="mt-1 inline-block text-sm font-medium text-accent underline underline-offset-2">
               Responder en Info Joven
             </a>

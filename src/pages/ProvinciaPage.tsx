@@ -104,12 +104,12 @@ function Sheet({ province: p, provinces, snapshot }: SheetProps) {
       <MissingReadings reservoirs={missing} date={snapshot.date} />
 
       <section className="mt-10">
-        <h2 className="mb-2 text-2xl text-fg">{count === 1 ? "Su embalse" : `Sus ${count} embalses`}</h2>
+        <h2 className="mb-2 text-2xl text-foreground">{count === 1 ? "Su embalse" : `Sus ${count} embalses`}</h2>
         <ReservoirTable reservoirs={p.reservoirs} showBasin />
       </section>
 
       <aside className="mt-6 max-w-2xl border-l-2 border-muted pl-4 text-muted" aria-label="Cómo se cuenta">
-        <h2 className="text-xl text-fg">Cómo se cuenta</h2>
+        <h2 className="text-xl text-foreground">Cómo se cuenta</h2>
         <p className="mt-1">
           El total suma los embalses del boletín que están, del todo o en parte, en la provincia.
           {shared.length > 0 && (
@@ -128,7 +128,7 @@ function Sheet({ province: p, provinces, snapshot }: SheetProps) {
       <ProvinceLinks name={p.name} current="embalses" />
 
       <section className="mt-12">
-        <h2 className="mb-4 text-2xl text-fg">Otras provincias</h2>
+        <h2 className="mb-4 text-2xl text-foreground">Otras provincias</h2>
         <ProvinceList provinces={provinces} current={p.name} />
       </section>
 

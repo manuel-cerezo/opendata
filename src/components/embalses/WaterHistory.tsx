@@ -30,7 +30,7 @@ export function WaterHistory({ basin, where, fallback }: WaterHistoryProps) {
   return (
     <>
       <section>
-        <h2 className="text-2xl text-fg">El agua desde 1988</h2>
+        <h2 className="text-2xl text-foreground">El agua desde 1988</h2>
         <p className="mb-4 mt-1 text-muted">
           {data && values
             ? "Cuánto estaban de llenos cada semana. Se ven los últimos diez años: mueve la barra inferior para llegar hasta 1988."
@@ -48,11 +48,11 @@ export function WaterHistory({ basin, where, fallback }: WaterHistoryProps) {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-2xl text-fg">Este año y los anteriores</h2>
+        <h2 className="text-2xl text-foreground">Este año y los anteriores</h2>
         <div className="mb-4 mt-1">
           <p className="text-muted">Cada línea es un año, de enero a diciembre.</p>
           {recordSentence && (
-            <p className="mt-3 max-w-2xl border-l-4 border-fg pl-3 text-[17px] font-semibold leading-snug text-fg">
+            <p className="mt-3 max-w-2xl border-l-4 border-foreground pl-3 text-[17px] font-semibold leading-snug text-foreground">
               {recordSentence}
             </p>
           )}

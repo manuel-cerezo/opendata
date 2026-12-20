@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { EChartsCoreOption } from "echarts/core";
 import EChart from "@/components/charts/EChart";
-import { FONT, baseTooltip, chartTheme } from "@/components/charts/options";
+import { FONT, baseTooltip, chartTheme, cssColor } from "@/components/charts/options";
 import type { ElectricityWeek } from "@/lib/api/electricidad";
 import { SOURCES } from "@/lib/electricidad";
 import { formatVolume } from "@/lib/embalses";
@@ -14,7 +14,7 @@ const yearMonthFmt = new Intl.DateTimeFormat("es-ES", { month: "short", year: "2
 /** The value of a colour of index.css («var(--source-wind)»), for the canvas. */
 function resolve(color: string): string {
   const name = color.match(/^var\((--[\w-]+)\)$/)?.[1];
-  return name ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() : color;
+  return name ? cssColor(name) : color;
 }
 
 /** The electricity of each source every week, stacked: the renewables at the bottom. */

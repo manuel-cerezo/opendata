@@ -22,7 +22,7 @@ export function CityReservoirs({ zone }: { zone: IslandZone }) {
 
   return (
     <section className="mt-10 max-w-2xl">
-      <h2 className="text-2xl text-fg">{one ? "Su embalse" : "Sus embalses"}, día a día</h2>
+      <h2 className="text-2xl text-foreground">{one ? "Su embalse" : "Sus embalses"}, día a día</h2>
       <p className="mt-1 text-[17px] leading-relaxed">
         {one ? `${reservoirs[0].name} guarda` : `Guardan`} {formatSmallVolume(water)} de los {formatSmallVolume(capacity)} hm³ que
         caben: {one ? "está" : "están"} al <strong className="font-semibold tabular-nums">{Math.round(percent)} %</strong>.{" "}
@@ -31,7 +31,7 @@ export function CityReservoirs({ zone }: { zone: IslandZone }) {
       <dl className="mt-5 grid grid-cols-[max-content_minmax(0,1fr)_3.5rem] items-center gap-x-3 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_3.5rem]">
         {reservoirs.map((r) => (
           <div className="contents" key={r.code}>
-            <dt className="text-sm text-fg">
+            <dt className="text-sm text-foreground">
               {r.name}
               <span className="block whitespace-nowrap text-xs tabular-nums text-muted">
                 {formatSmallVolume(r.volume)} de {formatSmallVolume(r.capacity)} hm³

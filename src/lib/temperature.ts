@@ -8,7 +8,7 @@ export type TemperatureClass = "much-colder" | "colder" | "normal" | "warmer" | 
 export const TEMPERATURE_CLASSES: { key: TemperatureClass; label: string; color: string }[] = [
   { key: "much-colder", label: "Mucho más frío: 3 grados o más", color: "var(--temp-cold-2)" },
   { key: "colder", label: "Más frío de lo normal", color: "var(--temp-cold-1)" },
-  { key: "normal", label: "Lo normal", color: "var(--surface)" },
+  { key: "normal", label: "Lo normal", color: "var(--sv-surface)" },
   { key: "warmer", label: "Más calor de lo normal", color: "var(--temp-warm-1)" },
   { key: "much-warmer", label: "Mucho más calor: 3 grados o más", color: "var(--temp-warm-2)" },
 ];

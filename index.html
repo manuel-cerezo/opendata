@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-accent="azul">
   <head>
     <meta charset="UTF-8" />
     <!-- Icons: npm run iconos makes them from favicon.svg. Google Search reads
@@ -16,7 +16,7 @@
       name="description"
       content="El atlas de los datos abiertos de España: embalses, paro, indicadores del INE y el catálogo de datos.gob.es."
     />
-    <meta name="theme-color" content="#fbfaf3" />
+    <meta name="theme-color" content="#f1f0eb" />
     <!-- Fonts: Newsreader (headings), Barlow (body) and VT323 (teletext), served
          from this site (src/fonts.css). Only the two of the first paint are preloaded. -->
     <link rel="preload" href="/src/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
@@ -33,20 +33,8 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script>
-      // Apply the persisted theme before first paint to avoid a flash.
-      (function () {
-        try {
-          var stored = localStorage.getItem("theme");
-          var prefersDark = window.matchMedia(
-            "(prefers-color-scheme: dark)"
-          ).matches;
-          if (stored === "dark" || (!stored && prefersDark)) {
-            document.documentElement.classList.add("dark");
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <!-- The early theme script of Savia (data-theme before the first paint) is
+         added at the end of the <head> by vite.config.ts. -->
   </head>
   <body>
     <div id="root"></div>

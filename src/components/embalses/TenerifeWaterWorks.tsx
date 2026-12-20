@@ -36,7 +36,7 @@ function WorksSection({ zone, works }: { zone: IslandZone; works: TenerifeWorks 
 
   return (
     <section id="galerias-y-pozos" className="mt-10 max-w-2xl">
-      <h2 className="text-2xl text-fg">Galerías, pozos y manantiales</h2>
+      <h2 className="text-2xl text-foreground">Galerías, pozos y manantiales</h2>
       <p className="mt-1 text-[17px] leading-relaxed">
         Una galería es un túnel casi horizontal que entra en el monte, a veces varios kilómetros, hasta dar con el agua
         guardada en la roca. Un pozo baja en vertical hasta ella. Los manantiales son los sitios donde el agua sale sola.
@@ -47,7 +47,7 @@ function WorksSection({ zone, works }: { zone: IslandZone; works: TenerifeWorks 
         </p>
       ))}
 
-      <h3 className="mt-6 text-xl text-fg">Cuánta agua sacan</h3>
+      <h3 className="mt-6 text-xl text-foreground">Cuánta agua sacan</h3>
       <p className="mb-3 mt-1 text-muted">
         Litros por segundo, de media, en cada año del inventario.
         {missingWellYears.length > 0 && ` Los pozos no tienen dato de ${missingWellYears.join(" ni de ")}.`}
@@ -60,7 +60,7 @@ function WorksSection({ zone, works }: { zone: IslandZone; works: TenerifeWorks 
         />
       </Suspense>
 
-      <h3 className="mt-8 text-xl text-fg">Dónde están</h3>
+      <h3 className="mt-8 text-xl text-foreground">Dónde están</h3>
       <p className="mb-3 mt-1 text-muted">
         Cada punto es una obra del inventario. El tamaño de los de colores sigue el agua que daban en {year}; los grises no
         daban agua ese año o no tienen dato.

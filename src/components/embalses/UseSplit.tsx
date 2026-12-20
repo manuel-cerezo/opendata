@@ -6,14 +6,14 @@ import { USES, fillPercent, formatChange, formatVolume, groupByUse, storedEnergy
 export function UseSplit({ reservoirs }: { reservoirs: Reservoir[] }) {
   return (
     <>
-      <ul className="border-t border-fg">
+      <ul className="border-t border-foreground">
         {groupByUse(reservoirs).map((g) => (
           <li
             key={g.use}
             className="grid grid-cols-[1fr_4.5rem_3rem] items-center gap-x-4 border-b border-border py-3 sm:grid-cols-[1fr_9rem_3rem_10.5rem]"
           >
             <span className="leading-snug">
-              <span className="block font-semibold text-fg">
+              <span className="block font-semibold text-foreground">
                 {USES[g.use].name}{" "}
                 <span className="font-normal text-muted">
                   · {g.count} {g.count === 1 ? "embalse" : "embalses"}
@@ -49,7 +49,7 @@ function EnergyNote({ reservoirs }: { reservoirs: Reservoir[] }) {
       {one ? "Un embalse tiene" : `${energy.count} embalses tienen`} central eléctrica
       {supply > 0 && !one && `, ${supply === 1 ? "uno" : supply} de ellos de consumo`}. Con el agua de ahora{" "}
       {one ? "podría" : "podrían"} producir{" "}
-      <strong className="font-semibold text-fg">{formatVolume(energy.energy)} GWh</strong> de electricidad: el{" "}
+      <strong className="font-semibold text-foreground">{formatVolume(energy.energy)} GWh</strong> de electricidad: el{" "}
       {percent}&nbsp;% de lo que {one ? "daría lleno" : "darían llenos"}.
     </p>
   );

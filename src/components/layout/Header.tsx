@@ -32,8 +32,8 @@ export function Header() {
 
   return (
     <header>
-      <div className="flex flex-wrap items-center gap-x-6 border-b border-fg px-5 md:h-14 md:flex-nowrap">
-        <Link to="/" className="flex items-center gap-2.5 py-3 font-heading text-[22px] font-medium leading-none text-fg">
+      <div className="flex flex-wrap items-center gap-x-6 border-b border-foreground px-5 md:h-14 md:flex-nowrap">
+        <Link to="/" className="flex items-center gap-2.5 py-3 font-heading text-[22px] font-medium leading-none text-foreground">
           <img src="/favicon.svg" alt="" width="24" height="24" />
           OpenData
         </Link>
@@ -70,7 +70,7 @@ function NavItem({ to, label, current }: { to: string; label: string; current: b
       className={`whitespace-nowrap border-b-2 py-2 text-sm transition-colors md:text-[15px] ${
         current
           ? "border-accent font-semibold text-accent"
-          : "border-transparent font-medium text-fg hover:border-land-line"
+          : "border-transparent font-medium text-foreground hover:border-land-line"
       }`}
     >
       {label}

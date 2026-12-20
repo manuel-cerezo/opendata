@@ -31,7 +31,7 @@ interface MoverListProps {
 function MoverList({ title, empty, reservoirs, showBasin }: MoverListProps) {
   return (
     <div>
-      <h3 className="border-b border-fg pb-2 text-lg font-semibold text-fg">{title}</h3>
+      <h3 className="border-b border-foreground pb-2 text-lg font-semibold text-foreground">{title}</h3>
       {reservoirs.length === 0 ? (
         <p className="py-3 text-muted">{empty}</p>
       ) : (
@@ -41,7 +41,7 @@ function MoverList({ title, empty, reservoirs, showBasin }: MoverListProps) {
               <span className="min-w-0 leading-snug">
                 <Link
                   to={`/embalses/${r.slug}`}
-                  className="font-medium text-fg underline-offset-2 hover:text-accent hover:underline"
+                  className="font-medium text-foreground underline-offset-2 hover:text-accent hover:underline"
                 >
                   {r.name}
                 </Link>
@@ -49,7 +49,7 @@ function MoverList({ title, empty, reservoirs, showBasin }: MoverListProps) {
                   {showBasin && `${r.basin} · `}al {Math.round(fillPercent(r))} %
                 </span>
               </span>
-              <span className="shrink-0 font-semibold tabular-nums text-fg">{formatChange(r.weekChange!)}</span>
+              <span className="shrink-0 font-semibold tabular-nums text-foreground">{formatChange(r.weekChange!)}</span>
             </li>
           ))}
         </ol>

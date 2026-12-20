@@ -74,9 +74,9 @@ export default function DatasetsPage() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Buscar por título… (p. ej. agua, turismo)"
             aria-label="Buscar conjuntos de datos por título"
-            className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-4 py-2 text-sm text-fg outline-none transition-colors placeholder:text-muted focus:border-accent"
+            className="sv-input min-w-0 flex-1"
           />
-          <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-light transition-opacity hover:opacity-90 dark:text-dark">
+          <button type="submit" className="sv-btn">
             Buscar
           </button>
         </div>
@@ -87,7 +87,7 @@ export default function DatasetsPage() {
           value={sector}
           onChange={(e) => update({ sector: e.target.value, q: "", format: "" })}
           aria-label="Filtrar por sector"
-          className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-fg outline-none focus:border-accent"
+          className="sv-select w-auto"
         >
           <option value="">Todos los sectores</option>
           {SECTORS.map((s) => (
@@ -99,7 +99,7 @@ export default function DatasetsPage() {
           value={format}
           onChange={(e) => update({ format: e.target.value, q: "", sector: "" })}
           aria-label="Filtrar por formato"
-          className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-fg outline-none focus:border-accent"
+          className="sv-select w-auto"
         >
           <option value="">Todos los formatos</option>
           {FORMATS.map((f) => (
@@ -109,8 +109,9 @@ export default function DatasetsPage() {
 
         {(query || sector || format || publisher) && (
           <button
+            type="button"
             onClick={() => setParams(new URLSearchParams())}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
+            className="sv-btn sv-btn--secondary"
           >
             Limpiar filtros
           </button>
@@ -120,7 +121,7 @@ export default function DatasetsPage() {
       {publisher && (
         <p className="mb-6 text-sm text-muted">
           Filtrando por organismo{" "}
-          <span className="font-medium text-fg">{names.data?.[publisher] ?? publisher}</span>
+          <span className="font-medium text-foreground">{names.data?.[publisher] ?? publisher}</span>
         </p>
       )}
 
@@ -155,7 +156,7 @@ export default function DatasetsPage() {
             <button
               onClick={() => update({ page: String(page - 1) }, false)}
               disabled={page === 0}
-              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-40"
+              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-40"
             >
               Anterior
             </button>
@@ -163,7 +164,7 @@ export default function DatasetsPage() {
             <button
               onClick={() => update({ page: String(page + 1) }, false)}
               disabled={!data?.hasNext}
-              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-40"
+              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-40"
             >
               Siguiente
             </button>

@@ -17,7 +17,7 @@ export function DatasetCard({
       className="group block wrap-anywhere rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent"
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg leading-snug text-fg group-hover:text-accent">{dataset.title}</h3>
+        <h3 className="text-lg leading-snug text-foreground group-hover:text-accent">{dataset.title}</h3>
       </div>
 
       {dataset.description && (
@@ -34,7 +34,7 @@ export function DatasetCard({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-        {publisherName && <span className="font-medium text-fg/80">{publisherName}</span>}
+        {publisherName && <span className="font-medium text-foreground/80">{publisherName}</span>}
         {dataset.issued && <span>Alta: {formatDate(dataset.issued)}</span>}
       </div>
     </Link>

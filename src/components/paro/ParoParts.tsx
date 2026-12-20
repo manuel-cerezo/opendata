@@ -32,11 +32,11 @@ function MonthlyFigure({ title, figures, unit }: { title: string; figures: Regis
   const [number, label] = bigFigure(figures.count, unit);
   return (
     <div>
-      <dt className="text-xl text-fg">
+      <dt className="text-xl text-foreground">
         {title}, {monthAndYear(figures.month)}
       </dt>
       <dd className="mt-1">
-        <span className="font-heading text-5xl font-medium leading-none tabular-nums text-fg">{number}</span>{" "}
+        <span className="font-heading text-5xl font-medium leading-none tabular-nums text-foreground">{number}</span>{" "}
         <span className="text-lg text-muted">{label}</span>
         <p className="mt-2 text-[15px] leading-snug text-muted">
           {formatChange(figures.monthPercent)} frente a {monthName(figures.previousMonth)} y {formatChange(figures.yearPercent)}{" "}
@@ -58,13 +58,13 @@ interface FiguresProps {
 /** Registered unemployment, the rate of the EPA and the affiliates to the Social Security, in big figures. */
 export function ParoFigures({ figures, rate, rates, affiliates }: FiguresProps) {
   return (
-    <dl className="grid gap-x-10 gap-y-6 border-t border-fg pt-4 sm:grid-cols-2 lg:grid-cols-3">
+    <dl className="grid gap-x-10 gap-y-6 border-t border-foreground pt-4 sm:grid-cols-2 lg:grid-cols-3">
       <MonthlyFigure title="Paro registrado" figures={figures} unit="personas" />
       {rate !== null && rates && (
         <div>
-          <dt className="text-xl text-fg">Tasa de paro (EPA), {formatEuroPeriod(rates.period)}</dt>
+          <dt className="text-xl text-foreground">Tasa de paro (EPA), {formatEuroPeriod(rates.period)}</dt>
           <dd className="mt-1">
-            <span className="font-heading text-5xl font-medium leading-none tabular-nums text-fg">{formatRate(rate)}</span>{" "}
+            <span className="font-heading text-5xl font-medium leading-none tabular-nums text-foreground">{formatRate(rate)}</span>{" "}
             <span className="text-lg text-muted">%</span>
             <p className="mt-2 text-[15px] leading-snug text-muted">
               {rate === rates.spain ? "La EPA sale cada tres meses; el paro registrado, cada mes." : compareRate(rate - rates.spain)}
@@ -81,7 +81,7 @@ export function ParoFigures({ figures, rate, rates, affiliates }: FiguresProps) 
 export function ParoEvolution({ data, code, place }: { data: RegisteredUnemployment; code?: string; place: string }) {
   return (
     <section className="mt-12">
-      <h2 className="text-2xl text-fg">Cómo ha cambiado</h2>
+      <h2 className="text-2xl text-foreground">Cómo ha cambiado</h2>
       <p className="mt-1 mb-4 max-w-2xl text-[15px] text-muted">
         Personas apuntadas al paro en {place} el último día de cada mes, desde {monthAndYear(data.months[0])}. El paro
         sube y baja con las estaciones: compara cada mes con el mismo mes del año anterior.
@@ -97,7 +97,7 @@ export function ParoEvolution({ data, code, place }: { data: RegisteredUnemploym
 export function AffiliatesEvolution({ data, code, place }: { data: Affiliates; code?: string; place: string }) {
   return (
     <section className="mt-12">
-      <h2 className="text-2xl text-fg">Afiliados a la Seguridad Social</h2>
+      <h2 className="text-2xl text-foreground">Afiliados a la Seguridad Social</h2>
       <p className="mt-1 mb-4 max-w-2xl text-[15px] text-muted">
         Media de los afiliados de cada día del mes en {place}, desde {monthAndYear(data.months[0])}. Es la cifra que mejor
         sigue el empleo cada mes: sube en verano y baja al acabar el curso o la temporada.
@@ -118,7 +118,7 @@ export function AffiliatesEvolution({ data, code, place }: { data: Affiliates; c
 /** Every province, each to its page, with its change in a year. */
 export function ParoProvinceList({ provinces, current }: { provinces: UnemploymentProvince[]; current?: string }) {
   return (
-    <ul className="grid grid-cols-1 gap-x-5 border-t border-fg min-[420px]:grid-cols-2 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-x-5 border-t border-foreground min-[420px]:grid-cols-2 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4">
       {provinces.map((p) => (
         <li key={p.code}>
           <Link
@@ -126,7 +126,7 @@ export function ParoProvinceList({ provinces, current }: { provinces: Unemployme
             aria-current={p.code === current ? "page" : undefined}
             className="flex items-baseline justify-between gap-2 border-b border-border py-2 hover:bg-land aria-[current=page]:bg-land"
           >
-            <span className="font-heading text-lg font-medium italic leading-tight text-fg">{p.name}</span>
+            <span className="font-heading text-lg font-medium italic leading-tight text-foreground">{p.name}</span>
             <span className="whitespace-nowrap text-sm tabular-nums text-muted">{formatChange(p.figures.yearPercent)}</span>
           </Link>
         </li>
@@ -139,7 +139,7 @@ export function ParoProvinceList({ provinces, current }: { provinces: Unemployme
 export function HowItsCounted() {
   return (
     <aside className="mt-12 max-w-2xl border-l-2 border-muted pl-4 text-muted" aria-label="Qué cuenta cada cifra">
-      <h2 className="text-xl text-fg">Paro registrado, tasa de paro y afiliados</h2>
+      <h2 className="text-xl text-foreground">Paro registrado, tasa de paro y afiliados</h2>
       <p className="mt-1">
         El paro registrado cuenta cada mes a quien está apuntado sin trabajo en las oficinas de empleo, según el SEPE. No
         cuenta a quien busca trabajo sin apuntarse, ni a algunos apuntados, como quien ya trabaja y busca otro empleo o

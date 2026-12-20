@@ -85,7 +85,7 @@ function Sheet({ province: p, provinces, data, stations }: SheetProps) {
       <FuelFigures prices={p.prices} spain={data.spain} />
 
       <section className="mt-12">
-        <h2 className="text-2xl text-fg">Las gasolineras más baratas</h2>
+        <h2 className="text-2xl text-foreground">Las gasolineras más baratas</h2>
         <p className="mt-1 mb-4 max-w-2xl text-[15px] text-muted">
           Las cinco de {p.name} con el precio más bajo el {pricesWhen(data.date, data.time)}. Los precios cambian a lo
           largo del día: comprueba el del momento en el{" "}
@@ -98,7 +98,7 @@ function Sheet({ province: p, provinces, data, stations }: SheetProps) {
           <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
             {FUEL_KEYS.map((fuel) => (
               <div key={fuel}>
-                <h3 className="border-b border-fg pb-1 text-xl text-fg">{FUELS[fuel].label}</h3>
+                <h3 className="border-b border-foreground pb-1 text-xl text-foreground">{FUELS[fuel].label}</h3>
                 <ol>
                   {(stations.provinces[p.code]?.[fuel] ?? []).map((s, i) => (
                     <li key={i} className="flex items-baseline justify-between gap-4 border-b border-border py-2">
@@ -127,7 +127,7 @@ function Sheet({ province: p, provinces, data, stations }: SheetProps) {
       <ProvinceLinks name={p.name} current="carburantes" />
 
       <section className="mt-12">
-        <h2 className="mb-4 text-2xl text-fg">Otras provincias</h2>
+        <h2 className="mb-4 text-2xl text-foreground">Otras provincias</h2>
         <FuelProvinceList provinces={provinces} current={p.code} />
       </section>
 

@@ -182,7 +182,7 @@ export function MapViewport({ label, children, onInteractionStart, onClickCaptur
       >
         {children}
       </svg>
-      <div role="group" aria-label="Zoom del mapa" className="absolute right-3 top-3 z-10 flex border border-fg bg-bg shadow-sm md:right-5 md:top-5 md:flex-col">
+      <div role="group" aria-label="Zoom del mapa" className="absolute right-3 top-3 z-10 flex border border-foreground bg-background shadow-sm md:right-5 md:top-5 md:flex-col">
         <button type="button" aria-label="Acercar mapa" title="Acercar" disabled={scale >= MAX_ZOOM - 0.001} onClick={() => zoom(1.5)} className="h-11 w-11 text-2xl hover:bg-land disabled:opacity-40">+</button>
         <button type="button" aria-label="Alejar mapa" title="Alejar" disabled={scale <= 1.001} onClick={() => zoom(1 / 1.5)} className="h-11 w-11 border-l border-border text-2xl hover:bg-land disabled:opacity-40 md:border-l-0 md:border-t">−</button>
         <button type="button" aria-label="Restablecer vista del mapa" title="Restablecer vista" onClick={() => { interactionStart.current(); update(INITIAL_VIEW); }} className="h-11 w-11 border-l border-border text-2xl hover:bg-land md:border-l-0 md:border-t">↺</button>

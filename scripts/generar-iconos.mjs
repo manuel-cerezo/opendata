@@ -7,7 +7,7 @@ import { chromium } from "playwright-core";
 import { APPLE_SIZE, ICO_SIZES, PNG_SIZES, ico, manifest, pngName } from "./iconos.mjs";
 
 const OUT = "public";
-/** El fondo claro de src/index.css (--bg), que también es el color del tema. */
+/** El papel de la web antes de Savia (OD-85), que también es el color del tema del manifiesto. */
 const BACKGROUND = "#fbfaf3";
 /** En iOS el icono ocupa casi toda la baldosa, con un margen para las esquinas redondeadas. */
 const APPLE_SCALE = 0.84;

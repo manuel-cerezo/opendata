@@ -71,7 +71,7 @@ function Sheet({ province: p, provinces, data, rates, affiliates }: SheetProps) 
       <ProvinceLinks name={p.name} current="paro" />
 
       <section className="mt-12">
-        <h2 className="mb-4 text-2xl text-fg">Otras provincias</h2>
+        <h2 className="mb-4 text-2xl text-foreground">Otras provincias</h2>
         <p className="-mt-2 mb-4 text-[15px] text-muted">Con el cambio del paro registrado en un año.</p>
         <ParoProvinceList provinces={provinces} current={p.code} />
       </section>

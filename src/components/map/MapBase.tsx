@@ -76,7 +76,7 @@ export const INSET = { x: MAP_WIDTH - 126, y: MAP_HEIGHT - 68, width: 112, heigh
 export function CanaryInset(props: ProvincesProps) {
   return (
     <>
-      <rect x={INSET.x} y={INSET.y} width={INSET.width} height={INSET.height} className="fill-sea stroke-fg" strokeWidth={0.8} />
+      <rect x={INSET.x} y={INSET.y} width={INSET.width} height={INSET.height} className="fill-sea stroke-foreground" strokeWidth={0.8} />
       <InCanaryInset>
         <Provinces shapes={PROVINCE_SHAPES.filter((s) => s.inset)} {...props} />
       </InCanaryInset>
@@ -104,7 +104,7 @@ function Provinces({ shapes: all, province = plainProvince, outlined = [], box }
       {/* On top, so that no neighbour covers them. */}
       {shapes
         .filter((s) => outlined.includes(s.code))
-        .map((s) => land(s.code, <path key={s.code} d={s.d} className="pointer-events-none fill-none stroke-fg" strokeWidth={1.8} />))}
+        .map((s) => land(s.code, <path key={s.code} d={s.d} className="pointer-events-none fill-none stroke-foreground" strokeWidth={1.8} />))}
     </g>
   );
 }

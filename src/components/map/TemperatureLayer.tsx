@@ -59,7 +59,7 @@ export function TemperatureLayer({ selected, onSelect }: LayerProps) {
               cy={y}
               r={radius}
               fill={temperatureColor(p)}
-              stroke="var(--fg)"
+              stroke="var(--sv-foreground)"
               strokeOpacity={isSelected ? 1 : 0.6}
               strokeWidth={isSelected ? 2.2 : 0.7}
               // Without data: only a dashed outline, apart from the usual.
@@ -107,7 +107,7 @@ export function TemperatureLayer({ selected, onSelect }: LayerProps) {
           {TEMPERATURE_CLASSES.map(({ key, label, color }) => (
             <li key={key} className="flex items-center gap-2">
               <svg viewBox="0 0 14 14" className="w-3.5 shrink-0" aria-hidden="true">
-                <circle cx="7" cy="7" r="6" fill={color} stroke="var(--fg)" strokeOpacity={0.6} />
+                <circle cx="7" cy="7" r="6" fill={color} stroke="var(--sv-foreground)" strokeOpacity={0.6} />
               </svg>
               {label}
             </li>
@@ -115,7 +115,7 @@ export function TemperatureLayer({ selected, onSelect }: LayerProps) {
           {data?.places.some((p) => p.temp === null) && (
             <li className="flex items-center gap-2">
               <svg viewBox="0 0 14 14" className="w-3.5 shrink-0" aria-hidden="true">
-                <circle cx="7" cy="7" r="6" fill="var(--neighbour)" stroke="var(--fg)" strokeOpacity={0.6} strokeDasharray="2.5 2" />
+                <circle cx="7" cy="7" r="6" fill="var(--neighbour)" stroke="var(--sv-foreground)" strokeOpacity={0.6} strokeDasharray="2.5 2" />
               </svg>
               Sin dato esta semana
             </li>

@@ -92,7 +92,7 @@ export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID, quakeDays = 
           onClose();
         }
       }}
-      className="absolute inset-0 z-20 flex flex-col bg-bg text-fg md:inset-auto md:top-5 md:right-5 md:bottom-5 md:w-[min(44rem,calc(100%-18.75rem))] md:border md:border-fg"
+      className="absolute inset-0 z-20 flex flex-col bg-background text-foreground md:inset-auto md:top-5 md:right-5 md:bottom-5 md:w-[min(44rem,calc(100%-18.75rem))] md:border md:border-foreground"
     >
       <div className="flex items-start justify-between gap-3 px-4 pt-3 pb-1">
         <h2 id={titleId} className="text-2xl leading-tight">
@@ -139,9 +139,9 @@ function Dot({ color, diamond: isDiamond = false }: { color: string; diamond?: b
   return (
     <svg viewBox="0 0 12 12" className="mr-1.5 inline-block w-3 shrink-0 align-[-1px]" aria-hidden="true">
       {isDiamond ? (
-        <path d={diamond(6, 6, 4.4)} fill={color} stroke="var(--fg)" strokeOpacity={0.6} strokeLinejoin="round" />
+        <path d={diamond(6, 6, 4.4)} fill={color} stroke="var(--sv-foreground)" strokeOpacity={0.6} strokeLinejoin="round" />
       ) : (
-        <circle cx="6" cy="6" r="5" fill={color} stroke="var(--fg)" strokeOpacity={0.6} />
+        <circle cx="6" cy="6" r="5" fill={color} stroke="var(--sv-foreground)" strokeOpacity={0.6} />
       )}
     </svg>
   );

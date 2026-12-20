@@ -52,7 +52,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
       <div className="min-h-0 overflow-auto overscroll-contain">
         <table className="w-full border-separate border-spacing-0 text-sm leading-snug">
           <caption className="sr-only">{caption}</caption>
-          <thead className="sticky top-0 z-20 bg-bg">
+          <thead className="sticky top-0 z-20 bg-background">
             <tr>
               {columns.map((column, i) => {
                 const direction: SortDirection | undefined = sort?.column === column.key ? sort.direction : undefined;
@@ -61,7 +61,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
                     key={column.key}
                     scope="col"
                     aria-sort={direction}
-                    className={`border-y border-fg bg-bg p-0 font-semibold ${column.numeric ? "text-right" : "text-left"} ${i === 0 ? "sticky left-0 z-10" : ""}`}
+                    className={`border-y border-foreground bg-background p-0 font-semibold ${column.numeric ? "text-right" : "text-left"} ${i === 0 ? "sticky left-0 z-10" : ""}`}
                   >
                     <button
                       type="button"
@@ -83,7 +83,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, initialSort, 
                   const content = column.render ? column.render(row) : column.value(row);
                   const cell = `border-b border-border ${column.numeric ? "text-right tabular-nums whitespace-nowrap" : "text-left"}`;
                   return i === 0 ? (
-                    <th key={column.key} scope="row" className={`sticky left-0 bg-bg py-1.5 pr-2 pl-4 font-normal ${cell}`}>
+                    <th key={column.key} scope="row" className={`sticky left-0 bg-background py-1.5 pr-2 pl-4 font-normal ${cell}`}>
                       {content}
                     </th>
                   ) : (
@@ -117,10 +117,10 @@ function SortArrow({ direction }: { direction?: SortDirection }) {
 export function FooterCell({ children, numeric = false, first = false }: { children?: ReactNode; numeric?: boolean; first?: boolean }) {
   if (first) {
     return (
-      <th scope="row" className="sticky left-0 border-t border-fg bg-bg py-2 pr-2 pl-4 text-left font-semibold">
+      <th scope="row" className="sticky left-0 border-t border-foreground bg-background py-2 pr-2 pl-4 text-left font-semibold">
         {children}
       </th>
     );
   }
-  return <td className={`border-t border-fg px-2 py-2 last:pr-4 ${numeric ? "text-right tabular-nums whitespace-nowrap" : "text-left"}`}>{children}</td>;
+  return <td className={`border-t border-foreground px-2 py-2 last:pr-4 ${numeric ? "text-right tabular-nums whitespace-nowrap" : "text-left"}`}>{children}</td>;
 }

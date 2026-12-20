@@ -57,7 +57,7 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
           const isSelected = String(s.id) === selected;
           const style = {
             fill: flowColor(s),
-            stroke: "var(--fg)",
+            stroke: "var(--sv-foreground)",
             strokeOpacity: isSelected ? 1 : 0.6,
             strokeWidth: isSelected ? 2.2 : 0.7,
             strokeDasharray: s.flow === null && !isSelected ? NO_DATA_DASH : undefined,
@@ -166,7 +166,7 @@ export function RiverLayer({ selected, onSelect }: LayerProps) {
 }
 
 function Swatch({ color, dashed = false, diamond: isDiamond = false }: { color: string; dashed?: boolean; diamond?: boolean }) {
-  const style = { fill: color, stroke: "var(--fg)", strokeOpacity: 0.6, strokeDasharray: dashed ? "2.4 1.8" : undefined };
+  const style = { fill: color, stroke: "var(--sv-foreground)", strokeOpacity: 0.6, strokeDasharray: dashed ? "2.4 1.8" : undefined };
   return (
     <svg viewBox="0 0 14 14" className="w-3.5 shrink-0" aria-hidden="true">
       {isDiamond ? <path d={diamond(7, 7, 5.2)} strokeLinejoin="round" {...style} /> : <circle cx="7" cy="7" r="6" {...style} />}

@@ -114,7 +114,7 @@ export default function DataGobPage() {
           {/* In-page navigation */}
           <nav
             aria-label="Secciones de la página"
-            className="sticky top-0 z-10 -mx-5 mb-8 flex gap-1 overflow-x-auto border-b border-border bg-bg/90 px-5 py-2 backdrop-blur md:-mx-10 md:px-10"
+            className="sticky top-0 z-10 -mx-5 mb-8 flex gap-1 overflow-x-auto border-b border-border bg-background/90 px-5 py-2 backdrop-blur md:-mx-10 md:px-10"
           >
             {ANCHORS.map((a) => (
               <a
@@ -129,7 +129,7 @@ export default function DataGobPage() {
 
           <div className="space-y-12">
             <Section id="resumen">
-              <h2 className="mb-4 text-2xl text-fg">Resumen</h2>
+              <h2 className="mb-4 text-2xl text-foreground">Resumen</h2>
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <Stat label="Conjuntos en la muestra" value={stats && formatNumber(stats.sampleSize)} />
                 <Stat label="Distribuciones" value={stats && formatNumber(stats.totalDistributions)} />
@@ -139,7 +139,7 @@ export default function DataGobPage() {
             </Section>
 
             <Section id="sectores">
-              <h2 className="mb-4 text-2xl text-fg">Por sector temático</h2>
+              <h2 className="mb-4 text-2xl text-foreground">Por sector temático</h2>
               <div className="space-y-5">
                 {/* Phones have no room for its legend, and the list below says the same. */}
                 <Card className="hidden sm:block">
@@ -160,7 +160,7 @@ export default function DataGobPage() {
             </Section>
 
             <Section id="formatos">
-              <h2 className="mb-4 text-2xl text-fg">Por formato</h2>
+              <h2 className="mb-4 text-2xl text-foreground">Por formato</h2>
               <Card>
                 <CardHeader
                   title="Formatos de distribución"
@@ -177,7 +177,7 @@ export default function DataGobPage() {
             </Section>
 
             <Section id="organismos">
-              <h2 className="mb-4 text-2xl text-fg">Organismos publicadores</h2>
+              <h2 className="mb-4 text-2xl text-foreground">Organismos publicadores</h2>
               <div className="space-y-5">
                 <Card>
                   <CardHeader
@@ -201,7 +201,7 @@ export default function DataGobPage() {
             </Section>
 
             <Section id="evolucion">
-              <h2 className="mb-4 text-2xl text-fg">Evolución temporal</h2>
+              <h2 className="mb-4 text-2xl text-foreground">Evolución temporal</h2>
               <Card>
                 <CardHeader
                   title="Publicación por año"
@@ -219,7 +219,7 @@ export default function DataGobPage() {
 
             <Section id="recientes">
               <div className="mb-4 flex items-end justify-between gap-3">
-                <h2 className="text-2xl text-fg">Conjuntos recientes</h2>
+                <h2 className="text-2xl text-foreground">Conjuntos recientes</h2>
                 <Link
                   to="/datasets"
                   className="shrink-0 text-sm font-medium text-accent underline-offset-2 hover:underline"
@@ -298,7 +298,7 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar sector…"
           aria-label="Buscar sector temático"
-          className="w-full rounded-lg border border-border bg-surface px-4 py-2 text-sm text-fg outline-none transition-colors placeholder:text-muted focus:border-accent"
+          className="sv-input"
         />
       </div>
 
@@ -315,7 +315,7 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
             className="group rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-sm font-medium text-fg">
+              <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                 <span
                   className="h-2.5 w-2.5 rounded-full"
                   style={{ backgroundColor: sectorColor(sector.key) }}
@@ -324,7 +324,7 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
               </span>
               <span className="text-sm text-muted">{formatNumber(sector.value)}</span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bg">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-background">
               <div
                 className="h-full rounded-full"
                 style={{
@@ -341,7 +341,7 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
       {!searching && hidden > 0 && (
         <button
           onClick={() => setShowAll((s) => !s)}
-          className="mt-4 w-full rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors hover:border-accent hover:text-accent"
+          className="mt-4 w-full rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
         >
           {showAll ? "Mostrar menos" : `Mostrar más (${hidden})`}
         </button>
@@ -377,13 +377,13 @@ function PublisherRanking({
                 {/* The code stays below the name, and below its placeholder too. */}
                 {name || loading ? (
                   <>
-                    <span className="block truncate text-sm font-medium text-fg group-hover:text-accent">
+                    <span className="block truncate text-sm font-medium text-foreground group-hover:text-accent">
                       {name ?? <SkeletonLine width={SKELETON_WIDTHS[i % SKELETON_WIDTHS.length]} className="w-48 max-w-full" />}
                     </span>
                     <span className="block text-xs text-muted">{pub.key}</span>
                   </>
                 ) : (
-                  <span className="block truncate text-sm font-medium text-fg group-hover:text-accent">{pub.key}</span>
+                  <span className="block truncate text-sm font-medium text-foreground group-hover:text-accent">{pub.key}</span>
                 )}
               </span>
             </span>
@@ -408,7 +408,7 @@ function SectorGridSkeleton() {
           aria-hidden="true"
           tabIndex={-1}
           placeholder="Buscar sector…"
-          className="w-full rounded-lg border border-border bg-surface px-4 py-2 text-sm text-fg placeholder:text-muted"
+          className="sv-input"
         />
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -74,7 +74,7 @@ function Outline({ reservoir, shape, source }: OutlineProps) {
             {...line}
             strokeWidth={2}
           />
-          <circle cx={shape.dam[0]} cy={shape.dam[1]} r={7} className="fill-fg stroke-bg" strokeWidth={2.5} />
+          <circle cx={shape.dam[0]} cy={shape.dam[1]} r={7} className="fill-foreground stroke-background" strokeWidth={2.5} />
         </g>
 
         <g className="fill-muted stroke-muted" style={{ fontSize: 22 }}>

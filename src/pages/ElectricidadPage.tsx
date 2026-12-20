@@ -61,11 +61,11 @@ function Content({ data }: { data: Electricity }) {
         }
       />
 
-      <dl className="grid gap-x-8 gap-y-6 border-t border-fg pt-4 sm:grid-cols-3">
+      <dl className="grid gap-x-8 gap-y-6 border-t border-foreground pt-4 sm:grid-cols-3">
         {figures.map(([value, label]) => (
           <div key={label} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="mb-1 whitespace-nowrap font-heading text-3xl font-medium leading-none text-fg">{value}</dd>
+            <dd className="mb-1 whitespace-nowrap font-heading text-3xl font-medium leading-none text-foreground">{value}</dd>
           </div>
         ))}
       </dl>
@@ -85,7 +85,7 @@ function Content({ data }: { data: Electricity }) {
       </p>
 
       <section className="mt-12" aria-labelledby="fuentes">
-        <h2 id="fuentes" className="text-2xl text-fg">
+        <h2 id="fuentes" className="text-2xl text-foreground">
           Fuente a fuente
         </h2>
         <p className="mb-4 mt-1 max-w-2xl text-muted">La electricidad producida {dates}, de cada fuente.</p>
@@ -95,7 +95,7 @@ function Content({ data }: { data: Electricity }) {
       </section>
 
       <section className="mt-12" aria-labelledby="semanas">
-        <h2 id="semanas" className="text-2xl text-fg">
+        <h2 id="semanas" className="text-2xl text-foreground">
           Semana a semana
         </h2>
         <p className="mb-4 mt-1 max-w-2xl text-muted">GWh producidos cada semana del último año, por fuente.</p>
@@ -103,7 +103,7 @@ function Content({ data }: { data: Electricity }) {
           <MixChart weeks={data.weeks} />
         </Suspense>
 
-        <h3 className="mt-10 text-lg font-semibold text-fg">Cuánta es renovable</h3>
+        <h3 className="mt-10 text-lg font-semibold text-foreground">Cuánta es renovable</h3>
         <p className="mb-4 mt-1 text-muted">Porcentaje de la electricidad que salió de fuentes renovables, y un año antes.</p>
         <Suspense fallback={<div className="h-65" />}>
           <YearChart
@@ -113,7 +113,7 @@ function Content({ data }: { data: Electricity }) {
           />
         </Suspense>
 
-        <h3 className="mt-10 text-lg font-semibold text-fg">Cuánta se consume</h3>
+        <h3 className="mt-10 text-lg font-semibold text-foreground">Cuánta se consume</h3>
         <p className="mb-4 mt-1 text-muted">GWh consumidos en España cada semana, y un año antes.</p>
         <Suspense fallback={<div className="h-65" />}>
           <YearChart
@@ -135,7 +135,7 @@ function Content({ data }: { data: Electricity }) {
 function MixBar({ data }: { data: Electricity }) {
   const week = lastWeekOf(data);
   return (
-    <div aria-hidden="true" className="mb-4 flex h-6 w-full overflow-hidden border border-fg">
+    <div aria-hidden="true" className="mb-4 flex h-6 w-full overflow-hidden border border-foreground">
       {SOURCES.map((s) => (
         <div key={s.key} style={{ width: `${shareOf(week, s.key)}%`, background: s.color }} title={s.label} />
       ))}
@@ -157,7 +157,7 @@ function MixTable({ data }: { data: Electricity }) {
               <th
                 key={h}
                 scope="col"
-                className={`border-y border-fg px-2 py-2 font-semibold whitespace-nowrap ${i === 0 ? "pl-0 text-left" : "text-right"}`}
+                className={`border-y border-foreground px-2 py-2 font-semibold whitespace-nowrap ${i === 0 ? "pl-0 text-left" : "text-right"}`}
               >
                 {h}
               </th>
@@ -183,13 +183,13 @@ function MixTable({ data }: { data: Electricity }) {
         </tbody>
         <tfoot className="font-semibold">
           <tr>
-            <th scope="row" className="border-t border-fg py-2 pr-2 text-left">
+            <th scope="row" className="border-t border-foreground py-2 pr-2 text-left">
               Total
             </th>
-            <td className={`${cell} border-t border-fg`}>{formatVolume(week.total)}</td>
-            <td className={`${cell} border-t border-fg`}>{formatShare(100)}</td>
-            <td className={`${cell} border-t border-fg`}>{formatVolume(lastYear.total)}</td>
-            <td className={`${cell} border-t border-fg`}>{formatVolume(normal.total)}</td>
+            <td className={`${cell} border-t border-foreground`}>{formatVolume(week.total)}</td>
+            <td className={`${cell} border-t border-foreground`}>{formatShare(100)}</td>
+            <td className={`${cell} border-t border-foreground`}>{formatVolume(lastYear.total)}</td>
+            <td className={`${cell} border-t border-foreground`}>{formatVolume(normal.total)}</td>
           </tr>
           <tr>
             <th scope="row" className="py-1.5 pr-2 text-left font-normal">
@@ -209,7 +209,7 @@ function MixTable({ data }: { data: Electricity }) {
 function HowItsCounted({ years }: { years: number }) {
   return (
     <section className="mt-12 max-w-2xl" aria-labelledby="como">
-      <h2 id="como" className="text-2xl text-fg">
+      <h2 id="como" className="text-2xl text-foreground">
         Cómo se cuenta
       </h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-muted">
