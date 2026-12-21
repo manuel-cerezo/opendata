@@ -1,11 +1,10 @@
 name: Actualizar precios de los carburantes
 
-# El Ministerio actualiza los precios cada media hora: se toman los de primera hora,
-# una vez al día. La segunda hora solo actúa si la primera no pudo (el servicio del
-# Ministerio falla a veces). Horas en UTC.
+# Solo a mano. La API del Ministerio no responde desde GitHub (parece que bloquea las IP
+# de fuera de España), así que cada día lo hace una tarea programada en Woody:
+# scripts/woody/actualizar-carburantes.ps1 (OD-53, ver «Carburantes» en el README).
+# Se queda por si un día vuelve a responder y hace falta lanzarla desde aquí.
 on:
-  schedule:
-    - cron: "17 6,11 * * *"
   workflow_dispatch:
 
 permissions:

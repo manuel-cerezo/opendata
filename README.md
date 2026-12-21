@@ -918,9 +918,37 @@ El precio medio de la gasolina 95 (E5) y del diésel (gasóleo A) de cada provin
   provincias, una media de España entre 0,80 y 3 €/l y un cambio de menos del 15 % frente al día
   anterior. Si falla la descarga o una comprobación, avisa y conserva los ficheros anteriores. Un día
   pasado que no pasa las comprobaciones no se guarda en el histórico.
-- **Acción:** `.github/workflows/carburantes.yml` la ejecuta cada día a las 6:17 UTC, con los
-  precios de primera hora, y a las 11:17 UTC solo si la primera no pudo. Antes de subir pasa lint,
-  tests y build.
+- **Actualización diaria, desde Woody:** la API del Ministerio no responde desde GitHub Actions
+  (parece que bloquea las IP de fuera de España), así que la ejecuta una tarea programada de
+  Windows en Woody, el PC de Manuel. `.github/workflows/carburantes.yml` se queda solo para
+  lanzarla a mano (`workflow_dispatch`), por si un día vuelve a responder.
+  - **Qué hace:** la tarea «OpenData carburantes» lanza `scripts/woody/carburantes-oculto.vbs`
+    (sin ventanas), que ejecuta `scripts/woody/actualizar-carburantes.ps1`: pone su clon igual que
+    `origin/main`, sale si ya están los precios de hoy, hace `npm ci` solo si ha cambiado
+    `package-lock.json`, ejecuta `npm run carburantes` rellenando todos los días que falten del
+    histórico, y hace commit solo de los tres JSON (`data(carburantes): precios del …`) y push a
+    `main`. El hook `pre-push` pasa lint, tests y build (menos de un minuto). Si el push choca con
+    otro, hace `git pull --rebase` y lo reintenta, hasta 3 veces. Nunca `--force` ni `--no-verify`.
+  - **Cuándo:** cada día a las 8:17 y a las 13:17 (hora de Woody); la segunda no hace nada si la
+    primera ya publicó. Si el PC estaba apagado, corre en cuanto se enciende. Solo con la sesión de
+    Manuel iniciada: usa sus credenciales de git y su `NODE_AUTH_TOKEN`.
+  - **Dónde:** un clon propio en `%USERPROFILE%\.opendata-carburantes\opendata`, solo para la
+    tarea (no se trabaja en él: cada ejecución descarta sus cambios locales). No es un worktree ni
+    está en `Documents\projects`, así que la limpieza automática de worktrees no lo toca. El
+    script se niega a correr en un repositorio sin `opendata.carburantes=clon` en su configuración.
+  - **Log:** `%USERPROFILE%\.opendata-carburantes\carburantes.log`; al pasar de 1 MB pasa a
+    `carburantes.log.1`. El «Último resultado» de la tarea en el Programador de tareas es 0 si ha
+    ido bien y 1 si ha fallado.
+  - **Si falla:** sale un aviso de Windows con el motivo (también si quedan huecos en el
+    histórico), y la web sigue mostrando la fecha y la hora de los precios publicados. Fallar
+    incluye que el Ministerio no dé los precios de hoy o que no pasen las comprobaciones: entonces
+    no se sube nada.
+  - **Instalar o reinstalar:** `powershell -ExecutionPolicy Bypass -File
+    scripts\woody\instalar-tarea-carburantes.ps1`, sin permisos de administrador. Clona el repo si
+    falta, lo marca y registra la tarea (sustituye la anterior). Probarla ya:
+    `Start-ScheduledTask 'OpenData carburantes'`.
+  - **Pararla:** `Disable-ScheduledTask 'OpenData carburantes'` (y `Enable-ScheduledTask` para
+    volver); quitarla, el instalador con `-Desinstalar` (el clon y el log se quedan).
 
 ### Muertos en carretera
 
