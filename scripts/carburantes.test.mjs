@@ -5,6 +5,7 @@ import {
   emptyHistory,
   findProblem,
   historyUrl,
+  madridDate,
   mergeHistory,
   missingDates,
   parsePrice,
@@ -143,6 +144,14 @@ describe("findProblem", () => {
 
   it("doesn't compare with a later day, when filling the past", () => {
     expect(findProblem(plausibleDay(1.9, 1.6, "2026-01-01"), plausibleDay(1.45, 1.6, "2026-12-16"))).toBeNull();
+  });
+});
+
+describe("madridDate", () => {
+  it("da la fecha de la España peninsular, no la UTC", () => {
+    expect(madridDate(new Date("2026-12-21T22:30:00Z"))).toBe("2026-12-21");
+    expect(madridDate(new Date("2026-12-21T23:30:00Z"))).toBe("2026-12-22");
+    expect(madridDate(new Date("2026-07-01T22:30:00Z"))).toBe("2026-07-02");
   });
 });
 

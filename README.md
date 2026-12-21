@@ -916,8 +916,9 @@ El precio medio de la gasolina 95 (E5) y del diésel (gasóleo A) de cada provin
   media de todas las gasolineras, con la misma fuente y la misma hora que las provincias.
 - **Regla de publicación:** al menos 9.000 gasolineras con precio de cada carburante, las 52
   provincias, una media de España entre 0,80 y 3 €/l y un cambio de menos del 15 % frente al día
-  anterior. Si falla la descarga o una comprobación, avisa y conserva los ficheros anteriores. Un día
-  pasado que no pasa las comprobaciones no se guarda en el histórico.
+  anterior. Si falla la descarga o una comprobación, avisa y conserva los precios anteriores; el
+  histórico se rellena igual, porque es otro servicio del Ministerio. Un día pasado que no pasa las
+  comprobaciones no se guarda en el histórico.
 - **Actualización diaria, desde Woody:** la API del Ministerio no responde desde GitHub Actions
   (parece que bloquea las IP de fuera de España), así que la ejecuta una tarea programada de
   Windows en Woody, el PC de Manuel. `.github/workflows/carburantes.yml` se queda solo para
@@ -942,7 +943,8 @@ El precio medio de la gasolina 95 (E5) y del diésel (gasóleo A) de cada provin
   - **Si falla:** sale un aviso de Windows con el motivo (también si quedan huecos en el
     histórico), y la web sigue mostrando la fecha y la hora de los precios publicados. Fallar
     incluye que el Ministerio no dé los precios de hoy o que no pasen las comprobaciones: entonces
-    no se sube nada.
+    solo se sube lo rellenado del histórico (`data(carburantes): histórico hasta el …`), y la
+    ejecución de las 13:17 o la del día siguiente lo vuelve a intentar.
   - **Instalar o reinstalar:** `powershell -ExecutionPolicy Bypass -File
     scripts\woody\instalar-tarea-carburantes.ps1`, sin permisos de administrador. Clona el repo si
     falta, lo marca y registra la tarea (sustituye la anterior). Probarla ya:

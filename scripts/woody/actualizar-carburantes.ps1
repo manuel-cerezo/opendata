@@ -11,8 +11,8 @@
     2. Si ya están los precios de hoy, no hace nada (corre dos veces al día y al encender el PC).
     3. npm ci, solo si ha cambiado package-lock.json.
     4. npm run carburantes, rellenando los días que falten del histórico. El script conserva los
-       ficheros anteriores si el Ministerio falla o trae datos raros (findProblem): entonces aquí
-       se da por fallido, porque no están los precios de hoy.
+       precios anteriores si el Ministerio falla o trae datos raros (findProblem): entonces se
+       publica solo lo rellenado del histórico y aquí se da por fallido.
     5. Commit solo de los tres JSON de carburantes y push a main. El hook pre-push pasa lint,
        tests y build. Si el push choca con otro, git pull --rebase y otra vez, hasta 3 intentos.
        Nunca --force ni --no-verify.
@@ -113,9 +113,12 @@ try {
   $historico = Read-Json $Ficheros[2]
   Assert-Paso 'node' @('scripts/actualizar-carburantes.mjs', '--desde', $historico.dates[0])
 
+  # Si el Ministerio no da los precios de hoy, se publica igualmente lo que se haya rellenado
+  # del histórico, y al final se da por fallido.
   $despues = (Read-Json $Ficheros[0]).date
+  $fallo = $null
   if ($despues -ne $hoy) {
-    throw "No están los precios de hoy ($hoy): los publicados siguen siendo del $despues. El motivo está en el log."
+    $fallo = "No están los precios de hoy ($hoy): los publicados siguen siendo del $despues. El motivo está en el log."
   }
 
   # Días sin datos en el histórico, desde el primero hasta ayer.
@@ -135,10 +138,13 @@ try {
 
   Assert-Paso 'git' (@('add', '--') + $Ficheros)
   if ((Invoke-Paso 'git' @('diff', '--cached', '--quiet')) -eq 0) {
+    if ($fallo) { throw $fallo }
     Write-Log "Sin cambios en los ficheros. Nada que subir."
     exit 0
   }
-  Assert-Paso 'git' @('commit', '--quiet', '-m', "data(carburantes): precios del $despues (OD-53)")
+  $mensaje = if ($fallo) { "data(carburantes): histórico hasta el $($historico.dates[-1]) (OD-53)" }
+             else { "data(carburantes): precios del $despues (OD-53)" }
+  Assert-Paso 'git' @('commit', '--quiet', '-m', $mensaje)
 
   for ($intento = 1; ; $intento++) {
     # El hook pre-push pasa lint, tests y build con lo que hay en disco.
@@ -153,8 +159,9 @@ try {
     Update-Dependencias
   }
 
-  $s = [int]((Get-Date) - $inicio).TotalSeconds
-  Write-Log "---- Hecho en $s s: precios del $despues publicados ($(git rev-parse --short HEAD))."
+  Write-Log "Publicado: $mensaje ($(git rev-parse --short HEAD))."
+  if ($fallo) { throw $fallo }
+  Write-Log "---- Hecho en $([int]((Get-Date) - $inicio).TotalSeconds) s."
   exit 0
 } catch {
   Write-Log "ERROR: $($_.Exception.Message)"

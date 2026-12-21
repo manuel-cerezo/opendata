@@ -5,11 +5,13 @@
 //   public/data/carburantes-historico.json   una media por día
 // Uso: npm run carburantes (Node 22, sin dependencias). Rellena también los días que falten
 // de la última semana; para rellenar más atrás: npm run carburantes -- --desde 2025-12-17.
-// Si el Ministerio falla o trae datos raros, conserva los ficheros anteriores.
+// Si el Ministerio falla o trae datos raros, conserva los ficheros anteriores. El histórico se
+// rellena aunque fallen los precios de hoy: son servicios distintos del Ministerio.
 import { readFile, rename, writeFile } from "node:fs/promises";
 import {
   findProblem,
   historyUrl,
+  madridDate,
   mergeHistory,
   missingDates,
   serializeCheapest,
@@ -67,13 +69,21 @@ const previous = await readJson(SNAPSHOT);
 const history = await readJson(HISTORY);
 
 async function main() {
-  const today = summarize(await getJson(todayUrl()));
-  const problem = findProblem(today, previous);
-  if (problem) throw new Error(`No se publican los carburantes: ${problem}`);
+  let today = null;
+  let todayError = null;
+  try {
+    today = summarize(await getJson(todayUrl()));
+    const problem = findProblem(today, previous);
+    if (problem) throw new Error(`No se publican los carburantes: ${problem}`);
+  } catch (error) {
+    today = null;
+    todayError = error;
+  }
 
   // El histórico del Ministerio solo tiene días ya cerrados: hasta ayer.
-  const since = arg("--desde") ?? shiftDate(today.date, -REFILL_DAYS);
-  const pending = missingDates(history, since, shiftDate(today.date, -1));
+  const todayDate = today?.date ?? madridDate();
+  const since = arg("--desde") ?? shiftDate(todayDate, -REFILL_DAYS);
+  const pending = missingDates(history, since, shiftDate(todayDate, -1));
   const past = [];
   for (const date of pending) {
     try {
@@ -89,14 +99,21 @@ async function main() {
     await wait(1000);
   }
 
-  const merged = mergeHistory(history, [...past, today]);
-  await save(HISTORY, serializeHistory(merged));
+  const merged = mergeHistory(history, today ? [...past, today] : past);
+  if (today || past.length) await save(HISTORY, serializeHistory(merged));
+  if (past.length) console.log(`${past.length} días añadidos al histórico.`);
+  if (todayError) {
+    if (!previous) throw todayError;
+    console.warn(`::warning::${todayError.message}. Se conservan los precios anteriores (del ${previous.date}).`);
+    return;
+  }
+
   await save(CHEAPEST, serializeCheapest(today));
   await save(SNAPSHOT, serializeSnapshot(snapshotOf(today, merged)));
   const { g95, goa, g95Stations, goaStations } = today.spain;
   console.log(
     `Carburantes, ${today.date} ${today.time}: gasolina 95 a ${g95} €/l (${g95Stations} gasolineras), ` +
-      `gasóleo A a ${goa} €/l (${goaStations}).${past.length ? ` ${past.length} días añadidos al histórico.` : ""}`,
+      `gasóleo A a ${goa} €/l (${goaStations}).`,
   );
 }
 

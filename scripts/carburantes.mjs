@@ -153,6 +153,11 @@ export function shiftDate(date, days) {
   return d.toISOString().slice(0, 10);
 }
 
+/** La fecha de hoy en España peninsular («2026-12-21»), la de los precios del Ministerio. */
+export function madridDate(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(now);
+}
+
 /** Días entre `from` y `to`, ambos incluidos, que faltan en el histórico; los más recientes primero, como mucho `max`. */
 export function missingDates(history, from, to, max = Infinity) {
   const have = new Set(history?.dates ?? []);
