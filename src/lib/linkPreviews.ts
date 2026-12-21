@@ -137,7 +137,7 @@ const SECTIONS: LinkPreview[] = [
   {
     path: "indicadores",
     title: "Los números de España",
-    description: "Inflación, PIB, paro, población, vivienda, hipotecas y turismo: cómo van y cómo han ido, con datos del INE y del Banco de España.",
+    description: "Inflación, PIB, paro, población, defunciones, vivienda, hipotecas y turismo: cómo van y cómo han ido, con datos del INE y del Banco de España.",
     image: "indicadores.png",
   },
   {

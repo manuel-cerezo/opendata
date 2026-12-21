@@ -209,7 +209,7 @@ const THUMBNAILS = [
     path: "/indicadores",
     steps: [makeCard],
     title: "Los números de España",
-    text: "Inflación, PIB, paro, población, vivienda e hipotecas, con datos del INE y del Banco de España.",
+    text: "Inflación, PIB, paro, población, defunciones, vivienda, hipotecas y turismo, con datos del INE y del Banco de España.",
     caption: "Inflación (IPC)",
     selector: '[aria-label="Inflación (IPC)"]',
     height: 290,
