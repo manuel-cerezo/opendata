@@ -1,6 +1,6 @@
 {
   "date": "2026-12-22",
-  "time": "00:06",
+  "time": "00:11",
   "source": {"name":"Geoportal de Gasolineras","author":"Ministerio para la Transición Ecológica y el Reto Demográfico","url":"https://geoportalgasolineras.es/","license":"CC BY 4.0"},
   "spain": {"g95":1.432,"goa":1.605,"g95Stations":10997,"goaStations":11346,"g95Week":1.439,"goaWeek":1.63},
   "provinces": {
