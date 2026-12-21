@@ -133,7 +133,13 @@ try {
   }
   if ($huecos.Count) {
     Write-Log "AVISO: faltan en el histórico $($huecos -join ', '). Se reintentan en la próxima ejecución."
-    Show-Aviso 'Carburantes: huecos en el histórico' "Faltan $($huecos.Count) días ($($huecos[0])…). Se publican los precios de hoy y se reintenta mañana."
+    # Se avisa solo de los de la última semana: un día que el Ministerio no tiene (como el
+    # 21/12/2026, sin precios) se reintenta siempre, pero no avisa para siempre.
+    $semana = $ayer.AddDays(-6).ToString('yyyy-MM-dd')
+    $recientes = @($huecos | Where-Object { $_ -ge $semana })
+    if ($recientes.Count) {
+      Show-Aviso 'Carburantes: huecos en el histórico' "Faltan $($recientes -join ', '). Se reintentan en la próxima ejecución."
+    }
   }
 
   Assert-Paso 'git' (@('add', '--') + $Ficheros)

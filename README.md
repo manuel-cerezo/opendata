@@ -941,7 +941,8 @@ El precio medio de la gasolina 95 (E5) y del diésel (gasóleo A) de cada provin
     `carburantes.log.1`. El «Último resultado» de la tarea en el Programador de tareas es 0 si ha
     ido bien y 1 si ha fallado.
   - **Si falla:** sale un aviso de Windows con el motivo (también si quedan huecos en el
-    histórico), y la web sigue mostrando la fecha y la hora de los precios publicados. Fallar
+    histórico de la última semana; los más antiguos solo van al log, porque son días que el
+    Ministerio no tiene, como el 21/12/2026, que no dio precios), y la web sigue mostrando la fecha y la hora de los precios publicados. Fallar
     incluye que el Ministerio no dé los precios de hoy o que no pasen las comprobaciones: entonces
     solo se sube lo rellenado del histórico (`data(carburantes): histórico hasta el …`), y la
     ejecución de las 13:17 o la del día siguiente lo vuelve a intentar.
