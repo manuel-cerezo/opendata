@@ -370,6 +370,42 @@ export function readYearbook(bytes) {
   return { months, crashes, deaths };
 }
 
+// ---------------------------------------------------------------- Los dos PDF, del mismo día
+
+/**
+ * La misma dirección, pero sin la copia guardada en la CDN de la DGT (Akamai), que a veces
+ * sirve un PDF de días atrás (OD-89): un parámetro nuevo obliga a pedirlo al servidor.
+ */
+export const uncachedUrl = (url, now = Date.now()) => `${url}?v=${now}`;
+
+/**
+ * Días que lo publicado puede quedarse atrás mientras los dos PDF no son del mismo día: si el
+ * desfase dura más, la acción falla para que alguien lo mire.
+ */
+export const MAX_MISMATCH_DAYS = 7;
+
+const daysBetween = (from, to) => (new Date(`${to}T00:00:00Z`) - new Date(`${from}T00:00:00Z`)) / 86_400_000;
+
+/**
+ * Si se pueden publicar el resumen (readDaily) y las provincias (readProvinces): solo si son del
+ * mismo día, porque las cifras de España y de cada provincia salen de uno y los meses, del otro.
+ * Si no lo son, nunca se mezclan: se queda lo ya publicado (`published`), que es de un solo día y
+ * lo dice en la página, y se avisa en el log. Lanza un error si no hay nada publicado o si lo
+ * publicado se queda más de MAX_MISMATCH_DAYS días por detrás del PDF más reciente.
+ * Devuelve { publish: true } o { publish: false, warning }.
+ */
+export function pairReports(daily, provinces, published) {
+  if (daily.until === provinces.until) return { publish: true };
+  const mismatch = `los dos PDF de la DGT no son del mismo día (resumen hasta el ${daily.until}, provincias hasta el ${provinces.until})`;
+  if (!published?.until) throw new Error(`${mismatch} y no hay datos publicados que conservar`);
+  const newest = daily.until > provinces.until ? daily.until : provinces.until;
+  const behind = daysBetween(published.until, newest);
+  if (behind > MAX_MISMATCH_DAYS) {
+    throw new Error(`${mismatch} y lo publicado (hasta el ${published.until}) se queda ${behind} días atrás`);
+  }
+  return { publish: false, warning: `${mismatch}: se conservan los datos publicados, hasta el ${published.until}` };
+}
+
 // ---------------------------------------------------------------- El JSON
 
 const sum = (values) => values.reduce((a, v) => a + (v ?? 0), 0);

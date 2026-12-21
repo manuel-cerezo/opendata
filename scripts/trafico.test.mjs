@@ -1,8 +1,10 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import {
+  MAX_MISMATCH_DAYS,
   buildRoadDeaths,
   findProblem,
+  pairReports,
   pdfLines,
   provinceCode,
   readDaily,
@@ -11,6 +13,7 @@ import {
   readProvinces,
   readUntil,
   readXlsx,
+  uncachedUrl,
 } from "./trafico.mjs";
 
 /** Una página de readPdf con estas filas de texto, una celda cada 40 puntos. */
@@ -24,7 +27,7 @@ const page = (rows) => ({
 const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
 /** El informe resumen, hasta un día de marzo: meses con 8 cifras hasta marzo y con 4 desde abril. */
-function dailyPages({ previous = [80, 70, 90, 75, 85, 90, 110, 110, 100, 80, 80, 90], current = [60, 65, 20] } = {}) {
+function dailyPages({ previous = [80, 70, 90, 75, 85, 90, 110, 110, 100, 80, 80, 90], current = [60, 65, 20], day = 10 } = {}) {
   const run = (values) => values.map((_, i) => values.slice(0, i + 1).reduce((a, b) => a + b, 0));
   const crashes = (values) => values.map((v) => v - 5);
   const [pc, cc] = [crashes(previous), crashes(current)];
@@ -40,7 +43,7 @@ function dailyPages({ previous = [80, 70, 90, 75, 85, 90, 110, 110, 100, 80, 80,
   return [
     page([
       ["Cuadro comparativo de siniestros viales mortales, fallecidos y heridos hospitalizados a 24h en vías interurbanas"],
-      ["hasta el 10 de marzo de 2027."],
+      [`hasta el ${day} de marzo de 2027.`],
       ["Datos Provisionales"],
     ]),
     page([
@@ -55,13 +58,13 @@ function dailyPages({ previous = [80, 70, 90, 75, 85, 90, 110, 110, 100, 80, 80,
 }
 
 /** El informe por provincias: todas con 1 fallecido el año pasado y en este, salvo Madrid. */
-function provincePages({ madrid = 3 } = {}) {
+function provincePages({ madrid = 3, day = 10 } = {}) {
   const names = ["Araba/Álava", "Albacete", "Alicante/Alacant", "Almería", "Ávila", "Badajoz", "Balears (Illes)", "Barcelona", "Burgos", "Cáceres", "Cádiz", "Castellón/Castelló", "Ciudad Real", "Córdoba", "Coruña (A)", "Cuenca", "Girona", "Granada", "Guadalajara", "Gipuzkoa", "Huelva", "Huesca", "Jaén", "León", "Lleida", "Rioja (La)", "Lugo", "Madrid", "Málaga", "Murcia", "Navarra", "Ourense", "Asturias", "Palencia", "Palmas (Las)", "Pontevedra", "Salamanca", "Santa Cruz de Tenerife", "Cantabria", "Segovia", "Sevilla", "Soria", "Tarragona", "Teruel", "Toledo", "Valencia/València", "Valladolid", "Bizkaia", "Zamora", "Zaragoza", "Ceuta", "Melilla"];
   const deaths = (name) => (name === "Madrid" ? madrid : 1);
   return [
     page([
       ["Siniestros viales mortales, fallecidos y heridos hospitalizados a 24 h en vías interurbanas por provincias"],
-      ["hasta el 10 de marzo de 2027."],
+      [`hasta el ${day} de marzo de 2027.`],
       ["Fallecidos por provincias. Periodo: del 1 de enero al 10 de marzo de 2026 y 2027, respectivamente"],
       ["Provincia", "2026", "2027", "2026", "2027"],
       ...names.map((name) => [name, 1, deaths(name), deaths(name) - 1, 1, deaths(name), deaths(name) - 1]),
@@ -272,5 +275,44 @@ describe("buildRoadDeaths y findProblem", () => {
     expect(() => buildRoadDeaths({ daily: { ...daily, until: "2027-03-09" }, provinces, yearbook: yearbook(), yearbookYear: 1994 })).toThrow(
       "mismo día",
     );
+  });
+});
+
+describe("pairReports: los dos PDF del informe diario", () => {
+  // Como pasó del 19 al 21/12/2026: la CDN servía las provincias de un día antes que el resumen.
+  const daily = readDaily(dailyPages({ day: 10 }));
+  const provinces = readProvinces(provincePages({ day: 9 }));
+
+  it("publica si los dos son del mismo día", () => {
+    expect(pairReports(daily, readProvinces(provincePages()), { until: "2027-03-09" })).toEqual({ publish: true });
+    expect(pairReports(daily, readProvinces(provincePages()), null)).toEqual({ publish: true });
+  });
+
+  it("si no, no mezcla días: conserva lo publicado y lo avisa con las dos fechas", () => {
+    expect(daily.until).toBe("2027-03-10");
+    expect(provinces.until).toBe("2027-03-09");
+    const pairing = pairReports(daily, provinces, { until: "2027-03-08" });
+    expect(pairing.publish).toBe(false);
+    expect(pairing.warning).toMatch(/resumen hasta el 2027-03-10, provincias hasta el 2027-03-09/);
+    expect(pairing.warning).toMatch(/datos publicados, hasta el 2027-03-08/);
+    // También si las provincias van por delante.
+    expect(pairReports(provinces, daily, { until: "2027-03-08" }).publish).toBe(false);
+  });
+
+  it("buildRoadDeaths sigue negándose a juntarlos", () => {
+    expect(() => buildRoadDeaths({ daily, provinces, yearbook: yearbook(), yearbookYear: 1994 })).toThrow("mismo día");
+  });
+
+  it("falla si no hay nada publicado que conservar", () => {
+    expect(() => pairReports(daily, provinces, null)).toThrow(/no hay datos publicados/);
+  });
+
+  it(`falla si lo publicado se queda más de ${MAX_MISMATCH_DAYS} días atrás, para que se vea`, () => {
+    expect(pairReports(daily, provinces, { until: "2027-03-03" }).publish).toBe(false);
+    expect(() => pairReports(daily, provinces, { until: "2027-03-02" })).toThrow(/8 días atrás/);
+  });
+
+  it("pide los PDF sin la copia de la CDN", () => {
+    expect(uncachedUrl("https://www.dgt.es/a.pdf", 1797888217606)).toBe("https://www.dgt.es/a.pdf?v=1797888217606");
   });
 });

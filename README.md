@@ -956,6 +956,12 @@ provincia.
   día y no anterior al publicado; ningún mes puede pasar de 600 muertos. Si algo falla, no se publica
   y se conserva el fichero anterior. Si el anuario y el informe diario no dan lo mismo para el año
   anterior, el log de la acción lo avisa.
+- **Si los dos PDF no son del mismo día** (OD-89): la CDN de la DGT (Akamai) a veces sirve una copia
+  vieja de uno de los dos; en diciembre de 2026, las provincias hasta el 15 con el resumen hasta el 16.
+  El script los pide otra vez al servidor, sin la copia guardada (`?v=…`). Si aún no coinciden, nunca
+  mezcla cifras de días distintos: conserva lo publicado, que es de un solo día y lo dice en la página,
+  avisa en el log (`::warning::`) y la acción acaba bien. Falla solo si no hay nada publicado o si lo
+  publicado se queda más de 7 días por detrás del PDF más reciente (`pairReports` en `scripts/trafico.mjs`).
 - **Acción:** `.github/workflows/trafico.yml` lo ejecuta cada día a las 10:23 UTC (el informe sale
   hacia las 9, hora de España) y solo sube algo si cambia. La DGT responde desde GitHub Actions
   (comprobado el 18/12/2026).

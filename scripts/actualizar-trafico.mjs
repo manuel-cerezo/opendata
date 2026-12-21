@@ -9,10 +9,12 @@ import {
   PROVINCES_URL,
   buildRoadDeaths,
   findProblem,
+  pairReports,
   readDaily,
   readProvinces,
   readYearbook,
   serialize,
+  uncachedUrl,
   yearbookUrl,
 } from "./trafico.mjs";
 
@@ -33,10 +35,28 @@ async function download(url) {
   }
 }
 
-const [dailyPdf, provincesPdf] = await Promise.all([download(DAILY_URL), download(PROVINCES_URL)]);
-if (!dailyPdf || !provincesPdf) throw new Error("DGT: no está el informe diario");
-const daily = readDaily(await readPdf(dailyPdf));
-const provinces = readProvinces(await readPdf(provincesPdf));
+/** El resumen y las provincias del informe diario, leídos de los dos PDF. */
+async function downloadReports(urls) {
+  const [dailyPdf, provincesPdf] = await Promise.all(urls.map(download));
+  if (!dailyPdf || !provincesPdf) throw new Error("DGT: no está el informe diario");
+  return { daily: readDaily(await readPdf(dailyPdf)), provinces: readProvinces(await readPdf(provincesPdf)) };
+}
+
+let { daily, provinces } = await downloadReports([DAILY_URL, PROVINCES_URL]);
+// La CDN de la DGT a veces guarda una copia vieja de uno de los dos PDF (OD-89): se piden
+// otra vez los dos al servidor, sin la copia guardada.
+if (daily.until !== provinces.until) {
+  console.log(`Los PDF no son del mismo día (${daily.until} y ${provinces.until}): se piden otra vez sin caché.`);
+  ({ daily, provinces } = await downloadReports([uncachedUrl(DAILY_URL), uncachedUrl(PROVINCES_URL)]));
+}
+const previousText = await readFile(OUTPUT, "utf8").catch(() => null);
+const published = previousText && JSON.parse(previousText);
+// Nunca se mezclan cifras de días distintos: si siguen sin coincidir, se queda lo publicado.
+const pairing = pairReports(daily, provinces, published);
+if (!pairing.publish) {
+  console.log(`::warning::${pairing.warning}.`);
+  process.exit(0);
+}
 
 // El anuario de un año sale durante el siguiente: el más reciente que haya.
 let yearbook = null;
@@ -51,8 +71,7 @@ for (; yearbookYear >= daily.year - 3; yearbookYear--) {
 if (!yearbook) throw new Error(`DGT: no hay anuario de ${daily.year - 3} a ${daily.year - 1}`);
 
 const data = buildRoadDeaths({ daily, provinces, yearbook, yearbookYear });
-const previousText = await readFile(OUTPUT, "utf8").catch(() => null);
-const problem = findProblem(data, previousText && JSON.parse(previousText));
+const problem = findProblem(data, published);
 if (problem) throw new Error(`No se publican los fallecidos en carretera: ${problem}.`);
 
 // El anuario cuenta lo mismo que el informe diario del año anterior: si no, avisa.
