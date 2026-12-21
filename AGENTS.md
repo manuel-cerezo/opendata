@@ -28,8 +28,8 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 
 ### Flujo de una tarea
 
-- El flujo es proposed → todo → doing → review → done. Tú propones, empiezas tareas en todo que no estén bloqueadas y las terminas con un resumen (pasan a review). Solo Manuel aprueba las propuestas y marca las tareas como hechas. Las tareas con `"backlog": true` son propuestas antiguas que esperan su aprobación.
-- Solo apruebas tú una propuesta, con `approve ID --human-approved`, si Manuel te lo pide expresamente para esa tarea.
+- El flujo es proposed → todo → doing → review → done. Tú propones, empiezas tareas en todo que no estén bloqueadas y las terminas con un resumen (pasan a review). Solo Manuel aprueba las propuestas y marca las tareas como hechas, salvo que te pida expresamente que lo hagas tú (ver la línea siguiente). Las tareas con `"backlog": true` son propuestas antiguas que esperan su aprobación.
+- Solo apruebas tú una propuesta, con `approve ID --human-approved`, si Manuel te lo pide expresamente para esa tarea. Lo mismo para cerrar tareas en review: `done ID [ID ...] --human-approved`, solo si te lo pide y tras comprobar que el trabajo está publicado y sin nada pendiente.
 - Antes de implementar, lee con `show ID` su descripción, notas, dependencias y enlaces, y usa sus criterios de aceptación para delimitar y validar el trabajo. Al empezar, `start ID`.
 
 ### Publicar los cambios
@@ -105,17 +105,15 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   - No publiques boletines incompletos o inverosímiles: `findProblem` debe seguir protegiéndolo.
 - No mezcles en los totales nacionales datos de otras fuentes o fechas, como las islas, Ceuta o Melilla. Muéstralos aparte para que las cifras sigan cuadrando con el Ministerio.
 
-### Páginas y diseño
+### Páginas
 
+- El estilo de las páginas sigue la sección «Diseño», más abajo.
 - Cada página nueva se añade en `src/routes.tsx` y en `src/lib/linkPreviews.ts`. Su contenido debe salir en el HTML prerenderizado. Los gráficos pueden quedar fuera.
 - Los mapas sí van en el HTML prerenderizado, dibujados con los datos del build, para que no salten al cargar:
   - la app los sustituye cuando ya puede pintar lo mismo, así que su `loadData` en `src/routes.tsx` espera los mismos ficheros que el mapa dibuja;
   - cada capa nueva de la portada va también en `src/lib/mapLayers.ts`, con su fichero en `src/prerender.tsx`;
   - los mapas pequeños llevan solo la tierra de su recuadro (`MapBase` con `box`), y mide el peso del HTML antes y después.
-- Mantén el diseño:
-  - colores y tipografías de `src/index.css`;
-  - gráficos con `src/components/charts/options.ts` y `chartTheme()`;
-  - textos en castellano sencillo, con cifras redondeadas y unidades.
+- Textos en castellano sencillo, con cifras redondeadas y unidades.
 - Comprueba escritorio, móvil y modo oscuro cuando cambies la interfaz.
 
 ### Analítica
@@ -128,6 +126,19 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 ### Documentación
 
 - Actualiza la documentación afectada (`README.md`) y registra el progreso de la tarea en Kanvas con `note`.
+
+## Diseño
+
+- Toda la interfaz se hace con **Savia** (`@manuel-cerezo/savia`), el sistema de diseño común: tokens `--sv-*` y recetas `sv-*`.
+- Antes de crear un componente o un estilo, mira si Savia ya lo tiene: en `node_modules/@manuel-cerezo/savia/components/` o en su Storybook (https://savia.manuelcerezo.com).
+- No cambies sus colores ni añadas fuentes, radios o sombras propios. Tampoco copies el estilo de otro proyecto.
+- Si a Savia le falta algo, haz aquí el arreglo mínimo con sus tokens, explícalo en un comentario y pide el cambio en el proyecto Savia. No parchees Savia desde aquí.
+- Excepciones, lo propio de este proyecto:
+  - **Mapa**: los colores del atlas (`--sea`, `--land`, `--land-line`, `--neighbour`, `--water`, `--water-line`, `--relief`, `--relief-line`, `--water-area`), en claro y en oscuro, en `src/index.css`. Lo que flota sobre el mapa (leyenda, zoom, tooltip) sí es de Savia (`sv-map`, `sv-datatip`).
+  - **Escalas con significado propio**: la magnitud de los terremotos (`--quake-1` … `--quake-4`) y los escenarios de escasez (`--scarcity-0` … `--scarcity-3`), en `src/index.css`. Las demás series, rampas y escalas divergentes son las de Savia (`--sv-chart-*`, `--sv-ramp-*`, `--sv-diverging-*`).
+  - **Gráficos de ECharts**: el lienzo no entiende `light-dark()`, así que sus colores salen siempre de `chartTheme()` (con `resolveColor` y `resolveChartColors` de Savia) y sus opciones comunes de `src/components/charts/options.ts`: la fuente `FONT` (Geist) y `baseTooltip`, que imita `sv-datatip`. No pongas colores ni fuentes a mano en un gráfico.
+  - **Teletexto** (`/teletexto`): la fuente VT323, servida desde la web (`npm run fuentes`, `src/fonts.css`), y sus colores `--color-tt-*`, iguales en claro y en oscuro; la escala de lluvia de `src/lib/rain.ts` usa esos mismos colores.
+  - Están documentadas en «Diseño» del `README.md` y en los comentarios de `src/index.css`. Los colores sueltos que aún quedan fuera de Savia y de estas excepciones están en OD-91.
 
 ## Trabajo en local
 
