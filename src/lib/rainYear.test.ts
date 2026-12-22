@@ -119,18 +119,21 @@ describe("stationOfIsland", () => {
 });
 
 describe("islandRain", () => {
+  // From the published file: its figures change with every bulletin.
+  const canary = real.zones.find((z) => z.zone === "Islas Canarias")!;
+
   it("Tenerife da su estación y deja Canarias como contexto", () => {
     const rain = islandRain(real, island("Tenerife"))!;
     expect(rainYearText(real, rain.figure, rain.where)).toContain("en Santa Cruz de Tenerife");
-    expect(rain.figure.rain).toBe(37.5);
+    expect(rain.figure.rain).toBe(real.stations.find((s) => s.name === "Santa Cruz de Tenerife")!.rain);
     expect(rain.caveat).toContain("ni en las cumbres");
-    expect(rain.context).toMatch(/^En el conjunto de Canarias han caído 34 l\/m²/);
+    expect(rain.context).toContain(`En el conjunto de Canarias han caído ${formatLitres(canary.rain!)}, `);
     expect(rain.stations.map((s) => s.name)).toEqual(["Santa Cruz de Tenerife"]);
   });
 
   it("La Palma sigue con la media de Canarias y lo dice", () => {
     const rain = islandRain(real, island("La Palma"))!;
-    expect(rain.figure.rain).toBe(33.9);
+    expect(rain.figure.rain).toBe(canary.rain);
     expect(rain.where).toBe("en Canarias");
     expect(rain.caveat).toMatch(/^La Palma no tiene estación en el boletín/);
     expect(rain.context).toBeNull();
