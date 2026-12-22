@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-11",
   "years": 10,
-  "week": {"start":"2026-12-07","end":"2026-12-13","energy":458.5,"share":7.9,"lastYear":750.3,"normal":720.8},
+  "week": {"start":"2026-12-14","end":"2026-12-20","energy":402.6,"share":6.7,"lastYear":822.6,"normal":668.3},
   "months": [
     {"month":"2025-12","energy":3270.7,"share":14,"lastYear":2467.1,"normal":2664.1},
     {"month":"2026-01","energy":3212.6,"share":12.6,"lastYear":3124.6,"normal":3067.9},
