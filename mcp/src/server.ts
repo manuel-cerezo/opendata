@@ -181,3 +181,16 @@ export function createServer(load: Load): McpServer {
   }
   return server;
 }
+
+/**
+ * What is slow the first time (preparing the checks and descriptions of the parameters) is done
+ * when the Worker starts, which has its own time, and not in the first request, which in the free
+ * plan has 10 ms of CPU.
+ */
+export function warmUp() {
+  createServer(() => Promise.reject(new Error("Without data")));
+  for (const { input } of Object.values(INPUTS)) {
+    input.safeParse({});
+    z.toJSONSchema(input, { io: "input" });
+  }
+}

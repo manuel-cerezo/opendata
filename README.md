@@ -1421,6 +1421,9 @@ de la cuenta**, así que un abuso de este podría dejar sin cuota a los demás:
   del dominio, que si no gastarían cuota sin límite: una redirección a la página `/mcp` («Redirect rules») y
   un bloqueo de `/.well-known/` («Custom rules»).
 - Un abuso desde muchas direcciones a la vez sí podría agotarla. En ese caso, se apaga (abajo).
+- El plan gratuito da 10 ms de CPU por petición. Lo normal son unos 3; la primera de cada copia del Worker
+  puede pasar de 10, y Cloudflare lo tolera si es de vez en cuando. Por eso `warmUp` prepara los
+  parámetros al arrancar. Si aparecen errores 1102, ese es el motivo.
 
 **Privacidad.** Los registros del Worker están desactivados (`observability`) y el código no
 escribe ninguno: ni direcciones IP ni consultas. No lleva analítica.

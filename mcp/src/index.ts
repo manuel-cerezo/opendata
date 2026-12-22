@@ -1,9 +1,12 @@
 import { createLoader } from "./data";
 import { createWorker } from "./http";
+import { warmUp } from "./server";
 import { WEB } from "./tools";
 
 /** How long Cloudflare keeps each file, in seconds. */
 const EDGE_TTL = 300;
+
+warmUp();
 
 // Only the Worker is exported from here: Cloudflare takes any other export for a handler.
 export default createWorker((env) =>
