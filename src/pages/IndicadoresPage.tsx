@@ -11,6 +11,7 @@ import type { InePoint } from "@/lib/api/ine";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import { INE_THEMES, indicatorsByTheme, isIne, type SeriesIndicator } from "@/constants/ineIndicators";
 import { EURIBOR_PATH } from "@/lib/hipotecas";
+import { HOUSING_PATH } from "@/lib/vivienda";
 
 const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
 
@@ -139,6 +140,15 @@ export default function IndicadoresPage() {
                 <Indicator key={indicator.id} indicator={indicator} {...sourceOf(indicator)} />
               ))}
             </div>
+            {theme.key === "vivienda" && (
+              <p className="mt-6 text-[15px] text-muted">
+                Cuántos euros vale el metro cuadrado en cada provincia, según las tasaciones, en{" "}
+                <Link to={HOUSING_PATH} className="font-semibold text-accent underline underline-offset-3">
+                  Cuánto vale la vivienda
+                </Link>
+                .
+              </p>
+            )}
             {theme.key === "hipotecas" && (
               <p className="mt-6 text-[15px] text-muted">
                 El Euríbor de cada mes y la media de cada año, en{" "}

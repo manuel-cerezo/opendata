@@ -3,7 +3,7 @@
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
 Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de los **muertos en carretera**, de la lluvia,
-de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -997,6 +997,46 @@ provincia.
   hacia las 9, hora de España) y solo sube algo si cambia. La DGT responde desde GitHub Actions
   (comprobado el 18/12/2026).
 
+### Valor de la vivienda
+
+La página `/vivienda` (OD-65, `src/pages/ViviendaPage.tsx`) dice cuánto vale de media el metro
+cuadrado de la vivienda libre en España y en cada provincia según las tasaciones, con su cambio en un
+año y su evolución trimestral desde 1995. El selector del gráfico compara España con una provincia, y
+`/vivienda?provincia=cadiz` la abre ya elegida: así la enlazan las páginas de cada provincia de
+embalses, carburantes y paro (`ProvinceLinks`). No hay una página por provincia, y tampoco está en el
+menú: también se llega desde «Vivienda» en `/indicadores`.
+
+- **Fuente:** la [estadística de valor tasado de la vivienda](https://www.mivau.gob.es/el-ministerio/observatorios-y-estadisticas/estadisticas/valor-tasado-vivienda)
+  del Ministerio de Vivienda y Agenda Urbana. Se usa el CSV que enlaza su
+  [ficha de datos.gob.es](https://datos.gob.es/es/catalogo/e05233601-valor-tasado-de-la-vivienda)
+  (`cdn.mivau.gob.es/…/VDP006_01.csv`), con una dirección fija. El 22/12/2026 traía los mismos 6.589
+  valores que el XLS del boletín estadístico (`35101000.xls`), sin una sola diferencia.
+- **Licencia:** la ficha indica CC BY 4.0, y el [aviso legal del Ministerio](https://www.mivau.gob.es/ministerio/aviso-legal)
+  dice que la información del sitio «es susceptible de reutilización; quedando autorizada su reproducción
+  total o parcial, modificación, distribución y comunicación, para usos comerciales y no comerciales».
+  Pide citar la fuente («Origen de los datos: Ministerio de Vivienda y Agenda Urbana») y la fecha de la
+  última actualización, no desnaturalizar los datos y no sugerir que el Ministerio respalda la web. La
+  página lo cumple al pie, con la fecha del fichero (su `Last-Modified`).
+- **Huecos:** el CSV los escribe como `0`; en el XLS están en blanco o como «n.r» («el dato no es
+  representativo o no existen observaciones»). El script los guarda como `null`, la tabla dice «sin
+  dato» y la línea del gráfico se corta (`gaps` en `timeSeriesOption`). Son 89: Ceuta y Melilla hasta
+  2003, Melilla en un trimestre de 2013, y Teruel, Huesca, Ourense, Cuenca, Soria, Segovia y Palencia en
+  alguno de 2011 y 2012.
+- **Qué mide:** el valor de tasación, no el precio de venta, por m² construido. No está ajustado por la
+  inflación. El IPV del INE mide otra cosa (cuánto cambian los precios escriturados, sin euros ni
+  provincias), y la página lo explica.
+- **Regla de publicación** (`findProblem` en `scripts/vivienda.mjs`): deben estar las 52 provincias en
+  todos los trimestres desde 1995; ningún valor fuera de 200–12.000 €/m²; ningún salto trimestral de más
+  del 25 % en una provincia o del 10 % en España; siete provincias sin dato como mucho en el último
+  trimestre; la media de España, entre la más barata y la más cara; un trimestre ya terminado y no
+  anterior al publicado; y no más del 10 % de los valores publicados cambiados. Si falla, se conserva el
+  fichero anterior. El Ministerio no ha revisado trimestres pasados: las copias del XLS de octubre de
+  2022 y enero de 2026 coinciden con el fichero de hoy. Si lo hace, el log de la acción lo avisa.
+- **Acción:** `.github/workflows/vivienda.yml` lo mira los días 3, 9, 15, 21 y 27 de cada mes y solo sube
+  algo si cambia un valor, no por una fecha nueva del fichero. Antes de subir pasa lint, tests y build.
+  En diciembre de 2026 el último trimestre es el segundo: el Ministerio aplazó el tercero «por motivos
+  técnicos», sin nueva fecha.
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -1046,6 +1086,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/paro` | Paro registrado del último mes en España y en cada provincia, con su cambio en un mes y en un año, la tasa de paro de la EPA y los afiliados a la Seguridad Social (tabla ordenable); la evolución mes a mes del paro y de los afiliados, y en qué se diferencian las cifras |
 | `/paro/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que las de embalses y carburantes): su paro registrado, su tasa de la EPA frente a la media y sus afiliados, la evolución mes a mes del paro y de los afiliados, y las demás provincias. Título: «Paro en Cádiz: 98.200 personas en noviembre de 2026» |
 | `/trafico` | Muertos en las carreteras de España en lo que va de año frente al anterior, mes a mes, cada año desde 1993 y por provincia (tabla ordenable), con datos de la DGT |
+| `/vivienda` | Valor tasado medio del metro cuadrado de la vivienda libre en España y en cada provincia (tabla ordenable), con su cambio en un año, la evolución desde 1995 comparada con la provincia que se elija (`?provincia=cadiz`) y en qué se diferencia del precio de venta y del índice del INE |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/datasets` | Explorador con búsqueda por título y filtros por sector/formato |
@@ -1064,7 +1105,8 @@ rehace con cada boletín. La de los carburantes (`carburantes.png`) lleva la gr�
 la evolución en España y un texto sin precios, porque no se rehace cada día. La de la
 electricidad (`electricidad.png`), igual: la gráfica semana a semana y un texto sin cifras.
 La del paro (`paro.png`), igual, con la del paro registrado. La de los muertos en carretera
-(`trafico.png`), con la gráfica de cada año desde 1993.
+(`trafico.png`), con la gráfica de cada año desde 1993. La de la vivienda (`vivienda.png`), con la
+de España desde 1995. `npm run miniaturas -- vivienda` rehace solo la que se nombra.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
 con sus embalses, que la leyenda quepa y que no se vean los botones; que el
@@ -1233,6 +1275,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | `map_fuel_changed` | Se cambia entre gasolina y diésel en la capa de carburantes |
 | `map_unemployment_changed` | Se cambia entre el paro registrado, la tasa de la EPA y los afiliados en la capa del paro (`source`: `sepe`, `epa` o `ss`) |
 | `map_table_opened` | Se abre la tabla del mapa, con la capa que muestra |
+| `housing_province_changed` | Se elige una provincia en el gráfico de `/vivienda` (`province`: su slug, o `none`) |
 | `teletext_tuned` | Se cambia de página en el teletexto |
 | `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |
 | `basin_sorted` | Se cambia el orden de una cuenca |

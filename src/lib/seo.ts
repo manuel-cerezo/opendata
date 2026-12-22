@@ -14,6 +14,8 @@ import { PARO_PATH, paroProvinceDescription, paroProvincePath, paroSpainDescript
 import { registeredFigures } from "./unemployment";
 import type { RoadDeaths } from "./api/trafico";
 import { TRAFFIC_PATH, trafficDescription } from "./trafico";
+import type { HousingValues } from "./api/vivienda";
+import { HOUSING_PATH, housingDescription } from "./vivienda";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
@@ -503,6 +505,27 @@ const trafficDataset = (data: RoadDeaths) => ({
   distribution: [download("trafico.json")],
 });
 
+/** The appraised value of housing, from the Ministerio de Vivienda (OD-65). */
+const housingDataset = (data: HousingValues) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Valor tasado de la vivienda libre por provincias, cada trimestre",
+  description: housingDescription(data),
+  url: `${SITE_URL}${HOUSING_PATH}`,
+  keywords: ["precio de la vivienda", "valor tasado", "tasación", "metro cuadrado", "vivienda libre", "provincias", "España"],
+  variableMeasured: ["Valor tasado medio de la vivienda libre (€/m²)"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: data.source.licenseUrl,
+  temporalCoverage: `${data.quarters[0].slice(0, 4)}/${data.quarters.at(-1)!.slice(0, 4)}`,
+  dateModified: data.updated,
+  spatialCoverage: { "@type": "Place", name: "España" },
+  creator: { "@type": "Organization", name: data.source.publisher, url: "https://www.mivau.gob.es/" },
+  creditText: `Origen de los datos: ${data.source.publisher}. Última actualización: ${data.updated}.`,
+  isBasedOn: data.source.catalog,
+  distribution: [download("vivienda.json")],
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -516,6 +539,7 @@ export interface PageData extends IslandData {
   electricity?: Electricity;
   unemployment?: Unemployment;
   roadDeaths?: RoadDeaths;
+  housing?: HousingValues;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -554,6 +578,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   }
 
   if (path === TRAFFIC_PATH.slice(1)) return data.roadDeaths ? [trafficDataset(data.roadDeaths)] : [];
+  if (path === HOUSING_PATH.slice(1)) return data.housing ? [housingDataset(data.housing)] : [];
   if (path === PARO_PATH.slice(1)) return data.unemployment ? [paroDataset(data.unemployment)] : [];
   if (path.startsWith(`${PARO_PATH.slice(1)}/`)) {
     const { unemployment } = data;

@@ -1,7 +1,7 @@
 // Genera public/og/*.png, las imágenes que salen al compartir un enlace:
 // capturas del build local servido con `vite preview` (hay que compilarlo antes),
 // nunca de la web publicada, recortadas a 1200 × 630.
-// Necesita Chrome. Uso: npm run miniaturas
+// Necesita Chrome. Uso: npm run miniaturas, o npm run miniaturas -- vivienda para hacer solo esa.
 // Antes de guardar nada comprueba cada captura (`check` y `minBytes`). Si alguna
 // falla, no escribe ninguna y termina con error: el flujo de los embalses se queda
 // con las de antes en vez de publicar una imagen rota.
@@ -270,6 +270,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin cifras en el texto, como la de tráfico.
+    file: "vivienda",
+    path: "/vivienda",
+    steps: [makeCard],
+    title: "Cuánto vale la vivienda",
+    text: "El valor del metro cuadrado según las tasaciones, en España y en cada provincia, desde 1995.",
+    caption: "Euros por metro cuadrado, en España",
+    selector: '[aria-label^="Valor tasado de la vivienda libre en España"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],
@@ -308,6 +319,10 @@ const CHECKS = new Map([
 // Una captura casi vacía pesa poco; la más ligera de las buenas, unos 30 KB.
 const MIN_BYTES = 20_000;
 
+const only = process.argv.slice(2);
+const chosen = only.length ? THUMBNAILS.filter((t) => only.includes(t.file)) : THUMBNAILS;
+if (!chosen.length) throw new Error(`No hay ninguna miniatura que se llame ${only.join(" ni ")}`);
+
 const images = [];
 const failures = [];
 // El servidor y Chrome se cierran siempre, también si algo falla, para no dejar
@@ -316,7 +331,7 @@ const server = await preview({ preview: { port: 4188, strictPort: true }, logLev
 let browser;
 try {
   browser = await chromium.launch({ channel: "chrome" });
-  for (const { file, path, steps, minBytes = MIN_BYTES, ...options } of THUMBNAILS) {
+  for (const { file, path, steps, minBytes = MIN_BYTES, ...options } of chosen) {
     // Las tarjetas se hacen en pequeño y se amplían, para que se lean en un móvil.
     const scale = steps.includes(makeCard) ? 1.5 : 1;
     const page = await browser.newPage({

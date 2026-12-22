@@ -16,6 +16,7 @@ import { getRiverFlow } from "./api/rios";
 import { getHydroPower } from "./api/hidraulica";
 import { getElectricity } from "./api/electricidad";
 import { getRoadDeaths } from "./api/trafico";
+import { getHousingValues } from "./api/vivienda";
 import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
@@ -58,6 +59,7 @@ export const queryKeys = {
   hydroPower: () => ["hydro-power"] as const,
   electricity: () => ["electricity"] as const,
   roadDeaths: () => ["road-deaths"] as const,
+  housingValues: () => ["housing-values"] as const,
   groundwater: () => ["groundwater"] as const,
   scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
@@ -289,6 +291,17 @@ export const roadDeathsQuery = queryOptions({
 
 export function useRoadDeaths() {
   return useQuery(roadDeathsQuery);
+}
+
+/** The appraised value of housing in every province and quarter (static file refreshed by CI, OD-65). */
+export const housingValuesQuery = queryOptions({
+  queryKey: queryKeys.housingValues(),
+  queryFn: ({ signal }) => getHousingValues(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useHousingValues() {
+  return useQuery(housingValuesQuery);
 }
 
 /** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */

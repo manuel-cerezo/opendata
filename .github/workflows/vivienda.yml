@@ -1,0 +1,53 @@
+name: Actualizar el valor de la vivienda
+
+# El Ministerio de Vivienda da el valor tasado de cada trimestre unos dos o tres meses
+# después de que acabe, sin día fijo (el del tercero de 2026 se aplazó sin fecha). Se mira
+# cinco veces al mes y solo hay commit (y despliegue) si llega un trimestre nuevo o cambia
+# algún valor. Si el fichero trae algo raro, el script falla y se conserva el anterior.
+# Horas en UTC.
+on:
+  schedule:
+    - cron: "37 9 3,9,15,21,27 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
+          cache: npm
+      # Sin dependencias: solo se instalan si hay algo que publicar.
+      - run: npm run vivienda
+      - name: Publicar si hay cambios
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          git add public/data/vivienda.json
+          git diff --cached --quiet && exit 0
+          trimestre=$(node -p "require('./public/data/vivienda.json').quarters.at(-1)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(vivienda): valor tasado hasta $trimestre (OD-65)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main

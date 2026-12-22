@@ -240,6 +240,8 @@ export function timeSeriesOption(
     axisLabel?: (category: string) => string;
     /** Smooth the line (off for measurements, so no values are invented). */
     smooth?: boolean;
+    /** Leave the missing values blank instead of joining the line over them. */
+    gaps?: boolean;
   } = {},
 ): EChartsCoreOption {
   const {
@@ -250,6 +252,7 @@ export function timeSeriesOption(
     zoom = true,
     zoomStart = 60,
     smooth = true,
+    gaps = false,
     max,
     labelWhen,
     axisLabel,
@@ -338,7 +341,7 @@ export function timeSeriesOption(
       type: "line",
       smooth,
       showSymbol: false,
-      connectNulls: true,
+      connectNulls: !gaps,
       data: s.values,
       lineStyle: { color: s.color, width: 2 },
       itemStyle: { color: s.color },

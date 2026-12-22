@@ -6,7 +6,7 @@ const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "u
 const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"), read("electricidad.json"), {
   registered: read("paro-registrado.json"),
   rates: read("paro-provincias.json"),
-}, read("trafico.json"));
+}, read("trafico.json"), read("vivienda.json"));
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -52,5 +52,12 @@ describe("linkPreviews", () => {
     expect(traffic?.title).toMatch(/^Muertos en carretera en \d{4}: \d/);
     expect(traffic?.description).toMatch(/carreteras interurbanas/);
     expect(traffic?.image).toBe("trafico.png");
+  });
+
+  it("covers the value of housing", () => {
+    const housing = previews.find((p) => p.path === "vivienda");
+    expect(housing?.title).toMatch(/^Valor de la vivienda por provincias: \d[\d.]* €\/m²$/);
+    expect(housing?.description).toMatch(/se tasó en/);
+    expect(housing?.image).toBe("vivienda.png");
   });
 });

@@ -34,6 +34,7 @@
     "ceuta-melilla": "node scripts/actualizar-ceuta-melilla.mjs",
     "presas-gran-canaria": "node scripts/actualizar-presas-gran-canaria.mjs",
     "trafico": "node scripts/actualizar-trafico.mjs",
+    "vivienda": "node scripts/actualizar-vivienda.mjs",
     "mapa": "node scripts/generar-mapa.mjs",
     "mapa-teletexto": "node scripts/generar-mapa-teletexto.mjs",
     "miniaturas": "node scripts/generar-miniaturas.mjs",
