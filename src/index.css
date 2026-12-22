@@ -22,6 +22,8 @@
 @import "@manuel-cerezo/savia/components/theme-icon.css" layer(components);
 @import "@manuel-cerezo/savia/components/datatip.css" layer(components);
 @import "@manuel-cerezo/savia/components/map.css" layer(components);
+@import "@manuel-cerezo/savia/components/code.css" layer(components);
+@import "@manuel-cerezo/savia/components/inline-code.css" layer(components);
 /* VT323, the type of the teletext, served from this site (npm run fuentes). */
 @import "./fonts.css";
 

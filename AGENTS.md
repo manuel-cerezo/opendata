@@ -55,6 +55,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 - Conserva la arquitectura: SPA en Vite + React 19 + TypeScript, prerenderizada al construir (`src/prerender.tsx`) y servida como estáticos desde Cloudflare Pages.
 - Los datos que no tienen CORS o que se actualizan por lotes se generan con los scripts de Node de `scripts/`. Los ejecutan las acciones de `.github/workflows/`.
 - Las comprobaciones del código no van en Actions: ver «Trabajo en local».
+- El servidor MCP (`mcp/`) es un Worker aparte que se despliega a mano con `npm run mcp:deploy`. Si cambias la forma de un JSON de `public/data/` o algo de `src/` que use, pasa sus tests y despliégalo. Un conjunto nuevo solo entra si su licencia lo permite: ver «Servidor MCP» en el `README.md`.
 
 ### Datos
 

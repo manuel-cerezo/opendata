@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
@@ -23,6 +24,12 @@ export default function PrivacyPage() {
             Cloudflare sirve la web y facilita el código
             del país; la analítica no incorpora los demás campos de ese diagnóstico. Las tipografías se sirven
             desde la propia web: abrir una página no hace ninguna petición a Google Fonts.</p>
+        </section>
+        <section>
+          <h2 className="mb-2 text-2xl">Servidor para asistentes de IA</h2>
+          <p>El <Link to="/mcp" className="underline">servidor MCP</Link> no lleva analítica y no guarda lo que se le pregunta ni
+            la dirección IP de quien pregunta: solo la usa un momento para limitar el número de consultas. Cloudflare, que lo aloja, recibe la petición
+            y cuenta cuántas hay en total.</p>
         </section>
         <section>
           <h2 className="mb-2 text-2xl">Más información</h2>

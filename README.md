@@ -16,6 +16,7 @@ además un **modo teletexto**.
 - **Tailwind CSS v4** con **Savia** (`@manuel-cerezo/savia`), el sistema de diseño común
   de las webs de Manuel; el resto de colores está en `src/index.css`
 - **Vitest + Testing Library** para los tests
+- **Cloudflare Workers** y el SDK oficial de MCP (`@modelcontextprotocol/server`) solo para el [servidor MCP](#servidor-mcp)
 
 ### Diseño
 
@@ -1089,6 +1090,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/vivienda` | Valor tasado medio del metro cuadrado de la vivienda libre en España y en cada provincia (tabla ordenable), con su cambio en un año, la evolución desde 1995 comparada con la provincia que se elija (`?provincia=cadiz`) y en qué se diferencia del precio de venta y del índice del INE |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
+| `/mcp` | Cómo conectar un asistente de IA (Claude, ChatGPT, Claude Code, Codex, Cursor o VS Code) al [servidor MCP](#servidor-mcp), qué datos da y con qué límites |
 | `/datasets` | Explorador con búsqueda por título y filtros por sector/formato |
 | `/datasets/:id` | Ficha de un conjunto con sus distribuciones |
 | `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` | Los anuncios para jóvenes del CIPAJ de Zaragoza (o dónde buscarlos si no hay) y, debajo, la ficha del conjunto |
@@ -1331,6 +1333,8 @@ npm run lint     # comprobación de tipos (tsc -b, el mismo tipado que el build)
 npm run check    # lint + tests
 npm run build:pages  # tests + build: el comando de build de Cloudflare Pages
 npm run fuentes  # regenerar las fuentes (src/assets/fonts y src/fonts.css)
+npm run mcp:dev     # servidor MCP en local, con los datos de public/data (puerto 8787)
+npm run mcp:deploy  # tipos, tests del servidor MCP y despliegue de su Worker
 ```
 
 Los JSON generados de `public/data/` y `src/data/` salen siempre con saltos de línea LF,
@@ -1359,6 +1363,87 @@ Kanvas, el tablero de Manuel (repo privado `manuel-cerezo/kanvas`, grupo
 
 Cada tarea terminada se sube a `main` y se publica sola en Cloudflare Pages
 (ver Despliegue).
+
+## Servidor MCP
+
+Un servidor [MCP](https://modelcontextprotocol.io/) público y de solo lectura, para que un
+asistente de IA consulte los datos que ya publica la web (OD-78):
+**https://mcp.opendata.manuelcerezo.com/mcp**. Sin clave ni cuenta. La página `/mcp` explica
+cómo conectarlo y `public/llms.txt` lo anuncia.
+
+- **Dónde está:** `mcp/`, un Worker de Cloudflare aparte (`opendata-mcp`). La web sigue en Pages
+  y no depende de él. `src/lib/mcp.ts` tiene la dirección y la lista de herramientas, que
+  comparten el Worker y la página; un test comprueba que `llms.txt` y `mcp/wrangler.jsonc`
+  dicen lo mismo.
+- **Transporte:** Streamable HTTP sin estado. Habla la versión 2026-07-28 del protocolo y las de
+  2025, que aún usan muchos clientes.
+- **Ficheros:** `src/index.ts` (el Worker), `src/http.ts` (petición, límites y CORS),
+  `src/server.ts` (parámetros de cada herramienta), `src/tools.ts` (qué responde cada una),
+  `src/names.ts` (provincias y cuencas por cualquiera de sus nombres), `src/sources.ts` (fuentes,
+  licencias e índice) y `src/data.ts` (lectura de los JSON, con caché).
+- **Datos:** lee solo los ficheros de `/data` de la lista de `src/data.ts`. Nada de lo que envía
+  un cliente llega a una dirección, y nunca llama a las fuentes originales. Guarda cada fichero
+  10 minutos en memoria y 5 en la red de Cloudflare: un dato nuevo tarda como mucho un cuarto de
+  hora en llegar. Si no puede renovarlo, sirve la copia que tiene.
+- **Respuestas:** `datos`, `avisos`, `fuentes` (organismo, licencia, condiciones, fecha del dato,
+  si es provisional y cómo citarlo) y `pagina`. Los huecos van como `null`, nunca como cero. Como
+  mucho 20.000 caracteres: hay un test con la pregunta más amplia de cada herramienta.
+
+**Qué entra y qué no.** Solo lo que tiene unas condiciones claras para compartirlo:
+
+| Dentro | Condiciones |
+| --- | --- |
+| Embalses, lluvia, ríos, aguas subterráneas y escasez (MITECO) | [Aviso legal](https://www.miteco.gob.es/es/atencion-al-ciudadano/aviso-legal.html): citar la fuente y la fecha |
+| Carburantes (MITECO), INE, Eurostat e IGN | CC BY 4.0 |
+| Paro registrado (SEPE) | CC BY 4.0, según su [ficha en datos.gob.es](https://datos.gob.es/es/catalogo/ea0041513-paro-registrado-por-municipio) |
+| Temperatura (AEMET) | [Nota legal](https://www.aemet.es/es/nota_legal): citar a AEMET |
+| Afiliados (Seguridad Social) | [Aviso legal](https://www.seg-social.es/wps/portal/wss/internet/AvisoLegal): citar la fuente y la fecha |
+| Tráfico (DGT) | [Condiciones generales](https://datos.gob.es/es/aviso-legal) del Real Decreto 1495/2011 |
+| Baleares; Tenerife; Gran Canaria; Ceuta y Melilla | CC BY-SA; CC BY; y las dos últimas, citando el origen |
+
+| Fuera | Por qué |
+| --- | --- |
+| `electricidad.json` e `hidraulica.json` | Red Eléctrica no dice nada de redistribuir sus datos (OD-47) |
+| `hipotecas.json` | El [aviso legal](https://www.bde.es/wbe/es/pie/aviso-legal/) del Banco de España no da una licencia general, y el Euríbor es del EMMI |
+| `vivienda.json` | Llegó a la vez que el servidor: falta revisarlo |
+| `cipaj.json`, `siluetas.json` | Anuncios y dibujos: no son cifras que consultar |
+
+**Límites.** El plan gratuito de Workers da 100.000 peticiones al día **entre todos los Workers
+de la cuenta**, así que un abuso de este podría dejar sin cuota a los demás:
+
+- El Worker admite 60 peticiones por minuto y dirección (`ratelimits`; aproximado y por cada
+  centro de datos), 32 KB por petición y ninguna en lote. Pero una petición rechazada por el
+  Worker ya ha gastado cuota.
+- Por eso hay además tres reglas en la zona de Cloudflare, con el nombre «opendata-mcp», que actúan antes
+  de llegar al Worker. La de límite («Rate limiting rules») corta 10 segundos a la dirección que pasa de 10 peticiones
+  en 10 segundos a `/mcp`: como mucho unas 86.000 al día por dirección y centro de datos. El plan
+  gratuito solo permite una de este tipo en toda la zona. Las otras dos cierran el resto de rutas
+  del dominio, que si no gastarían cuota sin límite: una redirección a la página `/mcp` («Redirect rules») y
+  un bloqueo de `/.well-known/` («Custom rules»).
+- Un abuso desde muchas direcciones a la vez sí podría agotarla. En ese caso, se apaga (abajo).
+
+**Privacidad.** Los registros del Worker están desactivados (`observability`) y el código no
+escribe ninguno: ni direcciones IP ni consultas. No lleva analítica.
+
+**Probarlo en local.** `npm run mcp:dev` lo sirve en `http://127.0.0.1:8787/mcp` con los ficheros
+de `public/data` de esta carpeta, nunca con los de la web publicada. Con el
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector):
+
+```bash
+npx @modelcontextprotocol/inspector --cli http://127.0.0.1:8787/mcp --transport http --method tools/list
+npx @modelcontextprotocol/inspector --cli http://127.0.0.1:8787/mcp --transport http \
+  --method tools/call --tool-name paro --tool-arg provincia=Soria
+```
+
+Los tests (`mcp/src/*.test.ts`) van con los demás en `npm test` y usan un cliente MCP real.
+
+**Desplegarlo.** A mano, con `npm run mcp:deploy` y la sesión de Wrangler iniciada
+(`npx wrangler login`). Ni los pushes ni los commits de datos lo despliegan: no gasta minutos de build, y los datos
+nuevos le llegan solos. Hay que desplegarlo al cambiar `mcp/` o algo de `src/` que use.
+
+**Apagarlo.** `npx wrangler delete --cwd mcp` borra el Worker y su dominio, y deja de responder
+al momento. Después, quita la página `/mcp`, sus enlaces y la entrada de `llms.txt`, y borra en Cloudflare las tres
+reglas «opendata-mcp» de la zona. El certificado del dominio también se borra aparte. La web no se ve afectada.
 
 ## Despliegue (Cloudflare Pages)
 

@@ -58,6 +58,14 @@ export default function CatalogoPage() {
       </section>
 
       <section className="mt-12">
+        <h2 className="text-2xl text-foreground">Pregunta a un asistente de IA</h2>
+        <p className="mt-3 max-w-2xl leading-relaxed">
+          Claude, ChatGPT y otros asistentes pueden consultar los datos de esta web.{" "}
+          <Link to="/mcp" className="underline underline-offset-2 hover:text-accent">Cómo conectarlos</Link>
+        </p>
+      </section>
+
+      <section className="mt-12">
         <h2 className="text-2xl text-foreground">Otros portales</h2>
         <div className="mt-4 gap-x-12 sm:columns-2">
           {CATEGORIES.map((category) => (

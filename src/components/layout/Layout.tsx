@@ -24,6 +24,8 @@ export function Layout() {
           </a>{" "}
           y de Natural Earth.{" "}
           <Link to="/privacidad" className="underline underline-offset-2 hover:text-accent">Privacidad y estadísticas</Link>
+          {" · "}
+          <Link to="/mcp" className="underline underline-offset-2 hover:text-accent">Datos para asistentes de IA</Link>
         </p>
       </footer>
       <ScrollRestoration />

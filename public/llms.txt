@@ -1,0 +1,41 @@
+# OpenData
+
+> Datos abiertos oficiales de España, explicados en castellano sencillo: embalses, lluvia, ríos, carburantes, paro, tráfico, electricidad, indicadores económicos y más. Es un proyecto personal e independiente: no es una web oficial.
+
+Cada página dice de qué organismo sale el dato, con qué licencia y de qué fecha es. Al usar una cifra, cita su fuente y su fecha. Muchos datos son provisionales.
+
+## Servidor MCP
+
+Servidor público y de solo lectura para consultar estos datos desde un asistente de IA. No pide clave ni cuenta.
+
+- Dirección (Streamable HTTP): https://mcp.opendata.manuelcerezo.com/mcp
+- [Cómo conectarlo](https://opendata.manuelcerezo.com/mcp): instrucciones para cada programa, límites y qué datos hay
+
+Herramientas:
+
+- `buscar_datos`: qué datos hay, de qué fuente, con qué licencia y con qué herramienta se piden
+- `embalses_estado`: agua embalsada en España, en cada cuenca o en una provincia
+- `embalse_buscar`: un embalse por su nombre
+- `embalses_historico`: llenado de España o de una cuenca desde 1988
+- `embalses_islas`: agua en Baleares, Gran Canaria, Tenerife, Ceuta y Melilla
+- `lluvia`: lluvia de la última semana y desde el 1 de octubre, frente a lo normal
+- `temperatura`: temperatura media de la última semana en cada capital, frente a lo normal
+- `rios`: caudal de los ríos, frente a lo normal
+- `sequia`: escasez de agua y nivel de los acuíferos
+- `carburantes`: precio de la gasolina y del diésel en España y en cada provincia
+- `paro`: paro registrado, tasa de paro y afiliados a la Seguridad Social
+- `trafico`: muertos en carretera
+- `indicadores`: inflación, PIB, población, vivienda, hipotecas y turismo
+- `aeropuertos`: pasajeros de los principales aeropuertos
+- `terremotos`: terremotos de una copia guardada, no en directo
+
+## Páginas
+
+- [Embalses](https://opendata.manuelcerezo.com/embalses): el agua embalsada en España, por cuencas y provincias
+- [Carburantes](https://opendata.manuelcerezo.com/carburantes): el precio de la gasolina y del diésel
+- [Electricidad](https://opendata.manuelcerezo.com/electricidad): de dónde sale la luz de cada semana
+- [Paro](https://opendata.manuelcerezo.com/paro): el paro y los afiliados, por provincia
+- [Tráfico](https://opendata.manuelcerezo.com/trafico): los muertos en carretera
+- [Indicadores](https://opendata.manuelcerezo.com/indicadores): inflación, PIB, población, vivienda y turismo
+- [Euríbor](https://opendata.manuelcerezo.com/euribor): el Euríbor y las hipotecas
+- [Catálogo](https://opendata.manuelcerezo.com/catalogo): todos los datos de la web y sus fuentes

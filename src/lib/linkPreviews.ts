@@ -161,6 +161,12 @@ const SECTIONS: LinkPreview[] = [
     image: "catalogo.png",
   },
   {
+    path: "mcp",
+    title: "Datos de España para asistentes de IA",
+    description: "Pregunta a Claude, ChatGPT u otro asistente por los embalses, la gasolina o el paro, con datos oficiales. Gratis, sin clave ni cuenta.",
+    image: "catalogo.png",
+  },
+  {
     path: "datasets",
     title: "Busca un conjunto de datos",
     description: "Los 90.000 conjuntos de datos públicos de datos.gob.es, por sector y formato.",

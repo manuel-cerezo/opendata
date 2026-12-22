@@ -1,0 +1,12 @@
+{
+  // The Worker of the MCP server (OD-78): checked with the rest by «npm run lint». Its tests are
+  // here too, and Wrangler reads the «@/» alias from this file.
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["node", "vitest/globals"],
+    "tsBuildInfoFile": "../node_modules/.tmp/mcp.tsbuildinfo"
+  },
+  "include": ["src"]
+}

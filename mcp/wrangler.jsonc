@@ -1,0 +1,27 @@
+{
+  // The public MCP server (OD-78). It is a Worker apart from the web, which stays in Cloudflare
+  // Pages, and it is deployed by hand with «npm run mcp:deploy»: see «Servidor MCP» in the README.
+  "$schema": "https://unpkg.com/wrangler@4.177.0/config-schema.json",
+  "name": "opendata-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // The data is in this same zone: read it through its public address, as anyone does.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "tsconfig": "tsconfig.json",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mcp.opendata.manuelcerezo.com", "custom_domain": true }],
+  // The same limit as MCP_REQUESTS_PER_MINUTE (src/lib/mcp.ts): a test compares them.
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "7801", "simple": { "limit": 60, "period": 60 } }],
+  // Nothing is logged: neither addresses nor what is asked.
+  "observability": { "enabled": false },
+  "send_metrics": false,
+  "env": {
+    // «npm run mcp:dev»: reads public/data of this folder, never the published web.
+    "local": {
+      "routes": [],
+      "ratelimits": [{ "name": "LIMITER", "namespace_id": "7801", "simple": { "limit": 60, "period": 60 } }],
+      "assets": { "directory": "../public", "binding": "LOCAL_DATA", "run_worker_first": true }
+    }
+  }
+}

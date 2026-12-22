@@ -113,6 +113,7 @@ export const routes: RouteObject[] = [
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },
+      { path: "mcp", ...page(() => import("@/pages/McpPage")) },
       { path: "datos-gob-es", ...page(() => import("@/pages/DataGobPage")) },
       { path: "indicadores", ...page(() => import("@/pages/IndicadoresPage"), ineAndMortgage) },
       { path: "euribor", ...page(() => import("@/pages/EuriborPage"), mortgage) },
