@@ -8,16 +8,11 @@ import {
   areaLineOption,
 } from "./options";
 import { useTheme } from "@/lib/useTheme";
-import { sectorColor } from "@/constants/sectors";
 import type { Count } from "@/lib/api/aggregations";
 
 export function SectorDonut({ data }: { data: Count[] }) {
   const { theme } = useTheme();
-  const option = useMemo(() => {
-    const t = chartTheme();
-    const colors = data.map((d) => sectorColor(d.key));
-    return donutOption(data, colors, t);
-  }, [data, theme]);
+  const option = useMemo(() => donutOption(data, chartTheme()), [data, theme]);
   return <EChart option={option} ariaLabel="Distribución de conjuntos de datos por sector" />;
 }
 

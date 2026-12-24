@@ -31,9 +31,9 @@ export function WaterCircle({ reservoir }: { reservoir: Reservoir }) {
       <text
         y={14}
         textAnchor="middle"
-        className="fill-white text-[42px] font-medium"
+        className="fill-water-figure stroke-water-figure-line text-[42px] font-medium"
         // On a small puddle the figure spills over the paper, so it carries its own outline.
-        style={{ paintOrder: "stroke", stroke: "#0b4a73", strokeWidth: percent < 30 ? 6 : 0 }}
+        style={{ paintOrder: "stroke", strokeWidth: percent < 30 ? 6 : 0 }}
       >
         {Math.round(percent)} %
       </text>

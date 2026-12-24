@@ -136,11 +136,11 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
 - No cambies sus colores ni añadas fuentes, radios o sombras propios. Tampoco copies el estilo de otro proyecto.
 - Si a Savia le falta algo, haz aquí el arreglo mínimo con sus tokens, explícalo en un comentario y pide el cambio en el proyecto Savia. No parchees Savia desde aquí.
 - Excepciones, lo propio de este proyecto:
-  - **Mapa**: los colores del atlas (`--sea`, `--land`, `--land-line`, `--neighbour`, `--water`, `--water-line`, `--relief`, `--relief-line`, `--water-area`), en claro y en oscuro, en `src/index.css`. Lo que flota sobre el mapa (leyenda, zoom, tooltip) sí es de Savia (`sv-map`, `sv-datatip`).
+  - **Mapa**: los colores del atlas (`--sea`, `--land`, `--land-line`, `--neighbour`, `--water`, `--water-line`, `--relief`, `--relief-line`, `--water-area`, `--water-figure`, `--water-figure-line`, `--zoom-window`), en claro y en oscuro, en `src/index.css`. Lo que flota sobre el mapa (leyenda, zoom, tooltip) sí es de Savia (`sv-map`, `sv-datatip`).
   - **Escalas con significado propio**: la magnitud de los terremotos (`--quake-1` … `--quake-4`) y los escenarios de escasez (`--scarcity-0` … `--scarcity-3`), en `src/index.css`. Las demás series, rampas y escalas divergentes son las de Savia (`--sv-chart-*`, `--sv-ramp-*`, `--sv-diverging-*`).
   - **Gráficos de ECharts**: el lienzo no entiende `light-dark()`, así que sus colores salen siempre de `chartTheme()` (con `resolveColor` y `resolveChartColors` de Savia) y sus opciones comunes de `src/components/charts/options.ts`: la fuente `FONT` (Geist) y `baseTooltip`, que imita `sv-datatip`. No pongas colores ni fuentes a mano en un gráfico.
   - **Teletexto** (`/teletexto`): la fuente VT323, servida desde la web (`npm run fuentes`, `src/fonts.css`), y sus colores `--color-tt-*`, iguales en claro y en oscuro; la escala de lluvia de `src/lib/rain.ts` usa esos mismos colores.
-  - Están documentadas en «Diseño» del `README.md` y en los comentarios de `src/index.css`. Los colores sueltos que aún quedan fuera de Savia y de estas excepciones están en OD-91.
+  - Están documentadas en «Diseño» del `README.md` y en los comentarios de `src/index.css`. Fuera de Savia y de estas excepciones no hay colores sueltos: no añadas ninguno en el código, ni en hex ni con la paleta de Tailwind.
 
 ## Trabajo en local
 

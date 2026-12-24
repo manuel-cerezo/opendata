@@ -20,7 +20,7 @@ además un **modo teletexto**.
 
 ### Diseño
 
-La web usa Savia 1.2 entera (OD-85, OD-86 y OD-87), con el acento **azul**
+La web usa Savia 1.4 entera (OD-85, OD-86, OD-87, OD-91 y OD-92), con el acento **azul**
 (`data-accent="azul"` en `<html>`):
 
 - **Base**: las fuentes Geist y Geist Mono (`fonts.css`), los colores (papel, tinta,
@@ -40,15 +40,20 @@ La web usa Savia 1.2 entera (OD-85, OD-86 y OD-87), con el acento **azul**
   `sv-table__sort` y `aria-sort`; fijas, con cabecera y primera columna quietas,
   `sv-table--sticky`, en `map/SortableTable.tsx`), las pestañas de la cabecera
   (`sv-tabs`, enlaces con `aria-current`), la barra de llenado (`sv-progress`, en
-  `embalses/FillBar.tsx`, en el azul del agua con `--sv-progress-fill`) y la tecla de
-  tema con icono (`data-sv-theme-toggle="icon"` y `theme-icon.css`, en
+  `embalses/FillBar.tsx`, en el azul del agua con `--sv-progress-fill`; las de los
+  sectores de `/datos-gob-es`, en el acento), los enlaces en el texto (`sv-link`, y
+  `sv-link--quiet` en las listas), las migas de pan (`sv-breadcrumb`, en
+  `ui/Breadcrumbs.tsx`), los filtros que se pulsan (`sv-chip`), las opciones de la
+  leyenda del mapa (`sv-segmented--fill`), los avisos de la fuente (`sv-alert`) y la
+  tecla de tema con icono (`data-sv-theme-toggle="icon"` y `theme-icon.css`, en
   `layout/ThemeToggle.tsx`: el sol y la luna los elige el CSS según `data-theme`, y la
-  etiqueta la escribe el helper de Savia, «Tema: claro. Cambiar a oscuro»).
+  etiqueta la escribe el helper de Savia, «Tema: claro. Cambiar a oscuro»; en el HTML
+  prerenderizado, antes del JS, es «Cambiar el tema»).
 - **Mapa de la portada**: lo que flota sobre él es de Savia (`map.css`, con `sv-map`
   en el contenedor): la leyenda es un panel (`sv-map__panel`; en el móvil va debajo,
-  entre filetes), el zoom son controles (`sv-map__controls` y `sv-map__control`, de
-  44 px bajo un dedo) y el tooltip es el de datos (`sv-datatip`, en
-  `map/MapTooltip.tsx`), colocado junto al puntero con `placeDatatip`. El tooltip
+  entre filetes), el zoom son controles (`sv-map__controls--adaptive`: en
+  fila en el móvil y en columna desde 768 px, de 44 px bajo un dedo) y el tooltip es
+  el de datos (`sv-datatip`, en `map/MapTooltip.tsx`), colocado junto al puntero con `placeDatatip`. El tooltip
   de los gráficos de ECharts imita su aspecto (`baseTooltip`).
 - **Barras de desplazamiento**: las de Savia, con `class="sv-scrollbar"` en `<html>`
   (`index.html`); las tablas que desplazan llevan además `sv-scrollbar--thin`.
@@ -58,7 +63,10 @@ La web usa Savia 1.2 entera (OD-85, OD-86 y OD-87), con el acento **azul**
     (`SeriesColor` en `charts/options.ts`). Las fuentes de electricidad
     (`lib/electricidad.ts`) van por familia: hidráulica azul, eólica turquesa,
     solar ocre, otras renovables verde, nuclear violeta, gas naranja,
-    cogeneración magenta y el resto `--sv-chart-other`.
+    cogeneración magenta y el resto `--sv-chart-other`. Los sectores de
+    `/datos-gob-es` no tienen color propio: en el anillo, los ocho mayores toman las
+    series en orden y los demás van en «Otros» (`--sv-chart-other`); en las barras,
+    con el nombre escrito encima, todos van en el acento.
   - Magnitudes (paro y carburantes por provincia): la rampa `--sv-ramp-1` …
     `--sv-ramp-5`, en petróleo, con el filete entre provincias en `--sv-background`.
   - A un lado y otro de lo normal: la divergente `--sv-diverging-*`. La
@@ -67,7 +75,11 @@ La web usa Savia 1.2 entera (OD-85, OD-86 y OD-87), con el acento **azul**
     «menos» y los azules del agua (`--water`, `--water-line`) para «más».
   - Se quedan propios, con su significado: la magnitud de los terremotos
     (`--quake-*`), los escenarios de escasez (`--scarcity-*`) y el mapa (`--sea`,
-    `--land`, `--water`, `--relief`…).
+    `--land`, `--water`, `--relief`…), con la cifra escrita sobre el agua de un embalse
+    (`--water-figure` y su contorno, `--water-figure-line`) y el tramo elegido en el
+    zoom de las series (`--zoom-window`, el agua al 15 %).
+  - No hay colores escritos a mano fuera de `src/index.css`, `src/lib/rain.ts` (los del
+    teletexto) y el `theme-color` de `index.html`.
 - **Propio de OpenData**: el mapa, los gráficos de ECharts y el teletexto, que se
   queda con VT323 (`npm run fuentes`) y sus colores en tokens propios
   (`--color-tt-*`), sobre los tokens `--sv-*`.

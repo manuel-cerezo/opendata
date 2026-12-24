@@ -22,6 +22,10 @@ export interface ChartTheme {
   water: string;
   waterLine: string;
   series: Record<SeriesColor, string>;
+  /** «Otros»: whatever has no series of its own. */
+  other: string;
+  /** The stretch chosen in the zoom of a time series. */
+  zoomWindow: string;
   diverging: Record<DivergingStep, string>;
 }
 
@@ -35,7 +39,7 @@ const numbered = <K extends number>(colors: string[]) =>
  * and resolveChartColors give the final colour of the current theme.
  */
 export function chartTheme(): ChartTheme {
-  const { series, diverging } = resolveChartColors();
+  const { series, other, diverging } = resolveChartColors();
   return {
     text: resolveColor("--sv-muted"),
     frame: resolveColor("--sv-foreground"),
@@ -50,6 +54,8 @@ export function chartTheme(): ChartTheme {
     water: resolveColor("--water-area"),
     waterLine: resolveColor("--water-line"),
     series: numbered<SeriesColor>(series),
+    other,
+    zoomWindow: resolveColor("--zoom-window"),
     diverging: numbered<DivergingStep>(diverging),
   };
 }
@@ -148,13 +154,13 @@ export function verticalBarOption(
 }
 
 /**
- * Donut chart with a per-slice colour list. Slices below `minPercent` of the
- * total are merged into a single "Otros" slice, and the legend shows each
- * slice's percentage. Clicking a legend entry toggles its slice.
+ * Donut chart of `data`, sorted from most to least: the first eight slices take Savia's
+ * series, in order. The rest, and those below `minPercent` of the total, are merged into
+ * a single "Otros" slice. The legend shows each slice's percentage, and clicking one of
+ * its entries toggles the slice.
  */
 export function donutOption(
   data: Count[],
-  colors: string[],
   t: ChartTheme,
   minPercent = 1,
 ): EChartsCoreOption {
@@ -162,15 +168,16 @@ export function donutOption(
 
   const major: { name: string; value: number; color: string }[] = [];
   let otrosValue = 0;
-  data.forEach((d, i) => {
-    if ((d.value / total) * 100 < minPercent) {
+  for (const d of data) {
+    const color = t.series[(major.length + 1) as SeriesColor];
+    if (!color || (d.value / total) * 100 < minPercent) {
       otrosValue += d.value;
     } else {
-      major.push({ name: d.label, value: d.value, color: colors[i % colors.length] });
+      major.push({ name: d.label, value: d.value, color });
     }
-  });
+  }
   if (otrosValue > 0) {
-    major.push({ name: "Otros", value: otrosValue, color: t.axis });
+    major.push({ name: "Otros", value: otrosValue, color: t.other });
   }
 
   const pct = (value: number) => ((value / total) * 100).toFixed(value / total < 0.01 ? 2 : 1);
@@ -305,7 +312,7 @@ export function timeSeriesOption(
             height: 18,
             bottom: 8,
             borderColor: t.split,
-            fillerColor: "rgba(42,134,189,0.15)",
+            fillerColor: t.zoomWindow,
             handleStyle: { color: t.accent },
             textStyle: { color: t.text, fontFamily: FONT },
           },

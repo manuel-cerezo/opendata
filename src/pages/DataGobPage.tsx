@@ -8,7 +8,6 @@ import { Loading, SKELETON_WIDTHS, SkeletonBox, SkeletonCard, SkeletonChart, Ske
 import { DatasetCard } from "@/components/DatasetCard";
 import { useCatalogStats, useDatasets, usePublisherNames } from "@/lib/queries";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
-import { sectorColor } from "@/constants/sectors";
 import { formatNumber } from "@/lib/format";
 import type { CatalogStats } from "@/lib/api/aggregations";
 
@@ -94,7 +93,7 @@ export default function DataGobPage() {
             href="https://datos.gob.es/es/"
             target="_blank"
             rel="noreferrer"
-            className="text-sm font-medium text-accent underline-offset-2 hover:underline"
+            className="sv-link sv-link--quiet text-sm font-medium text-accent"
           >
             Ir al portal oficial
           </a>
@@ -222,7 +221,7 @@ export default function DataGobPage() {
                 <h2 className="text-2xl text-foreground">Conjuntos recientes</h2>
                 <Link
                   to="/datasets"
-                  className="shrink-0 text-sm font-medium text-accent underline-offset-2 hover:underline"
+                  className="sv-link sv-link--quiet shrink-0 text-sm font-medium text-accent"
                 >
                   Ver todos
                 </Link>
@@ -315,24 +314,16 @@ function SectorGrid({ stats }: { stats: CatalogStats }) {
             className="sv-card sv-card--panel group p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: sectorColor(sector.key) }}
-                />
-                {sector.label}
-              </span>
+              <span className="text-sm font-medium text-foreground">{sector.label}</span>
               <span className="text-sm text-muted">{formatNumber(sector.value)}</span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-xs bg-surface-muted">
-              <div
-                className="h-full"
-                style={{
-                  width: `${(sector.value / max) * 100}%`,
-                  backgroundColor: sectorColor(sector.key),
-                }}
-              />
-            </div>
+            {/* One colour for all: the name of the sector is just above. */}
+            <progress
+              className="sv-progress mt-2 [--sv-progress-height:var(--sv-space-1-5)]"
+              value={sector.value}
+              max={max}
+              aria-hidden="true"
+            />
           </Link>
           ))}
         </div>

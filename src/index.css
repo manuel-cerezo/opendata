@@ -53,6 +53,8 @@
   --color-relief: var(--relief);
   --color-water: var(--water);
   --color-water-line: var(--water-line);
+  --color-water-figure: var(--water-figure);
+  --color-water-figure-line: var(--water-figure-line);
 
   /* Teletext: a television screen, the same in light and dark. The eight colours
      of teletext (blue and red lightened to be legible) and its greys. */
@@ -79,10 +81,18 @@
   --water: #2a86bd;
   --water-line: #0d5f92;
 
+  /* The figure written on the water of a reservoir (WaterCircle), and its outline when it
+     spills over the paper: the same in light and dark. */
+  --water-figure: #fff;
+  --water-figure-line: #0b4a73;
+
   /* Relief and water in charts. */
   --relief: #dfc384;
   --relief-line: #7b4a1e;
   --water-area: #7db6d6;
+
+  /* The stretch chosen in the zoom of a time series (dataZoom of ECharts). */
+  --zoom-window: color-mix(in srgb, var(--water) 15%, transparent);
 
   /* Magnitude of earthquakes, from light to strong. */
   --quake-1: #f0c45a;
