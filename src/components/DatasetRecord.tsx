@@ -86,7 +86,7 @@ export function DatasetRecord({ id, heading: Heading = "h1" }: { id: string | un
                     <span className="text-muted">Organismo</span>
                     <Link
                       to={`/datasets?publisher=${data.publisherCode}`}
-                      className="text-right font-medium text-accent underline-offset-2 hover:underline"
+                      className="sv-link sv-link--quiet text-right font-medium text-accent"
                       title={data.publisherCode}
                     >
                       {publisherName ?? data.publisherCode}
@@ -99,7 +99,7 @@ export function DatasetRecord({ id, heading: Heading = "h1" }: { id: string | un
                     href={data.uri}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-sm font-medium text-accent underline-offset-2 hover:underline"
+                    className="sv-link sv-link--quiet text-sm font-medium text-accent"
                   >
                     Ver en datos.gob.es
                   </a>

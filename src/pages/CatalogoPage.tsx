@@ -44,7 +44,7 @@ export default function CatalogoPage() {
           <li key={sector.key}>
             <Link
               to={`/datasets?sector=${sector.key}`}
-              className="block border border-land-line px-2.5 py-1 text-sm hover:border-accent hover:text-accent"
+              className="sv-chip"
             >
               {sector.label}
             </Link>
@@ -61,7 +61,7 @@ export default function CatalogoPage() {
         <h2 className="text-2xl text-foreground">Pregunta a un asistente de IA</h2>
         <p className="mt-3 max-w-2xl leading-relaxed">
           Claude, ChatGPT y otros asistentes pueden consultar los datos de esta web.{" "}
-          <Link to="/mcp" className="underline underline-offset-2 hover:text-accent">Cómo conectarlos</Link>
+          <Link to="/mcp" className="sv-link">Cómo conectarlos</Link>
         </p>
       </section>
 

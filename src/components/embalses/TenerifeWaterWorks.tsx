@@ -9,7 +9,6 @@ import { HM3_PER_YEAR, lastCommonYear, monthName, workDots, worksSummary, type W
 
 const TenerifeFlowChart = lazyChart(() => import("@/components/embalses/TenerifeFlowChart"));
 
-const LINK = "underline underline-offset-2 hover:text-accent";
 /** Closer to the shape of the island than the map at the top of the page. */
 const MAP_RATIO = 1.35;
 
@@ -80,16 +79,16 @@ function WorksSection({ zone, works }: { zone: IslandZone; works: TenerifeWorks 
       </p>
       <p className="mt-3 text-xs leading-relaxed text-muted">
         Fuente:{" "}
-        <a href={works.url} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={works.url} target="_blank" rel="noreferrer" className="sv-link">
           Consejo Insular de Aguas de Tenerife, datos.tenerife.es
         </a>{" "}
         (
-        <a href={works.licenseUrl} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={works.licenseUrl} target="_blank" rel="noreferrer" className="sv-link">
           CC BY
         </a>
         ), inventario de obras de captación de aguas subterráneas actualizado en {monthName(works.updated)}, con caudales de{" "}
         {first} a {year}.{" "}
-        <a href="/data/captaciones-tenerife.json" download className={LINK}>
+        <a href="/data/captaciones-tenerife.json" download className="sv-link">
           Datos en JSON
         </a>
         .

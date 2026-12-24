@@ -28,7 +28,7 @@ export function ReservoirTable({ reservoirs, showBasin = false }: ReservoirTable
             <td className="pl-0 leading-snug">
               <Link
                 to={`/embalses/${r.slug}`}
-                className="font-medium text-foreground underline-offset-2 hover:text-accent hover:underline"
+                className="sv-link sv-link--quiet font-medium"
               >
                 {displayName(r.slug, r.name)}
               </Link>

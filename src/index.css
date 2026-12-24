@@ -11,6 +11,12 @@
 @import "@manuel-cerezo/savia/components/input.css" layer(components);
 @import "@manuel-cerezo/savia/components/select.css" layer(components);
 @import "@manuel-cerezo/savia/components/badge.css" layer(components);
+@import "@manuel-cerezo/savia/components/chip.css" layer(components);
+@import "@manuel-cerezo/savia/components/segmented.css" layer(components);
+@import "@manuel-cerezo/savia/components/label.css" layer(components);
+@import "@manuel-cerezo/savia/components/link.css" layer(components);
+@import "@manuel-cerezo/savia/components/breadcrumb.css" layer(components);
+@import "@manuel-cerezo/savia/components/alert.css" layer(components);
 @import "@manuel-cerezo/savia/components/card.css" layer(components);
 @import "@manuel-cerezo/savia/components/skeleton.css" layer(components);
 @import "@manuel-cerezo/savia/components/spinner.css" layer(components);

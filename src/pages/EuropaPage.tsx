@@ -80,7 +80,7 @@ export default function EuropaPage() {
             href="https://ec.europa.eu/eurostat"
             target="_blank"
             rel="noreferrer"
-            className="text-sm font-medium text-accent underline-offset-2 hover:underline"
+            className="sv-link sv-link--quiet text-sm font-medium text-accent"
           >
             Ver la fuente en Eurostat
           </a>
@@ -95,7 +95,7 @@ export default function EuropaPage() {
       <p className="mt-10 text-xs text-muted">
         Series obtenidas en directo desde la API de difusión de Eurostat (JSON-stat) y cacheadas
         localmente para acelerar visitas posteriores. Más series de España, del INE, en{" "}
-        <Link to="/indicadores" className="underline underline-offset-2 hover:text-accent">
+        <Link to="/indicadores" className="sv-link">
           Indicadores
         </Link>
         .

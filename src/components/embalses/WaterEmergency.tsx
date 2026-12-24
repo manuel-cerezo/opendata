@@ -1,7 +1,7 @@
 import type { IslandZone } from "@/lib/islands";
 import { WATER_EMERGENCIES, isWaterEmergencyActive, longDate, todayIso } from "@/lib/waterEmergency";
 
-const LINK = "text-accent underline underline-offset-2";
+const LINK = "sv-link text-accent";
 const MONTHS = ["", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"];
 
 /** Water emergency of an island, worked out against today's date so the text never goes stale. */

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
 import { IslandMap } from "@/components/embalses/IslandMap";
 import { IslandWaterOrigin } from "@/components/embalses/IslandWaterOrigin";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
@@ -11,6 +10,7 @@ import { GranCanariaDams } from "@/components/embalses/GranCanariaDams";
 import { WaterScarcity } from "@/components/embalses/WaterScarcity";
 import { WaterEmergency } from "@/components/embalses/WaterEmergency";
 import { TenerifeWaterWorks } from "@/components/embalses/TenerifeWaterWorks";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { islandDescription } from "@/lib/islandSeo";
 import { islandSeoTitle, islandSummary, islandTitle, type IslandGroup, type IslandZone } from "@/lib/islands";
@@ -55,9 +55,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
 
   return (
     <div>
-      <Link to="/embalses" className="font-semibold text-accent underline underline-offset-3">
-        Todas las cuencas
-      </Link>
+      <Breadcrumbs trail={[{ to: "/embalses", label: "Todos los embalses" }]} current={zone.name} />
       <div className="mt-4">
         <PageHeader title={islandTitle(zone)} description={islandSummary(zone)} />
       </div>
@@ -106,7 +104,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
         <p>
           Las publica{" "}
           {zone.group === "ciudad" ? "la " : "el "}
-          <a href={zone.publisher.url} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
+          <a href={zone.publisher.url} target="_blank" rel="noreferrer" className="sv-link text-accent">
             {zone.publisher.name}
           </a>
           . Cada organismo las mide a su manera y cada cierto tiempo, así que no se pueden sumar a las del boletín.
@@ -119,7 +117,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
           href="https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/agua/demarcaciones-hidrograficas.html"
           target="_blank"
           rel="noreferrer"
-          className="underline underline-offset-2 hover:text-accent"
+          className="sv-link"
         >
           Ministerio para la Transición Ecológica y el Reto Demográfico
         </a>

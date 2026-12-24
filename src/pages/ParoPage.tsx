@@ -42,7 +42,7 @@ function Unemployment({ data, rates, affiliates }: { data: RegisteredUnemploymen
 
       <p className="mt-6 max-w-2xl text-[17px] leading-relaxed">
         En un año, donde más ha bajado es en <ProvinceLink p={falls} /> y donde más ha subido, en <ProvinceLink p={rises} />.{" "}
-        <Link to="/?capa=paro" className="font-semibold text-accent underline underline-offset-3">
+        <Link to="/?capa=paro" className="sv-link font-semibold text-accent">
           Míralo en el mapa
         </Link>
         .
@@ -84,7 +84,7 @@ function Unemployment({ data, rates, affiliates }: { data: RegisteredUnemploymen
 function ProvinceLink({ p }: { p: UnemploymentProvince }) {
   return (
     <>
-      <Link to={paroProvincePath(p.name)} className="font-semibold underline underline-offset-3 hover:text-accent">
+      <Link to={paroProvincePath(p.name)} className="sv-link font-semibold">
         {p.name}
       </Link>{" "}
       ({formatChange(p.figures.yearPercent)})

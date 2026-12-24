@@ -22,8 +22,6 @@ import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
 
-const LINK = "underline underline-offset-2 hover:text-accent";
-
 /** Both series in one chart, since 1999. */
 const BOTH: SeriesIndicator = {
   id: "euribor-e-hipotecas",
@@ -111,7 +109,7 @@ function Euribor({ data }: { data: MortgageSeries }) {
 
       <p className="mt-10 text-[15px] text-muted">
         Más series de la economía, el empleo y la vivienda, en{" "}
-        <Link to="/indicadores#hipotecas" className={LINK}>
+        <Link to="/indicadores#hipotecas" className="sv-link">
           Indicadores
         </Link>
         .
@@ -124,7 +122,7 @@ function Euribor({ data }: { data: MortgageSeries }) {
             href="https://www.bde.es/webbe/es/estadisticas/temas/tipos-interes.html"
             target="_blank"
             rel="noreferrer"
-            className={LINK}
+            className="sv-link"
           >
             Banco de España
           </a>
@@ -136,7 +134,7 @@ function Euribor({ data }: { data: MortgageSeries }) {
         </p>
         <p>
           Nuestros datos: las dos series, mes a mes{" "}
-          <a href="/data/hipotecas.json" download className={LINK}>
+          <a href="/data/hipotecas.json" download className="sv-link">
             (JSON)
           </a>
           .

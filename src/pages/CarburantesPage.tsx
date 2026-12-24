@@ -57,7 +57,7 @@ function Prices({ data }: { data: FuelPrices }) {
           La gasolina más barata está en <ProvinceLink p={petrol.cheapest} fuel="g95" /> y la más cara, en{" "}
           <ProvinceLink p={petrol.dearest} fuel="g95" />. El diésel más barato, en <ProvinceLink p={diesel.cheapest} fuel="goa" />, y
           el más caro, en <ProvinceLink p={diesel.dearest} fuel="goa" />.{" "}
-          <Link to="/?capa=carburantes" className="font-semibold text-accent underline underline-offset-3">
+          <Link to="/?capa=carburantes" className="sv-link font-semibold text-accent">
             Míralo en el mapa
           </Link>
           .
@@ -103,7 +103,7 @@ function Prices({ data }: { data: FuelPrices }) {
 function ProvinceLink({ p, fuel }: { p: FuelProvince; fuel: Fuel }) {
   return (
     <>
-      <Link to={fuelProvincePath(p.name)} className="font-semibold underline underline-offset-3 hover:text-accent">
+      <Link to={fuelProvincePath(p.name)} className="sv-link font-semibold">
         {p.name}
       </Link>{" "}
       ({formatPrice(p.prices[fuel]!)} €)

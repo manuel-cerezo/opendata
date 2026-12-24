@@ -51,8 +51,6 @@ const TITLES: Record<MapTableLayer, string> = {
   terremotos: "Terremotos de los últimos días",
 };
 
-const LINK = "underline underline-offset-2 hover:text-accent";
-
 interface Props {
   layer: MapTableLayer;
   open: boolean;
@@ -102,7 +100,7 @@ export function MapTable({ layer, open, onClose, id = MAP_TABLE_ID, quakeDays = 
           type="button"
           onClick={onClose}
           aria-label="Cerrar la tabla"
-          className="-mr-2 inline-flex min-h-11 shrink-0 items-center gap-1 px-2 font-semibold text-accent underline underline-offset-3"
+          className="sv-link -mr-2 inline-flex min-h-11 shrink-0 items-center gap-1 px-2 font-semibold text-accent"
         >
           Cerrar
         </button>
@@ -157,7 +155,7 @@ const WATER_COLUMNS: Column<BasinRow>[] = [
     label: "Cuenca",
     value: (b) => b.name,
     render: (b) => (
-      <Link to={basinPath(b.name)} className={LINK}>
+      <Link to={basinPath(b.name)} className="sv-link">
         {b.name}
       </Link>
     ),
@@ -204,7 +202,7 @@ export function WaterTable({ title }: { title: string }) {
       />
       <p className="border-t border-border px-4 py-2 text-xs leading-relaxed text-muted">
         Las islas, Ceuta y Melilla no salen en el boletín semanal, así que no están en la tabla. Están aparte en{" "}
-        <Link to="/embalses" className={LINK}>
+        <Link to="/embalses" className="sv-link">
           la página de los embalses
         </Link>
         .

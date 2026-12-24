@@ -41,7 +41,7 @@ function MoverList({ title, empty, reservoirs, showBasin }: MoverListProps) {
               <span className="min-w-0 leading-snug">
                 <Link
                   to={`/embalses/${r.slug}`}
-                  className="font-medium text-foreground underline-offset-2 hover:text-accent hover:underline"
+                  className="sv-link sv-link--quiet font-medium"
                 >
                   {r.name}
                 </Link>

@@ -18,14 +18,14 @@ export function Layout() {
             href="https://github.com/martgnz/es-atlas"
             target="_blank"
             rel="noreferrer"
-            className="underline underline-offset-2 hover:text-accent"
+            className="sv-link"
           >
             información geográfica del Instituto Geográfico Nacional
           </a>{" "}
           y de Natural Earth.{" "}
-          <Link to="/privacidad" className="underline underline-offset-2 hover:text-accent">Privacidad y estadísticas</Link>
+          <Link to="/privacidad" className="sv-link">Privacidad y estadísticas</Link>
           {" · "}
-          <Link to="/mcp" className="underline underline-offset-2 hover:text-accent">Datos para asistentes de IA</Link>
+          <Link to="/mcp" className="sv-link">Datos para asistentes de IA</Link>
         </p>
       </footer>
       <ScrollRestoration />

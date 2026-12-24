@@ -6,8 +6,6 @@ import { formatEuroPeriod } from "@/lib/api/eurostat";
 import { paroProvincePath } from "@/lib/paro";
 import { compareRate, formatChange, formatPeople, formatPoints, formatRate, registeredFigures } from "@/lib/unemployment";
 
-const LINK = "underline underline-offset-2 hover:text-accent";
-
 export interface ParoRow {
   code: string;
   name: string;
@@ -56,7 +54,7 @@ export function paroColumns(month: string | null, affiliatesMonth?: string | nul
       label: "Provincia",
       value: (p) => p.name,
       render: (p) => (
-        <Link to={paroProvincePath(p.name)} className={LINK}>
+        <Link to={paroProvincePath(p.name)} className="sv-link">
           {p.name}
         </Link>
       ),

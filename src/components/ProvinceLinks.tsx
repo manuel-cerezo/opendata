@@ -7,7 +7,7 @@ import { housingProvincePath } from "@/lib/vivienda";
 
 type Page = "embalses" | "carburantes" | "paro" | "vivienda";
 
-const LINK = "font-semibold text-accent underline underline-offset-3";
+const LINK = "sv-link font-semibold text-accent";
 
 /**
  * The temperature of the last week in its capital (OD-50), and the other pages of the same

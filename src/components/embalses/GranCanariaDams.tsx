@@ -1,9 +1,8 @@
+import { FillBar } from "@/components/embalses/FillBar";
 import type { GranCanariaDams as Data } from "@/lib/api/presasGranCanaria";
 import { damsPercent, formatDamVolume, monthText, yearBefore } from "@/lib/granCanaria";
 import type { IslandZone } from "@/lib/islands";
 import { useGranCanariaDams } from "@/lib/queries";
-
-const LINK = "underline underline-offset-2 hover:text-accent";
 
 /** The seven dams of the Consejo Insular de Aguas at the end of the last month; also in the prerendered HTML. */
 export function GranCanariaDams({ zone }: { zone: IslandZone }) {
@@ -36,8 +35,8 @@ export function GranCanariaDams({ zone }: { zone: IslandZone }) {
                   {formatDamVolume(r.volume)} de {formatDamVolume(r.capacity)} hm³
                 </span>
               </dt>
-              <dd aria-hidden="true" className="h-3 bg-border/40">
-                <span className="block h-full bg-water" style={{ width: `${Math.min(100, fill)}%` }} />
+              <dd aria-hidden="true">
+                <FillBar percent={fill} />
               </dd>
               <dd className="text-right font-semibold tabular-nums">{Math.round(fill)} %</dd>
             </div>
@@ -50,15 +49,15 @@ export function GranCanariaDams({ zone }: { zone: IslandZone }) {
       </p>
       <p className="mt-3 text-xs leading-relaxed text-muted">
         Fuente:{" "}
-        <a href={data.url} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={data.url} target="_blank" rel="noreferrer" className="sv-link">
           Consejo Insular de Aguas de Gran Canaria
         </a>
         , nivel de cada presa a fin de {monthText(data.month)} según{" "}
-        <a href={data.file} className={LINK}>
+        <a href={data.file} className="sv-link">
           su hoja de volúmenes
         </a>
         . La publica una vez al mes y la miramos cada pocos días.{" "}
-        <a href="/data/presas-gran-canaria.json" download className={LINK}>
+        <a href="/data/presas-gran-canaria.json" download className="sv-link">
           Datos en JSON
         </a>
         .

@@ -15,7 +15,7 @@ export default function DatasetDetailPage() {
 
   return (
     <div>
-      <Link to="/datasets" className="mb-6 inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-3">
+      <Link to="/datasets" className="sv-link mb-6 inline-flex items-center gap-1 font-semibold text-accent">
         Volver a conjuntos
       </Link>
       <DatasetRecord id={id} />

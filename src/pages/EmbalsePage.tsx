@@ -5,6 +5,7 @@ import { LocationMap } from "@/components/embalses/LocationMap";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
 import { ReservoirOutline } from "@/components/embalses/ReservoirOutline";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { MissingReservoir, Reservoir, ReservoirSnapshot } from "@/lib/api/embalses";
 import { basinPath, fillPercent, formatChange, formatVolume, nearestReservoirs, ofBasin, selectReservoirs } from "@/lib/embalses";
@@ -42,7 +43,7 @@ export default function EmbalsePage() {
     return (
       <EmptyState title="No conocemos ese embalse">
         Búscalo en la{" "}
-        <Link to="/embalses" className="text-accent underline underline-offset-2">
+        <Link to="/embalses" className="sv-link text-accent">
           lista de embalses
         </Link>
         .
@@ -89,7 +90,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
 
   return (
     <div>
-      <Breadcrumbs basin={r.basin} />
+      <ReservoirBreadcrumbs reservoir={r} />
 
       <h1 className="mt-4 text-4xl leading-[1.05] text-foreground md:text-5xl">
         {reservoirSubject(r)} está al {Math.round(fillPercent(r))}&nbsp;%
@@ -153,7 +154,7 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
               <li key={mate.id}>
                 <Link
                   to={`/embalses/${mate.slug}`}
-                  className="font-medium text-foreground underline-offset-2 hover:text-accent hover:underline"
+                  className="sv-link sv-link--quiet font-medium"
                 >
                   {displayName(mate.slug, mate.name)}
                 </Link>{" "}
@@ -172,14 +173,14 @@ function Sheet({ reservoir: r, snapshot }: SheetProps) {
 function MissingSheet({ reservoir: r, date }: { reservoir: MissingReservoir; date: string }) {
   return (
     <div>
-      <Breadcrumbs basin={r.basin} />
+      <ReservoirBreadcrumbs reservoir={r} />
       <h1 className="mt-4 text-4xl leading-[1.05] text-foreground md:text-5xl">{reservoirSubject(r)}: sin dato esta semana</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">
         No aparece una lectura de este embalse en los datos del Ministerio del {formatDate(date)}.
         No significa que esté vacío. Su última lectura publicada en esta web es del {formatDate(r.lastReported)}.
       </p>
       <p className="mt-4 text-muted">
-        Cuenca: <Link to={basinPath(r.basin)} className="text-accent underline underline-offset-2">{r.basin}</Link>.
+        Cuenca: <Link to={basinPath(r.basin)} className="sv-link text-accent">{r.basin}</Link>.
         {" "}Capacidad conocida: {formatVolume(r.capacity)} hm³.
       </p>
       <section className="mt-10">
@@ -195,7 +196,7 @@ function MissingSheet({ reservoir: r, date }: { reservoir: MissingReservoir; dat
 /** «Está en la provincia de Cádiz», «Está entre las provincias de Huesca y Zaragoza», each to its page. */
 function ProvinceLinks({ provinces }: { provinces: string[] }) {
   const link = (name: string) => (
-    <Link key={name} to={provincePath(name)} className="text-accent underline underline-offset-2">
+    <Link key={name} to={provincePath(name)} className="sv-link text-accent">
       {name}
     </Link>
   );
@@ -213,18 +214,16 @@ function ProvinceLinks({ provinces }: { provinces: string[] }) {
   );
 }
 
-/** The same path as the BreadcrumbList of the page (see seo.ts): all the reservoirs, then its basin. */
-function Breadcrumbs({ basin }: { basin: string }) {
+/** All the reservoirs, then the basin of this one. */
+function ReservoirBreadcrumbs({ reservoir: r }: { reservoir: Pick<Reservoir, "name" | "basin"> }) {
   return (
-    <nav aria-label="Migas de pan" className="font-semibold">
-      <Link to="/embalses" className="text-accent underline underline-offset-3">
-        Todos los embalses
-      </Link>
-      <span aria-hidden className="mx-2 text-muted">›</span>
-      <Link to={basinPath(basin)} className="text-accent underline underline-offset-3">
-        {basin}
-      </Link>
-    </nav>
+    <Breadcrumbs
+      trail={[
+        { to: "/embalses", label: "Todos los embalses" },
+        { to: basinPath(r.basin), label: r.basin },
+      ]}
+      current={r.name}
+    />
   );
 }
 

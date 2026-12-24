@@ -19,8 +19,6 @@ import { formatMonth } from "@/lib/groundwater";
 import { ISLAND_ZONES, islandPath, type IslandZone } from "@/lib/islands";
 import { useScarcity } from "@/lib/queries";
 
-const LINK = "underline underline-offset-2 hover:text-accent";
-
 interface WaterScarcityProps {
   /** Reservoir basin; all the districts of the report when missing. */
   basin?: string;
@@ -45,9 +43,11 @@ function Header({ data }: { data: Scarcity }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
       <h2 className="text-2xl text-foreground">Escasez de agua</h2>
-      <p className="border border-foreground px-2 py-0.5 text-sm font-semibold text-foreground">
-        Situación a {longDate(data.date)}
-        {data.updated && <span className="font-normal text-muted"> · publicada el {longDate(data.updated)}</span>}
+      <p className="sv-badge sv-badge--lg shrink whitespace-normal">
+        <span>
+          Situación a {longDate(data.date)}
+          {data.updated && <span className="font-normal"> · publicada el {longDate(data.updated)}</span>}
+        </span>
       </p>
     </div>
   );
@@ -137,7 +137,7 @@ function DistrictRow({ data, district }: { data: Scarcity; district: ScarcityDis
         </summary>
         <div className="pb-4">
           <UnitList units={district.units} months={data.months} />
-          <Link to={districtPath(district)} className="mt-2 inline-block text-sm font-semibold text-accent underline underline-offset-3">
+          <Link to={districtPath(district)} className="sv-link mt-2 inline-block text-sm font-semibold text-accent">
             {ISLAND_ZONES.some((z) => `ES${z.code}` === district.code) ? `El agua de ${district.name}` : `Los embalses ${ofBasin(district.name)}`}
           </Link>
         </div>
@@ -232,19 +232,19 @@ function Note({ data }: { data: Scarcity }) {
       </p>
       <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted">
         Origen de los datos:{" "}
-        <a href={data.source.page} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={data.source.page} target="_blank" rel="noreferrer" className="sv-link">
           Observatorio Nacional de la Sequía
         </a>
         , del Ministerio para la Transición Ecológica y el Reto Demográfico,{" "}
-        <a href={data.source.report ?? data.source.page} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={data.source.report ?? data.source.page} target="_blank" rel="noreferrer" className="sv-link">
           informe de seguimiento de {formatMonth(data.report)}
         </a>
         , con la situación a {longDate(data.date)} (escenarios del{" "}
-        <a href={data.source.annex} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={data.source.annex} target="_blank" rel="noreferrer" className="sv-link">
           anexo 3
         </a>
         ). Son las unidades territoriales de escasez de los planes especiales de sequía. Nuestros datos en JSON:{" "}
-        <a href="/data/escasez.json" download className={LINK}>
+        <a href="/data/escasez.json" download className="sv-link">
           escasez
         </a>
         .

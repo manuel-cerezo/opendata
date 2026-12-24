@@ -10,6 +10,7 @@ import { WaterHistory } from "@/components/embalses/WaterHistory";
 import { WaterScarcity } from "@/components/embalses/WaterScarcity";
 import { WeekTemperature } from "@/components/WeekTemperature";
 import { WeekMovers } from "@/components/embalses/WeekMovers";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import {
@@ -66,7 +67,7 @@ function BasinPage({ slug }: { slug: string | undefined }) {
     return (
       <EmptyState title="No conocemos esa cuenca">
         Búscala en la{" "}
-        <Link to="/embalses" className="text-accent underline underline-offset-2">
+        <Link to="/embalses" className="sv-link text-accent">
           lista de cuencas
         </Link>
         .
@@ -94,9 +95,7 @@ function Sheet({ basin, date, missing }: { basin: Basin; date: string; missing: 
 
   return (
     <div>
-      <Link to="/embalses" className="font-semibold text-accent underline underline-offset-3">
-        Todas las cuencas
-      </Link>
+      <Breadcrumbs trail={[{ to: "/embalses", label: "Todos los embalses" }]} current={basin.name} />
       <div className="mt-4">
         <PageHeader
           title={title(basin)}

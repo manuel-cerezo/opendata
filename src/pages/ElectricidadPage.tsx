@@ -24,7 +24,6 @@ const MixChart = lazyChart(() => import("@/components/electricidad/MixChart"));
 const YearChart = lazyChart(() => import("@/components/electricidad/YearChart"));
 
 const TITLE = "De dónde sale la electricidad";
-const LINK = "underline underline-offset-2 hover:text-accent";
 
 export default function ElectricidadPage() {
   const { data, isError, error, refetch } = useElectricity();
@@ -226,7 +225,7 @@ function HowItsCounted({ years }: { years: number }) {
         <li>
           «Hace un año» es la misma semana 52 semanas antes, para que empiece también en lunes. Lo normal es la media de
           esa semana en los {years} años anteriores.{" "}
-          <Link to="/embalses" className={LINK}>
+          <Link to="/embalses" className="sv-link">
             La hidráulica, junto al agua de los embalses
           </Link>
           .
@@ -246,7 +245,7 @@ function ElectricitySource({ updated }: { updated: string }) {
     <div className="mt-10 max-w-2xl space-y-2 text-xs leading-relaxed text-muted">
       <p>
         Fuente de la información y de los datos:{" "}
-        <a href="https://www.ree.es/es/datos/apidatos" target="_blank" rel="noreferrer" className={LINK}>
+        <a href="https://www.ree.es/es/datos/apidatos" target="_blank" rel="noreferrer" className="sv-link">
           Red Eléctrica
         </a>{" "}
         (REData: estructura de la generación y evolución de la demanda, toda España). Fecha de la última

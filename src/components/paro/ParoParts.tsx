@@ -18,8 +18,6 @@ import {
 
 const ParoChart = lazyChart(() => import("@/components/charts/ParoChart"));
 
-const LINK = "underline underline-offset-2 hover:text-accent";
-
 const millionsFmt = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** «2,42» and «millones de personas», or «98.200» and «personas»: the figure, big, and its unit. */
@@ -169,7 +167,7 @@ export function ParoSource({ data, rates, affiliates }: { data: RegisteredUnempl
     <div className="mt-10 max-w-2xl space-y-2 text-xs leading-relaxed text-muted">
       <p>
         Origen de los datos:{" "}
-        <a href={data.source.url} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={data.source.url} target="_blank" rel="noreferrer" className="sv-link">
           {data.source.name}
         </a>{" "}
         del {data.source.author}, de {monthAndYear(data.months.at(-1)!)}
@@ -179,7 +177,7 @@ export function ParoSource({ data, rates, affiliates }: { data: RegisteredUnempl
       {affiliates && (
         <p>
           Afiliados:{" "}
-          <a href={affiliates.source.url} target="_blank" rel="noreferrer" className={LINK}>
+          <a href={affiliates.source.url} target="_blank" rel="noreferrer" className="sv-link">
             {affiliates.source.name}
           </a>{" "}
           de la Seguridad Social ({affiliates.source.author}), de {monthAndYear(affiliates.months.at(-1)!)}, actualizada
@@ -188,15 +186,15 @@ export function ParoSource({ data, rates, affiliates }: { data: RegisteredUnempl
       )}
       <p>
         Nuestros datos: paro registrado de cada mes y provincia{" "}
-        <a href="/data/paro-registrado.json" download className={LINK}>
+        <a href="/data/paro-registrado.json" download className="sv-link">
           (JSON)
         </a>
         , tasa de paro de cada provincia{" "}
-        <a href="/data/paro-provincias.json" download className={LINK}>
+        <a href="/data/paro-provincias.json" download className="sv-link">
           (JSON)
         </a>{" "}
         y afiliados de cada mes y provincia{" "}
-        <a href="/data/afiliados.json" download className={LINK}>
+        <a href="/data/afiliados.json" download className="sv-link">
           (JSON)
         </a>
         .

@@ -1,7 +1,5 @@
 import { formatDate } from "@/lib/format";
 
-const LINK = "underline underline-offset-2 hover:text-accent";
-
 /** Official access to the weekly PDF: a calendar to pick the week (no stable URL per PDF). */
 const BULLETIN_PDF = "https://sede.miteco.gob.es/BoleHWeb/";
 /** Official download of every reservoir since 1988, linked from the bulletin page. */
@@ -18,7 +16,7 @@ export function Source({ date }: { date: string }) {
           href="https://www.miteco.gob.es/es/agua/temas/evaluacion-de-los-recursos-hidricos/boletin-hidrologico.html"
           target="_blank"
           rel="noreferrer"
-          className={LINK}
+          className="sv-link"
         >
           Ministerio para la Transición Ecológica y el Reto Demográfico
         </a>
@@ -27,21 +25,21 @@ export function Source({ date }: { date: string }) {
       </p>
       <p>
         Del Ministerio:{" "}
-        <a href={BULLETIN_PDF} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={BULLETIN_PDF} target="_blank" rel="noreferrer" className="sv-link">
           boletín de cada semana en PDF
         </a>{" "}
         y{" "}
-        <a href={MINISTRY_DOWNLOAD} className={LINK}>
+        <a href={MINISTRY_DOWNLOAD} className="sv-link">
           todos los embalses desde 1988
         </a>{" "}
         (ZIP, 10 MB). Nuestros datos: último boletín{" "}
         <span className="whitespace-nowrap">
           (
-          <a href="/data/embalses.csv" download className={LINK}>
+          <a href="/data/embalses.csv" download className="sv-link">
             CSV
           </a>{" "}
           ·{" "}
-          <a href="/data/embalses.json" download className={LINK}>
+          <a href="/data/embalses.json" download className="sv-link">
             JSON
           </a>
           )
@@ -49,11 +47,11 @@ export function Source({ date }: { date: string }) {
         y serie semanal desde 1988{" "}
         <span className="whitespace-nowrap">
           (
-          <a href="/data/embalses-historico.csv" download className={LINK}>
+          <a href="/data/embalses-historico.csv" download className="sv-link">
             CSV
           </a>{" "}
           ·{" "}
-          <a href="/data/embalses-historico.json" download className={LINK}>
+          <a href="/data/embalses-historico.json" download className="sv-link">
             JSON
           </a>
           ).

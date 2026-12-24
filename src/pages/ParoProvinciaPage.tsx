@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { ProvinceLinks } from "@/components/ProvinceLinks";
 import { AffiliatesEvolution, HowItsCounted, ParoEvolution, ParoFigures, ParoProvinceList, ParoSource } from "@/components/paro/ParoParts";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { Affiliates, RegisteredUnemployment, UnemploymentMap } from "@/lib/api/paro";
@@ -28,7 +29,7 @@ export default function ParoProvinciaPage() {
     return (
       <EmptyState title="No encontramos esa provincia">
         Busca la tuya en la{" "}
-        <Link to={`${PARO_PATH}#provincias`} className="text-accent underline underline-offset-2">
+        <Link to={`${PARO_PATH}#provincias`} className="sv-link text-accent">
           lista de provincias
         </Link>
         .
@@ -50,12 +51,7 @@ interface SheetProps {
 function Sheet({ province: p, provinces, data, rates, affiliates }: SheetProps) {
   return (
     <div>
-      {/* The same path as the BreadcrumbList of the page (see seo.ts). */}
-      <nav aria-label="Migas de pan" className="font-semibold">
-        <Link to={PARO_PATH} className="text-accent underline underline-offset-3">
-          Todas las provincias
-        </Link>
-      </nav>
+      <Breadcrumbs trail={[{ to: PARO_PATH, label: "Paro por provincias" }]} current={p.name} />
       <div className="mt-4">
         <PageHeader title={`El paro en ${p.name}`} description={registeredSentence(p.figures, p.name)} />
       </div>

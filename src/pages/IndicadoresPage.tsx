@@ -98,7 +98,7 @@ export default function IndicadoresPage() {
               href="https://www.ine.es/"
               target="_blank"
               rel="noreferrer"
-              className="underline underline-offset-2 hover:text-accent"
+              className="sv-link"
             >
               Instituto Nacional de Estadística
             </a>{" "}
@@ -107,7 +107,7 @@ export default function IndicadoresPage() {
               href="https://www.bde.es/"
               target="_blank"
               rel="noreferrer"
-              className="underline underline-offset-2 hover:text-accent"
+              className="sv-link"
             >
               Banco de España
             </a>
@@ -143,7 +143,7 @@ export default function IndicadoresPage() {
             {theme.key === "vivienda" && (
               <p className="mt-6 text-[15px] text-muted">
                 Cuántos euros vale el metro cuadrado en cada provincia, según las tasaciones, en{" "}
-                <Link to={HOUSING_PATH} className="font-semibold text-accent underline underline-offset-3">
+                <Link to={HOUSING_PATH} className="sv-link font-semibold text-accent">
                   Cuánto vale la vivienda
                 </Link>
                 .
@@ -152,7 +152,7 @@ export default function IndicadoresPage() {
             {theme.key === "hipotecas" && (
               <p className="mt-6 text-[15px] text-muted">
                 El Euríbor de cada mes y la media de cada año, en{" "}
-                <Link to={EURIBOR_PATH} className="font-semibold text-accent underline underline-offset-3">
+                <Link to={EURIBOR_PATH} className="sv-link font-semibold text-accent">
                   Euríbor hoy
                 </Link>
                 .
@@ -165,7 +165,7 @@ export default function IndicadoresPage() {
       <p className="mt-10 text-xs text-muted">
         Series de las API del INE y del Banco de España, que se comprueban cada día laborable. El
         último dato puede ser un avance y revisarse más adelante. Para compararlas con la media de la Unión Europea, mira{" "}
-        <Link to="/europa" className="underline underline-offset-2 hover:text-accent">
+        <Link to="/europa" className="sv-link">
           España frente a la UE
         </Link>
         .

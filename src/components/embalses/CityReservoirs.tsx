@@ -1,8 +1,7 @@
+import { FillBar } from "@/components/embalses/FillBar";
 import { cityPercent, cityReservoirs, formatSmallVolume, readingTime } from "@/lib/ceutaMelilla";
 import type { IslandZone } from "@/lib/islands";
 import { useCityReservoirs } from "@/lib/queries";
-
-const LINK = "underline underline-offset-2 hover:text-accent";
 
 /** What the filling of its reservoirs doesn't say, after «Están al 47 %». */
 const SUPPLY: Record<string, string> = {
@@ -37,8 +36,8 @@ export function CityReservoirs({ zone }: { zone: IslandZone }) {
                 {formatSmallVolume(r.volume)} de {formatSmallVolume(r.capacity)} hm³
               </span>
             </dt>
-            <dd aria-hidden="true" className="h-3 bg-border/40">
-              <span className="block h-full bg-water" style={{ width: `${Math.min(100, r.percent)}%` }} />
+            <dd aria-hidden="true">
+              <FillBar percent={r.percent} />
             </dd>
             <dd className="text-right font-semibold tabular-nums">{Math.round(r.percent)} %</dd>
           </div>
@@ -50,11 +49,11 @@ export function CityReservoirs({ zone }: { zone: IslandZone }) {
       </p>
       <p className="mt-3 text-xs leading-relaxed text-muted">
         Fuente:{" "}
-        <a href={data.url} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={data.url} target="_blank" rel="noreferrer" className="sv-link">
           SAIH Guadalquivir (Confederación Hidrográfica del Guadalquivir)
         </a>
         . Datos no contrastados, leídos el {readingTime(data.updated)}. Los leemos una vez al día.{" "}
-        <a href="/data/ceuta-melilla.json" download className={LINK}>
+        <a href="/data/ceuta-melilla.json" download className="sv-link">
           Datos en JSON
         </a>
         .

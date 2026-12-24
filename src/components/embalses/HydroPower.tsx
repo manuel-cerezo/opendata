@@ -36,7 +36,7 @@ function Content({ data, reservoirs }: { data: HydroData; reservoirs: Reservoir[
       <h2 className="text-2xl text-foreground">La electricidad que producen</h2>
       <p className="mb-4 mt-1 max-w-2xl text-muted">
         Lo que han producido de verdad las centrales hidráulicas de España, con o sin embalse.{" "}
-        <Link to="/electricidad" className="underline underline-offset-2 hover:text-accent">
+        <Link to="/electricidad" className="sv-link">
           Toda la electricidad, fuente a fuente
         </Link>
         .
@@ -91,7 +91,7 @@ function HydroSource({ updated }: { updated: string }) {
         href="https://www.ree.es/es/datos/generacion"
         target="_blank"
         rel="noreferrer"
-        className="underline underline-offset-2 hover:text-accent"
+        className="sv-link"
       >
         Red Eléctrica
       </a>{" "}

@@ -27,15 +27,15 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2 className="mb-2 text-2xl">Servidor para asistentes de IA</h2>
-          <p>El <Link to="/mcp" className="underline">servidor MCP</Link> no lleva analítica y no guarda lo que se le pregunta ni
+          <p>El <Link to="/mcp" className="sv-link">servidor MCP</Link> no lleva analítica y no guarda lo que se le pregunta ni
             la dirección IP de quien pregunta: solo la usa un momento para limitar el número de consultas. Cloudflare, que lo aloja, recibe la petición
             y cuenta cuántas hay en total.</p>
         </section>
         <section>
           <h2 className="mb-2 text-2xl">Más información</h2>
-          <p>Consulta las políticas de <a href="https://posthog.com/privacy" className="underline">PostHog</a> y{" "}
-            <a href="https://www.cloudflare.com/privacypolicy/" className="underline">Cloudflare</a>. Para contactar con el responsable
-            del proyecto, visita <a href="https://manuelcerezo.com/" className="underline">manuelcerezo.com</a>.</p>
+          <p>Consulta las políticas de <a href="https://posthog.com/privacy" className="sv-link">PostHog</a> y{" "}
+            <a href="https://www.cloudflare.com/privacypolicy/" className="sv-link">Cloudflare</a>. Para contactar con el responsable
+            del proyecto, visita <a href="https://manuelcerezo.com/" className="sv-link">manuelcerezo.com</a>.</p>
         </section>
       </div>
     </div>

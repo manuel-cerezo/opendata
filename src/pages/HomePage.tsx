@@ -27,7 +27,6 @@ import { useCityReservoirs, useGranCanariaDams, useReservoirs } from "@/lib/quer
 import { BASIN_SHAPES, dotAt, reservoirDots } from "@/lib/spainMap";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
-
 /** Reservoirs named on the map, with where their label goes (in map units). */
 const LABELS: Record<string, [dx: number, dy: number, anchor: "start" | "end"]> = {
   "La Serena": [13, -6, "start"],
@@ -246,7 +245,7 @@ function TableIcon() {
 
 function LegendLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="mt-2 mr-5 inline-block font-semibold text-accent underline underline-offset-3 md:mr-0 md:block">
+    <Link to={to} className="sv-link mt-2 mr-5 inline-block font-semibold text-accent md:mr-0 md:block">
       {children}
     </Link>
   );
@@ -420,7 +419,7 @@ function WaterLayer({ selected, onSelect }: LayerProps) {
         {!!data?.missingReservoirs?.length && (
           <p className="mt-3 text-sm text-muted">
             Faltan lecturas de {data.missingReservoirs.length} embalses esta semana; las cifras y los círculos solo
-            incluyen los que dieron dato. <Link to="/embalses" className="text-accent underline">Ver cuáles</Link>.
+            incluyen los que dieron dato. <Link to="/embalses" className="sv-link text-accent">Ver cuáles</Link>.
           </p>
         )}
       </Legend>

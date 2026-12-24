@@ -5,6 +5,7 @@ import { ProvinceLinks } from "@/components/ProvinceLinks";
 import { ProvinceList } from "@/components/embalses/ProvinceList";
 import { ReservoirTable } from "@/components/embalses/ReservoirTable";
 import { Source } from "@/components/embalses/Source";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import type { ReservoirSnapshot } from "@/lib/api/embalses";
@@ -39,7 +40,7 @@ export default function ProvinciaPage() {
     return (
       <EmptyState title="No hay embalses del boletín en esa provincia">
         Busca la tuya en la{" "}
-        <Link to="/embalses#provincias" className="text-accent underline underline-offset-2">
+        <Link to="/embalses#provincias" className="sv-link text-accent">
           lista de provincias
         </Link>
         .
@@ -73,12 +74,7 @@ function Sheet({ province: p, provinces, snapshot }: SheetProps) {
 
   return (
     <div>
-      {/* The same path as the BreadcrumbList of the page (see seo.ts). */}
-      <nav aria-label="Migas de pan" className="font-semibold">
-        <Link to="/embalses" className="text-accent underline underline-offset-3">
-          Todos los embalses
-        </Link>
-      </nav>
+      <Breadcrumbs trail={[{ to: "/embalses", label: "Todos los embalses" }]} current={p.name} />
       <div className="mt-4">
         <PageHeader
           title={`Los embalses de ${p.name} están al ${Math.round(fillPercent(p))} %`}

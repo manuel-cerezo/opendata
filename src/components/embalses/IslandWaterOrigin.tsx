@@ -3,7 +3,6 @@ import type { IslandZone } from "@/lib/islands";
 const CANARY_PLANS = "https://www.gobiernodecanarias.org/aguas/materias/planificacion/hidrologica/";
 const SITA = "https://www3.gobiernodecanarias.org/aplicaciones/sitaterritorio/cliente/descarga.xhtml?t=8f7a03af-d554-45e0-b230-982ebe0902f1&d=";
 const BOE = "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-3511";
-const LINK = "underline underline-offset-2 hover:text-accent";
 
 interface Reference {
   document: string;
@@ -95,18 +94,18 @@ export function IslandWaterOrigin({ zone }: { zone: IslandZone }) {
         <div className="mt-3 space-y-2 text-xs leading-relaxed text-muted">
           <p>
             Fuente:{" "}
-            <a href={source.url} target="_blank" rel="noreferrer" className={LINK}>
+            <a href={source.url} target="_blank" rel="noreferrer" className="sv-link">
               {source.document}
             </a>{" "}
             ({source.period}). {source.detail} Aprobado por el{" "}
-            <a href={source.decreeUrl} target="_blank" rel="noreferrer" className={LINK}>
+            <a href={source.decreeUrl} target="_blank" rel="noreferrer" className="sv-link">
               {source.decree}
             </a>.
           </p>
           <p>
             Es una referencia del origen del agua, no una lectura de las reservas de hoy.
             {zone.group === "canarias" && <> Documentación oficial en el{" "}
-              <a href={CANARY_PLANS} target="_blank" rel="noreferrer" className={LINK}>
+              <a href={CANARY_PLANS} target="_blank" rel="noreferrer" className="sv-link">
                 Gobierno de Canarias
               </a>.</>}
           </p>

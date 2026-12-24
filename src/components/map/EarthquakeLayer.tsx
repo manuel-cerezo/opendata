@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from "react";
+import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { CanaryInset, INSET, MapBase } from "@/components/map/MapBase";
 import { BackToSpain, Legend, LegendTitle, SpainMap, Waiting, type LayerProps } from "@/components/map/MapPanel";
 import { MapTooltip, TooltipTitle, hoverHandlers, type Hover } from "@/components/map/MapTooltip";
@@ -122,7 +122,7 @@ export function EarthquakeLayer({ selected, onSelect, days = 3, onDaysChange }: 
               windows={data.windows}
               days={shownDays}
               onChange={onDaysChange}
-              className="mt-3 flex gap-1.5 text-sm"
+              className="mt-3"
             />
             <QuakeNotices data={data} days={shownDays} requestedDays={days} />
           </>
@@ -215,7 +215,7 @@ export function QuakeWindowPicker({
   windows,
   days,
   onChange,
-  className = "flex gap-1.5 text-sm",
+  className = "",
 }: {
   windows?: EarthquakeData["windows"];
   days: EarthquakeWindowDays;
@@ -223,7 +223,7 @@ export function QuakeWindowPicker({
   className?: string;
 }) {
   return (
-    <div role="group" aria-label="Periodo de los terremotos" className={className}>
+    <div role="group" aria-label="Periodo de los terremotos" className={`sv-segmented sv-segmented--fill pointer-coarse:[--sv-touch-target:2.75rem] ${className}`}>
       {WINDOWS.map((option) => {
         const available = windows ? Boolean(windows[option]) : true;
         return (
@@ -234,12 +234,24 @@ export function QuakeWindowPicker({
             title={available ? undefined : `La fuente del IGN no incluye la ventana de ${option} días`}
             aria-pressed={available && option === days}
             onClick={() => onChange?.(option)}
-            className="flex-1 border border-foreground bg-background px-2 py-1.5 text-center text-foreground transition-colors hover:bg-land disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent"
+            className="sv-segmented__option"
           >
             {option} días
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** Savia's warning (sv-alert), without an icon: the legend is narrow and the title says what happens. */
+function Notice({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div role="status" className="sv-alert sv-alert--warning mt-3 gap-x-0">
+      <div className="sv-alert__content">
+        <p className="sv-alert__title">{title}</p>
+        <p className="sv-alert__text">{children}</p>
+      </div>
     </div>
   );
 }
@@ -260,20 +272,19 @@ export function QuakeNotices({
   return (
     <>
       {data.fallback && (
-        <p role="status" className="mt-3 border border-foreground p-2 text-sm">
-          No se ha podido consultar al IGN ({data.fallback.message.replace(/\.$/, "")}). Se muestran los últimos datos
-          guardados: {updatedLabel(data)}.
-        </p>
+        <Notice title="No se ha podido consultar al IGN">
+          {data.fallback.message.replace(/\.$/, "")}. Se muestran los últimos datos guardados: {updatedLabel(data)}.
+        </Notice>
       )}
       {!data.fallback && stale && (
-        <p role="status" className="mt-3 border border-foreground p-2 text-sm">
-          El IGN no actualiza estos datos desde hace más de 20 minutos. Pueden faltar sismos recientes.
-        </p>
+        <Notice title="Pueden faltar sismos recientes">
+          El IGN no actualiza estos datos desde hace más de 20 minutos.
+        </Notice>
       )}
       {future && (
-        <p role="status" className="mt-3 border border-foreground p-2 text-sm">
-          La hora de actualización del IGN es posterior a la de este dispositivo. Revisa la fecha y la hora de tu equipo.
-        </p>
+        <Notice title="Revisa la fecha y la hora de tu equipo">
+          La hora de actualización del IGN es posterior a la de este dispositivo.
+        </Notice>
       )}
       {data.updatedFrom === "descarga" && !data.fallback && (
         <p className="mt-2 text-xs text-muted">
@@ -305,14 +316,14 @@ export function QuakeSourceNote({
       <a
         href={data.source.url}
         title={compact ? data.source.name : undefined}
-        className="underline underline-offset-2 hover:text-accent"
+        className="sv-link"
         target="_blank"
         rel="noreferrer"
       >
         {compact ? "IGN" : data.source.name}
       </a>
       , {data.source.license} (
-      <a href={data.source.licenseUrl} className="underline underline-offset-2 hover:text-accent" target="_blank" rel="noreferrer">
+      <a href={data.source.licenseUrl} className="sv-link" target="_blank" rel="noreferrer">
         {data.source.licenseNote}
       </a>
       ). {updatedLabel(data)}. {compact ? "Datos provisionales." : "Datos provisionales sujetos a revisión."}

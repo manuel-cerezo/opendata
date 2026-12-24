@@ -16,9 +16,9 @@ export function MissingReadings({ reservoirs = [], date }: { reservoirs?: Missin
       <ul className="mt-2 space-y-1">
         {reservoirs.map((r) => (
           <li key={r.id}>
-            <Link to={`/embalses/${r.slug}`} className="text-accent underline underline-offset-2">{r.name}</Link>
+            <Link to={`/embalses/${r.slug}`} className="sv-link text-accent">{r.name}</Link>
             {" · "}
-            <Link to={basinPath(r.basin)} className="underline underline-offset-2">{r.basin}</Link>
+            <Link to={basinPath(r.basin)} className="sv-link">{r.basin}</Link>
           </li>
         ))}
       </ul>

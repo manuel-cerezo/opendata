@@ -17,7 +17,6 @@ import { useGroundwater } from "@/lib/queries";
 
 const GroundwaterChart = lazyChart(() => import("@/components/embalses/GroundwaterChart"));
 
-const LINK = "underline underline-offset-2 hover:text-accent";
 const BULLETIN = "https://www.miteco.gob.es/es/agua/temas/evaluacion-de-los-recursos-hidricos/boletin-hidrologico.html";
 const NETWORK =
   "https://www.miteco.gob.es/es/agua/temas/evaluacion-de-los-recursos-hidricos/red-oficial-seguimiento/red-seguimiento-piezometrico.html";
@@ -38,9 +37,11 @@ function GroundwaterSection({ data }: { data: GroundwaterData }) {
     <section id="aguas-subterraneas" className="mt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
         <h2 className="text-2xl text-foreground">Aguas subterráneas</h2>
-        <p className="border border-foreground px-2 py-0.5 text-sm font-semibold text-foreground">
-          Dato de {formatMonth(month)}
-          {updated && <span className="font-normal text-muted"> · publicado el {formatDate(updated)}</span>}
+        <p className="sv-badge sv-badge--lg shrink whitespace-normal">
+          <span>
+            Dato de {formatMonth(month)}
+            {updated && <span className="font-normal"> · publicado el {formatDate(updated)}</span>}
+          </span>
         </p>
       </div>
       <p className="mt-1 max-w-2xl text-muted">
@@ -79,7 +80,7 @@ function GroundwaterSection({ data }: { data: GroundwaterData }) {
           <>
             {" "}
             En Baleares, el{" "}
-            <a href={BALEARES.publisher.url} target="_blank" rel="noreferrer" className={LINK}>
+            <a href={BALEARES.publisher.url} target="_blank" rel="noreferrer" className="sv-link">
               {BALEARES.publisher.name}
             </a>{" "}
             publica cada mes sus reservas.
@@ -90,16 +91,16 @@ function GroundwaterSection({ data }: { data: GroundwaterData }) {
 
       <p className="mt-4 max-w-2xl text-xs leading-relaxed text-muted">
         Origen de los datos:{" "}
-        <a href={BULLETIN} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={BULLETIN} target="_blank" rel="noreferrer" className="sv-link">
           Ministerio para la Transición Ecológica y el Reto Demográfico
         </a>
         , boletín hidrológico, con la{" "}
-        <a href={NETWORK} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={NETWORK} target="_blank" rel="noreferrer" className="sv-link">
           red oficial de piezómetros
         </a>
         . Medidas de {formatMonth(month)}
         {updated && `, actualizadas el ${formatDate(updated)}`}. Nuestros datos en JSON:{" "}
-        <a href="/data/subterraneas.json" download className={LINK}>
+        <a href="/data/subterraneas.json" download className="sv-link">
           piezómetros
         </a>
         .

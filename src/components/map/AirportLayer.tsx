@@ -146,7 +146,7 @@ export function SourceNote({ data, className = "mt-3 text-xs text-muted" }: { da
   return (
     <p className={className}>
       Fuente:{" "}
-      <a href={data.source.url} className="underline underline-offset-2 hover:text-accent">
+      <a href={data.source.url} className="sv-link">
         Eurostat ({data.source.dataset})
       </a>
       , {data.source.license}, con datos de {formatMonth(data.month)} actualizados el {formatDate(data.updated)}. Eurostat los

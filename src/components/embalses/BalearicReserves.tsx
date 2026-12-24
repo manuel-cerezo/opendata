@@ -1,6 +1,6 @@
+import { FillBar } from "@/components/embalses/FillBar";
 import { useBalearicReserves } from "@/lib/queries";
 
-const LINK = "underline underline-offset-2 hover:text-accent";
 const monthName = (month: string) => new Date(`${month}-01T12:00:00Z`).toLocaleDateString("es-ES", {
   month: "long", year: "numeric", timeZone: "UTC",
 });
@@ -21,8 +21,8 @@ export function BalearicReserves() {
         {reserves.islands.map((island) => (
           <div className="contents" key={island.name}>
             <dt className="text-sm text-foreground">{island.name}</dt>
-            <dd aria-hidden="true" className="h-3 bg-border/40">
-              <span className="block h-full bg-water" style={{ width: `${island.reserves}%` }} />
+            <dd aria-hidden="true">
+              <FillBar percent={island.reserves} />
             </dd>
             <dd className="text-right font-semibold tabular-nums">{Math.round(island.reserves)} %</dd>
           </div>
@@ -33,9 +33,9 @@ export function BalearicReserves() {
         Estas reservas quedan fuera del total peninsular del boletín.
       </p>
       <p className="mt-3 text-xs leading-relaxed text-muted">
-        Fuente: <a href={reserves.url} className={LINK}>{data.source}</a>. Datos de {monthName(reserves.month)}.{" "}
-        <a href="/data/baleares.json" download className={LINK}>Datos en JSON</a>. Los datos derivados se publican también con{" "}
-        <a href={data.licenseUrl} className={LINK}>licencia CC BY-SA</a>.
+        Fuente: <a href={reserves.url} className="sv-link">{data.source}</a>. Datos de {monthName(reserves.month)}.{" "}
+        <a href="/data/baleares.json" download className="sv-link">Datos en JSON</a>. Los datos derivados se publican también con{" "}
+        <a href={data.licenseUrl} className="sv-link">licencia CC BY-SA</a>.
       </p>
       <h3 className="mt-6 text-xl text-foreground">El índice de sequía</h3>
       <p className="mt-1 text-muted">
@@ -48,8 +48,8 @@ export function BalearicReserves() {
         <p className="mt-2 text-sm text-muted">El índice y las reservas corresponden a meses distintos; cada cifra conserva la fecha de su fuente.</p>
       )}
       <p className="mt-3 text-xs leading-relaxed text-muted">
-        Fuente: <a href={drought.url} className={LINK}>{data.source}</a>. Datos de {monthName(drought.month)}.
-        Los datos derivados se publican también con <a href={data.licenseUrl} className={LINK}>licencia CC BY-SA</a>.
+        Fuente: <a href={drought.url} className="sv-link">{data.source}</a>. Datos de {monthName(drought.month)}.
+        Los datos derivados se publican también con <a href={data.licenseUrl} className="sv-link">licencia CC BY-SA</a>.
       </p>
     </section>
   );

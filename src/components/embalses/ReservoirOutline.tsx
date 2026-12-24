@@ -92,7 +92,7 @@ function Outline({ reservoir, shape, source }: OutlineProps) {
         El embalse visto desde arriba. El azul cubre el {rounded}&nbsp;% de su superficie, como el agua que
         guarda, y empieza en la presa (●), porque al bajar el agua se retira hacia ella. No es la orilla de hoy,
         sino una aproximación. Contorno:{" "}
-        <a href={source.url} className="underline underline-offset-2" target="_blank" rel="noreferrer">
+        <a href={source.url} className="sv-link" target="_blank" rel="noreferrer">
           {source.name}
         </a>
         , {source.author}.

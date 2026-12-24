@@ -27,7 +27,6 @@ import {
 
 const HousingChart = lazyChart(() => import("@/components/vivienda/HousingChart"));
 
-const LINK = "underline underline-offset-2 hover:text-accent";
 const NO_DATA = "sin dato";
 
 export default function ViviendaPage() {
@@ -156,7 +155,7 @@ function Evolution({ data, provinces }: { data: HousingValues; provinces: Housin
           </h2>
           <p className="mt-1 text-muted">Euros por metro cuadrado, cada trimestre.</p>
         </div>
-        <label className="flex flex-col gap-1 text-[15px] sm:flex-row sm:items-center sm:gap-2">
+        <label className="sv-label flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
           Compara España con
           <select
             value={province?.slug ?? ""}
@@ -224,7 +223,7 @@ function WhatItMeasures() {
         </li>
         <li>
           El{" "}
-          <Link to="/indicadores#vivienda" className={LINK}>
+          <Link to="/indicadores#vivienda" className="sv-link">
             índice de precios de vivienda del INE
           </Link>{" "}
           mide otra cosa: cuánto suben o bajan los precios que constan en las escrituras de compraventa, comparando
@@ -242,7 +241,7 @@ function WhatItMeasures() {
       </ul>
       <p className="mt-4 text-[15px] text-muted">
         Y para la hipoteca, mira{" "}
-        <Link to={EURIBOR_PATH} className={LINK}>
+        <Link to={EURIBOR_PATH} className="sv-link">
           el Euríbor y el tipo medio de las hipotecas
         </Link>
         .
@@ -257,23 +256,23 @@ function HousingSource({ data, quarter }: { data: HousingValues; quarter: string
     <div className="mt-10 max-w-2xl space-y-2 text-xs leading-relaxed text-muted">
       <p>
         Origen de los datos:{" "}
-        <a href={source.url} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={source.url} target="_blank" rel="noreferrer" className="sv-link">
           {source.publisher}
         </a>
         , estadística de valor tasado de la vivienda, hasta {quarter}. Fichero del Ministerio actualizado el{" "}
         {formatDate(updated)}, publicado en{" "}
-        <a href={source.catalog} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={source.catalog} target="_blank" rel="noreferrer" className="sv-link">
           datos.gob.es
         </a>{" "}
         con licencia{" "}
-        <a href={source.licenseUrl} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={source.licenseUrl} target="_blank" rel="noreferrer" className="sv-link">
           {source.license}
         </a>
         . Hemos redondeado los valores a euros y calculado los porcentajes. El Ministerio no participa en esta página ni la respalda.
       </p>
       <p>
         Nuestros datos: España y cada provincia, trimestre a trimestre{" "}
-        <a href="/data/vivienda.json" download className={LINK}>
+        <a href="/data/vivienda.json" download className="sv-link">
           (JSON)
         </a>
         .

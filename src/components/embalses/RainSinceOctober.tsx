@@ -13,8 +13,6 @@ import {
   zoneOfBasin,
 } from "@/lib/rainYear";
 
-const LINK = "underline underline-offset-2 hover:text-accent";
-
 interface RainSinceOctoberProps {
   /** Reservoir basin; the mainland when missing. */
   basin?: string;
@@ -50,13 +48,13 @@ export function RainSinceOctober({ basin, island }: RainSinceOctoberProps) {
           href="https://www.miteco.gob.es/es/agua/temas/evaluacion-de-los-recursos-hidricos/boletin-hidrologico.html"
           target="_blank"
           rel="noreferrer"
-          className={LINK}
+          className="sv-link"
         >
           boletín hidrológico del Ministerio para la Transición Ecológica
         </a>
         , con datos provisionales hasta el {formatDate(data.date)}. Lo normal es la media de las mismas semanas{" "}
         {normalYearsText(data, own?.stations ?? [])}.{" "}
-        <a href="/data/lluvia-acumulada.json" download className={LINK}>
+        <a href="/data/lluvia-acumulada.json" download className="sv-link">
           Datos en JSON
         </a>
         .

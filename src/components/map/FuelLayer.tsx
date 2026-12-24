@@ -70,7 +70,7 @@ export function FuelLayer({ selected, onSelect }: LayerProps) {
             </p>
             <Link
               to={fuelProvincePath(name)}
-              className="mt-2 mr-5 inline-block font-semibold text-accent underline underline-offset-3 md:mr-0 md:block"
+              className="sv-link mt-2 mr-5 inline-block font-semibold text-accent md:mr-0 md:block"
             >
               Sus gasolineras más baratas
             </Link>
@@ -84,7 +84,7 @@ export function FuelLayer({ selected, onSelect }: LayerProps) {
             </p>
             <Link
               to={FUEL_PATH}
-              className="mt-2 inline-block font-semibold text-accent underline underline-offset-3 md:block"
+              className="sv-link mt-2 inline-block font-semibold text-accent md:block"
             >
               Precio en cada provincia
             </Link>
@@ -92,14 +92,14 @@ export function FuelLayer({ selected, onSelect }: LayerProps) {
         ) : (
           <Waiting error={isError ? error.message : null} onRetry={() => refetch()} />
         )}
-        <div role="group" aria-label="Carburante" className="mt-3 flex gap-1.5 text-sm">
+        <div role="group" aria-label="Carburante" className="sv-segmented sv-segmented--fill mt-3 pointer-coarse:[--sv-touch-target:2.75rem]">
           {FUEL_KEYS.map((key) => (
             <button
               key={key}
               type="button"
               aria-pressed={key === fuel}
               onClick={() => pickFuel(key)}
-              className="flex-1 border border-foreground bg-background px-2 py-1.5 text-center text-foreground transition-colors hover:bg-land aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent"
+              className="sv-segmented__option"
             >
               {FUELS[key].short}
             </button>

@@ -3,7 +3,6 @@ import type { Column } from "@/components/map/SortableTable";
 import type { FuelAverages } from "@/lib/api/carburantes";
 import { FUEL_KEYS, FUELS, formatCents, formatPrice, fuelProvincePath, type FuelProvince } from "@/lib/carburantes";
 
-const LINK = "underline underline-offset-2 hover:text-accent";
 const NO_DATA = <span className="text-muted">sin dato</span>;
 
 /** The columns of the table of provinces: each fuel, and its cents against the average of Spain. */
@@ -14,7 +13,7 @@ export function fuelColumns(spain: FuelAverages): Column<FuelProvince>[] {
       label: "Provincia",
       value: (p) => p.name,
       render: (p) => (
-        <Link to={fuelProvincePath(p.name)} className={LINK}>
+        <Link to={fuelProvincePath(p.name)} className="sv-link">
           {p.name}
         </Link>
       ),

@@ -255,7 +255,7 @@ describe("MapTable", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(screen.getByRole("status")).toHaveTextContent(/más de 20 minutos\. Pueden faltar sismos recientes/);
+    expect(screen.getByRole("status")).toHaveTextContent(/Pueden faltar sismos recientes.*más de 20 minutos/);
     expect(screen.getAllByText(/Descargado el 01\/01\/2020 00:00:00 UTC \(el IGN no indica la hora de actualización\)/).length).toBeGreaterThan(0);
   });
 
@@ -268,7 +268,7 @@ describe("MapTable", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(screen.getByRole("status")).toHaveTextContent(/No se ha podido consultar al IGN \(El IGN respondió con un error \(503\)\)/);
+    expect(screen.getByRole("status")).toHaveTextContent(/No se ha podido consultar al IGN.*El IGN respondió con un error \(503\)/);
   });
 
   it("closes with Escape and with its button", () => {

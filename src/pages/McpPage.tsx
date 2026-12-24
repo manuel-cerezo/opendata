@@ -4,8 +4,6 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { MCP_NAME, MCP_REQUESTS_PER_MINUTE, MCP_TOOLS, MCP_URL } from "@/lib/mcp";
 import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
-const LINK = "underline underline-offset-2 hover:text-accent";
-
 const QUESTIONS = [
   "¿Cómo están los embalses del Guadalquivir frente a hace un año?",
   "¿Dónde es más barata la gasolina en la provincia de Cádiz?",
@@ -116,9 +114,9 @@ export default function McpPage() {
             </table>
           </div>
           <p className="mt-4 max-w-2xl">
-            Quedan fuera la <Link to="/electricidad" className={LINK}>electricidad</Link> y el <Link to="/euribor" className={LINK}>Euríbor</Link>,
+            Quedan fuera la <Link to="/electricidad" className="sv-link">electricidad</Link> y el <Link to="/euribor" className="sv-link">Euríbor</Link>,
             que puedes ver en esta web: las condiciones de sus fuentes no dejan claro que se puedan ofrecer así. El valor tasado de la{" "}
-            <Link to="/vivienda" className={LINK}>vivienda</Link> todavía no está.
+            <Link to="/vivienda" className="sv-link">vivienda</Link> todavía no está.
           </p>
         </section>
 
@@ -140,7 +138,7 @@ export default function McpPage() {
           </p>
           <p className="mt-3 max-w-2xl">
             El servidor no guarda lo que preguntas ni tu dirección IP: solo la usa un momento para contar las consultas. Cloudflare, que lo aloja, recibe la petición, y tu asistente
-            tiene sus propias condiciones. Más en <Link to="/privacidad" className={LINK}>Privacidad y estadísticas</Link>.
+            tiene sus propias condiciones. Más en <Link to="/privacidad" className="sv-link">Privacidad y estadísticas</Link>.
           </p>
         </section>
       </div>
@@ -154,7 +152,7 @@ function Client({ name, guide, children }: { name: string; guide: string; childr
       <h3 className="mb-3 border-b border-foreground pb-1.5 text-xl text-foreground">{name}</h3>
       {children}
       <p className="mt-3 text-sm">
-        <a href={guide} target="_blank" rel="noreferrer" className={LINK}>Guía oficial<span className="sr-only"> de {name}</span></a>
+        <a href={guide} target="_blank" rel="noreferrer" className="sv-link">Guía oficial<span className="sr-only"> de {name}</span></a>
       </p>
     </section>
   );

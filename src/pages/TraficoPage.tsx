@@ -23,7 +23,6 @@ import { useDocumentMeta } from "@/lib/useDocumentMeta";
 const MonthChart = lazyChart(() => import("@/components/trafico/MonthChart"));
 const YearsChart = lazyChart(() => import("@/components/trafico/YearsChart"));
 
-const LINK = "underline underline-offset-2 hover:text-accent";
 const DGT_STATS = "https://www.dgt.es/menusecundario/dgt-en-cifras/";
 const DATOS_GOB = "https://datos.gob.es/es/catalogo?publisher_display_name=Direcci%C3%B3n+General+de+Tr%C3%A1fico";
 const REUSE_TERMS = "https://datos.gob.es/es/aviso-legal";
@@ -233,11 +232,11 @@ function TermsOfUse() {
       </h2>
       <p className="mt-3 text-muted">
         La DGT publica estos datos en{" "}
-        <a href={DATOS_GOB} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={DATOS_GOB} target="_blank" rel="noreferrer" className="sv-link">
           datos.gob.es
         </a>
         , el catálogo de datos abiertos del Gobierno, con las{" "}
-        <a href={REUSE_TERMS} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={REUSE_TERMS} target="_blank" rel="noreferrer" className="sv-link">
           condiciones generales de reutilización
         </a>{" "}
         (Ley 37/2007 y Real Decreto 1495/2011). Cualquiera puede usarlos, también para fines comerciales, gratis y sin
@@ -262,20 +261,20 @@ function TrafficSource({ data }: { data: RoadDeaths }) {
     <div className="mt-10 max-w-2xl space-y-2 text-xs leading-relaxed text-muted">
       <p>
         Origen de los datos:{" "}
-        <a href={DGT_STATS} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={DGT_STATS} target="_blank" rel="noreferrer" className="sv-link">
           Dirección General de Tráfico (DGT)
         </a>
         , informe diario de siniestralidad a 24 horas en vías interurbanas (datos provisionales hasta el{" "}
         {dayText(data.until)}) y series históricas del anuario estadístico de accidentes de {data.yearbook.year}. Los
         publica también en{" "}
-        <a href={DATOS_GOB} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={DATOS_GOB} target="_blank" rel="noreferrer" className="sv-link">
           datos.gob.es
         </a>
         , con sus condiciones generales de reutilización. Esta página no es de la DGT ni cuenta con su respaldo.
       </p>
       <p>
         Nuestros datos: los meses desde {Object.keys(data.months)[0]}, España y cada provincia{" "}
-        <a href="/data/trafico.json" download className={LINK}>
+        <a href="/data/trafico.json" download className="sv-link">
           (JSON)
         </a>
         .

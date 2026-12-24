@@ -15,7 +15,7 @@ import {
   temperatureWeek,
 } from "@/lib/temperature";
 
-const LINK = "font-semibold text-accent underline underline-offset-3";
+const LINK = "sv-link font-semibold text-accent";
 
 /** The capital of a province, by the name of the province in the pages of provinces. */
 export function placeOfProvince(data: WeeklyTemperature, province: string): TemperaturePlace | undefined {
@@ -65,7 +65,7 @@ export function WeekTemperature({ basin }: { basin: string }) {
       )}
       <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted">
         {temperatureSource(data)}{" "}
-        <Link to={TEMPERATURE_MAP_PATH} className="underline underline-offset-2 hover:text-accent">
+        <Link to={TEMPERATURE_MAP_PATH} className="sv-link">
           Ver el mapa de toda España
         </Link>
         .

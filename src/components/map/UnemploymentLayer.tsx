@@ -53,7 +53,7 @@ const YEAR_LABELS = YEAR_RAMP.map((bound) => (bound > 0 ? `+${bound}` : `−${-b
 
 const AFFILIATES_LABELS = AFFILIATES_RAMP.map((bound) => `+${String(bound).replace(".", ",")}`);
 
-const LINK = "mt-2 mr-5 inline-block font-semibold text-accent underline underline-offset-3 md:mr-0 md:block";
+const LINK = "sv-link mt-2 mr-5 inline-block font-semibold text-accent md:mr-0 md:block";
 
 /** To the page of the province, with its unemployment month by month. */
 function ProvinceLink({ code }: { code: string }) {
@@ -121,7 +121,7 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
         {source === "sepe" && <RegisteredLegend selected={selected} onSelect={onSelect} />}
         {source === "epa" && <RateLegend selected={selected} onSelect={onSelect} />}
         {source === "ss" && <AffiliatesLegend selected={selected} onSelect={onSelect} />}
-        <div role="group" aria-label="Qué dato" className="mt-3 flex gap-1.5 text-sm">
+        <div role="group" aria-label="Qué dato" className="sv-segmented sv-segmented--fill mt-3 pointer-coarse:[--sv-touch-target:2.75rem]">
           {SOURCES.map(({ key, label, title }) => (
             <button
               key={key}
@@ -129,7 +129,7 @@ export function UnemploymentLayer({ selected, onSelect }: LayerProps) {
               title={title}
               aria-pressed={key === source}
               onClick={() => pickSource(key)}
-              className="flex-1 border border-foreground bg-background px-2 py-1.5 text-center text-foreground transition-colors hover:bg-land aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent"
+              className="sv-segmented__option"
             >
               {label}
             </button>
@@ -197,7 +197,7 @@ function RegisteredLegend({ selected, onSelect }: LayerProps) {
         {changeText(spain.yearChange, spain.yearPercent, "hace un año")}.
       </p>
       <AffiliatesLine />
-      <Link to={PARO_PATH} className="mt-2 inline-block font-semibold text-accent underline underline-offset-3 md:block">
+      <Link to={PARO_PATH} className="sv-link mt-2 inline-block font-semibold text-accent md:block">
         El paro en cada provincia
       </Link>
     </>
@@ -232,7 +232,7 @@ function RegisteredKey() {
       {data && (
         <p className="mt-3 text-xs text-muted">
           Fuente:{" "}
-          <a href={data.source.url} className="underline underline-offset-2">
+          <a href={data.source.url} className="sv-link">
             SEPE
           </a>
           , paro registrado de {monthAndYear(data.months.at(-1)!)}, sumando sus municipios.
@@ -283,7 +283,7 @@ function AffiliatesLegend({ selected, onSelect }: LayerProps) {
         {changeText(spain.monthChange, spain.monthPercent, `en ${monthName(spain.previousMonth)}`)} y{" "}
         {changeText(spain.yearChange, spain.yearPercent, "hace un año")}.
       </p>
-      <Link to={PARO_PATH} className="mt-2 inline-block font-semibold text-accent underline underline-offset-3 md:block">
+      <Link to={PARO_PATH} className="sv-link mt-2 inline-block font-semibold text-accent md:block">
         El paro y los afiliados en cada provincia
       </Link>
     </>
@@ -302,7 +302,7 @@ function AffiliatesKey() {
       {data && (
         <p className="mt-3 text-xs text-muted">
           Fuente:{" "}
-          <a href={data.source.url} className="underline underline-offset-2">
+          <a href={data.source.url} className="sv-link">
             Seguridad Social
           </a>
           , afiliados medios de {monthAndYear(data.months.at(-1)!)}, actualizada el {formatDate(data.updated)}.

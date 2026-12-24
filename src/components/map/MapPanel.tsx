@@ -31,7 +31,7 @@ export function LegendTitle({ children }: { children: ReactNode }) {
 
 export function BackToSpain({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="mt-2 mr-5 font-semibold text-accent underline underline-offset-3">
+    <button onClick={onClick} className="sv-link mt-2 mr-5 font-semibold text-accent">
       Volver a España
     </button>
   );
@@ -62,7 +62,7 @@ export function Waiting({ error, onRetry }: { error: string | null; onRetry: () 
   return (
     <div role="alert">
       <p>{error}</p>
-      <button onClick={onRetry} className="mt-2 font-semibold text-accent underline underline-offset-3">
+      <button onClick={onRetry} className="sv-link mt-2 font-semibold text-accent">
         Reintentar
       </button>
     </div>

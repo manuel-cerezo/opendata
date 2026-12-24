@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { FuelEvolution, FuelFigures, FuelProvinceList, HowItsCounted } from "@/components/carburantes/FuelParts";
 import { FuelSource } from "@/components/carburantes/FuelSource";
 import { ProvinceLinks } from "@/components/ProvinceLinks";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { PageHeader } from "@/components/ui/PageHeader";
 import type { CheapestStations, FuelPrices } from "@/lib/api/carburantes";
@@ -41,7 +42,7 @@ export default function CarburantesProvinciaPage() {
     return (
       <EmptyState title="No encontramos esa provincia">
         Busca la tuya en la{" "}
-        <Link to={`${FUEL_PATH}#provincias`} className="text-accent underline underline-offset-2">
+        <Link to={`${FUEL_PATH}#provincias`} className="sv-link text-accent">
           lista de provincias
         </Link>
         .
@@ -63,12 +64,7 @@ function Sheet({ province: p, provinces, data, stations }: SheetProps) {
   const { g95, goa } = p.prices;
   return (
     <div>
-      {/* The same path as the BreadcrumbList of the page (see seo.ts). */}
-      <nav aria-label="Migas de pan" className="font-semibold">
-        <Link to={FUEL_PATH} className="text-accent underline underline-offset-3">
-          Todas las provincias
-        </Link>
-      </nav>
+      <Breadcrumbs trail={[{ to: FUEL_PATH, label: "Gasolina y diésel" }]} current={p.name} />
       <div className="mt-4">
         <PageHeader
           title={`Precio de la gasolina y el diésel en ${p.name} hoy`}
@@ -89,7 +85,7 @@ function Sheet({ province: p, provinces, data, stations }: SheetProps) {
         <p className="mt-1 mb-4 max-w-2xl text-[15px] text-muted">
           Las cinco de {p.name} con el precio más bajo el {pricesWhen(data.date, data.time)}. Los precios cambian a lo
           largo del día: comprueba el del momento en el{" "}
-          <a href={GEOPORTAL} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-accent">
+          <a href={GEOPORTAL} target="_blank" rel="noreferrer" className="sv-link">
             Geoportal de Gasolineras
           </a>{" "}
           del Ministerio.

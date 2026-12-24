@@ -41,7 +41,7 @@ export default function CipajPage() {
 
   return (
     <div>
-      <Link to="/datasets" className="mb-6 inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-3">
+      <Link to="/datasets" className="sv-link mb-6 inline-flex items-center gap-1 font-semibold text-accent">
         Catálogo de datos abiertos
       </Link>
 
@@ -80,11 +80,11 @@ export default function CipajPage() {
         <h2 className="border-b border-foreground pb-1.5 text-2xl text-foreground">Ficha técnica del conjunto de datos</h2>
         <p className="mt-3 mb-6 max-w-2xl text-sm leading-relaxed text-muted">
           Lo publica el Ayuntamiento de Zaragoza en su{" "}
-          <a href={CIPAJ_CATALOG_URL} className="text-accent underline underline-offset-2">
+          <a href={CIPAJ_CATALOG_URL} className="sv-link text-accent">
             catálogo de datos abiertos
           </a>
           , con sus{" "}
-          <a href={CIPAJ_LICENSE_URL} className="text-accent underline underline-offset-2">
+          <a href={CIPAJ_LICENSE_URL} className="sv-link text-accent">
             condiciones de uso
           </a>
           , y está también en datos.gob.es. {data && <>Esta página lo consulta cada día; la última vez, el {longDate(data.checked)}. </>}
@@ -135,9 +135,9 @@ function Ads({ data }: { data: CipajData }) {
             type="button"
             aria-pressed={selected === tab.slug}
             onClick={() => setSelected(tab.slug)}
-            className="border border-border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-accent aria-pressed:border-accent-solid aria-pressed:bg-accent-solid aria-pressed:text-on-accent"
+            className="sv-chip"
           >
-            {tab.name} <span className="opacity-70">{tab.count}</span>
+            {tab.name} <span className="sv-chip__count">{tab.count}</span>
           </button>
         ))}
       </div>
@@ -150,7 +150,7 @@ function Ads({ data }: { data: CipajData }) {
             </div>
             <h3 className="mt-2 text-lg text-foreground">{ad.title}</h3>
             {ad.text && <p className="mt-1 max-w-2xl leading-relaxed text-foreground/90">{ad.text}</p>}
-            <a href={INFO_JOVEN_URL} className="mt-1 inline-block text-sm font-medium text-accent underline underline-offset-2">
+            <a href={INFO_JOVEN_URL} className="sv-link mt-1 inline-block text-sm font-medium text-accent">
               Responder en Info Joven
             </a>
           </li>
