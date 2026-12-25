@@ -4,6 +4,7 @@ import { IslandMap } from "@/components/embalses/IslandMap";
 import { IslandWaterOrigin } from "@/components/embalses/IslandWaterOrigin";
 import { RainSinceOctober } from "@/components/embalses/RainSinceOctober";
 import { WeekTemperature } from "@/components/WeekTemperature";
+import { AquiferLevels } from "@/components/embalses/AquiferLevels";
 import { BalearicReserves } from "@/components/embalses/BalearicReserves";
 import { CanaryWaterSupply } from "@/components/embalses/CanaryWaterSupply";
 import { CityReservoirs } from "@/components/embalses/CityReservoirs";
@@ -93,6 +94,7 @@ export function IslandSheet({ zone }: { zone: IslandZone }) {
       </Section>
       <CanaryWaterSupply zone={zone} />
       {zone.slug === "tenerife" && <TenerifeWaterWorks zone={zone} />}
+      <AquiferLevels zone={zone} />
 
       {/* Its own figure, never in the one of the mainland. */}
       <RainSinceOctober island={zone} />

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ISLANDS, buildSnapshot, cellValue, findProblem, findSheets, modifiedDay, parseSheet, serialize } from "./agua-canarias.mjs";
+import { ISLANDS, LEVEL_POINTS, buildSnapshot, cellValue, findProblem, findSheets, levelValue, modifiedDay, parseLevels, parseSheet, serialize } from "./agua-canarias.mjs";
 
 /**
  * Páginas reales del apartado 2.3 de tres fichas del informe de 2023, leídas con
@@ -8,6 +8,8 @@ import { ISLANDS, buildSnapshot, cellValue, findProblem, findSheets, modifiedDay
  * sigue en la página siguiente, con otro margen) y La Palma (con notas al pie).
  */
 const pages = JSON.parse(readFileSync("scripts/fixtures/agua-canarias-2023.json", "utf8"));
+/** La página real del apartado 2.2 de la ficha de Tenerife del mismo informe. */
+const levelPages = JSON.parse(readFileSync("scripts/fixtures/niveles-tenerife-2023.json", "utf8"));
 const published = () => JSON.parse(readFileSync("public/data/agua-canarias.json", "utf8"));
 
 const DIR = "/content/dam/miteco/es/agua/temas/planificacion-hidrologica/";
@@ -81,6 +83,45 @@ describe("parseSheet", () => {
   });
 });
 
+describe("parseLevels", () => {
+  const read = (change = () => {}) => {
+    const copy = structuredClone(levelPages);
+    change(copy[0]);
+    return parseLevels(copy, "TENERIFE", LEVEL_POINTS.tenerife);
+  };
+  const cell = (page, str) => page.texts.find((t) => t.str === str);
+
+  it("lee las cifras con y sin punto de millar, y los huecos como null", () => {
+    expect(levelValue("1.816,2")).toBe(1816.2);
+    expect(levelValue("1744,3")).toBe(1744.3);
+    expect(levelValue("-8,80")).toBe(-8.8);
+    expect(levelValue("-")).toBeNull();
+    expect(levelValue("ND")).toBeNull();
+    for (const text of ["18/19", "(1)", "SE", "1.81,2"]) expect(levelValue(text)).toBeUndefined();
+  });
+
+  it("lee el nivel de cada punto de Tenerife, sin confundirlo con el terreno ni con el de referencia", () => {
+    expect(read()).toEqual({
+      years: ["2018-19", "2019-20", "2020-21", "2021-22", "2022-23"],
+      points: [
+        { code: "1240029", name: "Rodeo de la Paja", ground: 665, values: [292.44, 290.9, 288.53, 288.78, 288.73] },
+        { code: "1240006", name: "La Cañada", ground: 795, values: [300.14, 298.6, 299.5, 298.8, null] },
+        { code: "1240035", name: "Montaña Majúa", ground: 2264, values: [1816.2, 1815.8, 1815.3, 1814.9, 1814.5] },
+        { code: "1240034", name: "El Portillo", ground: 2133, values: [1744.3, 1743.8, 1743.2, 1741.2, 1740.6] },
+      ],
+    });
+  });
+
+  it("no sigue si cambian los puntos, falta una cifra o una columna se mueve", () => {
+    expect(() => read((p) => (cell(p, "1240006 Pozo-sondeo La").str = "1240007 Pozo-sondeo La"))).toThrow("no son los esperados");
+    expect(() => read((p) => p.texts.splice(p.texts.indexOf(cell(p, "290,90")), 1))).toThrow("punto 1240029: se esperaban 7 cifras");
+    expect(() => read((p) => (cell(p, "290,90").str = "s/d"))).toThrow("se esperaban 7 cifras");
+    expect(() => read((p) => Object.assign(cell(p, "288,73"), { x0: 540, x1: 565 }))).toThrow("debajo de sus años");
+    expect(() => read((p) => (cell(p, "1240034),- Sondeo El").y1 = 640))).toThrow("al lado del punto");
+    expect(() => parseLevels(levelPages, "LANZAROTE", LEVEL_POINTS.tenerife)).toThrow("no es la de LANZAROTE");
+  });
+});
+
 describe("findProblem", () => {
   it("da por bueno lo publicado, también frente a sí mismo", () => {
     expect(findProblem(published())).toBeNull();
@@ -111,6 +152,18 @@ describe("findProblem", () => {
     expect(findProblem(broken((d) => (d.islands.tenerife.reclaimed[4] = null)), published())).toContain("menos datos");
     expect(findProblem(broken((d) => (d.islands.tenerife.desalinated[4] = 4.28)), published())).toContain("pasa de 42.8 a 4.28");
   });
+
+  it("vigila los niveles: puntos que faltan, cifras imposibles, saltos y revisiones", () => {
+    const value = (point, year, level) => (d) => (d.levels.tenerife[point].values[year] = level);
+    expect(findProblem(broken((d) => delete d.levels))).toContain("faltan puntos");
+    expect(findProblem(broken((d) => d.levels.tenerife.pop()))).toContain("faltan puntos");
+    expect(findProblem(broken(value(0, 4, 700)))).toContain("nivel inverosímil: 700");
+    expect(findProblem(broken(value(0, 4, 268.73)))).toContain("salta de 288.78 a 268.73");
+    expect(findProblem(broken(value(0, 4, 286)), published())).toContain("el nivel de 2022-23 pasa de 288.73 a 286");
+    expect(findProblem(broken(value(0, 4, null)), published())).toContain("pasa de 288.73 a sin dato");
+    // La primera vez, lo publicado no tenía niveles.
+    expect(findProblem(published(), broken((d) => delete d.levels))).toBeNull();
+  });
 });
 
 describe("fichero publicado", () => {
@@ -124,11 +177,13 @@ describe("fichero publicado", () => {
       const { desalinated, reclaimed } = parseSheet(pages[slug], ISLANDS[slug].name);
       expect(islands[slug]).toMatchObject({ desalinated, reclaimed });
     }
+    expect(published().levels.tenerife).toEqual(parseLevels(levelPages, "TENERIFE", LEVEL_POINTS.tenerife).points);
   });
 
   it("no se mezclan fichas de años distintos", () => {
     const sheet = { years: ["2018-19"], desalinated: [1], reclaimed: [1] };
-    expect(() => buildSnapshot({ tenerife: sheet, lanzarote: { ...sheet, years: ["2019-20"] } }, { sheets: {} })).toThrow("mismos años");
+    expect(() => buildSnapshot({ tenerife: sheet, lanzarote: { ...sheet, years: ["2019-20"] } }, {}, { sheets: {} })).toThrow("mismos años");
+    expect(() => buildSnapshot({ tenerife: sheet }, { tenerife: { years: ["2019-20"], points: [] } }, { sheets: {} })).toThrow("Los niveles de tenerife");
   });
 
   it("la fecha sale de la cabecera del servidor", () => {

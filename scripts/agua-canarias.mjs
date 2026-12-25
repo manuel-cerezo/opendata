@@ -1,4 +1,5 @@
-// Lógica pura del agua desalada y regenerada de Canarias (sin red), para poder probarla.
+// Lógica pura del agua desalada y regenerada de Canarias, y del nivel del agua
+// subterránea en Tenerife (sin red), para poder probarla.
 //
 // El MITECO publica cada año un informe de seguimiento de los planes hidrológicos,
 // con una ficha en PDF por demarcación. En Canarias, cada isla es una demarcación.
@@ -9,6 +10,10 @@
 // De ahí sale el volumen suministrado, en hm³. Los textos llegan de scripts/pdf.mjs.
 //
 // «-» y «ND» son datos que faltan: van como null, nunca como cero.
+//
+// El apartado 2.2 da el nivel de unos pocos puntos de control por año (OD-44). Solo se
+// lee el de Tenerife: las demás islas tienen demasiados huecos o saltos sin explicar
+// (ver «Nivel del agua subterránea en Tenerife» en el README).
 
 export const PAGE_URL =
   "https://www.miteco.gob.es/es/agua/temas/planificacion-hidrologica/planificacion-hidrologica/seguimientoplanes.html";
@@ -32,6 +37,20 @@ const ROWS = 4;
 const SUPPLIED = 2;
 /** Ninguna isla se acerca: Gran Canaria, la que más desala, da 78 hm³. */
 const MAX_VOLUME = 200;
+
+/** Las islas cuyo nivel se publica, con los puntos que se esperan en su ficha. `name`: como se escribe en la web. */
+export const LEVEL_POINTS = {
+  tenerife: {
+    1240029: "Rodeo de la Paja",
+    1240006: "La Cañada",
+    1240035: "Montaña Majúa",
+    1240034: "El Portillo",
+  },
+};
+/** Metros. En lo publicado, ningún punto cambia más de 3 m de un año a otro: un salto mayor se mira a mano. */
+const MAX_LEVEL_CHANGE = 10;
+/** Metros. Lo más que puede cambiar en otra edición un nivel ya publicado. */
+const MAX_LEVEL_REVISION = 1;
 
 /** Los PDF de la última edición de la página, y si el Ministerio la llama avance. */
 export function findSheets(html) {
@@ -106,11 +125,15 @@ function readTable(texts, name) {
   return { years: header.map((t) => t.year), values: cells.map((c) => c.value) };
 }
 
-/** Una ficha -> { years, desalinated, reclaimed }, en hm³. El índice repite los títulos: se busca el que lleva su número al lado. */
-export function parseSheet(pages, name) {
-  // La cabecera de cada página dice «Apéndice 1.20 – TENERIFE», en tres trozos.
+/** La cabecera de cada página dice «Apéndice 1.20 – TENERIFE», en tres trozos. */
+function checkSheet(pages, name) {
   const own = pages.some((p) => p.texts.some((t) => t.str === name && p.texts.some((o) => /^Apéndice/.test(o.str) && Math.abs(o.y1 - t.y1) <= 1)));
   if (!own) throw new Error(`La ficha no es la de ${name}`);
+}
+
+/** Una ficha -> { years, desalinated, reclaimed }, en hm³. El índice repite los títulos: se busca el que lleva su número al lado. */
+export function parseSheet(pages, name) {
+  checkSheet(pages, name);
   const texts = flow(pages);
   const start = texts.findIndex((t, i) => isTitle(t, "Reutilización") && texts.slice(Math.max(0, i - 3), i + 1).some((o) => o.str.startsWith("2.3.1")));
   const middle = texts.findIndex((t, i) => i > start && isTitle(t, "Desalinización") && texts.slice(Math.max(0, i - 3), i + 1).some((o) => o.str.startsWith("2.3.2")));
@@ -122,11 +145,64 @@ export function parseSheet(pages, name) {
   return { years: desalinated.years, desalinated: desalinated.values, reclaimed: reclaimed.values };
 }
 
-/** `parsed`: una ficha leída por isla. `updated`: el día en que se subió la más reciente. */
-export function buildSnapshot(parsed, { report, draft, sheets, updated }) {
+/** "1.816,2" y "1744,3" -> 1816.2 y 1744.3; "-" y "ND" -> null. Otra cosa -> undefined. */
+export function levelValue(text) {
+  const clean = text.trim();
+  if (clean === "-" || clean === "ND") return null;
+  return /^-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(clean) ? Number(clean.replaceAll(".", "").replace(",", ".")) : undefined;
+}
+
+/**
+ * El apartado 2.2 de una ficha -> { years, points: [{ code, name, ground, values }] }, en metros sobre el
+ * nivel del mar. `expected`: el nombre de cada punto por su código. Cada fila tiene la época de la medida, la
+ * altura del terreno, el nivel de referencia (que no se guarda) y los cinco años; el código va encima, en la
+ * primera línea de la celda de la izquierda.
+ */
+export function parseLevels(pages, name, expected) {
+  checkSheet(pages, name);
+  const texts = flow(pages);
+  const start = texts.findIndex((t, i) => t.str === "Niveles piezométricos" && texts.slice(Math.max(0, i - 3), i).some((o) => o.str === "2.2" && Math.abs(o.y1 - t.y1) <= 1));
+  const end = texts.findIndex((t, i) => i > start && t.str === "Notas:");
+  if (start < 0 || end < 0) throw new Error(`${name}: no se encuentra el apartado 2.2`);
+  const table = texts.slice(start, end);
+  if (!table.some((t) => t.str.includes("(msnm)"))) throw new Error(`${name}: los niveles no están en metros sobre el nivel del mar`);
+
+  const header = table.map((t) => ({ year: yearLabel(t.str), x: (t.x0 + t.x1) / 2 })).filter((t) => t.year).sort((a, b) => a.x - b.x);
+  if (header.length !== YEARS) throw new Error(`${name}, niveles: se esperaban ${YEARS} años en la cabecera y hay ${header.length}`);
+  const codes = table.filter((t) => /^12\d{5}\b/.test(t.str));
+  const rows = table.filter((t) => /^(SE|P|I|O|V)$/.test(t.str));
+  if (codes.map((t) => t.str.slice(0, 7)).sort().join() !== Object.keys(expected).sort().join()) {
+    throw new Error(`${name}: los puntos de control no son los esperados: ${codes.map((t) => t.str.slice(0, 7)).join(", ")}`);
+  }
+  if (rows.length !== codes.length) throw new Error(`${name}, niveles: hay ${codes.length} puntos y ${rows.length} filas`);
+
+  const points = rows.map((row, i) => {
+    const code = codes[i].str.slice(0, 7);
+    const place = `${name}, punto ${code}`;
+    // El código de cada fila queda por encima de sus cifras, y el de la siguiente, por debajo.
+    const next = codes[i + 1];
+    const before = (a, b) => a.page < b.page || (a.page === b.page && a.y1 < b.y1);
+    if (!before(codes[i], row) || (next && !before(row, next))) throw new Error(`${place}: las cifras no caen al lado del punto`);
+    const cells = table
+      .filter((t) => t.page === row.page && Math.abs(t.y1 - row.y1) <= 3 && t.x0 > row.x1)
+      .map((t) => ({ value: levelValue(t.str), x: (t.x0 + t.x1) / 2 }))
+      .sort((a, b) => a.x - b.x);
+    if (cells.length !== YEARS + 2 || cells.some((c) => c.value === undefined)) throw new Error(`${place}: se esperaban ${YEARS + 2} cifras`);
+    const values = cells.slice(2);
+    if (values.some((c, y) => Math.abs(c.x - header[y].x) > 12)) throw new Error(`${place}: las cifras no caen debajo de sus años`);
+    return { code, name: expected[code], ground: cells[0].value, values: values.map((c) => c.value) };
+  });
+  return { years: header.map((t) => t.year), points };
+}
+
+/** `parsed`: una ficha leída por isla. `levels`: los niveles de las de `LEVEL_POINTS`. `updated`: el día en que se subió la más reciente. */
+export function buildSnapshot(parsed, levels, { report, draft, sheets, updated }) {
   const years = Object.values(parsed)[0].years;
   for (const [slug, sheet] of Object.entries(parsed)) {
     if (sheet.years.join() !== years.join()) throw new Error(`La ficha de ${slug} no es de los mismos años que las demás`);
+  }
+  for (const [slug, table] of Object.entries(levels)) {
+    if (table.years.join() !== years.join()) throw new Error(`Los niveles de ${slug} no son de los mismos años que el resto de la ficha`);
   }
   return {
     source: "Ministerio para la Transición Ecológica y el Reto Demográfico",
@@ -135,11 +211,40 @@ export function buildSnapshot(parsed, { report, draft, sheets, updated }) {
     draft,
     updated,
     unit: "hm³",
+    levelUnit: "metros sobre el nivel del mar",
     years,
     islands: Object.fromEntries(
       Object.keys(ISLANDS).map((slug) => [slug, { sheet: sheets[slug], desalinated: parsed[slug].desalinated, reclaimed: parsed[slug].reclaimed }]),
     ),
+    levels: Object.fromEntries(Object.entries(levels).map(([slug, { points }]) => [slug, points])),
   };
+}
+
+/** Lo mismo que `findProblem`, para los niveles del agua subterránea. */
+function findLevelProblem({ years, report, levels }, previous) {
+  for (const [slug, expected] of Object.entries(LEVEL_POINTS)) {
+    const points = levels?.[slug] ?? [];
+    if (points.map((p) => p.code).sort().join() !== Object.keys(expected).sort().join()) return `${slug}: faltan puntos de nivel`;
+    for (const { code, ground, values } of points) {
+      const place = `${slug}, punto ${code}`;
+      if (values.length !== YEARS) return `${place}: faltan años`;
+      // Ninguno es surgente: el agua queda siempre por debajo del terreno.
+      const bad = values.find((v) => v !== null && !(Number.isFinite(v) && v < ground));
+      if (!Number.isFinite(ground) || bad !== undefined) return `${place}: nivel inverosímil: ${bad ?? ground}`;
+      const known = values.filter((v) => v !== null);
+      const jump = known.findIndex((v, i) => i > 0 && Math.abs(v - known[i - 1]) > MAX_LEVEL_CHANGE);
+      if (jump > 0) return `${place}: el nivel salta de ${known[jump - 1]} a ${known[jump]}`;
+
+      const before = previous?.levels?.[slug]?.find((p) => p.code === code);
+      if (!before || report < previous.report) continue;
+      for (const [i, year] of previous.years.entries()) {
+        if (before.values[i] === null || !years.includes(year)) continue;
+        const now = values[years.indexOf(year)];
+        if (now === null || Math.abs(now - before.values[i]) > MAX_LEVEL_REVISION) return `${place}: el nivel de ${year} pasa de ${before.values[i]} a ${now ?? "sin dato"}`;
+      }
+    }
+  }
+  return null;
 }
 
 /** Por qué no se debe publicar, o null. */
@@ -162,6 +267,8 @@ export function findProblem(snapshot, previous = null) {
     }
     if (island.desalinated.every((v) => v === null)) return `${slug}: sin ningún dato de agua desalada`;
   }
+  const levelProblem = findLevelProblem(snapshot, previous);
+  if (levelProblem) return levelProblem;
   if (!previous) return null;
   if (report < previous.report) return `el informe de ${report} es anterior al publicado, de ${previous.report}`;
   for (const [slug, before] of Object.entries(previous.islands)) {
@@ -180,9 +287,10 @@ export function findProblem(snapshot, previous = null) {
   return null;
 }
 
-/** Una isla por línea, para que los cambios se lean bien en git. */
+/** Una isla y un punto por línea, para que los cambios se lean bien en git. */
 export function serialize(snapshot) {
-  const { islands, ...head } = snapshot;
+  const { islands, levels, ...head } = snapshot;
   const rows = Object.entries(islands).map(([slug, island]) => `  ${JSON.stringify(slug)}: ${JSON.stringify(island)}`);
-  return `${JSON.stringify(head).slice(0, -1)},\n "islands": {\n${rows.join(",\n")}\n }\n}\n`;
+  const points = Object.entries(levels).map(([slug, list]) => `  ${JSON.stringify(slug)}: [\n${list.map((p) => `   ${JSON.stringify(p)}`).join(",\n")}\n  ]`);
+  return `${JSON.stringify(head).slice(0, -1)},\n "islands": {\n${rows.join(",\n")}\n },\n "levels": {\n${points.join(",\n")}\n }\n}\n`;
 }

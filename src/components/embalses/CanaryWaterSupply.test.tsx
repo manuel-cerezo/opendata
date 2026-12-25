@@ -16,6 +16,7 @@ const data: CanaryWater = {
   draft: true,
   updated: "2025-12-11",
   unit: "hm³",
+  levelUnit: "metros sobre el nivel del mar",
   years: ["2018-19", "2019-20", "2020-21", "2021-22", "2022-23"],
   islands: {
     "lanzarote": island([24.09, 24.09, 24.09, 29.77, 29.77], [1.37, 1.37, 1.37, 3.17, 3.17]),
@@ -24,6 +25,7 @@ const data: CanaryWater = {
     "la-gomera": island([0, 0, 0, 0.58, 0.58], [0.47, 0.47, 0.47, 0, 0]),
     "la-palma": island([null, 0.127, null, 2.17, null], [null, null, null, null, null]),
   },
+  levels: {},
 };
 const zone = (slug: string) => islandBySlug(slug)!;
 

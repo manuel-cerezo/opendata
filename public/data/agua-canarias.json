@@ -1,4 +1,4 @@
-{"source":"Ministerio para la Transición Ecológica y el Reto Demográfico","url":"https://www.miteco.gob.es/es/agua/temas/planificacion-hidrologica/planificacion-hidrologica/seguimientoplanes.html","report":2023,"draft":true,"updated":"2025-12-11","unit":"hm³","years":["2018-19","2019-20","2020-21","2021-22","2022-23"],
+{"source":"Ministerio para la Transición Ecológica y el Reto Demográfico","url":"https://www.miteco.gob.es/es/agua/temas/planificacion-hidrologica/planificacion-hidrologica/seguimientoplanes.html","report":2023,"draft":true,"updated":"2025-12-11","unit":"hm³","levelUnit":"metros sobre el nivel del mar","years":["2018-19","2019-20","2020-21","2021-22","2022-23"],
  "islands": {
   "lanzarote": {"sheet":"https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/19-LAN%202023.pdf","desalinated":[24.09,24.09,24.09,29.77,29.77],"reclaimed":[1.37,1.37,1.37,3.17,3.17]},
   "fuerteventura": {"sheet":"https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/18-FUE_2023.pdf","desalinated":[null,null,null,19.83,19.83],"reclaimed":[6.08,6.08,6.08,3.19,3.19]},
@@ -7,5 +7,13 @@
   "la-gomera": {"sheet":"https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/22-GOM_2023.pdf","desalinated":[0,0,0,0.58,0.58],"reclaimed":[0.47,0.47,0.47,0,0]},
   "la-palma": {"sheet":"https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/21-PAL_2023.pdf","desalinated":[null,0.127,null,2.17,null],"reclaimed":[null,null,null,null,null]},
   "el-hierro": {"sheet":"https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/23-HIE_2023.pdf","desalinated":[1.37,1.37,1.37,1.26,1.26],"reclaimed":[0.02,0.02,0.02,0.02,0.02]}
+ },
+ "levels": {
+  "tenerife": [
+   {"code":"1240029","name":"Rodeo de la Paja","ground":665,"values":[292.44,290.9,288.53,288.78,288.73]},
+   {"code":"1240006","name":"La Cañada","ground":795,"values":[300.14,298.6,299.5,298.8,null]},
+   {"code":"1240035","name":"Montaña Majúa","ground":2264,"values":[1816.2,1815.8,1815.3,1814.9,1814.5]},
+   {"code":"1240034","name":"El Portillo","ground":2133,"values":[1744.3,1743.8,1743.2,1741.2,1740.6]}
+  ]
  }
 }

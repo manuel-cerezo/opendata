@@ -813,6 +813,36 @@ La ficha de cada isla canaria dice cuánta agua desalada y regenerada se suminis
 
 El servidor MCP no lleva este fichero.
 
+### Nivel del agua subterránea en Tenerife
+
+La ficha de Tenerife da el nivel del agua en cuatro pozos y sondeos, año a año (OD-44,
+`src/components/embalses/AquiferLevels.tsx`, con los textos en `src/lib/aquiferLevels.ts`). Sale en
+el HTML prerenderizado.
+
+- **Fuente:** la misma ficha por isla del MITECO que el agua desalada, apartado 2.2, «Niveles
+  piezométricos». Va en el mismo fichero, `public/data/agua-canarias.json`, en `levels`, y lo genera
+  el mismo `npm run agua-canarias`. Está en metros sobre el nivel del mar, con la altura del terreno.
+- **Qué no se hace:** ni medias entre puntos, ni un titular para toda la isla, ni «normal» o «bajo»
+  (haría falta una serie larga). Tampoco se mezcla con los piezómetros de la península. El cambio
+  solo se calcula si hay dato del primer y del último año.
+- **Solo Tenerife:** los otros planes no dan para contarlo sin engañar. En Gran Canaria, de diez
+  puntos solo uno tiene los cinco años, dos no tienen ninguno, y hay saltos sin explicar (de 75,2 a
+  46 m en Bco. María; de 195,6 a 175 y a 200,8 en Lomo Blanco). Fuerteventura solo tiene medidas de
+  2021-22; La Gomera, de 2020-21; La Palma, de los dos primeros años, y Lanzarote y El Hierro, ninguna.
+- **Por qué no se alarga la serie:** la ficha de 2021 solo da 2017 y 2021 y redondea al metro, y las
+  memorias de 2018 a 2020 traen un solo punto por isla con otras cifras (1.820 m en Montaña Majúa en
+  2019, frente a 1.816,2 en la de 2023). El nivel de referencia de 2009 tampoco se usa: el de Montaña
+  Majúa cambió de 1.818 a 1.816 entre ediciones.
+- **La Cañada:** la ficha de 2021 decía 295 m en 2021, y la de 2023, 299,5 en 2020-21. La página lo
+  avisa (`NOTES` en `src/lib/aquiferLevels.ts`). En los otros tres puntos las dos ediciones cuadran.
+- **Regla de publicación:** deben estar los cuatro puntos esperados (`LEVEL_POINTS`), con el agua por
+  debajo del terreno, sin saltos de más de 10 m entre medidas y sin que una cifra ya publicada
+  desaparezca o cambie más de 1 m. Si falla, no se escribe nada del fichero. Al cambiar de informe
+  hay que repasar los textos.
+- **Otras fuentes miradas (25/12/2026):** la base de puntos de agua del IGME no tiene ninguno en
+  Canarias en su servicio web, y en datos.canarias.es y datos.tenerife.es solo está el mapa de
+  isopiezas de Tenerife, que es una foto fija.
+
 ### Indicadores del INE
 
 La API del INE no envía cabeceras CORS, así que el navegador no puede leerla.
@@ -1294,7 +1324,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el paro registrado del último mes de cada provincia, coloreado por su cambio en un año, o la tasa de paro de la EPA; con `?capa=carburantes`, el precio de la gasolina o del diésel de cada provincia frente a la media de España (cuanto más intenso el color, más caro); con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=temperatura`, la temperatura media de la última semana con datos de AEMET en cada capital y en las islas, frente a lo normal de 1991-2020; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado, y el escenario de escasez de cada unidad territorial del último informe de sequía, por demarcación. Aparte, fuera de los totales, las islas y ciudades autónomas |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre, la temperatura de la semana en sus capitales y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, en las canarias cuánta se desala y se regenera, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias), la temperatura de la semana y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. Gran Canaria, el agua de sus siete presas a fin de cada mes, del Consejo Insular de Aguas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre, la temperatura de la semana en sus capitales y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, en las canarias cuánta se desala y se regenera, en Tenerife el nivel del agua subterránea en cuatro puntos, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias), la temperatura de la semana y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. Gran Canaria, el agua de sus siete presas a fin de cada mes, del Consejo Insular de Aguas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/carburantes` | Precio medio de la gasolina 95 y del diésel hoy en España y en cada provincia (tabla ordenable), su evolución diaria y cómo se calcula |

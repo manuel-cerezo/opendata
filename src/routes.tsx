@@ -69,7 +69,7 @@ const basinAndIslandData = (client: QueryClient) =>
     temperature(client),
     client.prefetchQuery(balearicReservesQuery),
     window.location.pathname === "/embalses/cuenca/tenerife" && client.prefetchQuery(tenerifeWorksQuery),
-    // Its table (see CanaryWaterSupply), in the HTML of the seven islands (OD-45).
+    // Its tables (see CanaryWaterSupply and AquiferLevels), in the HTML of the seven islands (OD-45, OD-44).
     /^\/embalses\/cuenca\/(lanzarote|fuerteventura|gran-canaria|tenerife|la-gomera|la-palma|el-hierro)$/.test(window.location.pathname) &&
       client.prefetchQuery(canaryWaterQuery),
     /^\/embalses\/cuenca\/(ceuta|melilla)$/.test(window.location.pathname) && cityReservoirs(client),
