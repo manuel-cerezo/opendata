@@ -15,6 +15,7 @@ import { HOUSING_PATH } from "@/lib/vivienda";
 import { DEATHS_PATH } from "@/lib/defunciones";
 import { OIL_PATH } from "@/lib/aceite";
 import { BROADBAND_PATH } from "@/lib/bandaAncha";
+import { FIRES_PATH } from "@/lib/incendios";
 
 const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
 
@@ -186,6 +187,14 @@ export default function IndicadoresPage() {
           </section>
         ))}
       </div>
+
+      <p className="mt-12 border-t border-border pt-4 text-[15px] text-muted">
+        También puedes ver cuántas hectáreas han ardido este año en España, frente a otros años, en{" "}
+        <Link to={FIRES_PATH} className="sv-link font-semibold text-accent">
+          Superficie quemada por incendios
+        </Link>
+        .
+      </p>
 
       <p className="mt-10 text-xs text-muted">
         Series de las API del INE y del Banco de España, que se comprueban cada día laborable. El

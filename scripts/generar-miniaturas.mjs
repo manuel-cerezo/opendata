@@ -14,6 +14,7 @@ const ADDRESS = "opendata.manuelcerezo.com";
 const OUT = "public/og";
 
 const { date } = JSON.parse(await readFile("public/data/embalses.json", "utf8"));
+const { year: burnedYear } = JSON.parse(await readFile("public/data/incendios.json", "utf8"));
 const day = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
 const bulletin = `Boletín del ${day}`;
 
@@ -311,6 +312,17 @@ const THUMBNAILS = [
     text: "Las líneas de internet fijo de España, por tecnología y provincia, con datos de la CNMC.",
     caption: "Millones de líneas, desde 2007",
     selector: '[aria-label^="Líneas de internet fijo en España"]',
+    height: 290,
+  },
+  {
+    // Sin cifras en el texto, como la de tráfico.
+    file: "incendios",
+    path: "/incendios",
+    steps: [makeCard],
+    title: "Lo que han quemado los incendios",
+    text: "Las hectáreas quemadas en España, frente a otros años, estimadas por satélite.",
+    caption: `Hectáreas en ${burnedYear} (naranja) y de media (a trazos)`,
+    selector: '[aria-label^="Hectáreas quemadas en España"]',
     height: 290,
   },
   {

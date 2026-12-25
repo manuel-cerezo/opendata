@@ -3,7 +3,7 @@
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
 Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de los **muertos en carretera**, de la lluvia,
-de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, las **defunciones de cada semana**, el **precio del aceite en origen**, la **fibra y el ADSL**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, las **defunciones de cada semana**, el **precio del aceite en origen**, la **fibra y el ADSL**, la **superficie quemada por incendios**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -1181,6 +1181,48 @@ CNMC solo se ha hecho esto: ni operadores, ni móvil, ni energía.
 - **Acción:** `.github/workflows/banda-ancha.yml` lo mira el 28 de cada mes a las 10:11 UTC. Solo sube algo si cambia un dato
   y tras pasar lint, tests y build. Falta comprobar que la CNMC responde desde GitHub Actions.
 
+### Superficie quemada por incendios
+
+La página `/incendios` (OD-58, `src/pages/IncendiosPage.tsx`) dice cuántas hectáreas han ardido en España en lo que va
+de año, frente a la media en las mismas fechas, en qué semanas y en cada año desde 2006. No está en el menú: se llega
+desde el final de `/indicadores` y de `/embalses`. No tiene perímetros, comunidades, grandes incendios ni emisiones.
+
+- **Fuente:** [EFFIS](https://forest-fire.emergency.copernicus.eu/apps/effis.statistics/), el sistema europeo de información
+  de incendios (Copernicus, Comisión Europea). Se usa la API de su portal de estadísticas
+  (`api2.effis.emergency.copernicus.eu/statistics/v2/effis`), que es pública y abre CORS, pero **no está documentada**:
+  `weekly?country=ESP&year=2026` (las semanas de un año) y `estimatesbycountry?country=ESP` (el total de cada año).
+- **Licencia:** [CC BY 4.0](https://forest-fire.emergency.copernicus.eu/about-effis/data-license) para el contenido de la UE en
+  su web, salvo que se indique otra cosa; en las estadísticas no se indica. Hay que citar la fuente y decir qué se ha
+  cambiado: lo hace la página.
+- **Qué mide:** una **estimación por satélite** de los incendios de unas 30 hectáreas o más (lo dice el portal). No
+  distingue un incendio forestal de una quema controlada
+  ([método](https://forest-fire.emergency.copernicus.eu/about-effis/technical-background/rapid-damage-assessment)). Por eso no
+  damos el «número de incendios» que trae la API. Desde 2018 usa también Sentinel-2, más nítido: los años anteriores no
+  son del todo comparables. Incluye Canarias: el incendio de Tenerife de agosto de 2023 está en su semana.
+- **No es la estadística oficial.** La del MITECO se hace con los datos de las comunidades y cuenta también los incendios
+  pequeños. Sus [avances](https://www.miteco.gob.es/es/biodiversidad/temas/incendios-forestales/estadisticas-avances.html) son
+  PDF de imágenes. La página la enlaza y no mezcla sus cifras.
+- **La media** es la de todos los años desde 2006 hasta el anterior, sin el año en curso, en las mismas semanas. La
+  calculamos nosotros y coincide con la que da la API (comprobado el 25/12/2026: 94.827 ha). El script lo comprueba
+  cada vez y, si no coincide, vuelve a pedir todos los años y avisa en el log.
+- **Las semanas** son de siete días desde el 1 de enero, siempre 52, no de lunes a domingo. `mddate` es el último día (los
+  incendios de Galicia del 15 de octubre de 2017 caen en la que acaba el 21) y viene con el año actual aunque se pida
+  otro. El 31 de diciembre no está en ninguna y solo cuenta en el total anual: 2.735 ha en 2021. En un año bisiesto,
+  las fechas se corren un día.
+- **Semanas sin publicar:** vienen como `null` y no se guardan: no son ceros. Tampoco se guarda la que está en marcha. Un 0 es que
+  el satélite no vio nada de ese tamaño. Un hueco entre dos semanas con dato detiene la publicación.
+- **En enero** se queda el año anterior hasta que acaba la primera semana del nuevo. Hasta mediados de marzo, mientras la media
+  no llega a 5.000 ha, la página no compara: dice que es pronto y da el total del año anterior.
+- **Fichero:** `npm run incendios` (`scripts/actualizar-incendios.mjs`, con la lógica pura y sus tests en `scripts/incendios.mjs`
+  y `scripts/incendios.test.mjs`) escribe `public/data/incendios.json`, de 5 KB. No se publica si pasa de 20 KB. Son dos
+  peticiones por semana: un año cerrado solo se vuelve a pedir si falta o si su total ha cambiado.
+- **Regla de publicación** (`findProblem`): todos los años desde 2006 con sus 52 semanas, que cuadren con su total; nada anterior a
+  lo publicado; lo quemado este año no baja más de un 20 %, ni el total de otro año cambia más de eso. Un año muy malo
+  pasa: solo se para por encima de tres millones de hectáreas, que sería un cambio de unidad (el peor, 2025, tiene
+  393.079). Si pasan más de tres semanas sin datos nuevos, el log avisa (`::warning::`).
+- **Acción:** `.github/workflows/incendios.yml` lo mira cada sábado a las 9:37 UTC. Solo sube algo si cambia un dato y tras pasar
+  lint, tests y build. Falta comprobar que la API responde desde GitHub Actions.
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -1234,6 +1276,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/defunciones` | Defunciones de cada semana en España o en la comunidad que se elija (`?comunidad=galicia`), frente a las mismas fechas de otros cinco años: la última semana asentada, lo que va de año, el gráfico y la tabla del último año, y cómo leerlo. Con datos del INE |
 | `/aceite` | Precio del aceite de oliva en origen de la última semana, por categoría (virgen extra, virgen y lampante), con su cambio en una semana y en un año, la serie desde 2004, el último año semana a semana y el último precio de cada mercado. Con datos de la Comisión Europea |
 | `/banda-ancha` | Líneas de internet fijo contratadas en España por tecnología (fibra, ADSL, cable y otras): el último mes, la serie desde 2007, cada año en una tabla y, por provincia (tabla ordenable), la parte de fibra y las líneas por cada 100 habitantes del último año. Con datos de la CNMC |
+| `/incendios` | Hectáreas quemadas en España en lo que va de año, frente a la media de las mismas fechas desde 2006, con el acumulado, cada semana y cada año (tablas ordenables). Es una estimación por satélite de EFFIS (Copernicus), no la estadística oficial |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/mcp` | Cómo conectar un asistente de IA (Claude, ChatGPT, Claude Code, Codex, Cursor o VS Code) al [servidor MCP](#servidor-mcp), qué datos da y con qué límites |
@@ -1257,6 +1300,7 @@ La del paro (`paro.png`), igual, con la del paro registrado. La de los muertos e
 de España desde 1995. La de las defunciones (`defunciones.png`), con el último año en España.
 La del aceite (`aceite.png`), con la serie desde 2004.
 La de la banda ancha (`banda-ancha.png`), con la serie desde 2007.
+La de los incendios (`incendios.png`), con lo quemado en el año; hay que rehacerla al cambiar de año.
 `npm run miniaturas -- vivienda` rehace solo la que se nombra.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
@@ -1340,7 +1384,7 @@ El resto de páginas sigue las mismas reglas (OD-71):
 - **Datos estructurados** (`src/lib/seo.ts`): un `Dataset` por cada serie que se
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
   los aeropuertos y los terremotos recientes (en la portada), las series del INE
-  (`/indicadores` y `/defunciones`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), el precio del aceite en origen de la Comisión Europea (`/aceite`), las líneas de banda ancha de la CNMC (`/banda-ancha`), los precios de los carburantes
+  (`/indicadores` y `/defunciones`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), el precio del aceite en origen de la Comisión Europea (`/aceite`), las líneas de banda ancha de la CNMC (`/banda-ancha`), la superficie quemada de EFFIS (`/incendios`), los precios de los carburantes
   (`/carburantes` y cada provincia, con sus migas), el paro registrado y los afiliados (`/paro` y cada
   provincia, con sus migas), las reservas de Baleares y las
   galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
@@ -1559,6 +1603,7 @@ cómo conectarlo y `public/llms.txt` lo anuncia.
 | `defunciones.json` | Aún no se ha valorado (OD-54) |
 | `aceite.json` | Aún no se ha valorado (OD-64) |
 | `banda-ancha.json` | Aún no se ha valorado (OD-66). Su licencia es CC BY-SA, como la de Baleares |
+| `incendios.json` | Aún no se ha valorado (OD-58) |
 | `cipaj.json`, `siluetas.json` | Anuncios y dibujos: no son cifras que consultar |
 
 **Límites.** El plan gratuito de Workers da 100.000 peticiones al día **entre todos los Workers

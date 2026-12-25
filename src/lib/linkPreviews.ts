@@ -23,6 +23,8 @@ import type { OliveOilPrices } from "./api/aceite";
 import { OIL_PATH, oilDescription, oilTitle } from "./aceite";
 import type { Broadband } from "./api/bandaAncha";
 import { BROADBAND_PATH, broadbandDescription, broadbandTitle } from "./bandaAncha";
+import type { BurnedArea } from "./api/incendios";
+import { FIRES_PATH, firesDescription, firesTitle } from "./incendios";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
 /** What a social network shows when someone shares a link. */
@@ -282,6 +284,14 @@ const broadbandPreview = (data: Broadband): LinkPreview => ({
   image: "banda-ancha.png",
 });
 
+/** The area burned in Spain (OD-58). */
+const firesPreview = (data: BurnedArea): LinkPreview => ({
+  path: FIRES_PATH.slice(1),
+  title: firesTitle,
+  description: firesDescription(data),
+  image: "incendios.png",
+});
+
 export interface Unemployment {
   registered: RegisteredUnemployment;
   rates?: UnemploymentMap;
@@ -301,6 +311,7 @@ export function linkPreviews(
   deaths?: WeeklyDeaths,
   oliveOil?: OliveOilPrices,
   broadband?: Broadband,
+  burnedArea?: BurnedArea,
 ): LinkPreview[] {
   return [
     ...reservoirPreviews(snapshot),
@@ -314,6 +325,7 @@ export function linkPreviews(
     ...(deaths ? [deathsPreview(deaths)] : []),
     ...(oliveOil ? [oilPreview(oliveOil)] : []),
     ...(broadband ? [broadbandPreview(broadband)] : []),
+    ...(burnedArea ? [firesPreview(burnedArea)] : []),
     ...SECTIONS,
   ];
 }

@@ -24,12 +24,14 @@ import type { OliveOilPrices } from "@/lib/api/aceite";
 import { OIL_PATH, weekOf } from "@/lib/aceite";
 import type { Broadband } from "@/lib/api/bandaAncha";
 import { BROADBAND_PATH } from "@/lib/bandaAncha";
+import type { BurnedArea } from "@/lib/api/incendios";
+import { FIRES_PATH } from "@/lib/incendios";
 import { CIPAJ_FILE, CIPAJ_PATH, type CipajData } from "@/lib/cipaj";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { affiliatesQuery, airportsQuery, balearicReservesQuery, broadbandQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, oliveOilQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyRainQuery, weeklyTemperatureQuery } from "@/lib/queries";
+import { affiliatesQuery, airportsQuery, balearicReservesQuery, broadbandQuery, burnedAreaQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, oliveOilQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyRainQuery, weeklyTemperatureQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -64,6 +66,7 @@ const pageData: PageData = {
   deaths: readJson("public/data/defunciones.json") as WeeklyDeaths,
   oliveOil: readJson("public/data/aceite.json") as OliveOilPrices,
   broadband: readJson("public/data/banda-ancha.json") as Broadband,
+  burnedArea: readJson("public/data/incendios.json") as BurnedArea,
 };
 
 const queryClient = new QueryClient();
@@ -95,6 +98,8 @@ queryClient.setQueryData(weeklyDeathsQuery.queryKey, pageData.deaths);
 queryClient.setQueryData(oliveOilQuery.queryKey, pageData.oliveOil);
 // The lines of fixed broadband, in their page (OD-66).
 queryClient.setQueryData(broadbandQuery.queryKey, pageData.broadband);
+// The area burned in Spain, in its page (OD-58).
+queryClient.setQueryData(burnedAreaQuery.queryKey, pageData.burnedArea);
 queryClient.setQueryData(weeklyRainQuery.queryKey, readJson("public/data/lluvia.json"));
 queryClient.setQueryData(weeklyTemperatureQuery.queryKey, readJson("public/data/temperatura.json"));
 queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.json"));
@@ -165,6 +170,7 @@ function dataFile(path: string): string | null {
   if (path === DEATHS_PATH.slice(1)) return "defunciones";
   if (path === OIL_PATH.slice(1)) return "aceite";
   if (path === BROADBAND_PATH.slice(1)) return "banda-ancha";
+  if (path === FIRES_PATH.slice(1)) return "incendios";
   return path === "indicadores" ? "indicadores" : null;
 }
 
@@ -249,7 +255,7 @@ function write(file: string, text: string) {
 // Not at the top level: the chunks of the pages import this file, so they would
 // wait for it while it waits for them.
 async function main() {
-  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage, pageData.electricity, pageData.unemployment, pageData.roadDeaths, pageData.housing, pageData.deaths, pageData.oliveOil, pageData.broadband);
+  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage, pageData.electricity, pageData.unemployment, pageData.roadDeaths, pageData.housing, pageData.deaths, pageData.oliveOil, pageData.broadband, pageData.burnedArea);
   write("index.html", await pageHtml({ path: "" }));
   for (const preview of previews) write(`${fileOf(preview.path)}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);
@@ -278,6 +284,7 @@ async function main() {
       [DEATHS_PATH.slice(1)]: pageData.deaths!.updated,
       [OIL_PATH.slice(1)]: weekOf(pageData.oliveOil!.weeks.at(-1)!).end,
       [BROADBAND_PATH.slice(1)]: pageData.broadband!.updated.months,
+      [FIRES_PATH.slice(1)]: pageData.burnedArea!.until,
     }),
   );
   write(FEED_PATH.slice(1), embalsesFeed(archive, snapshot, { siteUrl: SITE_URL }));

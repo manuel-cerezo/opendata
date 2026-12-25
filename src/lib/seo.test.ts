@@ -195,6 +195,15 @@ describe("structuredData", () => {
       distribution: { contentUrl: `${SITE_URL}/data/banda-ancha.json` },
     });
     expect(broadband.temporalCoverage).toMatch(/^2007-01\/\d{4}-\d{2}$/);
+    const [fires] = structuredData("incendios", snapshot, { burnedArea: readJson("incendios.json") }) as any[];
+    expect(fires).toMatchObject({
+      "@type": "Dataset",
+      url: `${SITE_URL}/incendios`,
+      creator: { name: "EFFIS (Copernicus)" },
+      license: "https://creativecommons.org/licenses/by/4.0/",
+      distribution: { contentUrl: `${SITE_URL}/data/incendios.json` },
+    });
+    expect(fires.temporalCoverage).toMatch(/^2006-01-01\/\d{4}-\d{2}-\d{2}$/);
     const [europe] = structuredData("europa", snapshot) as any[];
     expect(europe).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/europa`, creator: { name: "Eurostat" } });
   });

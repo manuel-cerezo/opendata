@@ -19,6 +19,7 @@ import { getRoadDeaths } from "./api/trafico";
 import { getHousingValues } from "./api/vivienda";
 import { getWeeklyDeaths } from "./api/defunciones";
 import { getOliveOilPrices } from "./api/aceite";
+import { getBurnedArea } from "./api/incendios";
 import { getBroadband } from "./api/bandaAncha";
 import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
@@ -65,6 +66,7 @@ export const queryKeys = {
   housingValues: () => ["housing-values"] as const,
   weeklyDeaths: () => ["weekly-deaths"] as const,
   oliveOil: () => ["olive-oil"] as const,
+  burnedArea: () => ["burned-area"] as const,
   broadband: () => ["broadband"] as const,
   groundwater: () => ["groundwater"] as const,
   scarcity: () => ["scarcity"] as const,
@@ -341,6 +343,17 @@ export const broadbandQuery = queryOptions({
 
 export function useBroadband() {
   return useQuery(broadbandQuery);
+}
+
+/** The area burned in Spain, from EFFIS (static file refreshed by CI, OD-58). */
+export const burnedAreaQuery = queryOptions({
+  queryKey: queryKeys.burnedArea(),
+  queryFn: ({ signal }) => getBurnedArea(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useBurnedArea() {
+  return useQuery(burnedAreaQuery);
 }
 
 /** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */

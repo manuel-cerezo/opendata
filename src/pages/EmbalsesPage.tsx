@@ -26,6 +26,7 @@ import {
   type Basin,
 } from "@/lib/embalses";
 import { formatDate } from "@/lib/format";
+import { FIRES_PATH } from "@/lib/incendios";
 import { spainDescription, spainTitle } from "@/lib/embalsesSeo";
 import type { CityReservoirs } from "@/lib/api/ceutaMelilla";
 import { cityPercent, cityReservoirs } from "@/lib/ceutaMelilla";
@@ -132,6 +133,14 @@ function Overview({ snapshot }: { snapshot: ReservoirSnapshot }) {
       <Groundwater />
 
       <IslandList />
+
+      <p className="mt-10 text-[15px] text-muted">
+        Cuántas hectáreas han ardido este año en España, frente a otros años, en{" "}
+        <Link to={FIRES_PATH} className="sv-link font-semibold text-accent">
+          Superficie quemada por incendios
+        </Link>
+        .
+      </p>
 
       <Source date={date} />
       <FeedLink />

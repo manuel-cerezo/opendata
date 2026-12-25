@@ -6,7 +6,7 @@ const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "u
 const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"), read("electricidad.json"), {
   registered: read("paro-registrado.json"),
   rates: read("paro-provincias.json"),
-}, read("trafico.json"), read("vivienda.json"), read("defunciones.json"), read("aceite.json"), read("banda-ancha.json"));
+}, read("trafico.json"), read("vivienda.json"), read("defunciones.json"), read("aceite.json"), read("banda-ancha.json"), read("incendios.json"));
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -80,5 +80,12 @@ describe("linkPreviews", () => {
     expect(broadband?.title).toBe("Fibra, ADSL y cable en España, por provincia");
     expect(broadband?.description).toMatch(/^El \d+ % de las líneas de internet fijo de España eran de fibra en [a-z]+ de \d{4}\./);
     expect(broadband?.image).toBe("banda-ancha.png");
+  });
+
+  it("covers the area burned, and says that it's an estimate from satellites", () => {
+    const fires = previews.find((p) => p.path === "incendios");
+    expect(fires?.title).toBe("Superficie quemada por incendios en España");
+    expect(fires?.description).toMatch(/España.*satélite.*EFFIS\.$/);
+    expect(fires?.image).toBe("incendios.png");
   });
 });

@@ -23,6 +23,9 @@ import type { OliveOilPrices } from "./api/aceite";
 import { OIL_PATH, oilDescription, weekOf } from "./aceite";
 import type { Broadband } from "./api/bandaAncha";
 import { BROADBAND_PATH, broadbandDescription } from "./bandaAncha";
+import { FIRST_YEAR } from "@/constants/wildfires";
+import type { BurnedArea } from "./api/incendios";
+import { FIRES_PATH, firesDescription } from "./incendios";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
@@ -594,6 +597,26 @@ const broadbandDataset = (data: Broadband) => ({
   distribution: download("banda-ancha.json"),
 });
 
+/** The area burned in Spain each week, from EFFIS (OD-58). */
+const firesDataset = (data: BurnedArea) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Superficie quemada por incendios en España, cada semana",
+  description: firesDescription(data),
+  url: `${SITE_URL}${FIRES_PATH}`,
+  keywords: ["incendios forestales", "superficie quemada", "hectáreas quemadas", "EFFIS", "Copernicus", "España"],
+  variableMeasured: ["Superficie quemada estimada por satélite, en incendios de unas 30 hectáreas o más (ha)"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: data.source.licenseUrl,
+  temporalCoverage: `${FIRST_YEAR}-01-01/${data.until}`,
+  spatialCoverage: { "@type": "Place", name: "España" },
+  creator: { "@type": "Organization", name: data.source.publisher, url: "https://forest-fire.emergency.copernicus.eu/" },
+  creditText: `Fuente: ${data.source.publisher}, © Unión Europea (${data.source.license}), con cambios.`,
+  isBasedOn: data.source.url,
+  distribution: download("incendios.json"),
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -611,6 +634,7 @@ export interface PageData extends IslandData {
   deaths?: WeeklyDeaths;
   oliveOil?: OliveOilPrices;
   broadband?: Broadband;
+  burnedArea?: BurnedArea;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -653,6 +677,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   if (path === DEATHS_PATH.slice(1)) return data.deaths ? [deathsDataset(data.deaths)] : [];
   if (path === OIL_PATH.slice(1)) return data.oliveOil ? [oilDataset(data.oliveOil)] : [];
   if (path === BROADBAND_PATH.slice(1)) return data.broadband ? [broadbandDataset(data.broadband)] : [];
+  if (path === FIRES_PATH.slice(1)) return data.burnedArea ? [firesDataset(data.burnedArea)] : [];
   if (path === PARO_PATH.slice(1)) return data.unemployment ? [paroDataset(data.unemployment)] : [];
   if (path.startsWith(`${PARO_PATH.slice(1)}/`)) {
     const { unemployment } = data;

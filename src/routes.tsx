@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { affiliatesQuery, balearicReservesQuery, broadbandQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, oliveOilQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyTemperatureQuery } from "@/lib/queries";
+import { affiliatesQuery, balearicReservesQuery, broadbandQuery, burnedAreaQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, oliveOilQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyTemperatureQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -95,6 +95,8 @@ const deaths = (client: QueryClient) => client.prefetchQuery(weeklyDeathsQuery);
 const oliveOil = (client: QueryClient) => client.prefetchQuery(oliveOilQuery);
 /** The lines of fixed broadband, in the prerendered HTML of their page (OD-66). */
 const broadband = (client: QueryClient) => client.prefetchQuery(broadbandQuery);
+/** The area burned in Spain, in the prerendered HTML of its page (OD-58). */
+const burnedArea = (client: QueryClient) => client.prefetchQuery(burnedAreaQuery);
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client), granCanariaDams(client)]);
@@ -119,6 +121,7 @@ export const routes: RouteObject[] = [
       { path: "defunciones", ...page(() => import("@/pages/DefuncionesPage"), deaths) },
       { path: "aceite", ...page(() => import("@/pages/AceitePage"), oliveOil) },
       { path: "banda-ancha", ...page(() => import("@/pages/BandaAnchaPage"), broadband) },
+      { path: "incendios", ...page(() => import("@/pages/IncendiosPage"), burnedArea) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },

@@ -1,0 +1,52 @@
+name: Actualizar la superficie quemada por incendios
+
+# EFFIS publica cada semana del año (de siete días, desde el 1 de enero) cuando termina: en 2026 acaban
+# en miércoles, en 2027 en jueves y en 2028 en viernes. Se mira cada sábado, y solo hay commit (y
+# despliegue) si algo ha cambiado. En los primeros días de enero se queda el año anterior. Si trae algo
+# raro o incompleto, el script falla y se conserva el fichero de antes. Hora en UTC.
+on:
+  schedule:
+    - cron: "37 9 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
+          cache: npm
+      # Sin dependencias: solo se instalan si hay algo que publicar.
+      - run: npm run incendios
+      - name: Publicar si hay cambios
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          git add public/data/incendios.json
+          git diff --cached --quiet && exit 0
+          hasta=$(node -p "require('./public/data/incendios.json').until")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(incendios): superficie quemada hasta el $hasta (OD-58)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main
