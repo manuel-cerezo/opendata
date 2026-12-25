@@ -1,0 +1,52 @@
+name: Actualizar la banda ancha fija
+
+# La CNMC publica cada mes, casi siempre en la segunda quincena y sin día fijo, los datos de unos dos
+# meses antes; los de las provincias, una vez al año, después del verano. Se mira el 28 de cada mes y
+# solo hay commit (y despliegue) si algo ha cambiado. Si trae algo raro o incompleto, el script falla
+# y se conserva el fichero anterior. Hora en UTC.
+on:
+  schedule:
+    - cron: "11 10 28 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
+          cache: npm
+      # Sin dependencias: solo se instalan si hay algo que publicar.
+      - run: npm run banda-ancha
+      - name: Publicar si hay cambios
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          git add public/data/banda-ancha.json
+          git diff --cached --quiet && exit 0
+          mes=$(node -p "require('./public/data/banda-ancha.json').months.at(-1)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(banda-ancha): líneas hasta $mes (OD-66)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main

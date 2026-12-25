@@ -21,6 +21,8 @@ import type { WeeklyDeaths } from "./api/defunciones";
 import { DEATHS_PATH, deathsDescription } from "./defunciones";
 import type { OliveOilPrices } from "./api/aceite";
 import { OIL_PATH, oilDescription, weekOf } from "./aceite";
+import type { Broadband } from "./api/bandaAncha";
+import { BROADBAND_PATH, broadbandDescription } from "./bandaAncha";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
@@ -572,6 +574,26 @@ const oilDataset = (data: OliveOilPrices) => ({
   distribution: download("aceite.json"),
 });
 
+/** The lines of fixed broadband, from the CNMC (OD-66). Its licence asks to share what comes from it under the same one. */
+const broadbandDataset = (data: Broadband) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Líneas de banda ancha fija en España por tecnología y provincia",
+  description: broadbandDescription(data),
+  url: `${SITE_URL}${BROADBAND_PATH}`,
+  keywords: ["banda ancha fija", "fibra óptica", "FTTH", "ADSL", "cable", "HFC", "internet", "provincias", "España"],
+  variableMeasured: ["Líneas contratadas de banda ancha fija por tecnología", "Líneas de banda ancha fija por cada 100 habitantes"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: data.source.licenseUrl,
+  temporalCoverage: `${data.months[0]}/${data.months.at(-1)!}`,
+  spatialCoverage: { "@type": "Place", name: "España" },
+  creator: { "@type": "Organization", name: data.source.publisher, url: "https://www.cnmc.es/" },
+  creditText: `Origen de los datos: ${data.source.publisher} (${data.source.license}), con cambios.`,
+  isBasedOn: [data.source.url, data.source.provincesUrl],
+  distribution: download("banda-ancha.json"),
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -588,6 +610,7 @@ export interface PageData extends IslandData {
   housing?: HousingValues;
   deaths?: WeeklyDeaths;
   oliveOil?: OliveOilPrices;
+  broadband?: Broadband;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -629,6 +652,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   if (path === HOUSING_PATH.slice(1)) return data.housing ? [housingDataset(data.housing)] : [];
   if (path === DEATHS_PATH.slice(1)) return data.deaths ? [deathsDataset(data.deaths)] : [];
   if (path === OIL_PATH.slice(1)) return data.oliveOil ? [oilDataset(data.oliveOil)] : [];
+  if (path === BROADBAND_PATH.slice(1)) return data.broadband ? [broadbandDataset(data.broadband)] : [];
   if (path === PARO_PATH.slice(1)) return data.unemployment ? [paroDataset(data.unemployment)] : [];
   if (path.startsWith(`${PARO_PATH.slice(1)}/`)) {
     const { unemployment } = data;

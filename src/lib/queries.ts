@@ -19,6 +19,7 @@ import { getRoadDeaths } from "./api/trafico";
 import { getHousingValues } from "./api/vivienda";
 import { getWeeklyDeaths } from "./api/defunciones";
 import { getOliveOilPrices } from "./api/aceite";
+import { getBroadband } from "./api/bandaAncha";
 import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
@@ -64,6 +65,7 @@ export const queryKeys = {
   housingValues: () => ["housing-values"] as const,
   weeklyDeaths: () => ["weekly-deaths"] as const,
   oliveOil: () => ["olive-oil"] as const,
+  broadband: () => ["broadband"] as const,
   groundwater: () => ["groundwater"] as const,
   scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
@@ -328,6 +330,17 @@ export const oliveOilQuery = queryOptions({
 
 export function useOliveOil() {
   return useQuery(oliveOilQuery);
+}
+
+/** The lines of fixed broadband, from the CNMC (static file refreshed by CI, OD-66). */
+export const broadbandQuery = queryOptions({
+  queryKey: queryKeys.broadband(),
+  queryFn: ({ signal }) => getBroadband(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useBroadband() {
+  return useQuery(broadbandQuery);
 }
 
 /** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */

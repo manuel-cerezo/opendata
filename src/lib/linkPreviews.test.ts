@@ -6,7 +6,7 @@ const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "u
 const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"), read("electricidad.json"), {
   registered: read("paro-registrado.json"),
   rates: read("paro-provincias.json"),
-}, read("trafico.json"), read("vivienda.json"), read("defunciones.json"), read("aceite.json"));
+}, read("trafico.json"), read("vivienda.json"), read("defunciones.json"), read("aceite.json"), read("banda-ancha.json"));
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -73,5 +73,12 @@ describe("linkPreviews", () => {
     expect(oil?.title).toBe("Precio del aceite de oliva en origen, semana a semana");
     expect(oil?.description).toMatch(/virgen extra se pagó a \d+,\d\d €\/kg en origen, no en la tienda, en la semana del .+ de \d{4}\./);
     expect(oil?.image).toBe("aceite.png");
+  });
+
+  it("covers the lines of broadband", () => {
+    const broadband = previews.find((p) => p.path === "banda-ancha");
+    expect(broadband?.title).toBe("Fibra, ADSL y cable en España, por provincia");
+    expect(broadband?.description).toMatch(/^El \d+ % de las líneas de internet fijo de España eran de fibra en [a-z]+ de \d{4}\./);
+    expect(broadband?.image).toBe("banda-ancha.png");
   });
 });

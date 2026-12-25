@@ -94,6 +94,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/vivienda.json` | `npm run vivienda` |
   | `public/data/defunciones.json` | `npm run defunciones` |
   | `public/data/aceite.json` | `npm run aceite` |
+  | `public/data/banda-ancha.json` | `npm run banda-ancha` |
   | `src/data/provinciasEmbalses.json` | `npm run provincias-embalses` |
   | `src/data/spainMap.json` | `npm run mapa` |
   | `src/data/teletextMap.json` | `npm run mapa-teletexto` |

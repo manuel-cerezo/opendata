@@ -3,7 +3,7 @@
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
 Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de los **muertos en carretera**, de la lluvia,
-de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, las **defunciones de cada semana**, el **precio del aceite en origen**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, las **defunciones de cada semana**, el **precio del aceite en origen**, la **fibra y el ADSL**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -1135,6 +1135,52 @@ el último precio de cada mercado. No está en el menú: se llega desde «Econom
   antes del miércoles siguiente a mediodía. Solo sube algo si cambia un precio y tras pasar lint, tests y build. Falta
   comprobar que la API responde desde GitHub Actions.
 
+### Banda ancha fija
+
+La página `/banda-ancha` (OD-66, `src/pages/BandaAnchaPage.tsx`) dice cuántas líneas de internet fijo hay
+contratadas en España por tecnología (fibra, ADSL, cable y otras), mes a mes desde 2007, y qué parte es de fibra
+en cada provincia en el último año. No está en el menú: se llega desde «Economía» en `/indicadores`. De la
+CNMC solo se ha hecho esto: ni operadores, ni móvil, ni energía.
+
+- **Fuente:** dos conjuntos del [catálogo de datos abiertos de la CNMC](https://catalogodatos.cnmc.es/), con API CKAN:
+  [Telecomunicaciones Mensual](https://catalogodatos.cnmc.es/dataset/ds_24561_1) (España) y
+  [Telecomunicaciones Geográfico](https://catalogodatos.cnmc.es/dataset/ds_24375_1) (provincias, cada año). La dirección
+  del CSV cambia en cada publicación: el script la busca con `package_show` por el id del conjunto.
+- **Licencia:** CC BY-SA 4.0, según los metadatos de los dos conjuntos y las
+  [condiciones de reutilización](https://data.cnmc.es/recursos/licencias-y-reutilizacion). Hay que citar la fuente y la
+  fecha, decir qué se ha cambiado, **compartir lo derivado con la misma licencia** y no sugerir que la CNMC lo
+  respalda. Lo dicen la página y el propio JSON (`source`). El pie de las fichas de data.cnmc.es pone «CC BY 4.0» y otro
+  metadato enlaza la ODbL: se cumple la BY-SA, la más exigente de las dos CC y la que da el campo de licencia. Si esa
+  licencia cambia en el catálogo, el script falla.
+- **Qué mide:** líneas **contratadas**, de hogares y de empresas. No es la cobertura ni los hogares con internet. En
+  2025, las provincias suman 19.855.381 líneas, las mismas que el conjunto anual de España: 16.596.199
+  residenciales y 3.259.182 de negocios.
+- **Sin sumar dos veces:** los ficheros «no contienen totales ni agrupaciones» (nota de la CNMC). Cada fila es un
+  operador con una tecnología, y se suman todas. Si aparece una fila repetida, un total o una tecnología nueva, el
+  script falla. «Otras» junta «Otros accesos» y «WIFI-WIMAX-LMDS»; casi todo es internet fijo por la red móvil.
+- **Líneas por cada 100 habitantes:** es la «tasa de penetración» de la CNMC, que divide entre la población del INE a 1 de
+  enero. Viene por operador y redondeada a una décima, y sumarla se desvía hasta tres décimas. Por eso se deduce la
+  población que cuadra con todas las tasas de una provincia (`impliedPopulation`) y se divide entre ella. Comprobado
+  el 25/12/2026 con las 52 provincias y la población del INE: mismo número redondeado en todas. Si no hay una
+  población que cuadre, el script falla.
+- **Lo mensual y lo anual no se mezclan:** cada mes informan menos operadores y los datos son provisionales. El total anual
+  va de un 0,4 % por debajo a un 2,9 % por encima del de diciembre. La página da a cada uno su fecha.
+- **Saltos y huecos:** el total mensual salta en enero de 2014 (−1,8 %), 2023 (+1,6 %), 2024 (+3,3 %) y 2025 (+1,4 %), porque
+  cambia lo que recoge el fichero. Por provincia los saltos son mucho mayores (Murcia, +41 % en 2024; Soria, −16 % en
+  2021): por eso solo se da el último año. La serie mensual no trae fibra hasta 2010 ni «Otras» hasta 2014, y el
+  ADSL desaparece en julio de 2025. Son `null`, nunca cero.
+- **Fichero:** `npm run banda-ancha` (`scripts/actualizar-banda-ancha.mjs`, con la lógica pura y sus tests en
+  `scripts/banda-ancha.mjs` y `scripts/banda-ancha.test.mjs`) escribe `public/data/banda-ancha.json`, de 14 KB (6
+  comprimido). No se publica si pasa de 30 KB.
+- **Regla de publicación** (`findProblem`): todos los meses desde enero de 2007, el último ya terminado y no anterior al
+  publicado; ningún cambio del total de más del 5 % de un mes a otro, ni una tecnología con más de 50.000 líneas que
+  desaparezca; la fibra, al menos el 80 % en España y el 60 % en cada provincia; las 52 provincias, y su suma a
+  menos de un 5 % de la de España en diciembre de ese año; y de lo ya publicado no desaparece nada ni cambia un
+  total más de un 5 %. Los meses corregidos salen en el log. Si pasan más de cuatro meses sin datos nuevos, el log
+  avisa (`::warning::`).
+- **Acción:** `.github/workflows/banda-ancha.yml` lo mira el 28 de cada mes a las 10:11 UTC. Solo sube algo si cambia un dato
+  y tras pasar lint, tests y build. Falta comprobar que la CNMC responde desde GitHub Actions.
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -1187,6 +1233,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/vivienda` | Valor tasado medio del metro cuadrado de la vivienda libre en España y en cada provincia (tabla ordenable), con su cambio en un año, la evolución desde 1995 comparada con la provincia que se elija (`?provincia=cadiz`) y en qué se diferencia del precio de venta y del índice del INE |
 | `/defunciones` | Defunciones de cada semana en España o en la comunidad que se elija (`?comunidad=galicia`), frente a las mismas fechas de otros cinco años: la última semana asentada, lo que va de año, el gráfico y la tabla del último año, y cómo leerlo. Con datos del INE |
 | `/aceite` | Precio del aceite de oliva en origen de la última semana, por categoría (virgen extra, virgen y lampante), con su cambio en una semana y en un año, la serie desde 2004, el último año semana a semana y el último precio de cada mercado. Con datos de la Comisión Europea |
+| `/banda-ancha` | Líneas de internet fijo contratadas en España por tecnología (fibra, ADSL, cable y otras): el último mes, la serie desde 2007, cada año en una tabla y, por provincia (tabla ordenable), la parte de fibra y las líneas por cada 100 habitantes del último año. Con datos de la CNMC |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/mcp` | Cómo conectar un asistente de IA (Claude, ChatGPT, Claude Code, Codex, Cursor o VS Code) al [servidor MCP](#servidor-mcp), qué datos da y con qué límites |
@@ -1209,6 +1256,7 @@ La del paro (`paro.png`), igual, con la del paro registrado. La de los muertos e
 (`trafico.png`), con la gráfica de cada año desde 1993. La de la vivienda (`vivienda.png`), con la
 de España desde 1995. La de las defunciones (`defunciones.png`), con el último año en España.
 La del aceite (`aceite.png`), con la serie desde 2004.
+La de la banda ancha (`banda-ancha.png`), con la serie desde 2007.
 `npm run miniaturas -- vivienda` rehace solo la que se nombra.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
@@ -1292,7 +1340,7 @@ El resto de páginas sigue las mismas reglas (OD-71):
 - **Datos estructurados** (`src/lib/seo.ts`): un `Dataset` por cada serie que se
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
   los aeropuertos y los terremotos recientes (en la portada), las series del INE
-  (`/indicadores` y `/defunciones`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), el precio del aceite en origen de la Comisión Europea (`/aceite`), los precios de los carburantes
+  (`/indicadores` y `/defunciones`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), el precio del aceite en origen de la Comisión Europea (`/aceite`), las líneas de banda ancha de la CNMC (`/banda-ancha`), los precios de los carburantes
   (`/carburantes` y cada provincia, con sus migas), el paro registrado y los afiliados (`/paro` y cada
   provincia, con sus migas), las reservas de Baleares y las
   galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
@@ -1510,6 +1558,7 @@ cómo conectarlo y `public/llms.txt` lo anuncia.
 | `vivienda.json` | Llegó a la vez que el servidor: falta revisarlo |
 | `defunciones.json` | Aún no se ha valorado (OD-54) |
 | `aceite.json` | Aún no se ha valorado (OD-64) |
+| `banda-ancha.json` | Aún no se ha valorado (OD-66). Su licencia es CC BY-SA, como la de Baleares |
 | `cipaj.json`, `siluetas.json` | Anuncios y dibujos: no son cifras que consultar |
 
 **Límites.** El plan gratuito de Workers da 100.000 peticiones al día **entre todos los Workers

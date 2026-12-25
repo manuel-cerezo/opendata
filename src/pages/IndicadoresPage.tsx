@@ -14,6 +14,7 @@ import { EURIBOR_PATH } from "@/lib/hipotecas";
 import { HOUSING_PATH } from "@/lib/vivienda";
 import { DEATHS_PATH } from "@/lib/defunciones";
 import { OIL_PATH } from "@/lib/aceite";
+import { BROADBAND_PATH } from "@/lib/bandaAncha";
 
 const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
 
@@ -147,6 +148,10 @@ export default function IndicadoresPage() {
                 A cuánto se paga el aceite de oliva a la salida de la almazara, cada semana, en{" "}
                 <Link to={OIL_PATH} className="sv-link font-semibold text-accent">
                   Precio del aceite en origen
+                </Link>
+                . Y cuántas líneas de internet son ya de fibra, en España y en tu provincia, en{" "}
+                <Link to={BROADBAND_PATH} className="sv-link font-semibold text-accent">
+                  Fibra, ADSL y cable
                 </Link>
                 .
               </p>

@@ -220,7 +220,7 @@ export interface TimeSeries {
   /** Values aligned to the shared `categories` (null = gap). */
   values: (number | null)[];
   /** The stroke of the line, so that the colour isn't the only thing that tells the series apart. */
-  dash?: "solid" | "dashed" | "dotted";
+  dash?: "solid" | "dashed" | "dotted" | number[];
 }
 
 /**

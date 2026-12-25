@@ -186,6 +186,15 @@ describe("structuredData", () => {
       distribution: { contentUrl: `${SITE_URL}/data/aceite.json` },
     });
     expect(oil.temporalCoverage).toMatch(/^2004-09-27\/\d{4}-\d{2}-\d{2}$/);
+    const [broadband] = structuredData("banda-ancha", snapshot, { broadband: readJson("banda-ancha.json") }) as any[];
+    expect(broadband).toMatchObject({
+      "@type": "Dataset",
+      url: `${SITE_URL}/banda-ancha`,
+      creator: { name: "Comisión Nacional de los Mercados y la Competencia (CNMC)" },
+      license: "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      distribution: { contentUrl: `${SITE_URL}/data/banda-ancha.json` },
+    });
+    expect(broadband.temporalCoverage).toMatch(/^2007-01\/\d{4}-\d{2}$/);
     const [europe] = structuredData("europa", snapshot) as any[];
     expect(europe).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/europa`, creator: { name: "Eurostat" } });
   });

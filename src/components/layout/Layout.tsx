@@ -13,7 +13,7 @@ export function Layout() {
       </main>
       <footer className={`border-t border-border px-5 ${isMap ? "py-1.5" : "py-6"}`}>
         <p className={`mx-auto text-muted ${isMap ? "text-[11px] leading-snug" : "max-w-4xl text-xs leading-relaxed md:px-5"}`}>
-          Datos del MITECO, el INE, el SEPE, el Banco de España, Eurostat, la Comisión Europea, el IGN, AEMET, Red Eléctrica, la DGT, el Ministerio de Vivienda y datos.gob.es. Mapa hecho con{" "}
+          Datos del MITECO, el INE, el SEPE, el Banco de España, Eurostat, la Comisión Europea, el IGN, AEMET, Red Eléctrica, la DGT, la CNMC, el Ministerio de Vivienda y datos.gob.es. Mapa hecho con{" "}
           <a
             href="https://github.com/martgnz/es-atlas"
             target="_blank"

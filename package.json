@@ -39,6 +39,7 @@
     "vivienda": "node scripts/actualizar-vivienda.mjs",
     "defunciones": "node scripts/actualizar-defunciones.mjs",
     "aceite": "node scripts/actualizar-aceite.mjs",
+    "banda-ancha": "node scripts/actualizar-banda-ancha.mjs",
     "mapa": "node scripts/generar-mapa.mjs",
     "mapa-teletexto": "node scripts/generar-mapa-teletexto.mjs",
     "miniaturas": "node scripts/generar-miniaturas.mjs",

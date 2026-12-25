@@ -21,6 +21,8 @@ import type { WeeklyDeaths } from "./api/defunciones";
 import { DEATHS_PATH, deathsDescription, deathsTitle } from "./defunciones";
 import type { OliveOilPrices } from "./api/aceite";
 import { OIL_PATH, oilDescription, oilTitle } from "./aceite";
+import type { Broadband } from "./api/bandaAncha";
+import { BROADBAND_PATH, broadbandDescription, broadbandTitle } from "./bandaAncha";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
 /** What a social network shows when someone shares a link. */
@@ -272,6 +274,14 @@ const oilPreview = (data: OliveOilPrices): LinkPreview => ({
   image: "aceite.png",
 });
 
+/** The lines of fixed broadband by technology (OD-66). */
+const broadbandPreview = (data: Broadband): LinkPreview => ({
+  path: BROADBAND_PATH.slice(1),
+  title: broadbandTitle,
+  description: broadbandDescription(data),
+  image: "banda-ancha.png",
+});
+
 export interface Unemployment {
   registered: RegisteredUnemployment;
   rates?: UnemploymentMap;
@@ -290,6 +300,7 @@ export function linkPreviews(
   housing?: HousingValues,
   deaths?: WeeklyDeaths,
   oliveOil?: OliveOilPrices,
+  broadband?: Broadband,
 ): LinkPreview[] {
   return [
     ...reservoirPreviews(snapshot),
@@ -302,6 +313,7 @@ export function linkPreviews(
     ...(housing ? [housingPreview(housing)] : []),
     ...(deaths ? [deathsPreview(deaths)] : []),
     ...(oliveOil ? [oilPreview(oliveOil)] : []),
+    ...(broadband ? [broadbandPreview(broadband)] : []),
     ...SECTIONS,
   ];
 }

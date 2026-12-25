@@ -303,6 +303,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin cifras en el texto, como la de tráfico.
+    file: "banda-ancha",
+    path: "/banda-ancha",
+    steps: [makeCard],
+    title: "De ADSL a fibra",
+    text: "Las líneas de internet fijo de España, por tecnología y provincia, con datos de la CNMC.",
+    caption: "Millones de líneas, desde 2007",
+    selector: '[aria-label^="Líneas de internet fijo en España"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],
