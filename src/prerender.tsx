@@ -31,7 +31,7 @@ import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { affiliatesQuery, airportsQuery, balearicReservesQuery, broadbandQuery, burnedAreaQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, oliveOilQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyRainQuery, weeklyTemperatureQuery } from "@/lib/queries";
+import { affiliatesQuery, airportsQuery, balearicReservesQuery, broadbandQuery, burnedAreaQuery, canaryWaterQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, oliveOilQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyRainQuery, weeklyTemperatureQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -81,6 +81,8 @@ queryClient.setQueryData(groundwaterQuery.queryKey, readJson("public/data/subter
 queryClient.setQueryData(scarcityQuery.queryKey, readJson("public/data/escasez.json"));
 queryClient.setQueryData(balearicReservesQuery.queryKey, pageData.balearic);
 queryClient.setQueryData(tenerifeWorksQuery.queryKey, pageData.tenerife);
+// The desalinated and reclaimed water of the Canary Islands, in their pages (OD-45).
+queryClient.setQueryData(canaryWaterQuery.queryKey, readJson("public/data/agua-canarias.json"));
 queryClient.setQueryData(cityReservoirsQuery.queryKey, pageData.cities);
 queryClient.setQueryData(granCanariaDamsQuery.queryKey, pageData.granCanaria);
 // The layers of the map in the home page, and the table of the airports, hidden there.

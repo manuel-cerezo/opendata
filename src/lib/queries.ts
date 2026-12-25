@@ -24,6 +24,7 @@ import { getBroadband } from "./api/bandaAncha";
 import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
+import { getCanaryWater } from "./api/aguaCanarias";
 import { getTenerifeWorks } from "./api/captaciones";
 import { getCityReservoirs } from "./api/ceutaMelilla";
 import { getGranCanariaDams } from "./api/presasGranCanaria";
@@ -72,6 +73,7 @@ export const queryKeys = {
   scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
   tenerifeWorks: () => ["tenerife-works"] as const,
+  canaryWater: () => ["canary-water"] as const,
   cityReservoirs: () => ["city-reservoirs"] as const,
   granCanariaDams: () => ["gran-canaria-dams"] as const,
   airports: () => ["airports"] as const,
@@ -420,6 +422,17 @@ export const tenerifeWorksQuery = queryOptions({
 
 export function useTenerifeWorks() {
   return useQuery(tenerifeWorksQuery);
+}
+
+/** Desalinated and reclaimed water of each Canary island (static file, refreshed by hand once a year). */
+export const canaryWaterQuery = queryOptions({
+  queryKey: queryKeys.canaryWater(),
+  queryFn: ({ signal }) => getCanaryWater(signal),
+  staleTime: ONE_DAY,
+});
+
+export function useCanaryWater(enabled = true) {
+  return useQuery({ ...canaryWaterQuery, enabled });
 }
 
 /** Passengers of each airport in the last complete month at Eurostat (static file refreshed monthly by CI). */

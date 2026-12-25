@@ -29,6 +29,7 @@
     "paro-registrado": "node scripts/actualizar-paro-registrado.mjs",
     "afiliados": "node scripts/actualizar-afiliados.mjs",
     "hipotecas": "node scripts/actualizar-hipotecas.mjs",
+    "agua-canarias": "node scripts/actualizar-agua-canarias.mjs",
     "aeropuertos": "node scripts/actualizar-aeropuertos.mjs",
     "terremotos": "node scripts/actualizar-terremotos.mjs",
     "cipaj": "node scripts/actualizar-cipaj.mjs",

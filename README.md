@@ -593,6 +593,7 @@ se suman a los totales del boletín.
 | Consejo Insular de Aguas de Gran Canaria | Se puede reproducir citando el origen ([aviso legal](https://www.aguasgrancanaria.com/el_consejo/avisos.php)). | «Fuente: Consejo Insular de Aguas de Gran Canaria», con el mes de la lectura. |
 | Govern de les Illes Balears: reservas hídricas e índice de sequía | Licencia CC BY-SA ([avís legal](https://www.caib.es/webgoib/av%C3%ADs-legal)): hay que citar y publicar lo que derivemos con la misma licencia. | «Fuente: Direcció General de Recursos Hídrics, Govern de les Illes Balears (CC BY-SA)», con el mes. |
 | ISTAC | Licencia tipo de la Ley 37/2007 ([aviso legal](https://www.gobiernodecanarias.org/istac/aviso_legal.html)). | «Fuente: Instituto Canario de Estadística (ISTAC)», con la fecha de actualización. |
+| MITECO: informe de seguimiento de los planes hidrológicos, con una ficha por isla | «Puede ser utilizada en parte o en su integridad, sin necesidad de autorización expresa, siempre que se cite la fuente» ([aviso legal](https://www.miteco.gob.es/es/atencion-al-ciudadano/aviso-legal.html)). | «Fuente: Ministerio para la Transición Ecológica y el Reto Demográfico», con el año del informe, la ficha y el día en que se subió. |
 | INE | Reutilización citando la fuente ([aviso legal](https://www.ine.es/dyngs/AYU/index.htm?cid=125)). | «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es», con la fecha. |
 | Emaya: Cúber y Gorg Blau | Hace falta su permiso por escrito ([nota legal](https://www.emaya.es/nota-legal/)). | No usar hasta que contesten. |
 | Consejo Insular de Aguas de La Palma | Todos los derechos reservados; uso público solo con permiso escrito ([aviso legal](https://lapalmaaguas.com/aviso-legal/)). | No usar hasta que contesten. |
@@ -779,6 +780,38 @@ con cifras redondeadas, la gráfica del caudal de galerías y pozos y un mapa co
 obras (`src/components/embalses/TenerifeWaterWorks.tsx`, con el texto y los puntos en
 `src/lib/tenerifeWorks.ts`). El texto y el mapa con sus puntos salen en el HTML
 prerenderizado; la gráfica, solo en el navegador. Las demás islas no cambian.
+
+### Agua desalada y regenerada en Canarias
+
+| Fichero generado | Script |
+| --- | --- |
+| `public/data/agua-canarias.json` | `npm run agua-canarias` |
+
+La ficha de cada isla canaria dice cuánta agua desalada y regenerada se suministró en los cinco
+últimos años hidrológicos (OD-45, `src/components/embalses/CanaryWaterSupply.tsx`, con los textos en
+`src/lib/canaryWater.ts`). Sale en el HTML prerenderizado.
+
+- **Fuente:** el [informe de seguimiento de los planes hidrológicos](https://www.miteco.gob.es/es/agua/temas/planificacion-hidrologica/planificacion-hidrologica/seguimientoplanes.html)
+  del MITECO, que trae una ficha en PDF por demarcación; en Canarias, cada isla es una. El último es
+  el de 2023, publicado como avance en diciembre de 2025, con datos de 2018-19 a 2022-23.
+- **Qué se toma:** la fila «Volumen suministrado» de las tablas de reutilización y de desalinización
+  del apartado 2.3, en hm³. La lógica pura y sus pruebas están en `scripts/agua-canarias.mjs`; los
+  textos del PDF los lee `scripts/pdf.mjs`.
+- **Huecos:** «-» y «ND» son `null` y se muestran como «Sin dato». La memoria general del informe
+  rellena algunos de esos huecos con un cero o con la cifra del plan, así que se usan las fichas.
+- **Estimaciones:** salvo en Tenerife y La Palma, el informe repite la misma cifra varios años, y a
+  veces es la del plan. La página lo avisa cuando pasa. El propio informe dice que el grado de
+  incertidumbre es alto. Por eso no hay gráfico, ni total de Canarias, ni porcentajes.
+- **Regla de publicación** (`findProblem`): deben estar las siete islas, con cinco años que acaben en
+  el del informe y cifras verosímiles. No se pisa lo publicado con un informe anterior, con menos
+  datos o con una cifra que cambie más de la mitad.
+- **Cuándo:** es anual, así que se lanza a mano cuando sale un informe nuevo, sin acción de GitHub.
+  Espera 10 segundos entre peticiones, como pide el `robots.txt` del Ministerio. Al cambiar de
+  informe hay que repasar las notas de La Palma y La Gomera (`NOTES` en `src/lib/canaryWater.ts`).
+- **Lo que no se usa:** el ISTAC publica cada dos años cifras de toda Canarias, no por isla, y su
+  «agua para desalación» es la que se capta, no la que se produce. No se pueden comparar con estas.
+
+El servidor MCP no lleva este fichero.
 
 ### Indicadores del INE
 
@@ -1261,7 +1294,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | --- | --- |
 | `/` | Mapa de los embalses; con `?capa=paro`, el paro registrado del último mes de cada provincia, coloreado por su cambio en un año, o la tasa de paro de la EPA; con `?capa=carburantes`, el precio de la gasolina o del diésel de cada provincia frente a la media de España (cuanto más intenso el color, más caro); con `?capa=lluvia`, la lluvia de la última semana comparada con lo normal; con `?capa=temperatura`, la temperatura media de la última semana con datos de AEMET en cada capital y en las islas, frente a lo normal de 1991-2020; con `?capa=rios`, el caudal de los ríos; con `?capa=aeropuertos`, los pasajeros del último mes completo de Eurostat y su variación interanual; y con `?capa=terremotos`, los sismos de los últimos 3, 10 o 30 días del IGN |
 | `/embalses` | Agua embalsada en España y por cuencas: histórico desde 1988, años superpuestos con el récord de la semana, lluvia desde octubre frente a lo normal, los que más suben y bajan, uso, electricidad hidráulica producida y buscador. Las aguas subterráneas de cada cuenca, del último mes publicado, y el escenario de escasez de cada unidad territorial del último informe de sequía, por demarcación. Aparte, fuera de los totales, las islas y ciudades autónomas |
-| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre, la temperatura de la semana en sus capitales y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias), la temperatura de la semana y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. Gran Canaria, el agua de sus siete presas a fin de cada mes, del Consejo Insular de Aguas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
+| `/embalses/cuenca/:slug` | Los embalses de una cuenca, con su histórico, la lluvia desde octubre, la temperatura de la semana en sus capitales y, en las que gestiona el Estado, el escenario de escasez de cada unidad territorial. Para las islas, Ceuta y Melilla (p. ej. `gran-canaria`, `islas-baleares`, `ceuta`): por qué sus embalses no están en el boletín, de dónde sale su agua, en las canarias cuánta se desala y se regenera, la lluvia desde octubre frente a lo normal (la estación de la isla o, si no tiene, la media de Canarias), la temperatura de la semana y quién publica sus reservas. Ceuta y Melilla, además, su escenario de escasez y el agua de sus embalses del día, del SAIH Guadalquivir. Gran Canaria, el agua de sus siete presas a fin de cada mes, del Consejo Insular de Aguas. En Tenerife, además, el caudal de sus galerías y pozos desde 1985 y un mapa con galerías, pozos y manantiales |
 | `/embalses/:slug` | Ficha de un embalse: su silueta con el agua que guarda, nivel, histórico y situación |
 | `/embalses/teletexto/:page?` | Los embalses en el teletexto (la 200 es la portada) |
 | `/carburantes` | Precio medio de la gasolina 95 y del diésel hoy en España y en cada provincia (tabla ordenable), su evolución diaria y cómo se calcula |
