@@ -3,7 +3,7 @@
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
 Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de los **muertos en carretera**, de la lluvia,
-de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, la **población de cada municipio**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -800,7 +800,7 @@ Además de la economía, el empleo, la población y la vivienda, trae (OD-56):
   Ocupación Hotelera, la ocupación por plazas (`EOT57`) y las pernoctaciones de residentes
   en el extranjero (`EOT41`) y en España (`EOT33`).
 
-El padrón por municipio no está: son más de 8000 series y pide un buscador propio.
+La población de cada municipio va aparte, con su propio buscador: ver «Población por municipio».
 
 ### Paro registrado
 
@@ -1050,6 +1050,47 @@ menú: también se llega desde «Vivienda» en `/indicadores`.
   En diciembre de 2026 el último trimestre es el segundo: el Ministerio aplazó el tercero «por motivos
   técnicos», sin nueva fecha.
 
+### Población por municipio
+
+La página `/padron` (OD-80, `src/pages/PadronPage.tsx`) tiene un buscador con todos los municipios de
+España. `/padron?m=28065` enseña uno: su población del último año, su cambio en un año y desde 1996, su
+puesto en la provincia, el gráfico y la cifra de cada año. `/padron/madrid` (52 páginas,
+`src/pages/PadronProvinciaPage.tsx`) lista todos los de una provincia, con su cambio en uno y en diez
+años. No está en el menú: se llega desde «Demografía» en `/indicadores` y desde las páginas de cada
+provincia (`ProvinceLinks`).
+
+- **Fuente:** las [cifras oficiales de población de los municipios](https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177011&idp=1254734710990)
+  del INE (operación DPOP), tabla [29005](https://www.ine.es/jaxiT3/Tabla.htm?t=29005) de la API Tempus.
+  Con `tv=18:451` trae solo los totales, y con `tip=M`, el código de cada municipio: 29 MB en una
+  petición que tarda cerca de un minuto. Licencia y cita, como en los demás datos del INE.
+- **Años:** de 1996 (a 1 de mayo) a hoy (a 1 de enero). **1997 no existe**: no hubo revisión. No está en
+  los ficheros, y el gráfico pasa por encima sin inventar una cifra.
+- **Altas y bajas:** los municipios nuevos empiezan más tarde, y los cuatro que se han fusionado (Cesuras,
+  Oza dos Ríos, Cerdedo y Cotobade) acaban antes: lo que falta es `null`, nunca un cero. El buscador los
+  encuentra y la página dice en cuál cuentan ahora (`MERGED_INTO` en `src/lib/padron.ts`; un test avisa si
+  desaparece otro). Dos códigos sin ningún dato (Gátova, 12066, y Palmerola, 17122) se quedan fuera. Gátova
+  sigue con el código 46902, de Valencia.
+- **Nombres:** el INE pone el artículo detrás («Coruña, A»); el script lo pone delante (`naturalName`),
+  también en los bilingües («La Vila Joiosa/Villajoyosa»). El buscador no mira acentos ni artículos,
+  busca por cualquiera de los nombres y conoce unos pocos que el INE no usa («Gerona», «Ibiza»;
+  `OTHER_NAMES`).
+- **Ficheros** (en bruto / gzip): `padron.json`, el resumen que dibuja `/padron` (15 / 7 KB);
+  `padron/municipios.json`, el índice del buscador (284 / 93 KB), que solo se descarga al ir a buscar; y
+  `padron/28.json`, una provincia año a año (26 / 11 KB de media; la mayor, Barcelona, 57 / 25 KB).
+- **HTML:** `/padron` pesa 39 KB, y las provincias, de 35 a 157 KB (Burgos, con 371 municipios; 16 KB con
+  gzip). Las 53 páginas suman 4,6 MB y dos décimas de segundo de prerender. Una página por municipio no cabe
+  bien: serían unas 8.100 más en cada despliegue.
+- **Regla de publicación** (`findProblem` en `scripts/padron.mjs`): entre 8.050 y 8.250 municipios con dato
+  cada año, de las 52 provincias; ningún cero, decimal ni hueco en mitad de una serie; como mucho 25
+  municipios que aparecen o desaparecen en un año; ningún salto anual de más del 4 % en España, del 20 % en
+  una provincia o, en el último año, del 40 % en un municipio de más de 10.000 habitantes; todos los
+  municipios ya publicados; y no más del 1 % de los valores publicados cambiados. Si falla, no se escribe nada.
+- **Comprobado** el 25/12/2026 con la tabla 2852 del INE (población por provincias, que acaba en 2021): de
+  1.300 sumas por provincia y año coinciden 1.299. La de Almería en 1996 se queda 76 personas por debajo.
+- **Acción:** `.github/workflows/padron.yml` lo mira cada cuatro días en diciembre y enero. El script
+  compara antes la fecha de la tabla y, si es la publicada, no descarga nada. Antes de subir pasa lint,
+  tests y build. `npm run padron -- --forzar` la descarga aunque no haya cambiado.
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -1100,6 +1141,8 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/paro/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que las de embalses y carburantes): su paro registrado, su tasa de la EPA frente a la media y sus afiliados, la evolución mes a mes del paro y de los afiliados, y las demás provincias. Título: «Paro en Cádiz: 98.200 personas en noviembre de 2026» |
 | `/trafico` | Muertos en las carreteras de España en lo que va de año frente al anterior, mes a mes, cada año desde 1993 y por provincia (tabla ordenable), con datos de la DGT |
 | `/vivienda` | Valor tasado medio del metro cuadrado de la vivienda libre en España y en cada provincia (tabla ordenable), con su cambio en un año, la evolución desde 1995 comparada con la provincia que se elija (`?provincia=cadiz`) y en qué se diferencia del precio de venta y del índice del INE |
+| `/padron` | Buscador de los municipios de España y, con `?m=28065`, la población de uno: la del último año, su cambio y la de cada año desde 1996, según el padrón del INE. Debajo, España, los municipios más grandes y más pequeños y las provincias |
+| `/padron/:slug` | Los municipios de una provincia (p. ej. `cadiz`, con el mismo slug que las demás): sus habitantes y su cambio en uno y en diez años (tabla ordenable), y la población de la provincia desde 1996. Título: «Población de Cádiz por municipios en 2026» |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/mcp` | Cómo conectar un asistente de IA (Claude, ChatGPT, Claude Code, Codex, Cursor o VS Code) al [servidor MCP](#servidor-mcp), qué datos da y con qué límites |
@@ -1121,6 +1164,7 @@ electricidad (`electricidad.png`), igual: la gráfica semana a semana y un texto
 La del paro (`paro.png`), igual, con la del paro registrado. La de los muertos en carretera
 (`trafico.png`), con la gráfica de cada año desde 1993. La de la vivienda (`vivienda.png`), con la
 de España desde 1995. `npm run miniaturas -- vivienda` rehace solo la que se nombra.
+Las páginas del padrón usan la de los indicadores: aún no tienen una propia.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
 con sus embalses, que la leyenda quepa y que no se vean los botones; que el
@@ -1291,7 +1335,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | `map_table_opened` | Se abre la tabla del mapa, con la capa que muestra |
 | `housing_province_changed` | Se elige una provincia en el gráfico de `/vivienda` (`province`: su slug, o `none`) |
 | `teletext_tuned` | Se cambia de página en el teletexto |
-| `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |
+| `reservoir_searched`, `dataset_searched`, `municipality_searched` | Se busca un embalse, un conjunto de datos o un municipio |
 | `basin_sorted` | Se cambia el orden de una cuenca |
 | `page_not_found` | La dirección no existe |
 | `data_failed` | No llegan los datos de una fuente |
@@ -1418,6 +1462,7 @@ cómo conectarlo y `public/llms.txt` lo anuncia.
 | `electricidad.json` e `hidraulica.json` | Red Eléctrica no dice nada de redistribuir sus datos (OD-47) |
 | `hipotecas.json` | El [aviso legal](https://www.bde.es/wbe/es/pie/aviso-legal/) del Banco de España no da una licencia general, y el Euríbor es del EMMI |
 | `vivienda.json` | Llegó a la vez que el servidor: falta revisarlo |
+| `padron.json` y `padron/` | Es nuevo: tiene la misma licencia que los demás datos del INE, pero falta su herramienta |
 | `cipaj.json`, `siluetas.json` | Anuncios y dibujos: no son cifras que consultar |
 
 **Límites.** El plan gratuito de Workers da 100.000 peticiones al día **entre todos los Workers

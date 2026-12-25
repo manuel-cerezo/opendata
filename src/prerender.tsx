@@ -18,12 +18,14 @@ import type { RoadDeaths } from "@/lib/api/trafico";
 import { TRAFFIC_PATH } from "@/lib/trafico";
 import type { HousingValues } from "@/lib/api/vivienda";
 import { HOUSING_PATH } from "@/lib/vivienda";
+import type { Padron } from "@/lib/api/padron";
+import { PADRON_PATH, provinceBySlug } from "@/lib/padron";
 import { CIPAJ_FILE, CIPAJ_PATH, type CipajData } from "@/lib/cipaj";
 import { FEED_PATH, FEED_TITLE, embalsesFeed } from "@/lib/embalsesFeed";
 import { islandBySlug } from "@/lib/islands";
 import { linkPreviews, type LinkPreview } from "@/lib/linkPreviews";
 import { MAP_READY_ID } from "@/lib/mapLayers";
-import { affiliatesQuery, airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery, weeklyTemperatureQuery } from "@/lib/queries";
+import { affiliatesQuery, airportsQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, earthquakesQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, padronProvinceQuery, padronQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, riverFlowQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyRainQuery, weeklyTemperatureQuery } from "@/lib/queries";
 import { SITE_URL, sitemap, structuredData, type PageData } from "@/lib/seo";
 import { DocumentMetaContext, fullTitle, type DocumentMeta } from "@/lib/useDocumentMeta";
 import { routes } from "@/routes";
@@ -55,6 +57,7 @@ const pageData: PageData = {
   },
   roadDeaths: readJson("public/data/trafico.json") as RoadDeaths,
   housing: readJson("public/data/vivienda.json") as HousingValues,
+  padron: readJson("public/data/padron.json") as Padron,
 };
 
 const queryClient = new QueryClient();
@@ -80,6 +83,11 @@ queryClient.setQueryData(affiliatesQuery.queryKey, pageData.unemployment!.affili
 queryClient.setQueryData(roadDeathsQuery.queryKey, pageData.roadDeaths);
 // The appraised value of housing, in its page (OD-65).
 queryClient.setQueryData(housingValuesQuery.queryKey, pageData.housing);
+// The padrón and the municipalities of each province, in their pages (OD-80).
+queryClient.setQueryData(padronQuery.queryKey, pageData.padron);
+for (const code of Object.keys(pageData.padron!.provinces)) {
+  queryClient.setQueryData(padronProvinceQuery(code).queryKey, readJson(`public/data/padron/${code}.json`));
+}
 queryClient.setQueryData(weeklyRainQuery.queryKey, readJson("public/data/lluvia.json"));
 queryClient.setQueryData(weeklyTemperatureQuery.queryKey, readJson("public/data/temperatura.json"));
 queryClient.setQueryData(riverFlowQuery.queryKey, readJson("public/data/rios.json"));
@@ -137,6 +145,9 @@ const canonicalPath = (path: string) => (path === "embalses/teletexto/200" ? "em
 /** The pages of unemployment: of Spain and of each province (OD-49). */
 const isParo = (path: string) => path === PARO_PATH.slice(1) || path.startsWith(`${PARO_PATH.slice(1)}/`);
 
+/** The pages of the padrón: of Spain and of each province (OD-80). */
+const isPadron = (path: string) => path === PADRON_PATH.slice(1) || path.startsWith(`${PADRON_PATH.slice(1)}/`);
+
 /** File of public/data that the page shows, so that it arrives sooner. */
 function dataFile(path: string): string | null {
   if (path === "" || path.startsWith("embalses")) return "embalses";
@@ -147,6 +158,7 @@ function dataFile(path: string): string | null {
   if (isParo(path)) return "paro-registrado";
   if (path === TRAFFIC_PATH.slice(1)) return "trafico";
   if (path === HOUSING_PATH.slice(1)) return "vivienda";
+  if (isPadron(path)) return "padron";
   return path === "indicadores" ? "indicadores" : null;
 }
 
@@ -205,6 +217,9 @@ async function pageHtml({ path, preview }: { path: string; preview?: LinkPreview
     head.push(`<link rel="preload" href="/data/paro-provincias.json" as="fetch" crossorigin />`);
     head.push(`<link rel="preload" href="/data/afiliados.json" as="fetch" crossorigin />`);
   }
+  // The page of a province waits for its municipalities too (see routes.tsx).
+  const padronProvince = isPadron(path) && provinceBySlug(path.split("/")[1]);
+  if (padronProvince) head.push(`<link rel="preload" href="/data/padron/${padronProvince.code}.json" as="fetch" crossorigin />`);
   // The page of a reservoir waits for its outline before the app replaces it (see routes.tsx).
   if (/^embalses\/[^/]+$/.test(path) && !isBlank(path)) {
     head.push(`<link rel="preload" href="/data/siluetas.json" as="fetch" crossorigin />`);
@@ -231,7 +246,7 @@ function write(file: string, text: string) {
 // Not at the top level: the chunks of the pages import this file, so they would
 // wait for it while it waits for them.
 async function main() {
-  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage, pageData.electricity, pageData.unemployment, pageData.roadDeaths, pageData.housing);
+  const previews = linkPreviews(snapshot, pageData.fuel, pageData.mortgage, pageData.electricity, pageData.unemployment, pageData.roadDeaths, pageData.housing, pageData.padron);
   write("index.html", await pageHtml({ path: "" }));
   for (const preview of previews) write(`${fileOf(preview.path)}.html`, await pageHtml({ path: preview.path, preview }));
   write("404.html", template);
@@ -247,6 +262,7 @@ async function main() {
   // The unemployment, when the SEPE or the Social Security update their files.
   const paroUpdated = [pageData.unemployment!.registered.updated, pageData.unemployment!.affiliates!.updated].sort().at(-1)!;
   const paroDates = Object.fromEntries(previews.filter((p) => isParo(p.path)).map((p) => [p.path, paroUpdated]));
+  const padronDates = Object.fromEntries(previews.filter((p) => isPadron(p.path)).map((p) => [p.path, pageData.padron!.updated]));
   write(
     "sitemap.xml",
     sitemap(["", ...previews.map((p) => p.path)], snapshot.date, {
@@ -255,6 +271,7 @@ async function main() {
       [CIPAJ_PATH]: pageData.cipaj!.checked,
       [ELECTRICITY_PATH.slice(1)]: pageData.electricity!.updated,
       ...paroDates,
+      ...padronDates,
       [TRAFFIC_PATH.slice(1)]: pageData.roadDeaths!.until,
       [HOUSING_PATH.slice(1)]: pageData.housing!.updated,
     }),

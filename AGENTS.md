@@ -92,6 +92,8 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/presas-gran-canaria.json` | `npm run presas-gran-canaria` |
   | `public/data/trafico.json` | `npm run trafico` |
   | `public/data/vivienda.json` | `npm run vivienda` |
+  | `public/data/padron.json` | `npm run padron` |
+  | `public/data/padron/*.json` | `npm run padron` |
   | `src/data/provinciasEmbalses.json` | `npm run provincias-embalses` |
   | `src/data/spainMap.json` | `npm run mapa` |
   | `src/data/teletextMap.json` | `npm run mapa-teletexto` |

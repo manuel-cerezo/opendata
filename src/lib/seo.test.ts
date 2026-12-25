@@ -62,6 +62,16 @@ describe("structuredData", () => {
     expect(structuredData("carburantes/atlantida", snapshot, { fuel })).toEqual([]);
   });
 
+  it("describes the people of the municipalities, and places each province under them", () => {
+    const padron = readJson("padron.json");
+    const [spain] = structuredData("padron", snapshot, { padron }) as any[];
+    expect(spain).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/padron`, dateModified: padron.updated, creator: { name: "Instituto Nacional de Estadística" } });
+    const [breadcrumb, dataset] = structuredData("padron/cadiz", snapshot, { padron }) as any[];
+    expect(breadcrumb).toMatchObject({ itemListElement: [{ item: `${SITE_URL}/padron` }, { name: "Población de Cádiz", item: `${SITE_URL}/padron/cadiz` }] });
+    expect(dataset.distribution).toEqual([{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE_URL}/data/padron/11.json` }]);
+    expect(structuredData("padron/atlantida", snapshot, { padron })).toEqual([]);
+  });
+
   it("places an island under the reservoirs of Spain", () => {
     const [breadcrumb] = structuredData("embalses/cuenca/la-palma", snapshot);
     expect(breadcrumb).toMatchObject({

@@ -17,6 +17,7 @@ import { getHydroPower } from "./api/hidraulica";
 import { getElectricity } from "./api/electricidad";
 import { getRoadDeaths } from "./api/trafico";
 import { getHousingValues } from "./api/vivienda";
+import { getPadron, getPadronIndex, getPadronProvince } from "./api/padron";
 import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
@@ -37,6 +38,8 @@ export const EARTHQUAKES = "earthquakes";
 export const RESERVOIR_SHAPES = "reservoir-shapes";
 /** A price a day for every province: a few hundred KB, also left to the browser cache. */
 export const FUEL_HISTORY = "fuel-history";
+/** The search index and the municipalities of each province: up to 280 KB, for the browser cache too. */
+export const PADRON_MUNICIPALITIES = "padron-municipalities";
 
 /** Centralised query keys for cache consistency. */
 export const queryKeys = {
@@ -60,6 +63,9 @@ export const queryKeys = {
   electricity: () => ["electricity"] as const,
   roadDeaths: () => ["road-deaths"] as const,
   housingValues: () => ["housing-values"] as const,
+  padron: () => ["padron"] as const,
+  padronIndex: () => [PADRON_MUNICIPALITIES, "index"] as const,
+  padronProvince: (code: string) => [PADRON_MUNICIPALITIES, code] as const,
   groundwater: () => ["groundwater"] as const,
   scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
@@ -302,6 +308,39 @@ export const housingValuesQuery = queryOptions({
 
 export function useHousingValues() {
   return useQuery(housingValuesQuery);
+}
+
+/** The padrón: Spain, the provinces and the largest municipalities (static file refreshed yearly by CI, OD-80). */
+export const padronQuery = queryOptions({
+  queryKey: queryKeys.padron(),
+  queryFn: ({ signal }) => getPadron(signal),
+  staleTime: ONE_DAY,
+});
+
+export function usePadron() {
+  return useQuery(padronQuery);
+}
+
+/** Every municipality of a province, year by year. */
+export const padronProvinceQuery = (code: string) =>
+  queryOptions({
+    queryKey: queryKeys.padronProvince(code),
+    queryFn: ({ signal }) => getPadronProvince(code, signal),
+    staleTime: ONE_DAY,
+  });
+
+export function usePadronProvince(code: string | undefined) {
+  return useQuery({ ...padronProvinceQuery(code ?? ""), enabled: Boolean(code) });
+}
+
+/** The names of every municipality, only once somebody is going to search. */
+export function usePadronIndex(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.padronIndex(),
+    queryFn: ({ signal }) => getPadronIndex(signal),
+    staleTime: ONE_DAY,
+    enabled,
+  });
 }
 
 /** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */

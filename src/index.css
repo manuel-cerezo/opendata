@@ -10,6 +10,9 @@
 @import "@manuel-cerezo/savia/components/btn.css" layer(components);
 @import "@manuel-cerezo/savia/components/input.css" layer(components);
 @import "@manuel-cerezo/savia/components/select.css" layer(components);
+@import "@manuel-cerezo/savia/components/search.css" layer(components);
+@import "@manuel-cerezo/savia/components/results.css" layer(components);
+@import "@manuel-cerezo/savia/components/stat.css" layer(components);
 @import "@manuel-cerezo/savia/components/badge.css" layer(components);
 @import "@manuel-cerezo/savia/components/chip.css" layer(components);
 @import "@manuel-cerezo/savia/components/segmented.css" layer(components);

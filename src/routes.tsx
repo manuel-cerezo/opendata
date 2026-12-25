@@ -7,7 +7,8 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyTemperatureQuery } from "@/lib/queries";
+import { provinceBySlug, provinceOf } from "@/lib/padron";
+import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, padronProvinceQuery, padronQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyTemperatureQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -89,6 +90,16 @@ const unemploymentProvince = (client: QueryClient) => Promise.all([unemployment(
 const roadDeaths = (client: QueryClient) => client.prefetchQuery(roadDeathsQuery);
 /** The appraised value of housing, in the prerendered HTML of its page (OD-65). */
 const housing = (client: QueryClient) => client.prefetchQuery(housingValuesQuery);
+/** The padrón, in the prerendered HTML of its page, and the municipalities of the one in `?m=` (OD-80). */
+const padron = (client: QueryClient) => {
+  const province = provinceOf(new URLSearchParams(window.location.search).get("m") ?? "");
+  return Promise.all([client.prefetchQuery(padronQuery), province && client.prefetchQuery(padronProvinceQuery(province.code))]);
+};
+/** And the municipalities of a province, in the HTML of its page. */
+const padronProvince = (client: QueryClient) => {
+  const province = provinceBySlug(window.location.pathname.split("/")[2]);
+  return Promise.all([client.prefetchQuery(padronQuery), temperature(client), province && client.prefetchQuery(padronProvinceQuery(province.code))]);
+};
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client), granCanariaDams(client)]);
@@ -110,6 +121,8 @@ export const routes: RouteObject[] = [
       { path: "paro/:slug", ...page(() => import("@/pages/ParoProvinciaPage"), unemploymentProvince) },
       { path: "trafico", ...page(() => import("@/pages/TraficoPage"), roadDeaths) },
       { path: "vivienda", ...page(() => import("@/pages/ViviendaPage"), housing) },
+      { path: "padron", ...page(() => import("@/pages/PadronPage"), padron) },
+      { path: "padron/:slug", ...page(() => import("@/pages/PadronProvinciaPage"), padronProvince) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },

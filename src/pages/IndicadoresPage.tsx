@@ -11,6 +11,7 @@ import type { InePoint } from "@/lib/api/ine";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import { INE_THEMES, indicatorsByTheme, isIne, type SeriesIndicator } from "@/constants/ineIndicators";
 import { EURIBOR_PATH } from "@/lib/hipotecas";
+import { PADRON_PATH } from "@/lib/padron";
 import { HOUSING_PATH } from "@/lib/vivienda";
 
 const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
@@ -140,6 +141,15 @@ export default function IndicadoresPage() {
                 <Indicator key={indicator.id} indicator={indicator} {...sourceOf(indicator)} />
               ))}
             </div>
+            {theme.key === "demografia" && (
+              <p className="mt-6 text-[15px] text-muted">
+                Y la de tu municipio, año a año desde 1996, en{" "}
+                <Link to={PADRON_PATH} className="sv-link font-semibold text-accent">
+                  Cuánta gente vive en cada municipio
+                </Link>
+                .
+              </p>
+            )}
             {theme.key === "vivienda" && (
               <p className="mt-6 text-[15px] text-muted">
                 Cuántos euros vale el metro cuadrado en cada provincia, según las tasaciones, en{" "}
