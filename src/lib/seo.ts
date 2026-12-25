@@ -19,6 +19,8 @@ import type { HousingValues } from "./api/vivienda";
 import { HOUSING_PATH, housingDescription } from "./vivienda";
 import type { WeeklyDeaths } from "./api/defunciones";
 import { DEATHS_PATH, deathsDescription } from "./defunciones";
+import type { OliveOilPrices } from "./api/aceite";
+import { OIL_PATH, oilDescription, weekOf } from "./aceite";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
@@ -550,6 +552,26 @@ const deathsDataset = (data: WeeklyDeaths) => ({
   distribution: download("defunciones.json"),
 });
 
+/** The price of olive oil at the mill, from the European Commission (OD-64). */
+const oilDataset = (data: OliveOilPrices) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Precio del aceite de oliva en origen en España, cada semana",
+  description: oilDescription(data),
+  url: `${SITE_URL}${OIL_PATH}`,
+  keywords: ["precio del aceite de oliva", "aceite en origen", "virgen extra", "virgen", "lampante", "almazara", "Jaén", "España"],
+  variableMeasured: ["Precio medio en origen del aceite de oliva virgen extra, virgen y lampante (€/100 kg)"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: data.source.licenseUrl,
+  temporalCoverage: `${data.weeks[0]}/${weekOf(data.weeks.at(-1)!).end}`,
+  spatialCoverage: { "@type": "Place", name: "España" },
+  creator: { "@type": "Organization", name: data.source.publisher, url: "https://commission.europa.eu/" },
+  creditText: `Fuente: ${data.source.publisher}, con los precios que comunica España (${data.source.license}).`,
+  isBasedOn: data.source.url,
+  distribution: download("aceite.json"),
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -565,6 +587,7 @@ export interface PageData extends IslandData {
   roadDeaths?: RoadDeaths;
   housing?: HousingValues;
   deaths?: WeeklyDeaths;
+  oliveOil?: OliveOilPrices;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -605,6 +628,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   if (path === TRAFFIC_PATH.slice(1)) return data.roadDeaths ? [trafficDataset(data.roadDeaths)] : [];
   if (path === HOUSING_PATH.slice(1)) return data.housing ? [housingDataset(data.housing)] : [];
   if (path === DEATHS_PATH.slice(1)) return data.deaths ? [deathsDataset(data.deaths)] : [];
+  if (path === OIL_PATH.slice(1)) return data.oliveOil ? [oilDataset(data.oliveOil)] : [];
   if (path === PARO_PATH.slice(1)) return data.unemployment ? [paroDataset(data.unemployment)] : [];
   if (path.startsWith(`${PARO_PATH.slice(1)}/`)) {
     const { unemployment } = data;

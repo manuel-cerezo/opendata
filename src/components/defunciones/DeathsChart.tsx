@@ -1,6 +1,7 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import type { EChartsCoreOption } from "echarts/core";
 import EChart from "@/components/charts/EChart";
+import { LegendEntry } from "@/components/charts/LegendEntry";
 import { FONT, baseTooltip, chartTheme } from "@/components/charts/options";
 import { formatDeaths, referenceText, weekRangeText, type DeathWeek } from "@/lib/defunciones";
 import { useTheme } from "@/lib/useTheme";
@@ -131,32 +132,21 @@ export default function DeathsChart({ weeks, label }: { weeks: DeathWeek[]; labe
 function Legend({ unsettled }: { unsettled: boolean }) {
   return (
     <ul className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-      <Entry name={DEATHS}>
+      <LegendEntry name={DEATHS}>
         <line x1="0" y1="6" x2="24" y2="6" stroke="var(--sv-chart-1)" strokeWidth="2.5" />
-      </Entry>
+      </LegendEntry>
       {unsettled && (
-        <Entry name={UNSETTLED}>
+        <LegendEntry name={UNSETTLED}>
           <line x1="0" y1="6" x2="24" y2="6" stroke="var(--sv-chart-1)" strokeWidth="2" strokeDasharray="2 2" />
           <circle cx="12" cy="6" r="3" fill="var(--sv-background)" stroke="var(--sv-chart-1)" strokeWidth="2" />
-        </Entry>
+        </LegendEntry>
       )}
-      <Entry name={MEAN}>
+      <LegendEntry name={MEAN}>
         <line x1="0" y1="6" x2="24" y2="6" stroke="var(--sv-muted)" strokeWidth="1.5" strokeDasharray="5 3" />
-      </Entry>
-      <Entry name={RANGE}>
+      </LegendEntry>
+      <LegendEntry name={RANGE}>
         <rect width="24" height="12" fill="var(--sv-muted)" opacity={BAND_OPACITY} />
-      </Entry>
+      </LegendEntry>
     </ul>
-  );
-}
-
-function Entry({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <li className="flex items-center gap-2">
-      <svg width="24" height="12" className="shrink-0" aria-hidden="true">
-        {children}
-      </svg>
-      {name}
-    </li>
   );
 }

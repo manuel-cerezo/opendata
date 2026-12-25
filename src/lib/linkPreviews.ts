@@ -19,6 +19,8 @@ import { registeredFigures } from "./unemployment";
 import { HOUSING_PATH, housingDescription, housingTitle } from "./vivienda";
 import type { WeeklyDeaths } from "./api/defunciones";
 import { DEATHS_PATH, deathsDescription, deathsTitle } from "./defunciones";
+import type { OliveOilPrices } from "./api/aceite";
+import { OIL_PATH, oilDescription, oilTitle } from "./aceite";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
 /** What a social network shows when someone shares a link. */
@@ -262,6 +264,14 @@ const deathsPreview = (data: WeeklyDeaths): LinkPreview => ({
   image: "defunciones.png",
 });
 
+/** The price of olive oil at the mill (OD-64). */
+const oilPreview = (data: OliveOilPrices): LinkPreview => ({
+  path: OIL_PATH.slice(1),
+  title: oilTitle,
+  description: oilDescription(data),
+  image: "aceite.png",
+});
+
 export interface Unemployment {
   registered: RegisteredUnemployment;
   rates?: UnemploymentMap;
@@ -279,6 +289,7 @@ export function linkPreviews(
   roadDeaths?: RoadDeaths,
   housing?: HousingValues,
   deaths?: WeeklyDeaths,
+  oliveOil?: OliveOilPrices,
 ): LinkPreview[] {
   return [
     ...reservoirPreviews(snapshot),
@@ -290,6 +301,7 @@ export function linkPreviews(
     ...(roadDeaths ? [trafficPreview(roadDeaths)] : []),
     ...(housing ? [housingPreview(housing)] : []),
     ...(deaths ? [deathsPreview(deaths)] : []),
+    ...(oliveOil ? [oilPreview(oliveOil)] : []),
     ...SECTIONS,
   ];
 }

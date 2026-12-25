@@ -177,6 +177,15 @@ describe("structuredData", () => {
       distribution: { contentUrl: `${SITE_URL}/data/defunciones.json` },
     });
     expect(deaths.temporalCoverage).toMatch(/^\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}$/);
+    const [oil] = structuredData("aceite", snapshot, { oliveOil: readJson("aceite.json") }) as any[];
+    expect(oil).toMatchObject({
+      "@type": "Dataset",
+      url: `${SITE_URL}/aceite`,
+      creator: { name: "Comisión Europea" },
+      license: "https://creativecommons.org/licenses/by/4.0/",
+      distribution: { contentUrl: `${SITE_URL}/data/aceite.json` },
+    });
+    expect(oil.temporalCoverage).toMatch(/^2004-09-27\/\d{4}-\d{2}-\d{2}$/);
     const [europe] = structuredData("europa", snapshot) as any[];
     expect(europe).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/europa`, creator: { name: "Eurostat" } });
   });

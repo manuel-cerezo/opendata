@@ -3,7 +3,7 @@
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
 Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de los **muertos en carretera**, de la lluvia,
-de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, las **defunciones de cada semana**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, las **defunciones de cada semana**, el **precio del aceite en origen**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -1096,6 +1096,45 @@ ya elegida. No está en el menú: se llega desde «Demografía» en `/indicadore
   vez al mes, un miércoles a las 9:00 de España (la próxima, el 20 de enero de 2027), aunque a veces corrige
   algo entre medias. Solo sube algo si la tabla ha cambiado y tras pasar lint, tests y build.
 
+### Precio del aceite de oliva en origen
+
+La página `/aceite` (OD-64, `src/pages/AceitePage.tsx`) dice a cuánto se paga el aceite de oliva en origen
+cada semana, por categoría (virgen extra, virgen y lampante), con su cambio, la serie desde octubre de 2004 y
+el último precio de cada mercado. No está en el menú: se llega desde «Economía» en `/indicadores`.
+
+- **Fuente:** la [API agroalimentaria de la Comisión Europea](https://agridata.ec.europa.eu/extensions/DataPortal/API_Documentation.html)
+  (`api.tech.ec.europa.eu/agrifood/api/oliveOil/prices`), con los precios que comunica España. **No es el boletín
+  del MAPA**, que solo sale en PDF. La dirección antigua (`www.ec.europa.eu/agrifood/api`) se apagará. No tiene
+  CORS: por eso se descarga por lotes.
+- **Condiciones:** el pie del portal enlaza el [aviso legal de la Comisión](https://commission.europa.eu/legal-notice_es)
+  (CC BY 4.0: citar la fuente e indicar los cambios), y [data.europa.eu](https://data.europa.eu/data/datasets/olive-oil-market-prices)
+  da el conjunto con la licencia de reutilización de la Comisión. La página cita la fuente y dice qué hemos cambiado.
+- **Qué mide:** el precio **a granel, a la salida de la almazara y sin IVA**, según el
+  [Reglamento de Ejecución (UE) 2017/1185](https://www.boe.es/buscar/doc.php?id=DOUE-L-2017-81319) (artículo 10 y
+  anexo I). No es el precio de la tienda: la página lo dice, no lo pasa a litros ni lo compara.
+- **La media de España** es la de la fuente («Average national price»); no se calcula con los mercados. El JSON
+  guarda los €/100 kg originales y la web los divide entre 100. Son euros corrientes, sin descontar la inflación.
+- **Desde cuándo:** la fuente empieza en 1992, pero el lampante, en noviembre de 2003. Se muestra desde la semana del
+  1 de octubre de 2004, la primera campaña (de octubre a septiembre) completa de las tres. Se quedan fuera los
+  refinados y los orujos.
+- **Huecos y duplicados:** desde 2004 faltan cuatro semanas (26/12/2005, 26/9/2011, 29/11/2021 y 17/1/2022), que quedan
+  como `null` y cortan la línea. La semana del 1 de octubre viene dos veces, una en cada campaña, con el mismo
+  precio: cuenta una, y si los precios no coinciden, no se publica.
+- **Mercados:** los ocho que comunica España. No todos dan las tres categorías, y alguno se salta semanas: se guarda su
+  último precio de las 13 últimas semanas, y la tabla pone la fecha si no es de la última.
+- **Fichero:** `npm run aceite` (`scripts/actualizar-aceite.mjs`, con la lógica pura y sus tests en
+  `scripts/aceite.mjs` y `scripts/aceite.test.mjs`) escribe `public/data/aceite.json`, de unos 40 KB (14 comprimido).
+  Crece unos 2 KB al año y no se publica si pasa de 60 KB.
+- **Regla de publicación** (`findProblem`): la última semana ya ha terminado, trae las tres categorías y no es anterior a la
+  publicada; no aparecen más de dos huecos nuevos; ningún precio fuera de 80–2.000 €/100 kg ni saltos semanales de
+  más del 30 % (el mayor ha sido del 14 %); la media cae entre los mercados de esa semana, con un 10 % de margen y
+  al menos tres mercados; y de lo ya publicado no desaparece nada, ni cambia más de un 15 % ni en más del 10 % de los
+  precios. Las revisiones pequeñas salen en el log. Si pasan más de tres semanas sin datos nuevos, el log avisa
+  (`::warning::`).
+- **Acción:** `.github/workflows/aceite.yml` lo mira cada viernes a las 9:47 UTC. España comunica los precios de una semana
+  antes del miércoles siguiente a mediodía. Solo sube algo si cambia un precio y tras pasar lint, tests y build. Falta
+  comprobar que la API responde desde GitHub Actions.
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -1147,6 +1186,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/trafico` | Muertos en las carreteras de España en lo que va de año frente al anterior, mes a mes, cada año desde 1993 y por provincia (tabla ordenable), con datos de la DGT |
 | `/vivienda` | Valor tasado medio del metro cuadrado de la vivienda libre en España y en cada provincia (tabla ordenable), con su cambio en un año, la evolución desde 1995 comparada con la provincia que se elija (`?provincia=cadiz`) y en qué se diferencia del precio de venta y del índice del INE |
 | `/defunciones` | Defunciones de cada semana en España o en la comunidad que se elija (`?comunidad=galicia`), frente a las mismas fechas de otros cinco años: la última semana asentada, lo que va de año, el gráfico y la tabla del último año, y cómo leerlo. Con datos del INE |
+| `/aceite` | Precio del aceite de oliva en origen de la última semana, por categoría (virgen extra, virgen y lampante), con su cambio en una semana y en un año, la serie desde 2004, el último año semana a semana y el último precio de cada mercado. Con datos de la Comisión Europea |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/mcp` | Cómo conectar un asistente de IA (Claude, ChatGPT, Claude Code, Codex, Cursor o VS Code) al [servidor MCP](#servidor-mcp), qué datos da y con qué límites |
@@ -1168,6 +1208,7 @@ electricidad (`electricidad.png`), igual: la gráfica semana a semana y un texto
 La del paro (`paro.png`), igual, con la del paro registrado. La de los muertos en carretera
 (`trafico.png`), con la gráfica de cada año desde 1993. La de la vivienda (`vivienda.png`), con la
 de España desde 1995. La de las defunciones (`defunciones.png`), con el último año en España.
+La del aceite (`aceite.png`), con la serie desde 2004.
 `npm run miniaturas -- vivienda` rehace solo la que se nombra.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
@@ -1251,7 +1292,7 @@ El resto de páginas sigue las mismas reglas (OD-71):
 - **Datos estructurados** (`src/lib/seo.ts`): un `Dataset` por cada serie que se
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
   los aeropuertos y los terremotos recientes (en la portada), las series del INE
-  (`/indicadores` y `/defunciones`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), los precios de los carburantes
+  (`/indicadores` y `/defunciones`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), el precio del aceite en origen de la Comisión Europea (`/aceite`), los precios de los carburantes
   (`/carburantes` y cada provincia, con sus migas), el paro registrado y los afiliados (`/paro` y cada
   provincia, con sus migas), las reservas de Baleares y las
   galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
@@ -1468,6 +1509,7 @@ cómo conectarlo y `public/llms.txt` lo anuncia.
 | `hipotecas.json` | El [aviso legal](https://www.bde.es/wbe/es/pie/aviso-legal/) del Banco de España no da una licencia general, y el Euríbor es del EMMI |
 | `vivienda.json` | Llegó a la vez que el servidor: falta revisarlo |
 | `defunciones.json` | Aún no se ha valorado (OD-54) |
+| `aceite.json` | Aún no se ha valorado (OD-64) |
 | `cipaj.json`, `siluetas.json` | Anuncios y dibujos: no son cifras que consultar |
 
 **Límites.** El plan gratuito de Workers da 100.000 peticiones al día **entre todos los Workers

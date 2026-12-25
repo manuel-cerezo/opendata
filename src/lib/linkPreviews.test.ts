@@ -6,7 +6,7 @@ const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "u
 const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"), read("electricidad.json"), {
   registered: read("paro-registrado.json"),
   rates: read("paro-provincias.json"),
-}, read("trafico.json"), read("vivienda.json"), read("defunciones.json"));
+}, read("trafico.json"), read("vivienda.json"), read("defunciones.json"), read("aceite.json"));
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -66,5 +66,12 @@ describe("linkPreviews", () => {
     expect(deaths?.title).toBe("Defunciones por semana en España y comunidades");
     expect(deaths?.description).toMatch(/^En la semana del .+ de \d{4} murieron en España \d[\d.]* personas\./);
     expect(deaths?.image).toBe("defunciones.png");
+  });
+
+  it("covers the price of olive oil, and says that it isn't the one of the shop", () => {
+    const oil = previews.find((p) => p.path === "aceite");
+    expect(oil?.title).toBe("Precio del aceite de oliva en origen, semana a semana");
+    expect(oil?.description).toMatch(/virgen extra se pagó a \d+,\d\d €\/kg en origen, no en la tienda, en la semana del .+ de \d{4}\./);
+    expect(oil?.image).toBe("aceite.png");
   });
 });

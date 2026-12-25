@@ -18,6 +18,7 @@ import { getElectricity } from "./api/electricidad";
 import { getRoadDeaths } from "./api/trafico";
 import { getHousingValues } from "./api/vivienda";
 import { getWeeklyDeaths } from "./api/defunciones";
+import { getOliveOilPrices } from "./api/aceite";
 import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
@@ -62,6 +63,7 @@ export const queryKeys = {
   roadDeaths: () => ["road-deaths"] as const,
   housingValues: () => ["housing-values"] as const,
   weeklyDeaths: () => ["weekly-deaths"] as const,
+  oliveOil: () => ["olive-oil"] as const,
   groundwater: () => ["groundwater"] as const,
   scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
@@ -315,6 +317,17 @@ export const weeklyDeathsQuery = queryOptions({
 
 export function useWeeklyDeaths() {
   return useQuery(weeklyDeathsQuery);
+}
+
+/** The price of olive oil at the mill, from the European Commission (static file refreshed by CI, OD-64). */
+export const oliveOilQuery = queryOptions({
+  queryKey: queryKeys.oliveOil(),
+  queryFn: ({ signal }) => getOliveOilPrices(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useOliveOil() {
+  return useQuery(oliveOilQuery);
 }
 
 /** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */

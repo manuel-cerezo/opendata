@@ -1,0 +1,52 @@
+name: Actualizar el precio del aceite de oliva
+
+# España comunica a la Comisión Europea los precios de cada semana antes del miércoles siguiente a
+# mediodía (Reglamento 2017/1185). Se mira cada viernes, con margen, y solo hay commit (y
+# despliegue) si algún precio ha cambiado. Si trae algo raro o incompleto, el script falla y se
+# conserva el fichero anterior. Hora en UTC.
+on:
+  schedule:
+    - cron: "47 9 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
+          cache: npm
+      # Sin dependencias: solo se instalan si hay algo que publicar.
+      - run: npm run aceite
+      - name: Publicar si hay cambios
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          git add public/data/aceite.json
+          git diff --cached --quiet && exit 0
+          semana=$(node -p "require('./public/data/aceite.json').weeks.at(-1)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(aceite): precios en origen de la semana del $semana (OD-64)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main

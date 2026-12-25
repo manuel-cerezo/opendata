@@ -219,6 +219,8 @@ export interface TimeSeries {
   fill?: string;
   /** Values aligned to the shared `categories` (null = gap). */
   values: (number | null)[];
+  /** The stroke of the line, so that the colour isn't the only thing that tells the series apart. */
+  dash?: "solid" | "dashed" | "dotted";
 }
 
 /**
@@ -249,6 +251,8 @@ export function timeSeriesOption(
     smooth?: boolean;
     /** Leave the missing values blank instead of joining the line over them. */
     gaps?: boolean;
+    /** The legend of the canvas (with several series, by default); off if the page draws its own. */
+    legend?: boolean;
   } = {},
 ): EChartsCoreOption {
   const {
@@ -260,6 +264,7 @@ export function timeSeriesOption(
     zoomStart = 60,
     smooth = true,
     gaps = false,
+    legend = series.length > 1,
     max,
     labelWhen,
     axisLabel,
@@ -275,7 +280,7 @@ export function timeSeriesOption(
     grid: {
       left: 8,
       right: 16,
-      top: series.length > 1 ? 40 : 16,
+      top: legend ? 40 : 16,
       bottom: showZoom ? 48 : 8,
       containLabel: true,
       show: true,
@@ -283,7 +288,7 @@ export function timeSeriesOption(
       borderColor: t.frame,
     },
     legend:
-      series.length > 1
+      legend
         ? {
             type: "scroll",
             top: 0,
@@ -350,7 +355,7 @@ export function timeSeriesOption(
       showSymbol: false,
       connectNulls: !gaps,
       data: s.values,
-      lineStyle: { color: s.color, width: 2 },
+      lineStyle: { color: s.color, width: 2, type: s.dash ?? "solid" },
       itemStyle: { color: s.color },
       ...(area && series.length === 1
         ? { areaStyle: { color: s.fill ?? s.color, opacity: s.fill ? 0.9 : 0.12 } }

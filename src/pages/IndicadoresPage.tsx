@@ -13,6 +13,7 @@ import { INE_THEMES, indicatorsByTheme, isIne, type SeriesIndicator } from "@/co
 import { EURIBOR_PATH } from "@/lib/hipotecas";
 import { HOUSING_PATH } from "@/lib/vivienda";
 import { DEATHS_PATH } from "@/lib/defunciones";
+import { OIL_PATH } from "@/lib/aceite";
 
 const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
 
@@ -141,6 +142,15 @@ export default function IndicadoresPage() {
                 <Indicator key={indicator.id} indicator={indicator} {...sourceOf(indicator)} />
               ))}
             </div>
+            {theme.key === "economia" && (
+              <p className="mt-6 text-[15px] text-muted">
+                A cuánto se paga el aceite de oliva a la salida de la almazara, cada semana, en{" "}
+                <Link to={OIL_PATH} className="sv-link font-semibold text-accent">
+                  Precio del aceite en origen
+                </Link>
+                .
+              </p>
+            )}
             {theme.key === "demografia" && (
               <p className="mt-6 text-[15px] text-muted">
                 Las defunciones de cada semana en tu comunidad, frente a las mismas fechas de otros años, en{" "}

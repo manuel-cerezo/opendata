@@ -292,6 +292,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin cifras en el texto, como la de tráfico.
+    file: "aceite",
+    path: "/aceite",
+    steps: [makeCard],
+    title: "El aceite de oliva, en origen",
+    text: "A cuánto se paga en la almazara cada semana, por categoría, con datos de la Comisión Europea.",
+    caption: "Euros por kilo, desde 2004",
+    selector: '[aria-label^="Precio en origen del aceite de oliva"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],

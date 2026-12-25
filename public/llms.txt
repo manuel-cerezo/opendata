@@ -38,5 +38,6 @@ Herramientas:
 - [Tráfico](https://opendata.manuelcerezo.com/trafico): los muertos en carretera
 - [Indicadores](https://opendata.manuelcerezo.com/indicadores): inflación, PIB, población, vivienda y turismo
 - [Defunciones](https://opendata.manuelcerezo.com/defunciones): las muertes de cada semana, en España y por comunidades
+- [Aceite de oliva](https://opendata.manuelcerezo.com/aceite): el precio en origen de cada semana, por categoría
 - [Euríbor](https://opendata.manuelcerezo.com/euribor): el Euríbor y las hipotecas
 - [Catálogo](https://opendata.manuelcerezo.com/catalogo): todos los datos de la web y sus fuentes
