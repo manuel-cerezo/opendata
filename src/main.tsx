@@ -5,7 +5,7 @@ import { QueryCache, QueryClient, QueryClientProvider, defaultShouldDehydrateQue
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { routes, type PageHandle } from "./routes";
-import { EARTHQUAKES, FUEL_HISTORY, RESERVOIR_HISTORY, RESERVOIR_SHAPES } from "./lib/queries";
+import { EARTHQUAKES, FUEL_HISTORY, PADRON_MUNICIPALITIES, RESERVOIR_HISTORY, RESERVOIR_SHAPES } from "./lib/queries";
 import { startAnalytics, track, trackPageview } from "./lib/analytics";
 import "./index.css";
 
@@ -57,6 +57,7 @@ async function start() {
         query.queryKey[0] !== RESERVOIR_HISTORY &&
         query.queryKey[0] !== RESERVOIR_SHAPES &&
         query.queryKey[0] !== FUEL_HISTORY &&
+        query.queryKey[0] !== PADRON_MUNICIPALITIES &&
         query.queryKey[0] !== EARTHQUAKES,
     },
   });

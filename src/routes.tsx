@@ -7,7 +7,8 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { affiliatesQuery, balearicReservesQuery, broadbandQuery, burnedAreaQuery, canaryWaterQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, oliveOilQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyTemperatureQuery } from "@/lib/queries";
+import { provinceBySlug, provinceOf } from "@/lib/padron";
+import { affiliatesQuery, balearicReservesQuery, broadbandQuery, burnedAreaQuery, canaryWaterQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, oliveOilQuery, padronProvinceQuery, padronQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyTemperatureQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -100,6 +101,16 @@ const oliveOil = (client: QueryClient) => client.prefetchQuery(oliveOilQuery);
 const broadband = (client: QueryClient) => client.prefetchQuery(broadbandQuery);
 /** The area burned in Spain, in the prerendered HTML of its page (OD-58). */
 const burnedArea = (client: QueryClient) => client.prefetchQuery(burnedAreaQuery);
+/** The padrón, in the prerendered HTML of its page, and the municipalities of the one in `?m=` (OD-80). */
+const padron = (client: QueryClient) => {
+  const province = provinceOf(new URLSearchParams(window.location.search).get("m") ?? "");
+  return Promise.all([client.prefetchQuery(padronQuery), province && client.prefetchQuery(padronProvinceQuery(province.code))]);
+};
+/** And the municipalities of a province, in the HTML of its page. */
+const padronProvince = (client: QueryClient) => {
+  const province = provinceBySlug(window.location.pathname.split("/")[2]);
+  return Promise.all([client.prefetchQuery(padronQuery), temperature(client), province && client.prefetchQuery(padronProvinceQuery(province.code))]);
+};
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client), granCanariaDams(client)]);
@@ -125,6 +136,8 @@ export const routes: RouteObject[] = [
       { path: "aceite", ...page(() => import("@/pages/AceitePage"), oliveOil) },
       { path: "banda-ancha", ...page(() => import("@/pages/BandaAnchaPage"), broadband) },
       { path: "incendios", ...page(() => import("@/pages/IncendiosPage"), burnedArea) },
+      { path: "padron", ...page(() => import("@/pages/PadronPage"), padron) },
+      { path: "padron/:slug", ...page(() => import("@/pages/PadronProvinciaPage"), padronProvince) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },

@@ -42,6 +42,7 @@
     "aceite": "node scripts/actualizar-aceite.mjs",
     "banda-ancha": "node scripts/actualizar-banda-ancha.mjs",
     "incendios": "node scripts/actualizar-incendios.mjs",
+    "padron": "node scripts/actualizar-padron.mjs",
     "mapa": "node scripts/generar-mapa.mjs",
     "mapa-teletexto": "node scripts/generar-mapa-teletexto.mjs",
     "miniaturas": "node scripts/generar-miniaturas.mjs",

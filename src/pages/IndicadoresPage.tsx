@@ -11,6 +11,7 @@ import type { InePoint } from "@/lib/api/ine";
 import { formatEuroPeriod } from "@/lib/api/eurostat";
 import { INE_THEMES, indicatorsByTheme, isIne, type SeriesIndicator } from "@/constants/ineIndicators";
 import { EURIBOR_PATH } from "@/lib/hipotecas";
+import { PADRON_PATH } from "@/lib/padron";
 import { HOUSING_PATH } from "@/lib/vivienda";
 import { DEATHS_PATH } from "@/lib/defunciones";
 import { OIL_PATH } from "@/lib/aceite";
@@ -159,7 +160,11 @@ export default function IndicadoresPage() {
             )}
             {theme.key === "demografia" && (
               <p className="mt-6 text-[15px] text-muted">
-                Las defunciones de cada semana en tu comunidad, frente a las mismas fechas de otros años, en{" "}
+                La población de tu municipio, año a año desde 1996, en{" "}
+                <Link to={PADRON_PATH} className="sv-link font-semibold text-accent">
+                  Cuánta gente vive en cada municipio
+                </Link>
+                . Y las defunciones de cada semana en tu comunidad, frente a las mismas fechas de otros años, en{" "}
                 <Link to={DEATHS_PATH} className="sv-link font-semibold text-accent">
                   Defunciones por semana
                 </Link>

@@ -3,7 +3,7 @@
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
 Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de los **muertos en carretera**, de la lluvia,
-de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, las **defunciones de cada semana**, el **precio del aceite en origen**, la **fibra y el ADSL**, la **superficie quemada por incendios**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, la **población de cada municipio**, las **defunciones de cada semana**, el **precio del aceite en origen**, la **fibra y el ADSL**, la **superficie quemada por incendios**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -863,7 +863,7 @@ Además de la economía, el empleo, la población y la vivienda, trae (OD-56):
   Ocupación Hotelera, la ocupación por plazas (`EOT57`) y las pernoctaciones de residentes
   en el extranjero (`EOT41`) y en España (`EOT33`).
 
-El padrón por municipio no está: son más de 8000 series y pide un buscador propio.
+La población de cada municipio va aparte, con su propio buscador: ver «Población por municipio».
 
 ### Paro registrado
 
@@ -1286,6 +1286,53 @@ desde el final de `/indicadores` y de `/embalses`. No tiene perímetros, comunid
 - **Acción:** `.github/workflows/incendios.yml` lo mira cada sábado a las 9:37 UTC. Solo sube algo si cambia un dato y tras pasar
   lint, tests y build. Falta comprobar que la API responde desde GitHub Actions.
 
+### Población por municipio
+
+La página `/padron` (OD-80, `src/pages/PadronPage.tsx`) tiene un buscador con todos los municipios de
+España. `/padron?m=28065` enseña uno: su población del último año, su cambio en un año y desde 1996, su
+puesto en la provincia, cuántos son hombres y mujeres, el gráfico y la cifra de cada año. `/padron/madrid`
+(52 páginas, `src/pages/PadronProvinciaPage.tsx`) lista todos los de una provincia, con su cambio en uno y
+en diez años, y suma sus hombres y mujeres: por municipio no van en la tabla, porque en un móvil no caben. No está en el menú: se llega desde «Demografía» en `/indicadores` y desde las páginas de cada
+provincia (`ProvinceLinks`).
+
+- **Fuente:** las [cifras oficiales de población de los municipios](https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177011&idp=1254734710990)
+  del INE (operación DPOP), tabla [29005](https://www.ine.es/jaxiT3/Tabla.htm?t=29005) de la API Tempus.
+  Con `tv=18:451` trae solo los totales, y con `tip=M`, el código de cada municipio: 29 MB en una
+  petición que tarda de uno a varios minutos. Con `tv=18:452` y `tv=18:453` trae los hombres y las mujeres,
+  y con `nult=1`, solo el último año: 4 MB cada una. Licencia y cita, como en los demás datos del INE.
+- **Años:** de 1996 (a 1 de mayo) a hoy (a 1 de enero). **1997 no existe**: no hubo revisión. No está en
+  los ficheros, y el gráfico pasa por encima sin inventar una cifra.
+- **Hombres y mujeres:** solo del último año. No se restan ni se corrigen: son las dos cifras del INE. En
+  2026 suman la población en los 8.132 municipios. Si en alguno faltan, o no suman, el script avisa y la
+  página lo dice, sin poner un cero; si pasa en más del 1 %, no se publica nada. Los municipios que ya no
+  existen no los tienen.
+- **Altas y bajas:** los municipios nuevos empiezan más tarde, y los cuatro que se han fusionado (Cesuras,
+  Oza dos Ríos, Cerdedo y Cotobade) acaban antes: lo que falta es `null`, nunca un cero. El buscador los
+  encuentra y la página dice en cuál cuentan ahora (`MERGED_INTO` en `src/lib/padron.ts`; un test avisa si
+  desaparece otro). Dos códigos sin ningún dato (Gátova, 12066, y Palmerola, 17122) se quedan fuera. Gátova
+  sigue con el código 46902, de Valencia.
+- **Nombres:** el INE pone el artículo detrás («Coruña, A»); el script lo pone delante (`naturalName`),
+  también en los bilingües («La Vila Joiosa/Villajoyosa»). El buscador no mira acentos ni artículos,
+  busca por cualquiera de los nombres y conoce unos pocos que el INE no usa («Gerona», «Ibiza»;
+  `OTHER_NAMES`).
+- **Ficheros** (en bruto / gzip): `padron.json`, el resumen que dibuja `/padron` (15 / 7 KB);
+  `padron/municipios.json`, el índice del buscador (284 / 93 KB), que solo se descarga al ir a buscar; y
+  `padron/28.json`, una provincia año a año, con los hombres y mujeres del último (27 / 12 KB de media; la
+  mayor, Barcelona, 61 / 27 KB). Los hombres y mujeres suman 82 / 40 KB entre las 52, y 1,7 KB como mucho en una.
+- **HTML:** `/padron` pesa 39 KB, y las provincias, de 35 a 157 KB (Burgos, con 371 municipios; 16 KB con
+  gzip). Las 53 páginas suman 4,6 MB y dos décimas de segundo de prerender. Una página por municipio no cabe
+  bien: serían unas 8.100 más en cada despliegue.
+- **Regla de publicación** (`findProblem` en `scripts/padron.mjs`): entre 8.050 y 8.250 municipios con dato
+  cada año, de las 52 provincias; ningún cero, decimal ni hueco en mitad de una serie; como mucho 25
+  municipios que aparecen o desaparecen en un año; ningún salto anual de más del 4 % en España, del 20 % en
+  una provincia o, en el último año, del 40 % en un municipio de más de 10.000 habitantes; todos los
+  municipios ya publicados; y no más del 1 % de los valores publicados cambiados. Si falla, no se escribe nada.
+- **Comprobado** el 25/12/2026 con la tabla 2852 del INE (población por provincias, que acaba en 2021): de
+  1.300 sumas por provincia y año coinciden 1.299. La de Almería en 1996 se queda 76 personas por debajo.
+- **Acción:** `.github/workflows/padron.yml` lo mira cada cuatro días en diciembre y enero. El script
+  compara antes la fecha de la tabla y, si es la publicada, no descarga nada. Antes de subir pasa lint,
+  tests y build. `npm run padron -- --forzar` la descarga aunque no haya cambiado.
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -1340,6 +1387,8 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/aceite` | Precio del aceite de oliva en origen de la última semana, por categoría (virgen extra, virgen y lampante), con su cambio en una semana y en un año, la serie desde 2004, el último año semana a semana y el último precio de cada mercado. Con datos de la Comisión Europea |
 | `/banda-ancha` | Líneas de internet fijo contratadas en España por tecnología (fibra, ADSL, cable y otras): el último mes, la serie desde 2007, cada año en una tabla y, por provincia (tabla ordenable), la parte de fibra y las líneas por cada 100 habitantes del último año. Con datos de la CNMC |
 | `/incendios` | Hectáreas quemadas en España en lo que va de año, frente a la media de las mismas fechas desde 2006, con el acumulado, cada semana y cada año (tablas ordenables). Es una estimación por satélite de EFFIS (Copernicus), no la estadística oficial |
+| `/padron` | Buscador de los municipios de España y, con `?m=28065`, la población de uno: la del último año, su cambio, sus hombres y mujeres y la de cada año desde 1996, según el padrón del INE. Debajo, España, los municipios más grandes y más pequeños y las provincias |
+| `/padron/:slug` | Los municipios de una provincia (p. ej. `cadiz`, con el mismo slug que las demás): sus habitantes y su cambio en uno y en diez años (tabla ordenable), y la población de la provincia desde 1996, con sus hombres y mujeres. Título: «Población de Cádiz por municipios en 2026» |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/mcp` | Cómo conectar un asistente de IA (Claude, ChatGPT, Claude Code, Codex, Cursor o VS Code) al [servidor MCP](#servidor-mcp), qué datos da y con qué límites |
@@ -1364,6 +1413,7 @@ de España desde 1995. La de las defunciones (`defunciones.png`), con el último
 La del aceite (`aceite.png`), con la serie desde 2004.
 La de la banda ancha (`banda-ancha.png`), con la serie desde 2007.
 La de los incendios (`incendios.png`), con lo quemado en el año; hay que rehacerla al cambiar de año.
+La del padrón (`padron.png`), con la población de España desde 1996; la comparten las páginas de provincia.
 `npm run miniaturas -- vivienda` rehace solo la que se nombra.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
@@ -1536,7 +1586,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | `housing_province_changed` | Se elige una provincia en el gráfico de `/vivienda` (`province`: su slug, o `none`) |
 | `deaths_community_changed` | Se elige una comunidad en `/defunciones` (`community`: su slug, o `none` para España) |
 | `teletext_tuned` | Se cambia de página en el teletexto |
-| `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |
+| `reservoir_searched`, `dataset_searched`, `municipality_searched` | Se busca un embalse, un conjunto de datos o un municipio |
 | `basin_sorted` | Se cambia el orden de una cuenca |
 | `page_not_found` | La dirección no existe |
 | `data_failed` | No llegan los datos de una fuente |
@@ -1667,6 +1717,7 @@ cómo conectarlo y `public/llms.txt` lo anuncia.
 | `aceite.json` | Aún no se ha valorado (OD-64) |
 | `banda-ancha.json` | Aún no se ha valorado (OD-66). Su licencia es CC BY-SA, como la de Baleares |
 | `incendios.json` | Aún no se ha valorado (OD-58) |
+| `padron.json` y `padron/` | Es nuevo: tiene la misma licencia que los demás datos del INE, pero falta su herramienta |
 | `cipaj.json`, `siluetas.json` | Anuncios y dibujos: no son cifras que consultar |
 
 **Límites.** El plan gratuito de Workers da 100.000 peticiones al día **entre todos los Workers

@@ -326,6 +326,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin cifras en el texto, como la de tráfico.
+    file: "padron",
+    path: "/padron",
+    steps: [makeCard],
+    title: "Cuánta gente vive en tu municipio",
+    text: "La población de cada municipio de España, año a año desde 1996, con datos del INE.",
+    caption: "Habitantes de España",
+    selector: '[aria-label^="Población de España"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],

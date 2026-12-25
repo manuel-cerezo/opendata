@@ -26,6 +26,8 @@ import { BROADBAND_PATH, broadbandDescription } from "./bandaAncha";
 import { FIRST_YEAR } from "@/constants/wildfires";
 import type { BurnedArea } from "./api/incendios";
 import { FIRES_PATH, firesDescription } from "./incendios";
+import type { Padron } from "./api/padron";
+import { PADRON_PATH, padronDescription, padronProvinceDescription, padronProvincePath, padronProvinces, type PadronProvinceSummary } from "./padron";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
@@ -617,6 +619,28 @@ const firesDataset = (data: BurnedArea) => ({
   distribution: download("incendios.json"),
 });
 
+/** The people of every municipality, from the INE: of Spain, or of one province (OD-80). */
+const padronDataset = (data: Padron, province?: PadronProvinceSummary) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: province ? `Población de los municipios de ${province.name}, cada año` : "Población de los municipios de España, cada año",
+  description: province ? padronProvinceDescription(province.name, province, data.years) : padronDescription(data),
+  url: `${SITE_URL}${province ? padronProvincePath(province.name) : PADRON_PATH}`,
+  keywords: ["población", "habitantes", "padrón", "municipios", "censo", "INE", province?.name ?? "provincias", "España"],
+  variableMeasured: ["Habitantes empadronados a 1 de enero", ...(province ? ["Hombres y mujeres empadronados, el último año"] : [])],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: CC_BY,
+  temporalCoverage: `${data.years[0]}/${data.years.at(-1)}`,
+  dateModified: data.updated,
+  spatialCoverage: province
+    ? { "@type": "AdministrativeArea", name: `Provincia de ${province.name}` }
+    : { "@type": "Place", name: "España" },
+  creator: INE,
+  isBasedOn: data.source.table,
+  distribution: province ? [download(`padron/${province.code}.json`)] : [download("padron.json"), download("padron/municipios.json")],
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -635,6 +659,7 @@ export interface PageData extends IslandData {
   oliveOil?: OliveOilPrices;
   broadband?: Broadband;
   burnedArea?: BurnedArea;
+  padron?: Padron;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -678,6 +703,19 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
   if (path === OIL_PATH.slice(1)) return data.oliveOil ? [oilDataset(data.oliveOil)] : [];
   if (path === BROADBAND_PATH.slice(1)) return data.broadband ? [broadbandDataset(data.broadband)] : [];
   if (path === FIRES_PATH.slice(1)) return data.burnedArea ? [firesDataset(data.burnedArea)] : [];
+  if (path === PADRON_PATH.slice(1)) return data.padron ? [padronDataset(data.padron)] : [];
+  if (path.startsWith(`${PADRON_PATH.slice(1)}/`)) {
+    const { padron } = data;
+    const province = padron && padronProvinces(padron).find((p) => padronProvincePath(p.name) === `/${path}`);
+    if (!padron || !province) return [];
+    return [
+      breadcrumb([
+        { name: "Población por municipios", path: PADRON_PATH.slice(1) },
+        { name: `Población de ${province.name}`, path },
+      ]),
+      padronDataset(padron, province),
+    ];
+  }
   if (path === PARO_PATH.slice(1)) return data.unemployment ? [paroDataset(data.unemployment)] : [];
   if (path.startsWith(`${PARO_PATH.slice(1)}/`)) {
     const { unemployment } = data;

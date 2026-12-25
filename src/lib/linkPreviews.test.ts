@@ -6,7 +6,7 @@ const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "u
 const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"), read("electricidad.json"), {
   registered: read("paro-registrado.json"),
   rates: read("paro-provincias.json"),
-}, read("trafico.json"), read("vivienda.json"), read("defunciones.json"), read("aceite.json"), read("banda-ancha.json"), read("incendios.json"));
+}, read("trafico.json"), read("vivienda.json"), read("defunciones.json"), read("aceite.json"), read("banda-ancha.json"), read("incendios.json"), read("padron.json"));
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -87,5 +87,12 @@ describe("linkPreviews", () => {
     expect(fires?.title).toBe("Superficie quemada por incendios en España");
     expect(fires?.description).toMatch(/España.*satélite.*EFFIS\.$/);
     expect(fires?.image).toBe("incendios.png");
+  });
+
+  it("covers the people of the municipalities, in a page per province", () => {
+    const paths = previews.map((p) => p.path);
+    expect(paths).toEqual(expect.arrayContaining(["padron", "padron/cadiz", "padron/a-coruna", "padron/melilla"]));
+    expect(paths.filter((p) => p.startsWith("padron/"))).toHaveLength(52);
+    expect(previews.find((p) => p.path === "padron/cadiz")?.image).toBe("padron.png");
   });
 });

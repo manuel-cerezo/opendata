@@ -5,6 +5,7 @@ import type { ReservoirSnapshot } from "./api/embalses";
 import type { Affiliates, RegisteredUnemployment, UnemploymentMap } from "./api/paro";
 import type { RoadDeaths } from "./api/trafico";
 import type { HousingValues } from "./api/vivienda";
+import type { Padron } from "./api/padron";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelProvinceTitle, fuelSpainDescription, fuelSpainTitle } from "./carburantes";
 import { ELECTRICITY_PATH, electricityDescription, electricityTitle } from "./electricidad";
 import { basinChanges, basinPath, fillPercent, groupByBasin } from "./embalses";
@@ -13,6 +14,7 @@ import { ISLAND_ZONES, islandPath, islandSeoTitle, islandSummary } from "./islan
 import { CIPAJ_PATH } from "./cipaj";
 import { EURIBOR_PATH, euriborDescription, euriborTitle } from "./hipotecas";
 import { PARO_PATH, paroProvinceDescription, paroProvincePath, paroProvinceTitle, paroSpainDescription, paroSpainTitle, unemploymentProvinces } from "./paro";
+import { PADRON_PATH, padronDescription, padronProvinceDescription, padronProvincePath, padronProvinces, padronProvinceTitle, padronTitle } from "./padron";
 import { groupByProvince, provincePath } from "./provincias";
 import { TRAFFIC_PATH, trafficDescription, trafficTitle } from "./trafico";
 import { registeredFigures } from "./unemployment";
@@ -292,6 +294,19 @@ const firesPreview = (data: BurnedArea): LinkPreview => ({
   image: "incendios.png",
 });
 
+/**
+ * The people of every municipality: the search and a page per province (OD-80).
+ */
+const padronPreviews = (data: Padron): LinkPreview[] => [
+  { path: PADRON_PATH.slice(1), title: padronTitle(data), description: padronDescription(data), image: "padron.png" },
+  ...padronProvinces(data).map((p) => ({
+    path: padronProvincePath(p.name).slice(1),
+    title: padronProvinceTitle(p.name, p, data.years.at(-1)!),
+    description: padronProvinceDescription(p.name, p, data.years),
+    image: "padron.png",
+  })),
+];
+
 export interface Unemployment {
   registered: RegisteredUnemployment;
   rates?: UnemploymentMap;
@@ -312,6 +327,7 @@ export function linkPreviews(
   oliveOil?: OliveOilPrices,
   broadband?: Broadband,
   burnedArea?: BurnedArea,
+  padron?: Padron,
 ): LinkPreview[] {
   return [
     ...reservoirPreviews(snapshot),
@@ -326,6 +342,7 @@ export function linkPreviews(
     ...(oliveOil ? [oilPreview(oliveOil)] : []),
     ...(broadband ? [broadbandPreview(broadband)] : []),
     ...(burnedArea ? [firesPreview(burnedArea)] : []),
+    ...(padron ? padronPreviews(padron) : []),
     ...SECTIONS,
   ];
 }
