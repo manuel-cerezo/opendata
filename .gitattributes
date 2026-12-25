@@ -7,6 +7,7 @@
 # Los JSON generados se guardan como los escriben los scripts, con LF, también en
 # Windows con core.autocrlf: así los tests que los comparan byte a byte pasan igual.
 public/data/*.json text eol=lf
+public/data/padron/*.json text eol=lf
 src/data/*.json text eol=lf
 
 # Los hooks son scripts de sh: con CRLF fallarían en Linux y en Git Bash.

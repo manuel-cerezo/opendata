@@ -1,0 +1,53 @@
+name: Actualizar el padrón
+
+# El INE publica una vez al año, en diciembre, la población de cada municipio a 1 de enero
+# (la de 2026, el 4 de diciembre). Se mira cada cuatro días en diciembre y enero: el script
+# compara primero la fecha de la tabla y, si es la publicada, acaba en unos segundos sin
+# descargar nada. Si los datos traen algo raro, falla y se conservan los anteriores.
+# Horas en UTC.
+on:
+  schedule:
+    - cron: "47 10 */4 1,12 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
+          cache: npm
+      # Sin dependencias: solo se instalan si hay algo que publicar.
+      - run: npm run padron
+      - name: Publicar si hay cambios
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          git add public/data/padron.json public/data/padron
+          git diff --cached --quiet && exit 0
+          year=$(node -p "require('./public/data/padron.json').years.at(-1)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(padron): población de los municipios a 1 de enero de $year (OD-80)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main
