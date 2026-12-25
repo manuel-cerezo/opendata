@@ -46,7 +46,7 @@ describe("fullTitle", () => {
     for (const { path, title } of linkPreviews(readJson("embalses.json"), readJson("carburantes.json"), readJson("hipotecas.json"), readJson("electricidad.json"), {
       registered: readJson("paro-registrado.json"),
       rates: readJson("paro-provincias.json"),
-    }, readJson("trafico.json"), readJson("vivienda.json"), readJson("defunciones.json"), readJson("aceite.json"), readJson("banda-ancha.json"), readJson("incendios.json"))) {
+    }, readJson("trafico.json"), readJson("vivienda.json"), readJson("defunciones.json"), readJson("aceite.json"), readJson("banda-ancha.json"), readJson("incendios.json"), readJson("padron.json"), readJson("criminalidad.json"))) {
       expect(fullTitle(title).length, path).toBeLessThan(MAX_TITLE);
     }
   });

@@ -17,6 +17,7 @@ import { DEATHS_PATH } from "@/lib/defunciones";
 import { OIL_PATH } from "@/lib/aceite";
 import { BROADBAND_PATH } from "@/lib/bandaAncha";
 import { FIRES_PATH } from "@/lib/incendios";
+import { CRIME_PATH } from "@/lib/criminalidad";
 
 const IneChart = lazyChart(() => import("@/components/charts/IneChart"));
 
@@ -197,6 +198,10 @@ export default function IndicadoresPage() {
         También puedes ver cuántas hectáreas han ardido este año en España, frente a otros años, en{" "}
         <Link to={FIRES_PATH} className="sv-link font-semibold text-accent">
           Superficie quemada por incendios
+        </Link>
+        . Y cuántos delitos conoce la policía en cada provincia, con cómo leerlo, en{" "}
+        <Link to={CRIME_PATH} className="sv-link font-semibold text-accent">
+          Delitos conocidos por provincia
         </Link>
         .
       </p>

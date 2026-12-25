@@ -41,5 +41,6 @@ Herramientas:
 - [Aceite de oliva](https://opendata.manuelcerezo.com/aceite): el precio en origen de cada semana, por categoría
 - [Fibra, ADSL y cable](https://opendata.manuelcerezo.com/banda-ancha): las líneas de internet fijo por tecnología, en España y por provincia
 - [Superficie quemada por incendios](https://opendata.manuelcerezo.com/incendios): las hectáreas quemadas cada semana en España desde 2006, estimadas por satélite
+- [Delitos conocidos por provincia](https://opendata.manuelcerezo.com/criminalidad): los delitos que conocen los cuerpos policiales en cada provincia, por tipo y por cada 1.000 habitantes, con su cambio en un año
 - [Euríbor](https://opendata.manuelcerezo.com/euribor): el Euríbor y las hipotecas
 - [Catálogo](https://opendata.manuelcerezo.com/catalogo): todos los datos de la web y sus fuentes

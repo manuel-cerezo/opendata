@@ -20,6 +20,7 @@ import { getHousingValues } from "./api/vivienda";
 import { getWeeklyDeaths } from "./api/defunciones";
 import { getOliveOilPrices } from "./api/aceite";
 import { getBurnedArea } from "./api/incendios";
+import { getKnownCrime } from "./api/criminalidad";
 import { getBroadband } from "./api/bandaAncha";
 import { getPadron, getPadronIndex, getPadronProvince } from "./api/padron";
 import { getGroundwater } from "./api/subterraneas";
@@ -71,6 +72,7 @@ export const queryKeys = {
   weeklyDeaths: () => ["weekly-deaths"] as const,
   oliveOil: () => ["olive-oil"] as const,
   burnedArea: () => ["burned-area"] as const,
+  knownCrime: () => ["known-crime"] as const,
   broadband: () => ["broadband"] as const,
   padron: () => ["padron"] as const,
   padronIndex: () => [PADRON_MUNICIPALITIES, "index"] as const,
@@ -395,6 +397,17 @@ export function usePadronIndex(enabled: boolean) {
     staleTime: ONE_DAY,
     enabled,
   });
+}
+
+/** The offences known to the police, from the Ministerio del Interior (static file refreshed by CI, OD-62). */
+export const knownCrimeQuery = queryOptions({
+  queryKey: queryKeys.knownCrime(),
+  queryFn: ({ signal }) => getKnownCrime(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useKnownCrime() {
+  return useQuery(knownCrimeQuery);
 }
 
 /** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */

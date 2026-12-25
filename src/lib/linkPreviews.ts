@@ -26,6 +26,8 @@ import { OIL_PATH, oilDescription, oilTitle } from "./aceite";
 import type { Broadband } from "./api/bandaAncha";
 import { BROADBAND_PATH, broadbandDescription, broadbandTitle } from "./bandaAncha";
 import type { BurnedArea } from "./api/incendios";
+import type { KnownCrime } from "./api/criminalidad";
+import { CRIME_PATH, crimeDescription, crimeTitle } from "./criminalidad";
 import { FIRES_PATH, firesDescription, firesTitle } from "./incendios";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
@@ -307,6 +309,14 @@ const padronPreviews = (data: Padron): LinkPreview[] => [
   })),
 ];
 
+/** The offences known to the police (OD-62). */
+const crimePreview = (data: KnownCrime): LinkPreview => ({
+  path: CRIME_PATH.slice(1),
+  title: crimeTitle,
+  description: crimeDescription(data),
+  image: "criminalidad.png",
+});
+
 export interface Unemployment {
   registered: RegisteredUnemployment;
   rates?: UnemploymentMap;
@@ -328,6 +338,7 @@ export function linkPreviews(
   broadband?: Broadband,
   burnedArea?: BurnedArea,
   padron?: Padron,
+  knownCrime?: KnownCrime,
 ): LinkPreview[] {
   return [
     ...reservoirPreviews(snapshot),
@@ -343,6 +354,7 @@ export function linkPreviews(
     ...(broadband ? [broadbandPreview(broadband)] : []),
     ...(burnedArea ? [firesPreview(burnedArea)] : []),
     ...(padron ? padronPreviews(padron) : []),
+    ...(knownCrime ? [crimePreview(knownCrime)] : []),
     ...SECTIONS,
   ];
 }

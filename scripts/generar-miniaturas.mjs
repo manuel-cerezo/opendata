@@ -337,6 +337,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin cifras en el texto, como la de tráfico.
+    file: "criminalidad",
+    path: "/criminalidad",
+    steps: [makeCard],
+    title: "Delitos conocidos por provincia",
+    text: "Cuántos hay por cada 1.000 habitantes y cómo leerlos, con datos del Ministerio del Interior.",
+    caption: "Por 1.000 habitantes en España, los mismos meses de cada año",
+    selector: '[aria-label^="Delitos conocidos por cada 1.000 habitantes en España"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],

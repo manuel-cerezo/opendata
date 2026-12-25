@@ -214,6 +214,15 @@ describe("structuredData", () => {
       distribution: { contentUrl: `${SITE_URL}/data/incendios.json` },
     });
     expect(fires.temporalCoverage).toMatch(/^2006-01-01\/\d{4}-\d{2}-\d{2}$/);
+    const [crime] = structuredData("criminalidad", snapshot, { knownCrime: readJson("criminalidad.json") }) as any[];
+    expect(crime).toMatchObject({
+      "@type": "Dataset",
+      url: `${SITE_URL}/criminalidad`,
+      creator: { name: "Ministerio del Interior" },
+      license: "https://estadisticasdecriminalidad.ses.mir.es/publico/portalestadistico/avisoLegal.html",
+      distribution: { contentUrl: `${SITE_URL}/data/criminalidad.json` },
+    });
+    expect(crime.temporalCoverage).toMatch(/^2016-01-01\/\d{4}-\d{2}-\d{2}$/);
     const [europe] = structuredData("europa", snapshot) as any[];
     expect(europe).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/europa`, creator: { name: "Eurostat" } });
   });

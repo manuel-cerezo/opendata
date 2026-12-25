@@ -28,6 +28,8 @@ import type { BurnedArea } from "./api/incendios";
 import { FIRES_PATH, firesDescription } from "./incendios";
 import type { Padron } from "./api/padron";
 import { PADRON_PATH, padronDescription, padronProvinceDescription, padronProvincePath, padronProvinces, type PadronProvinceSummary } from "./padron";
+import type { KnownCrime } from "./api/criminalidad";
+import { CRIME_PATH, crimeDescription } from "./criminalidad";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
@@ -641,6 +643,26 @@ const padronDataset = (data: Padron, province?: PadronProvinceSummary) => ({
   distribution: province ? [download(`padron/${province.code}.json`)] : [download("padron.json"), download("padron/municipios.json")],
 });
 
+/** The offences known to the police in each province, from the Ministerio del Interior (OD-62). */
+const crimeDataset = (data: KnownCrime) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Delitos conocidos en España, por provincia y tipo",
+  description: crimeDescription(data),
+  url: `${SITE_URL}${CRIME_PATH}`,
+  keywords: ["criminalidad", "delitos", "infracciones penales", "Ministerio del Interior", "provincias", "España"],
+  variableMeasured: ["Infracciones penales conocidas, acumuladas desde el 1 de enero", "Infracciones penales conocidas por cada 1.000 habitantes"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: data.source.terms,
+  temporalCoverage: `${data.years[0]}-01-01/${data.until}`,
+  spatialCoverage: { "@type": "Place", name: "España" },
+  creator: { "@type": "Organization", name: "Ministerio del Interior", url: "https://www.interior.gob.es/" },
+  creditText: `Origen de los datos: ${data.source.publisher}. Población: ${data.source.population}.`,
+  isBasedOn: [data.source.url, data.source.populationUrl],
+  distribution: download("criminalidad.json"),
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -660,6 +682,7 @@ export interface PageData extends IslandData {
   broadband?: Broadband;
   burnedArea?: BurnedArea;
   padron?: Padron;
+  knownCrime?: KnownCrime;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -716,6 +739,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
       padronDataset(padron, province),
     ];
   }
+  if (path === CRIME_PATH.slice(1)) return data.knownCrime ? [crimeDataset(data.knownCrime)] : [];
   if (path === PARO_PATH.slice(1)) return data.unemployment ? [paroDataset(data.unemployment)] : [];
   if (path.startsWith(`${PARO_PATH.slice(1)}/`)) {
     const { unemployment } = data;

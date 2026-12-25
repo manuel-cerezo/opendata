@@ -3,7 +3,7 @@
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
 Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de los **muertos en carretera**, de la lluvia,
-de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, la **población de cada municipio**, las **defunciones de cada semana**, el **precio del aceite en origen**, la **fibra y el ADSL**, la **superficie quemada por incendios**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, la **población de cada municipio**, las **defunciones de cada semana**, el **precio del aceite en origen**, la **fibra y el ADSL**, la **superficie quemada por incendios**, los **delitos conocidos por provincia**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -1333,6 +1333,43 @@ provincia (`ProvinceLinks`).
   compara antes la fecha de la tabla y, si es la publicada, no descarga nada. Antes de subir pasa lint,
   tests y build. `npm run padron -- --forzar` la descarga aunque no haya cambiado.
 
+### Delitos conocidos por provincia
+
+La página `/criminalidad` (OD-62, `src/pages/CriminalidadPage.tsx`) dice cuántos delitos conocen los cuerpos policiales por
+cada 1.000 habitantes en España y en cada provincia, y cuánto cambian en un año. No está en el menú: se llega desde el
+final de `/indicadores`.
+
+- **Fuente:** los [balances trimestrales](https://estadisticasdecriminalidad.ses.mir.es/publico/portalestadistico/balances.html) del
+  Portal Estadístico de Criminalidad (Ministerio del Interior). Cada balance tiene una tabla de provincias, que se descarga en
+  CSV sin claves. La cabecera dice que va en ISO-8859-15, pero va en UTF-8. El portal no tiene `robots.txt`.
+- **Licencia:** el [aviso legal](https://estadisticasdecriminalidad.ses.mir.es/publico/portalestadistico/avisoLegal.html) del
+  portal permite reutilizar los datos «para fines comerciales y no comerciales». Pide citar la fuente («Origen de los datos:
+  Portal Estadístico de Criminalidad») y la fecha de actualización, no desnaturalizar los datos y no dar a entender que
+  respaldan la página. La página lo cumple. No se usa `www.interior.gob.es`, que rechaza las descargas automáticas.
+- **Son acumulados.** Cada balance suma desde el 1 de enero, no solo el trimestre. Siempre se comparan los mismos meses de dos
+  años, y el gráfico también usa esos meses de cada año.
+- **La tasa** son los delitos entre la población a 1 de enero de ese mismo año, por 1.000. La población es la de la Estadística
+  Continua de Población del INE (tabla 56945, API `DATOS_TABLA` con filtros `tv`: entera no la da). No es anual. Interior sí la
+  convierte en anual en sus notas; con sus datos de todo 2025 y esta población salen sus mismas tasas (40,4 y 10,0).
+  No es la del padrón municipal de `/padron`, que da cifras algo distintas.
+- **El cambio en un año** es el de la tasa, no el del número de delitos, que es el que da Interior. Si hay menos de 100 casos en
+  alguno de los dos años (`MIN_CASES`), no se da el porcentaje. Con 100 casos, el azar solo ya suele mover la cifra cerca de un 10 %.
+- **Categorías** (`src/constants/crime.ts`): cambian en 2017 y en el 4.º trimestre de 2022, cuando se separa la cibercriminalidad de
+  los demás tipos. Por eso la serie desde 2016 es solo del total. Si vuelven a cambiar, el script falla.
+- **Cuadre:** las 52 provincias y «En el extranjero» suman exactamente el total de España, en el total y en cada tipo.
+- **Cómo se cuenta** (decidido por Manuel el 25/12/2026): las provincias, siempre en orden alfabético y en una tabla que no se puede
+  ordenar. Sin mapa, sin clasificaciones, sin colores de bueno o malo y sin causas que la fuente no dé. Que haya más denuncias de
+  delitos sexuales, y que los de drogas midan la actividad policial, lo dice el propio balance, y la página lo cita.
+- **Fichero:** `npm run criminalidad` (`scripts/actualizar-criminalidad.mjs`, con la lógica pura y sus tests en
+  `scripts/criminalidad.mjs` y `scripts/criminalidad.test.mjs`) escribe `public/data/criminalidad.json`, de 20 KB. No se publica si
+  pasa de 45 KB. De cada año se toma la cifra ya corregida, la de la tabla del año siguiente. Sin un balance nuevo son dos
+  peticiones; con uno, unas veinte, con pausas. `-- --rehacer` lo vuelve a pedir todo.
+- **Regla de publicación** (`findProblem`): todas las provincias, años y tipos; que las partes sumen; tasas y saltos verosímiles; nada
+  anterior a lo publicado, ni correcciones de más del 5 %. Un hueco o un texto donde va un número es un error, nunca un cero. Si
+  aún no está la población del año, no se publica.
+- **Acción:** `.github/workflows/criminalidad.yml` lo mira los días 4 y 18 de cada mes a las 10:53 UTC. Solo sube algo si cambia un dato y
+  tras pasar lint, tests y build. Falta comprobar que el portal responde desde GitHub Actions.
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -1389,6 +1426,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/incendios` | Hectáreas quemadas en España en lo que va de año, frente a la media de las mismas fechas desde 2006, con el acumulado, cada semana y cada año (tablas ordenables). Es una estimación por satélite de EFFIS (Copernicus), no la estadística oficial |
 | `/padron` | Buscador de los municipios de España y, con `?m=28065`, la población de uno: la del último año, su cambio, sus hombres y mujeres y la de cada año desde 1996, según el padrón del INE. Debajo, España, los municipios más grandes y más pequeños y las provincias |
 | `/padron/:slug` | Los municipios de una provincia (p. ej. `cadiz`, con el mismo slug que las demás): sus habitantes y su cambio en uno y en diez años (tabla ordenable), y la población de la provincia desde 1996, con sus hombres y mujeres. Título: «Población de Cádiz por municipios en 2026» |
+| `/criminalidad` | Delitos conocidos por los cuerpos policiales en España o en la provincia que se elija (`?provincia=soria`), por cada 1.000 habitantes y con su cambio en un año: por tipo de delito, los mismos meses de cada año desde 2016 y todas las provincias en orden alfabético (tabla sin ordenar, a propósito), con cómo leerlo. Con datos del Ministerio del Interior y del INE |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/mcp` | Cómo conectar un asistente de IA (Claude, ChatGPT, Claude Code, Codex, Cursor o VS Code) al [servidor MCP](#servidor-mcp), qué datos da y con qué límites |
@@ -1414,6 +1452,7 @@ La del aceite (`aceite.png`), con la serie desde 2004.
 La de la banda ancha (`banda-ancha.png`), con la serie desde 2007.
 La de los incendios (`incendios.png`), con lo quemado en el año; hay que rehacerla al cambiar de año.
 La del padrón (`padron.png`), con la población de España desde 1996; la comparten las páginas de provincia.
+La de los delitos conocidos (`criminalidad.png`), con los mismos meses de cada año desde 2016.
 `npm run miniaturas -- vivienda` rehace solo la que se nombra.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
@@ -1497,7 +1536,7 @@ El resto de páginas sigue las mismas reglas (OD-71):
 - **Datos estructurados** (`src/lib/seo.ts`): un `Dataset` por cada serie que se
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
   los aeropuertos y los terremotos recientes (en la portada), las series del INE
-  (`/indicadores` y `/defunciones`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), el precio del aceite en origen de la Comisión Europea (`/aceite`), las líneas de banda ancha de la CNMC (`/banda-ancha`), la superficie quemada de EFFIS (`/incendios`), los precios de los carburantes
+  (`/indicadores` y `/defunciones`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), el precio del aceite en origen de la Comisión Europea (`/aceite`), las líneas de banda ancha de la CNMC (`/banda-ancha`), la superficie quemada de EFFIS (`/incendios`), los delitos conocidos del Ministerio del Interior (`/criminalidad`), los precios de los carburantes
   (`/carburantes` y cada provincia, con sus migas), el paro registrado y los afiliados (`/paro` y cada
   provincia, con sus migas), las reservas de Baleares y las
   galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
@@ -1585,6 +1624,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | `map_table_opened` | Se abre la tabla del mapa, con la capa que muestra |
 | `housing_province_changed` | Se elige una provincia en el gráfico de `/vivienda` (`province`: su slug, o `none`) |
 | `deaths_community_changed` | Se elige una comunidad en `/defunciones` (`community`: su slug, o `none` para España) |
+| `crime_province_changed` | Se elige una provincia en `/criminalidad` (`province`: su slug, o `none` para España) |
 | `teletext_tuned` | Se cambia de página en el teletexto |
 | `reservoir_searched`, `dataset_searched`, `municipality_searched` | Se busca un embalse, un conjunto de datos o un municipio |
 | `basin_sorted` | Se cambia el orden de una cuenca |
@@ -1718,6 +1758,7 @@ cómo conectarlo y `public/llms.txt` lo anuncia.
 | `banda-ancha.json` | Aún no se ha valorado (OD-66). Su licencia es CC BY-SA, como la de Baleares |
 | `incendios.json` | Aún no se ha valorado (OD-58) |
 | `padron.json` y `padron/` | Es nuevo: tiene la misma licencia que los demás datos del INE, pero falta su herramienta |
+| `criminalidad.json` | Aún no se ha valorado (OD-62). Un asistente podría hacer con él la clasificación que la página evita |
 | `cipaj.json`, `siluetas.json` | Anuncios y dibujos: no son cifras que consultar |
 
 **Límites.** El plan gratuito de Workers da 100.000 peticiones al día **entre todos los Workers

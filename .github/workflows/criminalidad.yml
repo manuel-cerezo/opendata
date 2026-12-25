@@ -1,0 +1,52 @@
+name: Actualizar los delitos conocidos por provincia
+
+# El Ministerio del Interior publica un balance cada trimestre, entre uno y cuatro meses después de que
+# acabe, sin día fijo. Se mira dos veces al mes: son dos peticiones, y solo si hay un balance nuevo (o la
+# última tabla ha cambiado) se piden las de los demás años y la población del INE. Si trae algo raro o
+# incompleto, el script falla y se conserva el fichero de antes. Hora en UTC.
+on:
+  schedule:
+    - cron: "53 10 4,18 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
+          cache: npm
+      # Sin dependencias: solo se instalan si hay algo que publicar.
+      - run: npm run criminalidad
+      - name: Publicar si hay cambios
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          git add public/data/criminalidad.json
+          git diff --cached --quiet && exit 0
+          hasta=$(node -p "require('./public/data/criminalidad.json').until")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(criminalidad): delitos conocidos hasta el $hasta (OD-62)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main

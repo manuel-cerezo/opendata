@@ -99,6 +99,7 @@ Estas instrucciones se aplican a todo el repositorio. Lee `README.md` antes de m
   | `public/data/incendios.json` | `npm run incendios` |
   | `public/data/padron.json` | `npm run padron` |
   | `public/data/padron/*.json` | `npm run padron` |
+  | `public/data/criminalidad.json` | `npm run criminalidad` |
   | `src/data/provinciasEmbalses.json` | `npm run provincias-embalses` |
   | `src/data/spainMap.json` | `npm run mapa` |
   | `src/data/teletextMap.json` | `npm run mapa-teletexto` |

@@ -8,7 +8,7 @@ import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
 import { provinceBySlug, provinceOf } from "@/lib/padron";
-import { affiliatesQuery, balearicReservesQuery, broadbandQuery, burnedAreaQuery, canaryWaterQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, oliveOilQuery, padronProvinceQuery, padronQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyTemperatureQuery } from "@/lib/queries";
+import { affiliatesQuery, balearicReservesQuery, broadbandQuery, burnedAreaQuery, canaryWaterQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, knownCrimeQuery, mortgageQuery, oliveOilQuery, padronProvinceQuery, padronQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyTemperatureQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -111,6 +111,8 @@ const padronProvince = (client: QueryClient) => {
   const province = provinceBySlug(window.location.pathname.split("/")[2]);
   return Promise.all([client.prefetchQuery(padronQuery), temperature(client), province && client.prefetchQuery(padronProvinceQuery(province.code))]);
 };
+/** The offences known to the police, in the prerendered HTML of their page (OD-62). */
+const knownCrime = (client: QueryClient) => client.prefetchQuery(knownCrimeQuery);
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client), granCanariaDams(client)]);
@@ -138,6 +140,7 @@ export const routes: RouteObject[] = [
       { path: "incendios", ...page(() => import("@/pages/IncendiosPage"), burnedArea) },
       { path: "padron", ...page(() => import("@/pages/PadronPage"), padron) },
       { path: "padron/:slug", ...page(() => import("@/pages/PadronProvinciaPage"), padronProvince) },
+      { path: "criminalidad", ...page(() => import("@/pages/CriminalidadPage"), knownCrime) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },
