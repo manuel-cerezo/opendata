@@ -17,6 +17,7 @@ import { getHydroPower } from "./api/hidraulica";
 import { getElectricity } from "./api/electricidad";
 import { getRoadDeaths } from "./api/trafico";
 import { getHousingValues } from "./api/vivienda";
+import { getWeeklyDeaths } from "./api/defunciones";
 import { getGroundwater } from "./api/subterraneas";
 import { getScarcity } from "./api/escasez";
 import { getBalearicReserves } from "./api/baleares";
@@ -60,6 +61,7 @@ export const queryKeys = {
   electricity: () => ["electricity"] as const,
   roadDeaths: () => ["road-deaths"] as const,
   housingValues: () => ["housing-values"] as const,
+  weeklyDeaths: () => ["weekly-deaths"] as const,
   groundwater: () => ["groundwater"] as const,
   scarcity: () => ["scarcity"] as const,
   balearicReserves: () => ["balearic-reserves"] as const,
@@ -302,6 +304,17 @@ export const housingValuesQuery = queryOptions({
 
 export function useHousingValues() {
   return useQuery(housingValuesQuery);
+}
+
+/** The deaths of each week in Spain and every community, from the INE (static file refreshed by CI, OD-54). */
+export const weeklyDeathsQuery = queryOptions({
+  queryKey: queryKeys.weeklyDeaths(),
+  queryFn: ({ signal }) => getWeeklyDeaths(signal),
+  staleTime: THIRTY_MINUTES,
+});
+
+export function useWeeklyDeaths() {
+  return useQuery(weeklyDeathsQuery);
 }
 
 /** State of the aquifers in the last monthly update of the MITECO (static file refreshed by CI). */

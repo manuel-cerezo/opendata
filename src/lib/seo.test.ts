@@ -169,6 +169,14 @@ describe("structuredData", () => {
     const [mortgage] = structuredData("euribor", snapshot, { mortgage: readJson("hipotecas.json") }) as any[];
     expect(mortgage).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/euribor`, creator: { name: "Banco de España" } });
     expect(mortgage.temporalCoverage).toMatch(/^1999-01\/\d{4}-\d{2}$/);
+    const [deaths] = structuredData("defunciones", snapshot, { deaths: readJson("defunciones.json") }) as any[];
+    expect(deaths).toMatchObject({
+      "@type": "Dataset",
+      url: `${SITE_URL}/defunciones`,
+      creator: { name: "Instituto Nacional de Estadística" },
+      distribution: { contentUrl: `${SITE_URL}/data/defunciones.json` },
+    });
+    expect(deaths.temporalCoverage).toMatch(/^\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}$/);
     const [europe] = structuredData("europa", snapshot) as any[];
     expect(europe).toMatchObject({ "@type": "Dataset", url: `${SITE_URL}/europa`, creator: { name: "Eurostat" } });
   });

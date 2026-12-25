@@ -1,3 +1,4 @@
+import { weekDates } from "@/constants/deaths";
 import { EURO_INDICATORS } from "@/constants/euroIndicators";
 import { EURIBOR, MORTGAGE_INDICATORS } from "@/constants/ineIndicators";
 import { INE_INDICATORS } from "@/constants/ineIndicators";
@@ -16,6 +17,8 @@ import type { RoadDeaths } from "./api/trafico";
 import { TRAFFIC_PATH, trafficDescription } from "./trafico";
 import type { HousingValues } from "./api/vivienda";
 import { HOUSING_PATH, housingDescription } from "./vivienda";
+import type { WeeklyDeaths } from "./api/defunciones";
+import { DEATHS_PATH, deathsDescription } from "./defunciones";
 import { CIPAJ_CATALOG_URL, CIPAJ_LICENSE_URL, CIPAJ_PATH, CIPAJ_TOPICS, type CipajData } from "./cipaj";
 import { ELECTRICITY_PATH, electricityDescription } from "./electricidad";
 import { FUEL_PATH, fuelProvinceDescription, fuelProvincePath, fuelProvinces, fuelSpainDescription, type FuelProvince } from "./carburantes";
@@ -526,6 +529,27 @@ const housingDataset = (data: HousingValues) => ({
   distribution: [download("vivienda.json")],
 });
 
+/** The deaths of each week, from the INE (OD-54). */
+const deathsDataset = (data: WeeklyDeaths) => ({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "Defunciones de cada semana en España y por comunidades autónomas",
+  description: deathsDescription(data),
+  url: `${SITE_URL}${DEATHS_PATH}`,
+  keywords: ["defunciones", "mortalidad", "muertes por semana", "EDeS", "INE", "comunidades autónomas", "España"],
+  variableMeasured: ["Defunciones por semana"],
+  inLanguage: "es",
+  isAccessibleForFree: true,
+  license: data.source.terms,
+  temporalCoverage: `${weekDates(data.weeks[0]).start}/${weekDates(data.weeks.at(-1)!).end}`,
+  dateModified: data.updated,
+  spatialCoverage: { "@type": "Place", name: "España" },
+  creator: INE,
+  creditText: `Elaboración propia con datos extraídos del sitio web del INE: www.ine.es. Última actualización: ${data.updated}.`,
+  isBasedOn: data.source.url,
+  distribution: download("defunciones.json"),
+});
+
 /** Data that some pages describe besides the reservoirs. */
 export interface PageData extends IslandData {
   /** First week of embalses-historico.json. */
@@ -540,6 +564,7 @@ export interface PageData extends IslandData {
   unemployment?: Unemployment;
   roadDeaths?: RoadDeaths;
   housing?: HousingValues;
+  deaths?: WeeklyDeaths;
 }
 
 /** What the page is about, for search engines (JSON-LD). */
@@ -579,6 +604,7 @@ export function structuredData(path: string, snapshot: ReservoirSnapshot, data: 
 
   if (path === TRAFFIC_PATH.slice(1)) return data.roadDeaths ? [trafficDataset(data.roadDeaths)] : [];
   if (path === HOUSING_PATH.slice(1)) return data.housing ? [housingDataset(data.housing)] : [];
+  if (path === DEATHS_PATH.slice(1)) return data.deaths ? [deathsDataset(data.deaths)] : [];
   if (path === PARO_PATH.slice(1)) return data.unemployment ? [paroDataset(data.unemployment)] : [];
   if (path.startsWith(`${PARO_PATH.slice(1)}/`)) {
     const { unemployment } = data;

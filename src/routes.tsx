@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/States";
 import { lazyWithReload } from "@/lib/lazyWithReload";
 import { CIPAJ_FILE, CIPAJ_PATH } from "@/lib/cipaj";
 import { layerOf, prefetchLayer } from "@/lib/mapLayers";
-import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyTemperatureQuery } from "@/lib/queries";
+import { affiliatesQuery, balearicReservesQuery, cheapestStationsQuery, cityReservoirsQuery, cipajQuery, granCanariaDamsQuery, electricityQuery, fuelPricesQuery, groundwaterQuery, housingValuesQuery, hydroQuery, ineQuery, mortgageQuery, rainYearQuery, registeredUnemploymentQuery, reservoirArchiveQuery, reservoirShapesQuery, reservoirsQuery, roadDeathsQuery, scarcityQuery, tenerifeWorksQuery, unemploymentMapQuery, weeklyDeathsQuery, weeklyTemperatureQuery } from "@/lib/queries";
 
 /** What main.tsx needs before replacing a prerendered page. */
 export interface PageHandle {
@@ -89,6 +89,8 @@ const unemploymentProvince = (client: QueryClient) => Promise.all([unemployment(
 const roadDeaths = (client: QueryClient) => client.prefetchQuery(roadDeathsQuery);
 /** The appraised value of housing, in the prerendered HTML of its page (OD-65). */
 const housing = (client: QueryClient) => client.prefetchQuery(housingValuesQuery);
+/** The deaths of each week, in the prerendered HTML of their page (OD-54). */
+const deaths = (client: QueryClient) => client.prefetchQuery(weeklyDeathsQuery);
 /** And the state of the aquifers and the scarcity. */
 const reservoirsArchiveHydroRainAquifersAndScarcity = (client: QueryClient) =>
   Promise.all([reservoirsArchiveHydroAndRain(client), client.prefetchQuery(groundwaterQuery), scarcity(client), cityReservoirs(client), granCanariaDams(client)]);
@@ -110,6 +112,7 @@ export const routes: RouteObject[] = [
       { path: "paro/:slug", ...page(() => import("@/pages/ParoProvinciaPage"), unemploymentProvince) },
       { path: "trafico", ...page(() => import("@/pages/TraficoPage"), roadDeaths) },
       { path: "vivienda", ...page(() => import("@/pages/ViviendaPage"), housing) },
+      { path: "defunciones", ...page(() => import("@/pages/DefuncionesPage"), deaths) },
       { path: "elecciones", ...page(() => import("@/pages/EleccionesPage")) },
       { path: "privacidad", ...page(() => import("@/pages/PrivacyPage")) },
       { path: "catalogo", ...page(() => import("@/pages/CatalogoPage")) },

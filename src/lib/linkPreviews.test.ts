@@ -6,7 +6,7 @@ const read = (file: string) => JSON.parse(readFileSync(`public/data/${file}`, "u
 const previews = linkPreviews(read("embalses.json"), read("carburantes.json"), read("hipotecas.json"), read("electricidad.json"), {
   registered: read("paro-registrado.json"),
   rates: read("paro-provincias.json"),
-}, read("trafico.json"), read("vivienda.json"));
+}, read("trafico.json"), read("vivienda.json"), read("defunciones.json"));
 
 describe("linkPreviews", () => {
   it("has at most one preview per page", () => {
@@ -59,5 +59,12 @@ describe("linkPreviews", () => {
     expect(housing?.title).toMatch(/^Valor de la vivienda por provincias: \d[\d.]* €\/m²$/);
     expect(housing?.description).toMatch(/se tasó en/);
     expect(housing?.image).toBe("vivienda.png");
+  });
+
+  it("covers the deaths of each week", () => {
+    const deaths = previews.find((p) => p.path === "defunciones");
+    expect(deaths?.title).toBe("Defunciones por semana en España y comunidades");
+    expect(deaths?.description).toMatch(/^En la semana del .+ de \d{4} murieron en España \d[\d.]* personas\./);
+    expect(deaths?.image).toBe("defunciones.png");
   });
 });

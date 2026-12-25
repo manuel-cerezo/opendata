@@ -1,0 +1,53 @@
+name: Actualizar las defunciones semanales
+
+# El INE publica las defunciones semanales (EDeS) una vez al mes, un miércoles a las 9:00 (hora
+# de España): el 20 de enero, el 17 de febrero y el 17 de marzo de 2027, según su calendario. A
+# veces corrige algo entre medias. Se mira cada miércoles, después de esa hora, y solo hay commit
+# (y despliegue) si la tabla ha cambiado. Si trae algo raro o incompleto, el script falla y se
+# conserva el fichero anterior. Hora en UTC.
+on:
+  schedule:
+    - cron: "37 9 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mismo grupo que los demás datos: así nunca suben a main a la vez.
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@manuel-cerezo'
+          cache: npm
+      # Sin dependencias: solo se instalan si hay algo que publicar.
+      - run: npm run defunciones
+      - name: Publicar si hay cambios
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
+        run: |
+          git add public/data/defunciones.json
+          git diff --cached --quiet && exit 0
+          semana=$(node -p "require('./public/data/defunciones.json').weeks.at(-1)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(defunciones): defunciones semanales hasta $semana (OD-54)"
+          git fetch origin main
+          git rebase origin/main
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          git push origin HEAD:main

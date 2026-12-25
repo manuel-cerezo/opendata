@@ -281,6 +281,17 @@ const THUMBNAILS = [
     height: 290,
   },
   {
+    // Sin cifras en el texto, como la de tráfico.
+    file: "defunciones",
+    path: "/defunciones",
+    steps: [makeCard],
+    title: "Defunciones por semana",
+    text: "Cuántas personas mueren cada semana en España y en cada comunidad, con datos del INE.",
+    caption: "Defunciones cada semana en España y, en gris, otros años",
+    selector: '[aria-label^="Defunciones de cada semana en España"]',
+    height: 290,
+  },
+  {
     file: "europa",
     path: "/europa",
     steps: [makeCard],

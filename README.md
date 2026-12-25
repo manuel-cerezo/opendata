@@ -3,7 +3,7 @@
 Para agentes: las instrucciones de trabajo están en [`AGENTS.md`](AGENTS.md).
 
 Un atlas de los datos abiertos de España: el mapa de los **embalses**, del paro, del **precio de la gasolina**, de los **muertos en carretera**, de la lluvia,
-de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
+de los ríos, de los aeropuertos y de los **terremotos recientes**, los **indicadores** del INE, el **valor de la vivienda**, las **defunciones de cada semana**, el **Euríbor** y el tipo de las hipotecas, las fuentes de las **elecciones** y un explorador
 del **catálogo** de [datos.gob.es](https://datos.gob.es/es/). Los embalses tienen
 además un **modo teletexto**.
 
@@ -792,7 +792,7 @@ ese archivo y volver a ejecutar el script.
 Además de la economía, el empleo, la población y la vivienda, trae (OD-56):
 
 - **Defunciones por semana** (`EDES52`, en «Demografía»): la Estimación de defunciones
-  semanales (EDeS). Sus periodos son semanas ISO (`2026-W44`), que la web rotula con su
+  semanales (EDeS), que tiene página propia en `/defunciones`. Sus periodos son semanas ISO (`2026-W44`), que la web rotula con su
   lunes. La EDeS rellena con 0 las semanas que aún no ha estimado: el script las quita.
 - **Hipotecas sobre viviendas** (`HPT34618`): las inscritas cada mes, en el tema «Hipotecas»
   junto al Euríbor y el tipo medio del Banco de España.
@@ -1050,6 +1050,52 @@ menú: también se llega desde «Vivienda» en `/indicadores`.
   En diciembre de 2026 el último trimestre es el segundo: el Ministerio aplazó el tercero «por motivos
   técnicos», sin nueva fecha.
 
+### Defunciones por semana
+
+La página `/defunciones` (OD-54, `src/pages/DefuncionesPage.tsx`) dice cuántas personas mueren cada
+semana en España y en cada comunidad, y si son más o menos que en las mismas fechas de otros años. Un
+selector cambia entre España y las 19 comunidades y ciudades; `/defunciones?comunidad=galicia` la abre
+ya elegida. No está en el menú: se llega desde «Demografía» en `/indicadores`.
+
+- **Fuente:** la [Estimación del número de defunciones semanales](https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736177074&menu=ultiDatos&idp=1254735573002)
+  (EDeS) del INE, operación 406 de su API, tabla 35177. Se piden de una en una las 21 series que hacen
+  falta (España, 19 comunidades y los no residentes; `src/constants/deaths.ts`): la tabla entera son
+  varios MB y el INE corta la descarga. [Metodología](https://www.ine.es/metodologia/t15/metodologia_EDeS.pdf).
+- **Condiciones:** el [aviso legal del INE](https://www.ine.es/dyngs/AYU/es/index.htm?cid=125) permite
+  reutilizar sus datos, también con fines comerciales, si se cita la fuente («Elaboración propia con datos
+  extraídos del sitio web del INE: www.ine.es»), se dice la fecha de la última actualización, no se
+  desnaturaliza la información y no se sugiere que el INE respalda la web. La página lo cumple al pie.
+- **MoMo no se usa.** El sistema del ISCIII, que calcula muertes esperadas y atribuibles al calor y al
+  frío, no tiene licencia de datos y pide permiso por escrito. La EDeS no da nada de eso, así que la página
+  **no habla de exceso de mortalidad ni de causas**, y lo dice.
+- **Con qué se compara:** cada semana, con la misma semana ISO de los cinco años anteriores, sin contar
+  2020 ni 2021 por la pandemia: 2026, con 2019, 2022, 2023, 2024 y 2025. Se dan la media, el mínimo y
+  el máximo. Con solo cinco años, una de cada tres semanas se saldría de ese rango aunque nada
+  cambiara; la página lo explica. No se corrige por el crecimiento ni por el envejecimiento de la población.
+- **La semana 53** solo la tienen algunos años (2020, 2026). En los que no, se compara con la semana 1 del
+  siguiente, que cae en las mismas fechas (`sameWeekIn`).
+- **Provisional:** el INE marca como estimado todo el año en curso, y así lo dice la página. A las dos
+  últimas semanas de cada publicación (`UNSETTLED_WEEKS`) les suelen faltar muertes: entre la de noviembre y
+  la de diciembre de 2026, la última subió un 2,8 % en España, la anterior un 1,1 % y las demás menos de un
+  0,3 %. Van aparte en el gráfico y en la tabla, y nunca en el titular.
+- **Huecos:** la API rellena con 0 las semanas que aún no ha publicado. El script las quita; una que falte
+  en medio queda como `null` y no se publica.
+- **Fichero:** `npm run defunciones` (`scripts/actualizar-defunciones.mjs`, con la lógica pura y sus tests en
+  `scripts/defunciones.mjs` y `scripts/defunciones.test.mjs`) escribe `public/data/defunciones.json`, de
+  unos 44 KB (17 comprimido). Lleva solo los años que hacen falta para comparar las últimas 52 semanas,
+  así que no crece sin fin, y no se publica si pasa de 80 KB.
+- **Regla de publicación** (`findProblem`): deben estar todas las semanas y las 19 comunidades, sin huecos;
+  las comunidades y los no residentes deben sumar el total (hoy cuadran exactos); España, entre 5.000 y
+  25.000; ninguna de las cinco últimas semanas puede quedar por debajo del 80 % de la media de otros años en
+  España, o del 50 % en una comunidad con más de 100 a la semana, porque sería una semana a medio contar; la
+  última semana debe haber terminado y no ser anterior a la publicada; y lo ya publicado no puede cambiar
+  más de un 5 %. Por arriba no hay límite por comunidad: en Ceuta, el INE da 86 defunciones en la semana del
+  27 de julio al 2 de agosto de 2026, frente a una decena en las demás. Se muestra tal cual, con un aviso
+  bajo el gráfico (`farAbove`).
+- **Acción:** `.github/workflows/defunciones.yml` lo mira cada miércoles a las 9:37 UTC. El INE publica una
+  vez al mes, un miércoles a las 9:00 de España (la próxima, el 20 de enero de 2027), aunque a veces corrige
+  algo entre medias. Solo sube algo si la tabla ha cambiado y tras pasar lint, tests y build.
+
 ### Anuncios del CIPAJ
 
 La ficha `/datasets/l01502973-anuncios-para-jovenes-del-cipaj` es la única del
@@ -1100,6 +1146,7 @@ debajo la ficha técnica de datos.gob.es, que se pide en directo.
 | `/paro/:slug` | Una provincia (p. ej. `cadiz`, con el mismo slug que las de embalses y carburantes): su paro registrado, su tasa de la EPA frente a la media y sus afiliados, la evolución mes a mes del paro y de los afiliados, y las demás provincias. Título: «Paro en Cádiz: 98.200 personas en noviembre de 2026» |
 | `/trafico` | Muertos en las carreteras de España en lo que va de año frente al anterior, mes a mes, cada año desde 1993 y por provincia (tabla ordenable), con datos de la DGT |
 | `/vivienda` | Valor tasado medio del metro cuadrado de la vivienda libre en España y en cada provincia (tabla ordenable), con su cambio en un año, la evolución desde 1995 comparada con la provincia que se elija (`?provincia=cadiz`) y en qué se diferencia del precio de venta y del índice del INE |
+| `/defunciones` | Defunciones de cada semana en España o en la comunidad que se elija (`?comunidad=galicia`), frente a las mismas fechas de otros cinco años: la última semana asentada, lo que va de año, el gráfico y la tabla del último año, y cómo leerlo. Con datos del INE |
 | `/elecciones` | Enlaces a las fuentes de los datos electorales |
 | `/catalogo` | Buscador, últimos conjuntos y otros portales |
 | `/mcp` | Cómo conectar un asistente de IA (Claude, ChatGPT, Claude Code, Codex, Cursor o VS Code) al [servidor MCP](#servidor-mcp), qué datos da y con qué límites |
@@ -1120,7 +1167,8 @@ la evolución en España y un texto sin precios, porque no se rehace cada día. 
 electricidad (`electricidad.png`), igual: la gráfica semana a semana y un texto sin cifras.
 La del paro (`paro.png`), igual, con la del paro registrado. La de los muertos en carretera
 (`trafico.png`), con la gráfica de cada año desde 1993. La de la vivienda (`vivienda.png`), con la
-de España desde 1995. `npm run miniaturas -- vivienda` rehace solo la que se nombra.
+de España desde 1995. La de las defunciones (`defunciones.png`), con el último año en España.
+`npm run miniaturas -- vivienda` rehace solo la que se nombra.
 
 Antes de guardar, el script comprueba cada captura: que el mapa ocupe la imagen
 con sus embalses, que la leyenda quepa y que no se vean los botones; que el
@@ -1203,7 +1251,7 @@ El resto de páginas sigue las mismas reglas (OD-71):
 - **Datos estructurados** (`src/lib/seo.ts`): un `Dataset` por cada serie que se
   puede descargar o consultar, con su fuente como `creator`. Son los pasajeros de
   los aeropuertos y los terremotos recientes (en la portada), las series del INE
-  (`/indicadores`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), los precios de los carburantes
+  (`/indicadores` y `/defunciones`), el Euríbor y las hipotecas del Banco de España (`/euribor`), las de Eurostat (`/europa`), los precios de los carburantes
   (`/carburantes` y cada provincia, con sus migas), el paro registrado y los afiliados (`/paro` y cada
   provincia, con sus migas), las reservas de Baleares y las
   galerías y pozos de Tenerife. Las páginas de una sola sección no llevan migas, y
@@ -1290,6 +1338,7 @@ Además de las páginas vistas, los clics, los errores y la velocidad de carga:
 | `map_unemployment_changed` | Se cambia entre el paro registrado, la tasa de la EPA y los afiliados en la capa del paro (`source`: `sepe`, `epa` o `ss`) |
 | `map_table_opened` | Se abre la tabla del mapa, con la capa que muestra |
 | `housing_province_changed` | Se elige una provincia en el gráfico de `/vivienda` (`province`: su slug, o `none`) |
+| `deaths_community_changed` | Se elige una comunidad en `/defunciones` (`community`: su slug, o `none` para España) |
 | `teletext_tuned` | Se cambia de página en el teletexto |
 | `reservoir_searched`, `dataset_searched` | Se busca un embalse o un conjunto de datos |
 | `basin_sorted` | Se cambia el orden de una cuenca |
@@ -1418,6 +1467,7 @@ cómo conectarlo y `public/llms.txt` lo anuncia.
 | `electricidad.json` e `hidraulica.json` | Red Eléctrica no dice nada de redistribuir sus datos (OD-47) |
 | `hipotecas.json` | El [aviso legal](https://www.bde.es/wbe/es/pie/aviso-legal/) del Banco de España no da una licencia general, y el Euríbor es del EMMI |
 | `vivienda.json` | Llegó a la vez que el servidor: falta revisarlo |
+| `defunciones.json` | Aún no se ha valorado (OD-54) |
 | `cipaj.json`, `siluetas.json` | Anuncios y dibujos: no son cifras que consultar |
 
 **Límites.** El plan gratuito de Workers da 100.000 peticiones al día **entre todos los Workers

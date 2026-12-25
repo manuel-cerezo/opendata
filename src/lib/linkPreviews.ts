@@ -17,6 +17,8 @@ import { groupByProvince, provincePath } from "./provincias";
 import { TRAFFIC_PATH, trafficDescription, trafficTitle } from "./trafico";
 import { registeredFigures } from "./unemployment";
 import { HOUSING_PATH, housingDescription, housingTitle } from "./vivienda";
+import type { WeeklyDeaths } from "./api/defunciones";
+import { DEATHS_PATH, deathsDescription, deathsTitle } from "./defunciones";
 import { BASINS, EMPTIEST, FIRST_BASIN, FRONT, FULLEST, RAIN } from "./teletext";
 
 /** What a social network shows when someone shares a link. */
@@ -252,6 +254,14 @@ const housingPreview = (data: HousingValues): LinkPreview => ({
   image: "vivienda.png",
 });
 
+/** The deaths of each week (OD-54). */
+const deathsPreview = (data: WeeklyDeaths): LinkPreview => ({
+  path: DEATHS_PATH.slice(1),
+  title: deathsTitle,
+  description: deathsDescription(data),
+  image: "defunciones.png",
+});
+
 export interface Unemployment {
   registered: RegisteredUnemployment;
   rates?: UnemploymentMap;
@@ -268,6 +278,7 @@ export function linkPreviews(
   unemployment?: Unemployment,
   roadDeaths?: RoadDeaths,
   housing?: HousingValues,
+  deaths?: WeeklyDeaths,
 ): LinkPreview[] {
   return [
     ...reservoirPreviews(snapshot),
@@ -278,6 +289,7 @@ export function linkPreviews(
     ...(unemployment ? paroPreviews(unemployment) : []),
     ...(roadDeaths ? [trafficPreview(roadDeaths)] : []),
     ...(housing ? [housingPreview(housing)] : []),
+    ...(deaths ? [deathsPreview(deaths)] : []),
     ...SECTIONS,
   ];
 }
